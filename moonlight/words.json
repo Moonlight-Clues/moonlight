@@ -2037,6 +2037,13 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "disease_index.S_HINT",
+  "file": "moonlight/disease_index.py",
+  "text": "Type a name",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
   "key": "disease_index.BROWSE_DISEASES",
   "file": "moonlight/disease_index.py",
   "text": "Browse diseases, A to Z",
@@ -3090,106 +3097,113 @@
   "key": "protein_page.PX1",
   "file": "moonlight/protein_page.py",
   "text": "Proteins, A to Z",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX2",
   "file": "moonlight/protein_page.py",
   "text": "{n} proteins are acted on by at least one approved medicine in the database. Each has a page.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX3",
   "file": "moonlight/protein_page.py",
   "text": "Or search every protein by symbol",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_LANDING_DESCRIPTION",
   "file": "moonlight/protein_page.py",
   "text": "Proteins, A to Z, each with the diseases it is linked to, the medicines that act on it and its new clues, from public research data.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_LETTER_H1",
   "file": "moonlight/protein_page.py",
   "text": "Proteins: {letter}",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_COUNT_MANY",
   "file": "moonlight/protein_page.py",
   "text": "{n} proteins start with {letter}.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_COUNT_ONE",
   "file": "moonlight/protein_page.py",
   "text": "1 protein starts with {letter}.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_COUNT_DIGITS",
   "file": "moonlight/protein_page.py",
   "text": "{n} proteins start with a number.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_COUNT_DIGITS_ONE",
   "file": "moonlight/protein_page.py",
   "text": "1 protein starts with a number.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_SEARCH_LABEL",
   "file": "moonlight/protein_page.py",
   "text": "Search by protein symbol",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_SEARCH_H1",
   "file": "moonlight/protein_page.py",
   "text": "Search the protein list",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_SEARCH_FOUND",
   "file": "moonlight/protein_page.py",
   "text": "Proteins matching “{q}”",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_SEARCH_NONE",
   "file": "moonlight/protein_page.py",
   "text": "No protein found",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_SEARCH_BACK",
   "file": "moonlight/protein_page.py",
   "text": "Back to Proteins, A to Z",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "protein_page.PX_SEARCH_TITLE",
   "file": "moonlight/protein_page.py",
   "text": "Search proteins",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "protein_page.PX_SEARCH_HINT",
+  "file": "moonlight/protein_page.py",
+  "text": "Type a symbol",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  },
  {
   "key": "guide_page.H21",

@@ -211,18 +211,19 @@ def test_if_the_page_file_changes_shape_v2_never_serves_half_a_page():
 
 # ------------------------------------------------------------------ HP-5
 
-def test_on_the_index_pages_drop_their_own_boxes(site):
+def test_on_the_index_pages_keep_their_boxes_but_drop_the_link_to_their_own_search(site):
+    """REFRESH1 (MAIN 14): the box is on every index page; the link to the list's own search goes."""
     client = site(True)
     for address in ("/diseases", "/diseases/a", "/medicines", "/medicines/a"):
         page = client.get(address).text
-        assert 'class="ix-form"' not in page, address
+        assert 'class="ix-form"' in page, address
         assert 'href="/diseases/search"' not in page and 'href="/medicines/search"' not in page, address
 
 
 def test_on_the_index_pages_are_otherwise_what_they_were(site):
     on = site(True).get("/diseases").text
     off = site(False).get("/diseases").text
-    assert off.replace(disease_index.search_form(), "", 1) == on
+    assert off == on  # REFRESH1: the box stays on
     # Its link "Or search every disease by name" goes home, to the one search, so it stays.
     assert f'<p class="ix-search"><a href="/">{disease_index.X7}</a></p>' in on
 

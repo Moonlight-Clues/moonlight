@@ -94,8 +94,10 @@ def test_the_landing_lists_only_listed_proteins_by_letter(site, built):
     r = site.get("/proteins")
     assert r.status_code == 200 and "text/html" in r.headers["content-type"]
     page = r.text
-    assert "<h1>Proteins, A to Z</h1>" in page
-    assert protein_page.PX2.format(n=f"{len(listed):,}") in page
+    assert "<h1>Proteins, <em>A to Z</em></h1>" in page  # REFRESH1: the gold part
+    # REFRESH1: the sentence is split into the gold number, its first part and "Each has a page.", word for word
+    flat = " ".join(re.sub(r"<[^>]+>", " ", page).split())
+    assert protein_page.PX2.format(n=f"{len(listed):,}") in flat
     assert "<title>Proteins, A to Z | Moonlight</title>" in page
     assert f'<link rel="canonical" href="{SITE}/proteins">' in page
     on_letters = {}
@@ -133,8 +135,8 @@ def test_the_letter_pages_hold_exactly_the_listed_proteins_filed_by_symbol(site,
 def test_letter_page_words_and_addresses(site, built):
     nr = next(r for r in protein_rows(built) if r["slug"] == "nr3c1")
     page = site.get("/proteins/n").text
-    assert "<h1 id=\"top\">Proteins: N</h1>" in page
-    assert re.search(r"\d+ proteins? start(s)? with N\.", page)
+    assert "<h1 id=\"top\">Proteins: <em>N</em></h1>" in page  # REFRESH1
+    assert re.search(r"\d+ proteins? start(s)? with N\.", " ".join(re.sub(r"<[^>]+>", " ", page).split()))  # REFRESH1
     assert 'href="/protein/nr3c1"' in page and nr["name"] in page
     assert site.get("/proteins/N").status_code == 301 and site.get("/proteins/N").headers["location"] == "/proteins/n"
     assert site.get("/proteins/").headers["location"] == "/proteins"
@@ -151,7 +153,9 @@ def test_search_finds_a_symbol_and_is_noindex(site, built):
     assert protein_page.PX_SEARCH_NONE in none
 
 
-def test_the_index_has_its_own_search_box_unless_home_v2_is_on(site, monkeypatch):
+def test_the_index_has_its_own_search_box_with_home_v2_on_too(site, monkeypatch):
+    """REFRESH1 (MAIN 14): the box is on every index page; with home v2 on, only the link to the list's own
+    search goes, since the box does that job."""
     for address in ("/proteins", "/proteins/n"):
         page = site.get(address).text
         assert 'action="/proteins/search"' in page, address
@@ -161,7 +165,7 @@ def test_the_index_has_its_own_search_box_unless_home_v2_is_on(site, monkeypatch
     api.forget_answers()
     for address in ("/proteins", "/proteins/n"):
         page = site.get(address).text
-        assert 'action="/proteins/search"' not in page and 'id="ix-q"' not in page, address
+        assert 'action="/proteins/search"' in page and 'id="ix-q"' in page, address
     assert protein_page.PX3 not in site.get("/proteins").text  # the link to its own search goes too
 
 
@@ -329,7 +333,7 @@ def test_home_prints_a_proteins_row_with_both_switches_on(site, built, monkeypat
     assert len(re.findall(r'class="home-row"', page)) == 3
     assert page.index("<b>Diseases</b>") < page.index("<b>Medicines</b>") < page.index("<b>Proteins</b>")
     # the count is the list's own
-    assert f"{listed:,} proteins are" in site.get("/proteins").text
+    assert f'<b class="ix-num">{listed:,}</b><p class="ix-numl">proteins are' in site.get("/proteins").text  # REFRESH1
 
 
 def test_home_has_no_proteins_row_with_the_protein_switch_off(site_off, monkeypatch):

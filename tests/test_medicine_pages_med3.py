@@ -569,7 +569,7 @@ def test_the_index_is_the_disease_index_with_medicines(site, built):
     listed = [r for r in medicine_rows(built) if r["page_listed"]]
     page = site.get("/medicines").text
     words = text_of(strip_inert(page))
-    assert "<h1>Medicines, A to Z</h1>" in page
+    assert "<h1>Medicines, <em>A to Z</em></h1>" in page  # REFRESH1: the gold part
     assert (f"{len(listed):,} medicines are approved for at least one disease in the database. "
             f"Each has a page.") in words
     assert "Or search every medicine by name" in words and "Pick a letter" in words
@@ -595,7 +595,7 @@ def test_the_disease_index_is_drawn_as_before(built, monkeypatch):
     (tests/index_ix1 and test_disease_index_ix1.py check the rest)."""
     index = disease_index.Index([{"slug": "asthma", "name": "Asthma", "also_called": ["bronchial asthma"]}], "26.09")
     page = disease_index.landing(index)
-    assert "<h1>Diseases, A to Z</h1>" in page and 'action="/diseases/search"' in page
+    assert "<h1>Diseases, <em>A to Z</em></h1>" in page and 'action="/diseases/search"' in page
     assert "/medicine" not in page and "Medicines" not in page
 
 
