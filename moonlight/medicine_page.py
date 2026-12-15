@@ -239,8 +239,8 @@ details.show-rest[open]>.trows,details.show-rest[open]>.plist{margin-top:-5px}
 #proteins .prow[data-kind="one"]>.pdir{flex:none;margin:2px 0 0}
 #proteins .pdir{margin:0}
 #proteins .direction{border:0;background:none;padding:0;border-radius:0;color:var(--muted);font-size:14px;font-weight:500;gap:4px}
-#proteins .psym a,#proteins .pname b a{color:var(--teal-text);text-decoration:none}
-#proteins .psym a:hover,#proteins .pname b a:hover{text-decoration:underline;text-underline-offset:3px}
+#proteins .pgroup li>b a,#proteins .pname b a{color:var(--teal-text);text-decoration:none}
+#proteins .pgroup li>b a:hover,#proteins .pname b a:hover{text-decoration:underline;text-underline-offset:3px}
 #proteins .ghead{margin:0;font-size:17px;font-weight:750;line-height:1.3;color:var(--navy);text-wrap:pretty}
 #proteins .prow[data-kind="group"]>.pdir{margin:3px 0 0}
 details.machine{margin:2px 0 0}
@@ -249,8 +249,8 @@ details.machine>summary::-webkit-details-marker{display:none}
 details.machine[open] .shut,details.machine:not([open]) .opened{display:none}
 .pgroup{list-style:none;margin:4px 0 0;padding:0}
 .pgroup li{display:flex;align-items:baseline;gap:4px 16px;padding:10px 0;border-top:1px solid var(--line);break-inside:avoid}
-.pgroup .psym{flex:0 0 5.6em;font-size:15px;font-weight:750;overflow-wrap:anywhere}
-.pgroup .psym a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
+.pgroup li>b{flex:0 0 5.6em;font-size:15px;font-weight:750;overflow-wrap:anywhere}
+.pgroup li>b a{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0}
 .pgroup .pfull{flex:1 1 0;min-width:0;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .pgroup .pfull .pdir{display:block;margin:3px 0 0}
 .pgroup .pfull .direction{font-size:13px}
@@ -755,7 +755,7 @@ def _protein_row(pieces: List[dict], names: Dict[str, str]) -> str:
     for p in pieces:
         full = _full_name(p, names)
         under = "" if same else f'<span class="pdir">{_direction(p.get("direction"))}</span>'
-        items.append(f'<li><b class="psym">{disease_page.protein_symbol(p, or_id=True)}</b>'
+        items.append(f'<li><b>{disease_page.protein_symbol(p, or_id=True)}</b>'
                      f'<span class="pfull">{full}{under}</span></li>')
     return (f'<div class="prow" data-kind="group">{head}<details class="machine"><summary>'
             f'<span class="shut">{W70.format(n=len(pieces))}<span aria-hidden="true"> ▾</span></span>'

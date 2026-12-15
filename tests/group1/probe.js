@@ -42,7 +42,7 @@ const MEASURE = `(() => {
   for (const row of section.querySelectorAll('.prow[data-kind="group"]')) {
     const summary = row.querySelector('summary'), list = row.querySelector('.pgroup');
     const items = [...row.querySelectorAll('.pgroup li')].map(li => {
-      const sym = li.querySelector('.psym'), full = li.querySelector('.pfull');
+      const sym = li.querySelector(':scope > b'), full = li.querySelector('.pfull');
       const name = full.firstChild && full.firstChild.nodeType === 3 ? full.firstChild : null;
       let nameLines = 0;
       if (name) { const r = document.createRange(); r.selectNodeContents(name);

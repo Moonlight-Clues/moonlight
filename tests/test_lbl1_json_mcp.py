@@ -110,6 +110,7 @@ def test_every_route_is_what_it_was_before_but_for_lbl1s_words_and_the_token_cap
     import hashlib
     import pathlib
     import lbl1_back
+    import group1_restore  # ticket GROUP1: put back the old proteins count sentence
     import link1_restore
     import src2_restore  # ticket SRC2: draw with main's sources (the only thing SRC2 changed in a route)
     before = json.loads((pathlib.Path(__file__).parent / "fixtures" / "ag3e" / "json_routes_before_lbl1.json")
@@ -119,7 +120,7 @@ def test_every_route_is_what_it_was_before_but_for_lbl1s_words_and_the_token_cap
         for path, (status, digest) in before.items():
             answer = site.get(path)
             assert answer.status_code == status, path
-            undone = link1_restore.restore_bytes(answer.content)  # newest undo first, then LBL1's words
+            undone = group1_restore.restore_bytes(link1_restore.restore_bytes(answer.content))  # newest undo first, then LBL1's words
             if hashlib.sha256(lbl1_back.old_route_bytes(undone)).hexdigest() == digest:
                 continue
             assert re.search(r"shown \d+ of \d+", answer.content.decode("utf-8")), path

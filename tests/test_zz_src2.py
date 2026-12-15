@@ -75,15 +75,15 @@ LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 # credits switch off or on, and add_page.render(fingerprint="fp", paper_url="https://example.invalid/p",
 # release="26.12", proteins_on). Keyed (credits, medicines, proteins). Taken under pytest, where conftest's
 # approval_years.load() is {} (ticket 3.22), so the medicine example shows no first-approved year.
-MAIN_GUIDE = {
+MAIN_GUIDE = {  # GROUP1 (15 Dec 2026): the medicines-on pins follow the medicine page's new protein box CSS
     (False, False, False): "c0cec9b7b27114154e332c991ef09f3ff9926db93063d6e0642a49626fff479d",
     (False, False, True): "d1475aa383c5e121af60714e1b914efc6a5f4c0451d5ac66aa4f77132e7c200b",
-    (False, True, False): "6bd21ac2a8ec63c03fe5c2549289992b3780887d8ef3144e9e586211ac3dacd9",
-    (False, True, True): "eafba2fd5068619c8ee4bb22bbf51044d40dbc963dc475fbc0138a06173a8fed",
+    (False, True, False): "d075160e801e9daa0672066a4580709af9133a7e653fe9eac4972e1a6e931461",
+    (False, True, True): "fa980e901f8afb4cd470560f6ffdca873c4c52962f347b11424d40879eb82c51",
     (True, False, False): "87fe18b62d3b59fd2c19bf7be750abd687ffe8825e631381f014ad287c33e638",
     (True, False, True): "e342accb14773069370c8be91951e4724e4bac12b3bf565a0a89dc79aded9f44",
-    (True, True, False): "65dca8878e8e22c764624160c99936f296089b7fb34004e782ce6dd7aea73d0f",
-    (True, True, True): "ccd390ca89a211cd0a58489ded441e1532ca1acdcfd9fc661d9f24f549fa2679",
+    (True, True, False): "355f38bbddc15a88ae71d7dfaa2182e7eadab4d7cfe0db46e96a256205da6374",
+    (True, True, True): "f52dcf00231dacd325d02d4e3d86d0c3a83f3ae395de000f1800f22aaa8886d5",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
     False: "073c94ac81416c97803d7c17bba84d8673d334da7b18eb5105c5d39ff287a406",
