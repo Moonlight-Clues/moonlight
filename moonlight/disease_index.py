@@ -85,6 +85,8 @@ S_ALSO = "also called {name}"
 S_NONE = "No disease found"
 S_BACK = "Back to " + X1
 S_TITLE = "Search diseases"
+# Ticket REFRESH1 (MAIN 14). The box's placeholder, signed by Shreshth 15 Dec 2026 (words.json).
+S_HINT = "Type a name"
 # Ticket HP-2. The landing pages link to each other and to the guide, in words the site already shows:
 # the home page's browse lines (web/index.html; UI1's, api.py) and its guide line.
 BROWSE_DISEASES = "Browse diseases, A to Z"
@@ -133,6 +135,71 @@ IX_CSS = """
 .ix-list a.ix-hit{flex-direction:column;align-items:flex-start;justify-content:center}
 .ix-also{display:block;font-size:13px;font-weight:400;color:var(--muted)}
 .ix-none{font-size:16px;font-weight:650;margin:18px 0 4px}
+/* ---- Ticket REFRESH1 (MAIN 14): the index pages as drawn on the REFRESH1 canvas (Design Desk, 15 Dec).
+   Every rule sits under .ix-page, so /search (one_search.py), which shares IX_CSS, is drawn as before. ---- */
+.results.ix-page{margin-top:0}
+.ix-band{background:#101F31;background:var(--night-band,#101F31);box-shadow:0 0 0 100vmax var(--night-band,#101F31);clip-path:inset(0 -100vmax);margin:0 0 20px;padding:6px 0 26px;color:#F5F0E8}
+.ix-band .crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;margin:0;padding:0;list-style:none;font-size:13px;color:#C4D2D9}
+.ix-band .crumbs li{display:inline-flex;align-items:center;gap:6px}
+.ix-band .crumbs a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#C4D2D9}
+.ix-band .crumbs [aria-current]{color:#C4D2D9}
+.ix-band h1{font-family:"Space Grotesk",system-ui,sans-serif;font-size:40px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:2px 0 12px;color:#F5F0E8;text-wrap:balance;overflow-wrap:break-word}
+.ix-band h1 em{font-style:normal;color:#E9B45B}
+.ix-band h1.ix-sm{font-size:30px;margin-bottom:4px}
+.ix-band .ix-def{font-size:15.5px;line-height:1.5;margin:0 0 6px;color:#E6DFD3;max-width:56ch}
+.ix-band .dv-way{font-size:14px;line-height:1.5;margin:0;color:#C4D2D9}
+.ix-band .dv-way a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#F5F0E8;font-weight:650;text-decoration:underline}
+.ix-num{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:76px;line-height:.95;letter-spacing:-.04em;color:#E9B45B;margin-top:8px;font-variant-numeric:tabular-nums}
+.ix-numl{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:500;font-size:19px;line-height:1.3;letter-spacing:-.01em;margin:6px 0;color:#E6DFD3}
+.ix-nums{font-size:13px;line-height:1.5;margin:0;color:#C4D2D9}
+.ix-tools{margin-top:20px;min-width:0}.ix-band.ix-min .ix-tools{margin-top:12px}
+.ix-page .ix-form{margin:0;max-width:620px}
+.ix-page .ix-form label,.ix-band .ix-label.ix-by{display:block;font-size:12px;color:#C4D2D9;margin:0 0 5px}
+.ix-band .ix-label.ix-by{margin-top:16px}
+.ix-page .ix-form .search-box{min-height:58px;border-radius:14px;border-color:#C7D7D9;box-shadow:none}
+.ix-page .ix-form input{font-size:16px;color:var(--navy)}
+.ix-page .ix-form input::placeholder{color:var(--muted);opacity:1}
+.ix-page .ix-form .btn{border-radius:9px;padding:0 16px;font-weight:650;font-size:14px;white-space:nowrap}
+.ix-page .ix-form .search-box:focus-within{outline:3px solid #E9B45B;outline-offset:2px}
+.ix-band a:focus-visible,.ix-band button:focus-visible{outline:3px solid #E9B45B;outline-offset:2px}
+.ix-band .ix-jump{gap:8px}
+.ix-band .ix-jump a{gap:6px;min-width:56px;padding:0 12px;background:transparent;border:1px solid #36507A;color:#F5F0E8;font-weight:650}
+.ix-band .ix-jump small{font-size:14px;color:#C4D2D9}
+.ix-page .ix-label{font-size:12px;color:var(--muted);margin:20px 0 8px}
+.ix-page .ix-band+.ix-label,.ix-page .ix-band+#list .ix-sec:first-child,.ix-page .ix-band+#list>.ix-list:first-child{margin-top:0}
+.ix-page .ix-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.ix-page .ix-grid a{flex-direction:row;align-items:baseline;justify-content:space-between;gap:6px;min-height:56px;padding:14px 12px 0;border-radius:14px}
+.ix-page .ix-grid b{font-size:22px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.ix-page .ix-grid small{font-size:13px}
+.ix-page .ix-search{margin:14px 0 0}
+.ix-page .ix-sec{margin:22px 0 0}
+.ix-page .ix-head{align-items:flex-end;border-bottom:0;padding:0;margin:0 0 8px}
+.ix-page .ix-head h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--teal-text);margin:0}
+.ix-page .ix-head h2 span{font-size:13px;margin-left:8px;font-variant-numeric:tabular-nums}
+.ix-page .ix-head a{font-size:13px}
+.ix-page .ix-list,.ix-page .ix-list.plain{margin:0;padding:0 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px}
+.ix-page .ix-list li{border-bottom:1px solid var(--line);break-inside:avoid}
+.ix-page .ix-list li:last-child{border-bottom:0}
+.ix-page .ix-list a{flex-direction:column;align-items:flex-start;justify-content:center;min-height:56px;padding:9px 0;color:var(--teal-text);font-size:16px;font-weight:500;line-height:1.35}
+.ix-page .ix-also{font-size:13px}
+.ix-page .ix-found{font-family:"Space Grotesk",system-ui,sans-serif;font-size:20px;line-height:1.25;font-weight:700;letter-spacing:-.02em;color:var(--navy);margin:0 0 2px}
+.ix-page .ix-count{font-size:13px;color:var(--muted);margin:0 0 10px}
+.ix-page .ix-none{margin:10px 0 0}
+.ix-page .ix-step{margin:18px 0 0}
+@media(max-width:374px){.ix-band h1:not(.ix-sm){font-size:34px}.ix-num{font-size:64px}}
+@media(min-width:768px){
+.ix-band:not(.ix-min){display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:48px;align-items:center;padding-top:14px;padding-bottom:34px}
+.ix-band:not(.ix-min) .ix-count{grid-column:2;grid-row:1/3}
+.ix-band:not(.ix-min) .ix-tools{grid-column:1;margin-top:8px}
+.ix-band h1:not(.ix-sm){font-size:50px}
+.ix-num{font-size:96px;margin-top:0}.ix-numl{font-size:21px}
+.ix-page .ix-list.ix-cols{columns:2;column-gap:28px;column-rule:1px solid var(--line)}
+.ix-page .ix-list.ix-cols li:last-child{border-bottom:1px solid var(--line)}
+}
+/* From 1100 px the list pages are 1016 wide, and the header, safety line and footer widen with them, as pages with
+   a side rail already do (DS1 measure 4: one left edge and width). */
+@media(min-width:1100px){.results.ix-page{max-width:1016px}body:has(.ix-page) .site-header .wrap,body:has(.ix-page) .safety-inner,body:has(.ix-page) .site-footer .wrap{max-width:1016px}}
+@media(min-width:1280px){.ix-band h1:not(.ix-sm){font-size:64px}.ix-num{font-size:120px}.ix-page .ix-list.ix-cols{columns:3}}
 /* The shared footer's short links ("Paper") are 44 px tall but narrower; here they are 44 wide too (DA2 measure 4). */
 .site-footer a{min-width:44px;justify-content:center}
 """
@@ -173,6 +240,8 @@ class Kind:
     search_none: str = S_NONE
     search_back: str = S_BACK
     search_title: str = S_TITLE
+    search_hint: str = S_HINT               # REFRESH1: the box's placeholder
+    split_over: Optional[int] = SPLIT_OVER  # REFRESH1: None, a letter is one list with no "Jump to" chips
     other_href: str = "/medicines"          # HP-2: the other list's landing page
     other_words: str = BROWSE_MEDICINES
 
@@ -395,13 +464,35 @@ def _kind(kind: Kind = DISEASES) -> str:
 
 
 def search_form(value: str = "", kind: Kind = DISEASES) -> str:
-    """A plain form: it works with scripts off."""
+    """A plain form: it works with scripts off. REFRESH1: the placeholder is the Kind's own."""
     filled = f' value="{esc(value)}"' if value else ""
     return (f'<form class="ix-form" method="get" action="{kind.base}/search" role="search">'
             f'<label for="ix-q" class="fine muted">{kind.search_label}</label>'
             f'<div class="search-box">{SEARCH_GLYPH}'
-            f'<input id="ix-q" name="q" type="search" maxlength="{QUERY_LONGEST}"{filled}>'
+            f'<input id="ix-q" name="q" type="search" maxlength="{QUERY_LONGEST}"{filled}'
+            f' placeholder="{esc(kind.search_hint)}">'
             f'<button class="btn" type="submit">{S_BUTTON}</button></div></form>')
+
+
+def _gold_h1(words: str, attrs: str = "") -> str:
+    """REFRESH1: the heading with its last part in gold ("Diseases, <em>A to Z</em>", "Diseases: <em>A</em>").
+    The words are the Kind's own, unchanged; only the part after the last ", " or ": " is wrapped."""
+    cut = max(words.rfind(", "), words.rfind(": "))
+    if cut < 0:
+        return f"<h1{attrs}>{esc(words)}</h1>"
+    return f"<h1{attrs}>{esc(words[:cut + 2])}<em>{esc(words[cut + 2:])}</em></h1>"
+
+
+def _count_block(line: str, more: str = "") -> str:
+    """REFRESH1: the count sentence as one gold number, then the rest of the sentence. The sentence is the Kind's
+    own: "3,114 diseases have ... in the database. Each has a page." -> 3,114 | "diseases have ... database." |
+    "Each has a page." plus the second sentence (more), word for word."""
+    n, _, rest = line.partition(" ")
+    head, dot, tail = rest.partition(". ")
+    first = head + ("." if dot else "")
+    small = " ".join(part for part in (tail.strip(), more.strip()) if part)
+    small_html = f'<p class="ix-nums">{small}</p>' if small else ""
+    return f'<div class="ix-count"><b class="ix-num">{n}</b><p class="ix-numl">{first}</p>{small_html}</div>'
 
 
 def grid(index: Index, current: Optional[str] = None, kind: Kind = DISEASES) -> str:
@@ -423,8 +514,9 @@ def _row_link(r: dict, kind: Kind) -> str:
 
 
 def _rows(rows: Sequence[dict], plain: bool = False, kind: Kind = DISEASES) -> str:
+    """REFRESH1: a letter page's rows run in columns from 768 px (ix-cols), reading down so A to Z holds."""
     items = "".join(_row_link(r, kind) for r in rows)
-    return f'<ul class="ix-list{" plain" if plain else ""}">{items}</ul>'
+    return f'<ul class="ix-list{" plain" if plain else ""} ix-cols">{items}</ul>'
 
 
 def landing_title_and_description(index: Index, kind: Kind = DISEASES) -> Tuple[str, Optional[str]]:
@@ -441,21 +533,19 @@ def _other_links(other: bool, kind: Kind) -> str:
 
 def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind = DISEASES,
             own_search: bool = True, other: bool = False, release: str = "") -> str:
-    """/diseases: the letter grid (DW3 section 3 A). Ticket HP-5: own_search False (HOME_V2_ENABLED on)
-    leaves out the page's own box, and the link under the grid when it goes to the list's own search
-    (/medicines/search); the header's search (HP-1) takes over. /diseases' link goes home and stays.
-    other: link to the other list (HP-2); api.py says whether its pages exist (/medicines only with
-    MEDICINE_PAGES_ENABLED on)."""
+    """/diseases: the letter grid (DW3 section 3 A), drawn as REFRESH1's canvas: the navy band holds the
+    breadcrumb, the heading with its gold part, the definition line, one gold count and the white search box.
+    REFRESH1: the box is on every landing page; own_search False (HOME_V2_ENABLED on) still leaves out the link
+    under the grid when it goes to the list's own search (/medicines/search), since the box does that job; /diseases'
+    link goes home and stays. other: link to the other list (HP-2); api.py says whether its pages exist."""
     search_link = f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
     if not own_search and kind.search_link_href == f"{kind.base}/search":
         search_link = ""
     definition = f'<p class="ix-def">{esc(kind.definition)}</p>' if kind.definition else ""
-    more = f" {kind.scope_more}" if kind.scope_more else ""
-    main = (f'<section class="results"><div id="found">'
-            f'{_crumbs((kind.h1, None))}{_kind(kind)}<h1>{kind.h1}</h1>'
-            f'{search_form(kind=kind) if own_search else ""}'
-            f'{definition}'
-            f'<p class="ix-scope">{kind.scope.format(n=num(len(index)))}{more}</p>'
+    band = (f'<div class="ix-band"><div class="ix-lead">{_crumbs((kind.h1, None))}{_gold_h1(kind.h1)}{definition}</div>'
+            f'{_count_block(kind.scope.format(n=num(len(index))), kind.scope_more)}'
+            f'<div class="ix-tools">{search_form(kind=kind)}</div></div>')
+    main = (f'<section class="results ix-page"><div id="found">{band}'
             f'<p class="ix-label" id="pick">{kind.pick}</p><div id="list" tabindex="-1">{grid(index, kind=kind)}</div>'
             f'{search_link}'
             f'{_other_links(other, kind)}'
@@ -494,16 +584,23 @@ def split(rows: Sequence[dict]) -> "collections.OrderedDict[str, List[dict]]":
 
 def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = "",
                 kind: Kind = DISEASES, own_search: bool = True, release: str = "") -> str:
-    """/diseases/<letter> (DW3 section 3 A)."""
+    """/diseases/<letter> (DW3 section 3 A), drawn as REFRESH1's canvas: the band holds the breadcrumb, the
+    heading, the gold count, the box and the "Jump to" chips; below, one rounded list per group. REFRESH1: the box
+    is always drawn (own_search is kept for api.py's calls and no longer changes this page)."""
     rows = index.groups[key]
     h1 = kind.letter_h1.format(letter=shown_key(key))
-    body = (f'{_crumbs((kind.crumb, kind.base), (h1, None))}{_kind(kind)}<h1 id="top">{esc(h1)}</h1>'
-            f'{search_form(kind=kind) if own_search else ""}<p class="ix-scope">{_count_line(key, len(rows), kind)}</p>')
-    if len(rows) > SPLIT_OVER:
-        parts = split(rows)
-        chips = "".join(f'<li><a href="#{_section_id(k)}">{esc(k)}<small>{num(len(v))}</small></a></li>'
+    split_here = kind.split_over is not None and len(rows) > kind.split_over
+    parts = split(rows) if split_here else None
+    chips = ""
+    if parts:
+        links = "".join(f'<li><a href="#{_section_id(k)}">{esc(k)}<small>{num(len(v))}</small></a></li>'
                         for k, v in parts.items())
-        body += f'<p class="ix-label">{X10}</p><nav aria-label="{X10}"><ol class="ix-jump">{chips}</ol></nav>'
+        chips = f'<p class="ix-label ix-by">{X10}</p><nav aria-label="{X10}"><ol class="ix-jump">{links}</ol></nav>'
+    body = (f'<div class="ix-band"><div class="ix-lead">{_crumbs((kind.crumb, kind.base), (h1, None))}'
+            f'{_gold_h1(h1, ' id="top"')}</div>'
+            f'{_count_block(_count_line(key, len(rows), kind))}'
+            f'<div class="ix-tools">{search_form(kind=kind)}{chips}</div></div>')
+    if parts:
         body += '<div id="list" tabindex="-1">'
         for k, v in parts.items():
             body += (f'<section class="ix-sec" id="{_section_id(k)}"><div class="ix-head"><h2>{esc(k)}'
@@ -518,7 +615,7 @@ def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = 
              if at + 1 < len(index.keys) else "<span></span>")
     body += (f'<div class="ix-step">{before}{after}</div><p class="ix-label">{X12}</p>'
              f'{grid(index, current=key, kind=kind)}')
-    main = f'<section class="results"><div id="found">{body}</div></section>'
+    main = f'<section class="results ix-page"><div id="found">{body}</div></section>'
     title, description = letter_title_and_description(index, key, kind)
     return _page(title, description, f"{SITE}{letter_path(key, kind)}", "index", main, fingerprint, paper_url,
                  release or index.release)
@@ -526,13 +623,15 @@ def letter_page(index: Index, key: str, fingerprint: str = "", paper_url: str = 
 
 def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str = "",
                 kind: Kind = DISEASES, release: str = "") -> str:
-    """/diseases/search?q=...: noindex, never in the sitemap."""
+    """/diseases/search?q=...: noindex, never in the sitemap. REFRESH1: a short band (breadcrumb, heading, box),
+    then the matches in one rounded list."""
     query = (query or "").strip()[:QUERY_LONGEST]
     found = index.search(query)
-    body = (f'{_crumbs((kind.crumb, kind.base), (kind.search_h1, None))}{_kind(kind)}<h1>{kind.search_h1}</h1>'
-            f'{search_form(query, kind)}')
+    body = (f'<div class="ix-band ix-min"><div class="ix-lead">{_crumbs((kind.crumb, kind.base), (kind.search_h1, None))}'
+            f'<h1 class="ix-sm">{kind.search_h1}</h1></div>'
+            f'<div class="ix-tools">{search_form(query, kind)}</div></div>')
     if query:
-        body += f'<h2 class="ix-label">{esc(kind.search_found.format(q=query))}</h2>'
+        body += f'<h2 class="ix-label ix-found">{esc(kind.search_found.format(q=query))}</h2>'
     if found:
         count = S_COUNT_ONE if len(found) == 1 else S_COUNT_MANY.format(n=num(len(found)))
         if len(found) >= MOST_RESULTS:
@@ -544,14 +643,14 @@ def search_page(index: Index, query: str, fingerprint: str = "", paper_url: str 
                 also = f'<span class="ix-also">{esc(row["detail"])}</span>'
             items.append(f'<li><a class="ix-hit" href="{kind.item}{esc(row["slug"])}"><span>{esc(row["name"])}</span>'
                          f'{also}</a></li>')
-        body += (f'<p class="ix-scope" role="status">{count}</p>'
+        body += (f'<p class="ix-scope ix-count" role="status">{count}</p>'
                  f'<div id="list" tabindex="-1"><ul class="ix-list plain">{"".join(items)}</ul></div>')
     elif query:
         body += f'<p class="ix-none" role="status">{kind.search_none}</p><div id="list" tabindex="-1"></div>'
     else:
         body += '<div id="list" tabindex="-1"></div>'
     body += f'<p class="ix-search"><a href="{kind.base}">{kind.search_back}</a></p>'
-    main = f'<section class="results"><div id="found">{body}</div></section>'
+    main = f'<section class="results ix-page"><div id="found">{body}</div></section>'
     return _page(f"{kind.search_title} | {BRAND}", None, None, "noindex", main, fingerprint, paper_url,
                  release or index.release)
 

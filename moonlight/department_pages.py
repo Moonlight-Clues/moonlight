@@ -345,7 +345,8 @@ def with_home_row(page: str, n: int) -> str:
 
 # "Browse diseases by department." signed Shreshth 2026-12-13
 DISEASES_LINE = f'<p class="dv-way">Browse diseases by <a href="{PATH}">department</a>.</p>'
-_DISEASES_H1 = re.compile(r'(<h1[^>]*>.*?</h1>)', re.S)
+# REFRESH1: on the redrawn /diseases the line goes under the definition line, inside the navy band, as drawn.
+_DISEASES_H1 = re.compile(r'(<h1[^>]*>.*?</h1>(?:<p class="ix-def">.*?</p>)?)', re.S)
 
 
 def with_diseases_line(page: str) -> str:

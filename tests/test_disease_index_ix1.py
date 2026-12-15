@@ -260,12 +260,13 @@ def test_the_letter_page_words_title_description_canonical(site):
             'type 10. Each page lists approved medicines and trials. Not medical advice."') in page
     assert '<link rel="canonical" href="https://moonlightclues.com/diseases/m">' in page
     assert '<meta name="robots" content="index">' in page
-    assert "<p class=\"ix-scope\">2 diseases start with M.</p>" in page
+    # REFRESH1: the count is one gold number, then the rest of the sentence
+    assert '<b class="ix-num">2</b><p class="ix-numl">diseases start with M.</p>' in page
     one = site.get("/diseases/q").text
-    assert "1 disease starts with Q." in one
+    assert '<b class="ix-num">1</b><p class="ix-numl">disease starts with Q.</p>' in one  # REFRESH1
     digits = site.get("/diseases/0-9").text
     assert "<title>Diseases starting with a number | Moonlight</title>" in digits
-    assert "2 diseases start with a number." in digits
+    assert '<b class="ix-num">2</b><p class="ix-numl">diseases start with a number.</p>' in digits  # REFRESH1
     assert _names(digits) == ["15q11q13 microduplication syndrome", "22q11.2 deletion syndrome"]
 
 

@@ -343,25 +343,26 @@ def medicine_entries(row: dict, medicines: Optional[medicine_page.Medicines]) ->
 
 
 # ------------------------------------------------------------ the index (PP-3)
-# UNSIGNED. The medicine index's words (medicine_page.M14 and the IX_ lines) with "protein" in
-# place of "medicine", where the sentence still holds; two are made exact (listed = a listed
-# medicine acts on it; the list is filed by symbol). None is public: only with PROTEIN_PAGES_ENABLED.
-PX1 = "Proteins, A to Z"  # UNSIGNED (M14)
-PX2 = "{n} proteins are acted on by at least one approved medicine in the database. Each has a page."  # UNSIGNED (M15)
-PX3 = "Or search every protein by symbol"  # UNSIGNED (M16)
+# The medicine index's words (medicine_page.M14 and the IX_ lines) with "protein" in place of "medicine",
+# where the sentence still holds; two are made exact (listed = a listed medicine acts on it; the list is
+# filed by symbol). Ticket REFRESH1: signed by Shreshth 2026-12-15, in words.json, with PX_SEARCH_HINT.
+PX1 = "Proteins, A to Z"  # (M14)
+PX2 = "{n} proteins are acted on by at least one approved medicine in the database. Each has a page."  # (M15)
+PX3 = "Or search every protein by symbol"  # (M16)
 PX_LANDING_DESCRIPTION = ("Proteins, A to Z, each with the diseases it is linked to, the medicines that act on it "
-                          "and its new clues, from public research data.")  # UNSIGNED (IX_LANDING_DESCRIPTION)
-PX_LETTER_H1 = "Proteins: {letter}"  # UNSIGNED (IX_LETTER_H1)
-PX_COUNT_MANY = "{n} proteins start with {letter}."  # UNSIGNED
-PX_COUNT_ONE = "1 protein starts with {letter}."  # UNSIGNED
-PX_COUNT_DIGITS = "{n} proteins start with a number."  # UNSIGNED
-PX_COUNT_DIGITS_ONE = "1 protein starts with a number."  # UNSIGNED
-PX_SEARCH_LABEL = "Search by protein symbol"  # UNSIGNED (IX_SEARCH_LABEL: "name" made exact, rows are filed by symbol)
-PX_SEARCH_H1 = "Search the protein list"  # UNSIGNED
-PX_SEARCH_FOUND = "Proteins matching “{q}”"  # UNSIGNED
-PX_SEARCH_NONE = "No protein found"  # UNSIGNED
-PX_SEARCH_BACK = "Back to " + PX1  # UNSIGNED
-PX_SEARCH_TITLE = "Search proteins"  # UNSIGNED
+                          "and its new clues, from public research data.")  # (IX_LANDING_DESCRIPTION)
+PX_LETTER_H1 = "Proteins: {letter}"  # (IX_LETTER_H1)
+PX_COUNT_MANY = "{n} proteins start with {letter}."
+PX_COUNT_ONE = "1 protein starts with {letter}."
+PX_COUNT_DIGITS = "{n} proteins start with a number."
+PX_COUNT_DIGITS_ONE = "1 protein starts with a number."
+PX_SEARCH_LABEL = "Search by protein symbol"  # (IX_SEARCH_LABEL: "name" made exact, rows are filed by symbol)
+PX_SEARCH_H1 = "Search the protein list"
+PX_SEARCH_FOUND = "Proteins matching “{q}”"
+PX_SEARCH_NONE = "No protein found"
+PX_SEARCH_BACK = "Back to " + PX1
+PX_SEARCH_TITLE = "Search proteins"
+PX_SEARCH_HINT = "Type a symbol"  # REFRESH1: the box's placeholder
 
 INDEX_KIND = disease_index.Kind(
     base="/proteins", item="/protein/", glyph=PROTEIN_GLYPH, crumb=W78, h1=PX1, definition="",
@@ -370,7 +371,8 @@ INDEX_KIND = disease_index.Kind(
     count_digits_one=PX_COUNT_DIGITS_ONE, landing_title=PX1, landing_description=PX_LANDING_DESCRIPTION,
     letter_title=PX_LETTER_H1, letter_title_digits=PX_LETTER_H1.format(letter="0–9"), letter_description=None,
     search_label=PX_SEARCH_LABEL, search_h1=PX_SEARCH_H1, search_found=PX_SEARCH_FOUND,
-    search_none=PX_SEARCH_NONE, search_back=PX_SEARCH_BACK, search_title=PX_SEARCH_TITLE)
+    search_none=PX_SEARCH_NONE, search_back=PX_SEARCH_BACK, search_title=PX_SEARCH_TITLE,
+    search_hint=PX_SEARCH_HINT, split_over=None)  # REFRESH1: a letter is one list, no "Jump to" chips
 
 
 def listed_rows(proteins: Proteins) -> List[dict]:
