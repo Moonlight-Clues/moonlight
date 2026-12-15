@@ -132,7 +132,14 @@ Where things really live today (the six steps above are the idea; this is the co
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
-  unsigned), version.py (which build is live),
+  unsigned), expanded_access.py, expanded_access_page.py and expanded_access_pins.py (ticket EA1: expanded access
+  records, pinned by scripts/build_trials.py --expanded-access-out in expanded_access.json with no sponsor, contact,
+  person or location name; expanded_access_decisions.csv (v5) decides each record, its "Pages to show" names
+  pinned to Open Targets 26.12 ids in expanded_access_pages.json, an unmatched name getting no page; /expanded-access,
+  one line on /trials, and each Reject on /corrections with one of the five reasons signed by Shreshth 2026-12-15
+  in words.json; other words UNSIGNED in expanded_access_words.json, and the app does not start while that file holds
+  a row; off, the plain 404 and every page byte for byte as before, unless EXPANDED_ACCESS_ENABLED is set),
+  version.py (which build is live),
   what_changed.py (ticket CHG1: the What changed box and the Atom feeds. The Open
   Targets lines are written at image build by scripts/build_changes.py from the pages
   just built and the gzipped 26.09 row file. The pin checks that file's checksum, and
