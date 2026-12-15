@@ -58,7 +58,7 @@ def test_key_e_says_new_clues_only_and_the_other_letters_are_unchanged(guide):
 
 def test_the_card_still_shows_its_points_and_the_catch(guide):
     words = plain(example_card(guide))
-    assert "79 / 100 points" in words and "Down" in words
+    assert "79 / 100 points" in words and "Turns it down" in words  # GROUP1's words, EA4
 
 
 def test_a_trial_row_heading_sits_directly_above_the_trial_row_picture(guide):

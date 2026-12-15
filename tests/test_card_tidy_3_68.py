@@ -173,7 +173,7 @@ def test_the_saved_answer_holds_the_example():
 
 def test_sotatercept_shows_inhba_down_and_no_score(seen):
     card = named(seen["approved-cards"], "Sotatercept")
-    assert card["proteins"] == [{"symbol": "INHBA", "badge": "Down", "score": None}]
+    assert card["proteins"] == [{"symbol": "INHBA", "badge": "Turns it down", "score": None}]  # GROUP1 words, pass EXP1c
     assert card["pointsLine"] is None
     assert card["directionLine"] is None
     assert card["ending"] is None
@@ -199,7 +199,7 @@ def test_udenafil_shows_its_rows_and_no_direction_line_catch_box_or_phase_pill(s
     assert card["directionLine"] is None
     assert card["ending"] is None
     assert card["phase"] is None
-    assert card["proteins"] == [{"symbol": "PDE5A", "badge": "Down", "score": None}]
+    assert card["proteins"] == [{"symbol": "PDE5A", "badge": "Turns it down", "score": None}]
 
 
 def test_no_in_trials_card_shows_the_direction_line_or_the_catch_box(seen):
@@ -230,7 +230,7 @@ def test_the_phase_pill_shows_only_on_a_trial_card_with_no_trial_rows(seen):
 
 def test_dibotermin_alfa_keeps_score_points_line_and_catch_box_and_loses_the_grey_line(seen):
     card = named(seen["new-cards"], "Dibotermin Alfa")
-    assert card["proteins"] == [{"symbol": "BMPR2", "badge": "Up", "score": "85 / 100 points"}]
+    assert card["proteins"] == [{"symbol": "BMPR2", "badge": "Turns it up", "score": "85 / 100 points"}]
     assert card["pointsLine"] == POINTS_LINE
     assert card["ending"].startswith("But there is a catch. Nobody knows from our information")
     assert card["directionLine"] is None

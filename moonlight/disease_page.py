@@ -295,22 +295,21 @@ def share_script() -> str:
 
 
 # Ticket GROUP1 (signed Shreshth 2026-12-15): the words on the up and down badges of the disease, medicine and
-# protein pages. web/index.html (the home page, frozen) keeps its own; these pages put these in their place.
+# protein pages. Since ticket EXP1c-home (Kashish, 15 Dec 2026) web/index.html says them itself, so the home page's
+# search results say them too; these pages read them from there and check they are there.
 TURNS = {"up": "Turns it up", "down": "Turns it down"}
-_old_machine_note = '" are pieces of one machine, counted once."'
 
 
 def _turns_words(page: str) -> str:
-    """web/index.html with GROUP1's words: the up and down badges' last word swapped for TURNS, in both templates,
-    and the note its script writes under a card's proteins that work as one swapped for MACHINE."""
-    if page.count(_old_machine_note) != 1:
-        raise RuntimeError("web/index.html's script has no note on proteins that work as one to put the words on")
-    page = page.replace(_old_machine_note, json.dumps(MACHINE))
+    """web/index.html, checked to carry GROUP1's words: the up and down badges end in TURNS, and the note its script
+    writes under a card's proteins that work as one ends in MACHINE. A page without them stops here, never shows
+    the old words."""
+    if page.count(" + " + json.dumps(MACHINE) + ";") != 1:
+        raise RuntimeError("web/index.html's script has no note on proteins that work as one with GROUP1's words")
     for kind, words in TURNS.items():
-        page, n = re.subn(rf'(<template id="direction-{kind}">.*?</svg>){kind.capitalize()}(</span></template>)',
-                          lambda m: m.group(1) + words + m.group(2), page, count=1, flags=re.S)
-        if n != 1:
-            raise RuntimeError(f"web/index.html has no direction-{kind} badge to put the words on")
+        if not re.search(rf'<template id="direction-{kind}">.*?</svg>{re.escape(words)}</span></template>', page,
+                         flags=re.S):
+            raise RuntimeError(f"web/index.html has no direction-{kind} badge with GROUP1's words")
     return page
 
 

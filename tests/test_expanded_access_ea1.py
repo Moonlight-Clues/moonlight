@@ -626,7 +626,8 @@ def test_the_homepage_and_web_index_are_untouched():
     index = (ROOT / "web" / "index.html").read_text(encoding="utf-8").lower()
     assert "expanded-access" not in index and "expanded access" not in index
     assert "expanded_access" not in (ROOT / "moonlight" / "home_page.py").read_text(encoding="utf-8")
-    assert "expanded_access" not in (ROOT / "moonlight" / "home_v3.py").read_text(encoding="utf-8")
+    # home_v3.py draws the Expanded access card since pass EXP1c (Kashish, 15 Dec 2026), only with the switch on:
+    # tests/test_home_expanded_access_exp1c.py.
 
 
 def test_the_page_is_in_no_sitemap():

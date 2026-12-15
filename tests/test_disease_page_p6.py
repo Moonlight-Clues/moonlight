@@ -658,18 +658,6 @@ def compared(built):
     return json.loads(run.stdout)
 
 
-def _group1_back(value):
-    """Ticket GROUP1 (words signed by Shreshth 2026-12-15): the disease page says "Turns it down", "Turns it up" and
-    "... work as one." where today's page (web/index.html, frozen) still says "Down", "Up" and "... are pieces of one
-    machine, counted once." Only those words differ, so they are put back before comparing."""
-    if not isinstance(value, str):
-        return value
-    for new, old in (("Turns it down", "Down"), ("Turns it up", "Up"),
-                     (" work as one.", " are pieces of one machine, counted once.")):
-        value = value.replace(new, old)
-    return value
-
-
 @pytest.mark.parametrize("disease_id", list(SLUGS))
 @pytest.mark.parametrize("tab", ["approved", "trials"])
 def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, disease_id, tab):
@@ -677,8 +665,10 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
     today, server, hydrated = one["today"], one["server"], one["hydrated"]
     assert today["errors"] == [] and hydrated["errors"] == []
     for key in ("names", "text", "boxes", "recruiting", "title", "release", "trialsChecked", "leftOut"):
-        assert _group1_back(server[key]) == today[key], key
-        assert _group1_back(hydrated[key]) == today[key], key
+        # GROUP1 (signed Shreshth 2026-12-15): since pass EXP1c today's page (web/index.html) says the same
+        # "Turns it down", "Turns it up" and "... work as one." as the server page, so they compare as they are.
+        assert server[key] == today[key], key
+        assert hydrated[key] == today[key], key
     assert server["counts"]["approved"] == today["counts"]["approved"]
     assert server["counts"]["trials"] == today["counts"]["trials"]
     # Ticket D2-I (MAIN 7): the server now says the New clues number too, the same one the browser writes.
