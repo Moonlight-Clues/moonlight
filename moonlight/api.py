@@ -210,6 +210,7 @@ from moonlight import department_pages, departments, doctor_view  # tickets DOCT
 from moonlight import alerts  # ticket DOCTOR3
 from moonlight import expanded_access, expanded_access_page  # ticket EA1
 from moonlight import directory as directory_png  # ticket HOST2
+from moonlight import expanded_access_box  # ticket EA2
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -437,6 +438,7 @@ async def _check_hand_lists(_app: FastAPI):
     # Off, nothing of it is read.
     if expanded_access.enabled():
         expanded_access_page.check(expanded_access.current())
+        expanded_access_box.check({d.slug: d.name for d in departments.departments()})  # ticket EA2: the wide pages
     # Ticket 2.66. The public corrections page, built once from the lists.
     # An entry with no name in names.json, or no link, stops the app here:
     # the page never shows an ID or an empty link.
@@ -2021,6 +2023,8 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     if departments.enabled():  # ticket DOCTOR1f: "In Doctor View: ..." under the name; off, byte for byte
         body = department_pages.with_disease_line(body, doctor_view.current(_pages, ot_copy.current(), _trials_index()),
                                                   row["id"])
+    if expanded_access.enabled():  # ticket EA2: the box under Recruiting now; off, byte for byte
+        body = _ea_disease_box(body, row)
     return _disease_answer(body, noindex=disease_page.serves_noindex(row))
 
 
@@ -2344,6 +2348,8 @@ def medicine(request: Request, slug: str, tab: str = ""):
         body = guide_page.with_medicine_link(body)  # ticket HP-6: H21, to the guide's medicine part
     if trials_page.enabled():
         body = trials_page.with_back_link(body, request.query_params, _listed_for_trials())  # ticket TRIALS1: off, byte for byte
+    if expanded_access.enabled():  # ticket EA2: the box above the tabs; off, byte for byte
+        body = _ea_medicine_box(body, row, medicines.form_ids(row["id"]))
     return _disease_answer(body, noindex=not medicine_page.is_listed(row))
 
 
@@ -2651,6 +2657,37 @@ def _ea_site(data: expanded_access.Data) -> expanded_access_page.Site:
         extras=_index_extras(), trials_on=_trials_index() is not None)
 
 
+# Ticket EA2. The box on disease and medicine pages and the trial-card row (EXP1 canvas, pass EXP1c), from the same
+# data and site facts as the list page. Called only while EXPANDED_ACCESS_ENABLED is on; each adds to a drawn page.
+def _ea_disease_box(body: str, row: dict) -> str:
+    data = expanded_access.current()
+    expanded_access_page.check(data)
+    if not expanded_access_box.for_disease(data, row["id"]):
+        return body
+    listed = _listed_for_trials()
+    name = listed[row["id"]][1] if row["id"] in listed else disease_page.display_name(row["id"], row["name"])
+    meds = _ea_medicines(sorted({m for e in expanded_access_box.for_disease(data, row["id"]) for m in e.medicine_ids}))
+    return expanded_access_box.with_disease_box(body, data, row["id"], name, listed, meds,
+                                                {d.slug: d.name for d in departments.departments()})
+
+
+def _ea_medicine_box(body: str, row: dict, family_ids: Sequence[str]) -> str:
+    data = expanded_access.current()
+    expanded_access_page.check(data)
+    ids = tuple(family_ids) or (row["id"],)
+    if not expanded_access_box.for_medicine(data, ids):
+        return body
+    return expanded_access_box.with_medicine_box(body, data, ids, row.get("name") or "", _listed_for_trials(), {})
+
+
+def _ea_trial_rows(body: str, disease: str) -> str:
+    if not expanded_access.enabled():
+        return body
+    data = expanded_access.current()
+    expanded_access_page.check(data)
+    return expanded_access_box.with_trial_rows(body, data, disease, _listed_for_trials())
+
+
 @app.get(expanded_access_page.PATH, response_class=HTMLResponse, include_in_schema=False)
 def expanded_access_route():
     if not expanded_access.enabled():
@@ -2737,6 +2774,7 @@ def _trials_list_answer(index: trials_page.Index, site: trials_page.Site, diseas
     body = trials_page.listing(index, site, disease, country, int(number))
     if body is None:
         raise HTTPException(status_code=404, detail="Not Found")
+    body = _ea_trial_rows(body, disease)  # ticket EA2; off, byte for byte
     return _disease_answer(body, noindex=True)
 
 
@@ -2790,6 +2828,7 @@ def trials_route(request: Request):
         body = trials_page.listing(index, site, "", country, page if number.isdigit() and int(number) >= 1 else 1)
         if body is None:
             raise HTTPException(status_code=404, detail="Not Found")
+        body = _ea_trial_rows(body, "")  # ticket EA2; off, byte for byte
         return _disease_answer(body, noindex=True)
     plain = not request.query_params   # ticket TRIALS1d: /trials with nothing after it is the one indexed address
     body = trials_page.landing(index, site, query, country, indexable=plain)

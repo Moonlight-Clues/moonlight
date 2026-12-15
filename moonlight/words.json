@@ -8391,5 +8391,96 @@
   "text": "Expanded access record {nct} left out",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.K1",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "These are records in a public register. They are not offers of treatment.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.K2",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "A record says a company or hospital has told ClinicalTrials.gov that it may provide a treatment that is still being studied, outside a trial.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.K3",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "It does not say who would be accepted. It may no longer be open.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.K8",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "Only a doctor can ask for it for their patient.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.COUNT_ONE",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "1 record, not an offer.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.COUNT_MANY",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "{n} records, not offers.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.COUNT_NONE",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "None listed as available now.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.LIST_LINK",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "The expanded access list",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.WIDE_LINE",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "{name} is a wide group. Records written for one kind of {name} are on that disease's page and in the list, under {department}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.TRIAL_ROW",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "An expanded access record is linked to this trial",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.TRIAL_UNDER",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "{status}. A register record, not an offer.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.STATUS_AVAILABLE",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "Listed as available",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_box_words.STATUS_TEMPORARY",
+  "file": "moonlight/expanded_access_box_words.py",
+  "text": "Listed as temporarily not available",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
  }
 ]

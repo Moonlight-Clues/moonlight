@@ -135,12 +135,19 @@ Where things really live today (the six steps above are the idea; this is the co
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
   unsigned), expanded_access.py, expanded_access_page.py and expanded_access_pins.py (ticket EA1: expanded access
   records, pinned by scripts/build_trials.py --expanded-access-out in expanded_access.json with no sponsor, contact,
-  person or location name; expanded_access_decisions.csv (v5) decides each record, its "Pages to show" names
+  person or location name; expanded_access_decisions.csv (v6) decides each record, its "Pages to show" names
   pinned to Open Targets 26.12 ids in expanded_access_pages.json, an unmatched name getting no page; /expanded-access,
   one line on /trials, and each Reject on /corrections with one of the five reasons signed by Shreshth 2026-12-15
   in words.json; ticket EAW1: the page's words signed by Shreshth 2026-12-15 in words.json, and its four "What
   this does not mean" lines signed by Kashish 2026-12-15 in words.json; expanded_access_words.json is empty, and the
   app does not start while that file holds a row; no names on its /corrections rows; off, the plain 404 and every page byte for byte as before, unless EXPANDED_ACCESS_ENABLED is set),
+  expanded_access_box.py (ticket EA2: the closed expanded access box, under Recruiting now on a disease page and
+  above the tabs on a medicine page, drawn only for a page the decisions file's "Pages to show" names; safety
+  block first, three rows then a "Show all" fold that works with scripts off, "Temporarily not available" under
+  its own heading, the wide-group line on Cancer (WIDE, a hand list); a trial card of a linked trial gets a row
+  to the box, on /trials and on the Recruiting now rows; signed words in expanded_access_box_words.py and
+  words.json (the safety block K1, K2, K3, K8 by Kashish, the rest by Shreshth, 2026-12-15); the title, the
+  "Temporarily not available" heading and the checked line are EA1's own signed words; same switch),
   version.py (which build is live),
   what_changed.py (ticket CHG1: the What changed box and the Atom feeds. The Open
   Targets lines are written at image build by scripts/build_changes.py from the pages
