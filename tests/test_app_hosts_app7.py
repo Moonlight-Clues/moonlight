@@ -610,18 +610,31 @@ def test_browser_disease_tabs_sized_to_their_labels_never_cut(probe):
     for run in _runs(probe, case="disease"):
         tabs, bar = run["tabs"], run["tabBar"]
         assert [t["text"] for t in tabs] == ["Approved (11)", "In trials (26)", "New clues (36)"], _where(run)
-        assert all(t["fontSize"] == "14px" and t["h"] >= 44 for t in tabs), _where(run)
+        states = (run, run.get("cluesTab") or run, run.get("trialsTab") or run)
+        # the tabs fit whatever the font (PR 526 fix 2): 14px where they fit; where not, the gap steps down to 4px and
+        # then the font to 12px. One size for all three tabs, kept when another tab is picked
+        sizes = {t["fontSize"] for seen in states for t in seen["tabs"]}
+        assert len(sizes) == 1, (_where(run), sizes)
+        if run["width"] >= 390:
+            assert sizes == {"14px"}, _where(run)
+        else:
+            assert sizes <= {"12px", "13px", "14px"}, (_where(run), sizes)
+            # at 320, 20px to spare for wider fonts (CI's, a phone's): the fit stops above 12px only with 20px over,
+            # as here in the sandbox (Inter, 13px); at the 12px floor (CI's DejaVu Sans) the three must still fit
+            for seen in states:
+                spare = seen["tabBar"]["cw"] - (seen["tabs"][-1]["r"] - seen["tabs"][0]["l"])
+                assert spare >= (20 if sizes != {"12px"} else 0), (_where(run), spare, sizes)
         assert run["scrollW"] <= run["clientW"], _where(run)  # the page never scrolls sideways
         for t in tabs:
             assert t["sw"] <= t["cw"], (_where(run), t)  # no label cut
-        # one line each, at every width, 320 included (PR 526 fix): where the three do not fit, the bar scrolls
-        # sideways inside itself and every tab can be brought fully into view
+        # one line each, at every width, 320 included (PR 526 fix); past 12px the bar scrolls sideways inside itself
+        # and every tab can be brought fully into view
         assert all(t["h"] == 44 for t in tabs), (_where(run), [t["h"] for t in tabs])
         assert all(bar["reach"]), _where(run)
         assert bar["r"] <= run["clientW"] - 15, _where(run)
         # all three whole and in view at every width, 320 too (PR 526): no sideways scroll in the bar, and every
         # tab's right edge inside it, whichever tab is picked
-        for seen in (run, run.get("cluesTab") or run, run.get("trialsTab") or run):
+        for seen in states:
             assert seen["tabBar"]["sw"] <= seen["tabBar"]["cw"], (_where(run), seen["tabBar"])
             for t in seen["tabs"]:
                 assert t["l"] >= seen["tabBar"]["l"] - 0.5 and t["r"] <= seen["tabBar"]["r"] + 0.5, (_where(run), t)

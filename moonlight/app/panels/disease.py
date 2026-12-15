@@ -72,7 +72,8 @@ SCRIPT_WORDS = {
 
 CSS = (
     # The tabs (APP9): each as wide as its label, 14px, 18px apart, each label on one line, never cut. Where the
-    # three do not fit (320px), the tab bar scrolls sideways inside itself, never the page.
+    # three do not fit with room to spare (320px, or a wide font), the script steps the gap down to 4px and then the
+    # tabs' font down to 12px (fitTabs); only past that does the tab bar scroll sideways, inside itself, never the page.
     ".dp-tabs{display:flex;gap:0 18px;margin:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;"
     "box-shadow:inset 0 -1px 0 var(--line)}"
     ".dp-tabs::-webkit-scrollbar{display:none}"
@@ -81,8 +82,6 @@ CSS = (
     "line-height:18px;font-weight:500;cursor:pointer;text-align:left}"
     ".dp-tab[aria-selected=true]{color:var(--navy);font-weight:650;border-bottom-color:var(--teal-text)}"
     ".dp-tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}"
-    # at 320px all three labels fit whole, side by side, with a 6px gap
-    "@media (max-width:359px){.dp-tabs{column-gap:6px}}"
     ".dp-empty{margin:0;padding:10px 0 12px}"
     ".dp-rows{list-style:none;margin:0;padding:0}"
     ".dp-row{margin:0;padding:0;border-bottom:1px solid var(--line)}"
@@ -185,13 +184,30 @@ function clues(p,t){
   if(isNum(t.count))p.appendChild(el("h2","dp-count",t.count===1?W.clues_one:W.clues_many.replace("{n}",num(t.count))));
   p.appendChild(el("p","dp-words",W.clues))}
 let pages={};
+// The tabs fit whatever the font (PR 526): from 18px apart at 14px, the gap steps down 2px at a time to 4px, then the
+// font 1px at a time to 12px, until all three fit with SPARE px over; below that the bar scrolls sideways. The width
+// measured is the widest of the three ways one tab can be picked (bold), so the size stays when another is picked.
+const SPARE=20;
+function fitTabs(){const bar=$("dp-tabs"),tabs=KEYS.map((k)=>$("dp-tab-"+k));if(!bar.clientWidth)return;
+  let gap=18,size=14;
+  const set=()=>{bar.style.columnGap=gap+"px";for(const t of tabs)t.style.fontSize=size+"px"};
+  const width=()=>tabs[tabs.length-1].getBoundingClientRect().right-tabs[0].getBoundingClientRect().left;
+  const need=()=>{let most=0;for(const b of tabs){for(const t of tabs)t.style.fontWeight=t===b?"650":"500";
+    most=Math.max(most,width())}return most+SPARE};
+  set();
+  while(need()>bar.clientWidth&&(gap>4||size>12)){if(gap>4)gap=Math.max(4,gap-2);else size-=1;set()}
+  for(const t of tabs)t.style.fontWeight=""}
 function pick(key){for(const k of KEYS){const on=k===key;$("dp-tab-"+k).setAttribute("aria-selected",on?"true":"false");
   $("dp-tab-"+k).tabIndex=on?0:-1;$("dp-panel-"+k).hidden=!on}
+  fitTabs();
   const bar=$("dp-tabs"),b=bar.getBoundingClientRect(),t=$("dp-tab-"+key).getBoundingClientRect();
   if(t.left<b.left)bar.scrollLeft-=b.left-t.left;else if(t.right>b.right)bar.scrollLeft+=t.right-b.right;
   if(kit.ok(pages[key],PAGE))kit.page(pages[key])}
 let wired=false;
 function wire(){if(wired)return;wired=true;
+  if(typeof ResizeObserver==="function")new ResizeObserver(()=>fitTabs()).observe($("dp-tabs"));
+  addEventListener("resize",fitTabs);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitTabs,()=>{});
   for(const k of KEYS)$("dp-tab-"+k).addEventListener("click",()=>pick(k));
   $("dp-tabs").addEventListener("keydown",(e)=>{const i=KEYS.findIndex((k)=>$("dp-tab-"+k).getAttribute("aria-selected")==="true");
     const step=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(!step)return;e.preventDefault();
