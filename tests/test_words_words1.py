@@ -20,7 +20,7 @@ SENTENCE = "New public words need Shreshth's signature: add signed_by Shreshth a
 
 PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page disease_index corrections_page "
       "medicine_page one_search protein_page guide_page home_page add_page trials_page privacy_page engine "
-      "data_json description_credits what_changed").split()
+      "data_json description_credits what_changed expanded_access_page").split()
 JSONS = ["departments.json", "mcp_words.json", "mcp_shape_words.json", "mcp_shape_image_words.json",
          "shape3d_words.json", "protein_shape_words.json",
          # ticket APP6: the MCP app's words, signed by Shreshth on 2026-12-14 (drawing_words.json stays out)

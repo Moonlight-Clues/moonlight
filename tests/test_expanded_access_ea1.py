@@ -4,7 +4,7 @@ EXAMPLE (the ticket's checks, each a test below; no network):
 - With EXPANDED_ACCESS_ENABLED off, every page and answer is byte for byte today's: /expanded-access is the plain
   404, /trials and /corrections have nothing new, the MCP corrections answer is untouched.
 - With it on: 163 records (decisions file v5); no Reject or Look closer id on any page, in any count or in any answer; each Reject on
-  /corrections with its reason, "Sidha, Kashish and Shreshth" and 15 Dec 2026; a record not in the decisions file is
+  /corrections with its reason and 15 Dec 2026, and no names (ticket EAW1); a record not in the decisions file is
   waiting; no sponsor or contact name in the data.
 - With it on, the app does not start while moonlight/expanded_access_words.json holds any row (Kashish, 15 Dec 2026):
   no unsigned word can go live.
@@ -393,7 +393,7 @@ def test_counts_are_the_shown_records_only(on):
     data = ea.current()
     page = eap.page(data, _site(data))
     assert '<div class="ea-number">163</div>' in page
-    assert "records listed as available." in page
+    assert "records shown here, each listed as available." in page
     # with no department known, every record is under Other: one section of 163
     assert re.search(r'<h2 id="other-h">Other</h2><p class="ea-cnt"><b>163</b>', page)
 
@@ -446,14 +446,15 @@ def test_the_page_carries_the_safety_line_and_is_noindex(on):
 
 # ---------------------------------------------------------------- /corrections
 
-def test_each_reject_is_on_corrections_with_its_reason_who_and_the_date(on):
+def test_each_reject_is_on_corrections_with_its_reason_and_the_date_and_no_names(on):
     page = corrections_page.page_html()
     reasons = {r["Record"]: r["Reason"] for r in ROWS if r["Final decision"] == ea.REJECT}
     for nct, reason in reasons.items():
         row = re.search(r'<tr class="row">((?:(?!</tr>).)*' + nct + r'.*?)</tr>', page, re.S)
         assert row, nct
         text = row.group(1)
-        assert "15 Dec 2026" in text and "Sidha, Kashish and Shreshth" in text
+        assert "15 Dec 2026" in text
+        assert not any(name in text for name in ("Sidha", "Kashish", "Shreshth"))  # ticket EAW1: no names
         assert disease_page.esc(reason) in text
         assert f"https://clinicaltrials.gov/study/{nct}" in text
     for nct in BY_DECISION[ea.LOOK_CLOSER]:
@@ -491,8 +492,7 @@ def test_no_answer_reads_the_expanded_access_data():
 # ---------------------------------------------------------------- the words gate
 
 def _word_constants():
-    """Every public word constant of expanded_access_page, found the way WORDS1 finds them, plus the two one-word
-    count labels WORDS1's filter would skip."""
+    """Every public word constant of expanded_access_page, found the way WORDS1 finds them."""
     import ast
     found = {}
     source = (ROOT / "moonlight" / "expanded_access_page.py").read_text(encoding="utf-8")
@@ -504,19 +504,28 @@ def _word_constants():
             for ptr, text in words1._flat("", getattr(eap, n)):
                 if words1._is_word(text):
                     found[f"expanded_access_page.{n}{ptr}"] = text
-    found["expanded_access_page.RECORD_ONE"] = eap.RECORD_ONE
-    found["expanded_access_page.RECORDS"] = eap.RECORDS
     return found
 
 
-def test_every_new_word_is_in_the_unsigned_words_file_exactly():
+NOT_LINES = ("These are records in a public register. They are not offers of treatment.",
+             "A record says its sponsor may provide a treatment outside a trial. It does not say who would be accepted.",
+             "Moonlight cannot tell you whether a record is still open.")
+
+
+def test_the_signed_words_are_in_words_json_and_only_k1_k4_k5_wait_in_the_holding_file():
+    """Ticket EAW1: every word signed by Shreshth 2026-12-15 is in words.json; the three "What this does not mean"
+    lines (K1, K4, K5) stay unsigned in the holding file until Kashish signs, and the page reads them from there."""
     rows = json.loads(eap.WORDS_FILE.read_text(encoding="utf-8"))
-    by_key = {r["key"]: r for r in rows}
-    assert len(by_key) == len(rows)
-    assert {k: r["text"] for k, r in by_key.items()} == _word_constants()
+    assert {r["key"]: r["text"] for r in rows} == {f"expanded_access_page.NOT_LINES/{n}": t for n, t in enumerate(NOT_LINES)}
     for r in rows:
         assert set(r) == {"key", "file", "text", "signed_by", "signed_on"}
         assert r["signed_by"] == "UNSIGNED" and r["signed_on"] == "" and r["file"] == "moonlight/expanded_access_page.py"
+    assert eap.not_lines_held() == NOT_LINES
+    signed = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))
+              if r["key"].startswith("expanded_access_page.")}
+    assert {k: r["text"] for k, r in signed.items()} == _word_constants()
+    assert all((r["signed_by"], r["signed_on"]) == ("Shreshth", "2026-12-15") for r in signed.values())
+    assert "expanded_access_page.DECIDED_BY" not in signed and not hasattr(eap, "DECIDED_BY")
 
 
 def test_with_the_switch_on_the_app_does_not_start_while_any_word_is_unsigned(on, monkeypatch):

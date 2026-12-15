@@ -27,17 +27,20 @@ REGISTER = "https://clinicaltrials.gov/study/"
 SHOWN_NAMES = 2               # names before "and N more"
 OTHER_SLUG = "other"
 
-# ---------------------------------------------------------------- the words (UNSIGNED: expanded_access_words.json)
+# ---------------------------------------------------------------- the words
+# Signed by Shreshth 2026-12-15 (ticket EAW1), in words.json. The three "What this does not mean" lines (K1, K4, K5)
+# are not signed yet: they stay in expanded_access_words.json and are read from there (not_lines below), and the app
+# does not start with the switch on while that file holds a row.
 TITLE = "Expanded access records"
-DESCRIPTION = ("Treatments still being studied that a sponsor has told ClinicalTrials.gov it may provide outside a "
-               "trial. A public register, not an offer.")
+DESCRIPTION = ("Treatments still being studied that a company or hospital has told ClinicalTrials.gov it may provide "
+               "outside a trial. A public register, not an offer.")
 H1_START = "Expanded access records."
 H1_GOLD = "A public register, not an offer."
-SUB = ("Treatments still being studied that a sponsor has told ClinicalTrials.gov it may provide outside a "
-       "trial.")
-NUMBER_LINE_ONE = "record listed as available."
-NUMBER_LINE = "records listed as available."
-TEMPORARY_LINE = "{n} more listed as temporarily not available."
+SUB = ("Treatments still being studied that a company or hospital has told ClinicalTrials.gov it may provide "
+       "outside a trial.")
+NUMBER_LINE_ONE = "record shown here, listed as available."
+NUMBER_LINE = "records shown here, each listed as available."
+TEMPORARY_LINE = "{n} more shown, listed as temporarily not available."
 CHECKED = "Checked on {date}. A record not confirmed in two years is left out."
 FILTER_LABEL = "Filter by treatment or disease"
 FILTER_HINT = "Type a name"
@@ -45,10 +48,6 @@ CLEAR = "Clear"
 NO_MATCH = "No record matches “{q}”."
 BY_DEPARTMENT = "By department"
 NOT_TITLE = "What this does not mean"
-NOT_LINES = ("These are records in a public register. They are not offers of treatment.",
-             "A record says its sponsor may provide a treatment outside a trial. It does not say who would be "
-             "accepted.",
-             "Moonlight cannot tell you whether a record is still open.")
 PLACE_NOTE = ("A record that names several diseases is listed under each department those diseases belong to. "
               "Records Moonlight could not place are under Other.")
 OTHER = "Other"
@@ -63,17 +62,16 @@ OLD = "over a year ago"
 MORE = "and {n} more"
 TEMPORARY_HEADING = "Temporarily not available"
 SPONSORED_TITLE = "sponsored listings."
-SPONSORED_LINE = "No sponsor pays to be listed here or to be shown higher."
-SOURCE_NOTE = ("Records from ClinicalTrials.gov, checked on {date}. Some records are left out by hand. Each one is "
-               "on the {corrections}, with the reason.")
+SPONSORED_LINE = "No record pays to be listed here or to be shown higher."
+SOURCE_NOTE = ("Records from ClinicalTrials.gov, checked on {date}. A record is shown only after a person has read it. "
+               "Some records are left out by hand. Each one is on the {corrections}, with the reason.")
 CORRECTIONS_LINK = "Corrections page"
-TRIALS_WAY = ("{link}: treatments still being studied that a sponsor has told ClinicalTrials.gov it may provide "
-              "outside a trial.")
+TRIALS_WAY = ("{link}: treatments still being studied that a company or hospital has told ClinicalTrials.gov it may "
+              "provide outside a trial.")
 TRIALS_WAY_LINK = "Expanded access records"
-# The /corrections row of a Reject: its card line, then the decisions file's own reason, then who decided (the
-# ticket's words), dated 15 Dec 2026.
+# The /corrections row of a Reject: its card line, then the decisions file's own reason, dated 15 Dec 2026. No names
+# (ticket EAW1).
 LEFT_OUT_LINE = "Expanded access record {nct} left out"
-DECIDED_BY = "Sidha, Kashish and Shreshth"
 DECIDED_ON = "2026-12-15"
 
 SEARCH_GLYPH = ('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
@@ -88,6 +86,20 @@ def unsigned_rows() -> list:
     if not WORDS_FILE.exists():
         return []
     return list(json.loads(WORDS_FILE.read_text(encoding="utf-8")))
+
+
+def not_lines_held() -> Tuple[str, ...]:
+    """The "What this does not mean" lines (K1, K4, K5), read from the holding file while they wait for Kashish's
+    signature, in their order. When she signs, they move into words.json and back into this module as a constant."""
+    held = {}
+    for row in unsigned_rows():
+        key = row["key"]
+        if key.startswith(_NOT_LINES_KEY):
+            held[int(key[len(_NOT_LINES_KEY):])] = row["text"]
+    return tuple(held[n] for n in sorted(held))
+
+
+_NOT_LINES_KEY = "expanded_access_page.NOT_LINES/"
 
 
 def check_words() -> None:
@@ -329,7 +341,7 @@ def body(data: "expanded_access.Data", site: Site) -> str:
     chips = "".join(f'<li data-ea-chip="{esc(slug)}"><a class="ea-chip" href="#{esc(slug)}"><b>{esc(name)}</b> '
                     f'<span>{num(len(entries))}</span></a></li>' for slug, name, entries in groups)
     temporary = f'<p class="ea-number-fact">{esc(TEMPORARY_LINE.format(n=num(paused)))}</p>' if paused else ""
-    not_lines = "".join(f"<li>{esc(line)}</li>" for line in NOT_LINES)
+    not_lines = "".join(f"<li>{esc(line)}</li>" for line in not_lines_held())
     corrections = f'<a href="/corrections">{esc(CORRECTIONS_LINK)}</a>'
     band = (f'<section class="ea-band"><p>{disease_page_band()}</p><a href="/trials">{esc(_trials_band_button())} '
             f'<span aria-hidden="true">→</span></a></section>' if site.trials_on else "")
@@ -397,9 +409,9 @@ def with_trials_line(page_text: str) -> str:
 
 def corrections_rows(data: Optional["expanded_access.Data"] = None) -> List[Tuple[str, str, str, Tuple[str, ...], str]]:
     """(date, disease, medicine, lines, source) for each Reject: the register's conditions and treatment names, the
-    card line, the decisions file's reason and who decided; the source is the register record."""
+    card line and the decisions file's reason (no names, ticket EAW1); the source is the register record."""
     data = data or expanded_access.current()
     check_reasons(data)
     return [(DECIDED_ON, "; ".join(item.conditions), "; ".join(item.treatments),
-             (LEFT_OUT_LINE.format(nct=item.nct), item.reason, DECIDED_BY), REGISTER + item.nct)
+             (LEFT_OUT_LINE.format(nct=item.nct), item.reason), REGISTER + item.nct)
             for item in data.left_out]
