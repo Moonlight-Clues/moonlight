@@ -85,7 +85,14 @@ function build(symbol){
   d.addEventListener("click",function(e){if(e.target===d)d.close()});
   trap(d);
   document.body.appendChild(d);
-  return{dialog:d,stage:stage,close:close,viewer:null}}
+  var v={dialog:d,stage:stage,close:close,viewer:null};ring(v);
+  return v}
+/* APP10: the gold ring shows on keyboard focus only. A tap or a drag on the shape marks it (data-pointer) so the ring is
+   off; the next key press clears the mark. */
+function ring(v){
+  v.stage.addEventListener("pointerdown",function(){v.stage.setAttribute("data-pointer","")});
+  v.stage.addEventListener("keydown",function(){v.stage.removeAttribute("data-pointer")});
+  v.stage.addEventListener("blur",function(){v.stage.removeAttribute("data-pointer")})}
 function keys(v){
   v.stage.addEventListener("keydown",function(e){
     var turn={ArrowLeft:[-10,"y"],ArrowRight:[10,"y"],ArrowUp:[-10,"x"],ArrowDown:[10,"x"]}[e.key],
