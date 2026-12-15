@@ -132,8 +132,9 @@ def test_the_two_lines_of_the_boxed_box_have_no_gap_between_them(probe):
     for p in _each(probe):
         b = p["boxed"]
         assert b["link"]["t"] - b["sentence"]["b"] <= 3, (p["width"], p["mode"])
-        assert b["link"]["h"] <= 24, "the line itself is a normal line; the tap area is extra, not layout"
-        assert b["hit"]["h"] >= 44 and b["hit"]["content"] != "none", "44 px tap target kept"
+        # Ticket PMFIX1 (R11): the link's own box is the 44 px tap target (it was a ::after); negative margins
+        # keep it out of the layout, so the box heights below are unchanged.
+        assert b["link"]["h"] >= 44, "44 px tap target kept, as the link's own box"
         assert b["box"]["h"] <= 100 if p["width"] >= 390 else b["box"]["h"] <= 130
 
 

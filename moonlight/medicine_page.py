@@ -318,6 +318,30 @@ DA2_CSS = """
 """
 MED_CSS += DA2_CSS
 
+# Ticket PMFIX1 (MAIN 14, AUDIT-PM1). Medicine and protein pages only, after MED_CSS; not in MED_CSS, which the
+# guide shares and which must stay byte for byte as it was there.
+PMFIX1_CSS = """
+/* Ticket PMFIX1 (R11): the warning's Source record link is itself 44 px tall; negative margins keep the line. */
+#found>#boxed-warning.proof-note a{display:inline-flex;align-items:center;min-height:44px;margin:-14.5px 0 -14.5px -8px;padding:0 8px;box-sizing:border-box;position:static}
+#found>#boxed-warning.proof-note a::after{content:none}
+/* Ticket PMFIX1 (R26): rows a "Show all" or "Show more" opens join the list above them: one box, no seam.
+   The list above loses its bottom corners; the rows below lose their top border and corners. */
+.trows:has(~details.show-rest[open]>.trows),.mrows:has(~details.show-rest[open]>.mrows),.plist:has(~details.show-rest[open]>.plist){border-bottom-left-radius:0;border-bottom-right-radius:0}
+details.show-rest[open]:has(>.trows,>.mrows,>.plist){margin-top:0}
+details.show-rest[open]>.trows,details.show-rest[open]>.mrows,details.show-rest[open]>.plist{margin-top:0;border-top:0;border-top-left-radius:0;border-top-right-radius:0}
+/* Ticket PMFIX1 (R01): a long card title wraps inside its card. */
+.card h3[data-slot="disease-name"],.card h3[data-slot="disease-name"] span{overflow-wrap:anywhere;min-width:0}
+.card h3[data-slot="disease-name"] a{overflow-wrap:anywhere}  /* its 44 px minimum width (DA2) stays */
+.card .card-top,.card .card-title,.card .card-title>div{min-width:0;max-width:100%}
+/* Ticket PMFIX1 (R06): a tile whose number is 0 stays, muted. */
+.tile.zero{background:transparent;border-style:dashed}
+.tile.zero .num{color:var(--muted)}
+/* Ticket PMFIX1 (R29): the index pages' skip link (disease_index.IX_CSS's own rule). */
+.ix-skip{position:absolute;left:8px;top:-60px;z-index:20;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;background:var(--paper);color:var(--teal-text);border:2px solid var(--teal);border-radius:9px;font-weight:650}
+.ix-skip:focus{top:8px}
+@media print{.ix-skip{display:none!important}}
+"""
+
 
 # ------------------------------------------------------------------ the file
 
@@ -897,7 +921,7 @@ def _tiles(numbers: Dict[str, int]) -> str:
     tiles = (("?tab=approved#tabs", ' data-tab-link="approved"', numbers["approved"], M1, W52),
              ("?tab=trials#tabs", ' data-tab-link="trials"', numbers["trials"], M2, W53),
              ("#proteins", "", numbers["proteins"], M3, W54))
-    out = "".join(f'<a class="tile"{attr} href="{href}"><span class="num">{num(n)}</span>'
+    out = "".join(f'<a class="tile{" zero" if n == 0 else ""}"{attr} href="{href}"><span class="num">{num(n)}</span>'
                   f'<span class="lab">{one if n == 1 else many}</span></a>' for href, attr, n, one, many in tiles)
     return f'<div class="tiles" id="tiles">{out}</div>'
 
@@ -1091,7 +1115,7 @@ if(!byId("panel-clues").hidden)clues();
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
           structured: str = "", share: bool = False, feed_href: str = "", first_line: bool = False) -> str:
-    css = MED_CSS + HEADING_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
+    css = MED_CSS + PMFIX1_CSS + HEADING_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     if share:
         css += disease_page.SHARE_CSS
     if first_line:
@@ -1101,21 +1125,40 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
                               share=True, feed_href=feed_href)
 
 
-def _shell(head: str, main: str, row_release: str, fingerprint: str, paper_url: str, tail: str) -> str:
+def _shell(head: str, main: str, row_release: str, fingerprint: str, paper_url: str, tail: str,
+           skip_to: str = "") -> str:
     footer = disease_page._footer(fingerprint, paper_url, row_release)
-    return disease_page._shell(head, main, footer, ' data-page="disease" data-kind="medicine"', tail)
+    page = disease_page._shell(head, main, footer, ' data-page="disease" data-kind="medicine"', tail)
+    return with_skip_link(page, ' data-page="disease" data-kind="medicine"', skip_to) if skip_to else page
+
+
+def with_skip_link(page: str, body_attrs: str, target: str) -> str:
+    """Ticket PMFIX1 (R29): the index pages' skip link (disease_index.X14, its words and look), the first thing
+    Tab reaches, to the page's first list."""
+    body = f"<body{body_attrs}>\n"
+    return page.replace(body, f'{body}<a class="ix-skip" href="#{esc(target)}">{disease_index.X14}</a>\n', 1)
 
 
 def tab_href(tab: str) -> str:
     return f"?tab={tab}#tabs"
 
 
+def boxed_warning_html(row: dict) -> str:
+    """The red boxed-warning note, or "" when the medicine has no boxed-warning source."""
+    link = row["extra"].get("boxed_warning_source")
+    if not link:
+        return ""
+    return (f'<p class="proof-note" id="boxed-warning" data-slot="boxed-warning"><span class="bw-sentence">'
+            f'{BOXED_WARNING_LINE}</span> <a class="source-link" href="{esc(link)}">{SOURCE_RECORD}</a></p>')
+
+
 def _top(row: dict, with_drawing: bool) -> str:
+    # Ticket PMFIX1 (R04): the boxed-warning note sits directly under the name and summary, above Chemical codes.
     return (f'{_crumbs(row["name"])}<div class="med-head"><div class="med-title">{_kind_label()}'
             f'<h1 id="medicine-title">{esc(row["name"])}</h1>{first_line_html(row) if with_drawing else ""}'
             f'{database_name_line(row)}{forms_line(row)}'
             f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>'
-            f'{chem_spot(row) if with_drawing else ""}')
+            f'{boxed_warning_html(row) if with_drawing else ""}{chem_spot(row) if with_drawing else ""}')
 
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",
@@ -1152,7 +1195,8 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
         # DS1 item 2, as MAIN 8 changed it for EMP1b (5 Dec): open on In trials only when Approved is 0
         # AND the no-regulator box is empty (that box starts open on the Approved tab), then on New
         # clues when In trials is 0 too.
-        on_approved = numbers["approved"] or no_regulator_rows(row["diseases"])
+        # Ticket PMFIX1 (R06): the Approved tab has content when its wider-group box holds a disease too.
+        on_approved = numbers["approved"] or numbers["wide"] or no_regulator_rows(row["diseases"])
         tab = FIRST_TAB if on_approved else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)
@@ -1170,9 +1214,6 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
     lines = ""
     if extra.get("database_withdrawal"):
         lines += f'<p class="proof-note" id="withdrawal-line" data-slot="withdrawal-note">{WITHDRAWAL_LINE}</p>'
-    if extra.get("boxed_warning_source"):
-        lines += (f'<p class="proof-note" id="boxed-warning" data-slot="boxed-warning"><span class="bw-sentence">{BOXED_WARNING_LINE}</span> '
-                  f'<a class="source-link" href="{esc(extra["boxed_warning_source"])}">{SOURCE_RECORD}</a></p>')
     main = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, True)}
@@ -1200,7 +1241,7 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
                   page_script(row) + disease_page.share_script()
                   + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
-                  + disease_page._umami_only())
+                  + disease_page._umami_only(), skip_to="tabs")
 
 
 def _host(link: str) -> str:

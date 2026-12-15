@@ -146,8 +146,17 @@ PROTEIN_CSS = """
 .mrow .mfor{font-size:13.5px;line-height:1.5;margin:2px 0 4px 22px}
 .mrow .mfor .lab{color:var(--muted)}
 .mrow .mfor a{color:var(--teal-text);padding:14px 8px;margin:0 -8px}  /* AF1: a 44 px tap area by padding; inline, so it follows every wrapped line and takes no room */
-.mrow details.mfor-rest>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-size:13px;font-weight:650}
+/* Ticket PMFIX1 (PF5, R23): "Show more" sits at the end of the line; the names it opens continue that line,
+   comma-separated, at the same indent, each with the 44 px tap area above. */
+.mrow details.mfor-rest{display:inline}
+.mrow details.mfor-rest::details-content{display:contents}
+.mrow details.mfor-rest>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:44px;margin:-13px 0 -13px 4px;vertical-align:middle;color:var(--teal-text);font-size:13px;font-weight:650}
+.mrow details.mfor-rest>summary::-webkit-details-marker{display:none}
+.mrow details.mfor-rest:not([open])>.mfor-more{display:none}
 .mrow details.mfor-rest[open]>summary{display:none}
+/* Ticket PMFIX1 (PF1): a linked disease's icon and name on one line, and a disease with no page the same, plain. */
+#diseases .trow>.plain{display:inline-flex;align-items:flex-start;gap:8px;max-width:100%;box-sizing:border-box;padding:11px 0;min-height:44px;font-weight:400;overflow-wrap:anywhere}
+#diseases .trow>.plain .g{flex:none;margin-top:3px}
 #clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
 #clue-box .clue-body{padding:4px 0 0}
 #clue-box .crow .tmeta b{font-weight:650}
@@ -432,12 +441,13 @@ def _disease_link(entry: dict, pages: Optional[disease_page.Pages]) -> str:
 
 
 def _disease_list(entries: List[dict], pages: Optional[disease_page.Pages]) -> str:
-    """A medicine's Approved diseases as links: the first few, then the rest behind "Show more"."""
+    """A medicine's Approved diseases as links: the first few, then the rest behind "Show more".
+    Ticket PMFIX1 (PF5, R23): the rest continues the same line, after a comma, at the same indent."""
     first, rest = entries[:DISEASES_PER_MEDICINE], entries[DISEASES_PER_MEDICINE:]
     out = ", ".join(_disease_link(e, pages) for e in first)
     if rest:
-        out += (f'<details class="mfor-rest"><summary>{SHOW_MORE}</summary>'
-                + ", ".join(_disease_link(e, pages) for e in rest) + "</details>")
+        out += (f'<details class="mfor-rest"><summary>{SHOW_MORE}</summary><span class="mfor-more">, '
+                + ", ".join(_disease_link(e, pages) for e in rest) + "</span></details>")
     return out
 
 
@@ -452,9 +462,9 @@ def _medicine_row(entry: dict, medicine_links: Optional[Dict[str, str]],
     out = (f'<li class="mrow" data-medicine="{esc(row["id"])}"><p class="mname">{name}'
            f'{_direction(entry["direction"])}</p>{medicine_page.forms_line(row).replace(" id=" + chr(34) + "forms" + chr(34), "")}')
     if main:
-        out += f'<p class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main, pages)}</p>'
+        out += f'<div class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main, pages)}</div>'
     if wide:
-        out += f'<p class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide, pages)}</p>'
+        out += f'<div class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide, pages)}</div>'
     return out + "</li>"
 
 
@@ -489,10 +499,12 @@ def medicines_section(row: dict, entries: List[dict], medicine_links: Optional[D
 def _disease_row(entry: dict, pages: Optional[disease_page.Pages]) -> str:
     shown = disease_page.display_name(entry.get("id") or "", entry.get("name") or "")
     inner = f'{DISEASE_GLYPH}<span>{esc(shown)}</span>'
+    linked = False
     if pages is not None:
         found = pages.by_slug(entry["slug"])
-        if found is not None and not disease_page.serves_noindex(found):
-            inner = f'<a href="/disease/{esc(entry["slug"])}">{inner}</a>'
+        linked = found is not None and not disease_page.serves_noindex(found)
+    # Ticket PMFIX1 (PF1): with no page, the icon and the name still share one line, in plain weight, no link.
+    inner = f'<a href="/disease/{esc(entry["slug"])}">{inner}</a>' if linked else f'<span class="plain">{inner}</span>'
     return f'<li class="trow" data-disease="{esc(entry["id"])}">{inner}</li>'
 
 
@@ -538,9 +550,9 @@ def _how_we_know(record: dict) -> str:
 
 
 def _crumbs(symbol: str) -> str:
-    # No /proteins index yet (PP-3): "Proteins" is not a link.
+    # Ticket PMFIX1 (R16): "Proteins" links to the /proteins index (PP-3, the same switch as this page).
     return (f'<nav aria-label="{W207}" id="breadcrumb"><ol class="crumbs"><li><a href="/">{BRAND}</a>'
-            f'<span class="sep" aria-hidden="true">›</span></li><li><span>{W78}</span>'
+            f'<span class="sep" aria-hidden="true">›</span></li><li><a href="{INDEX_KIND.base}">{W78}</a>'
             f'<span class="sep" aria-hidden="true">›</span></li><li><span aria-current="page">{esc(symbol)}</span>'
             f'</li></ol></nav>')
 
@@ -714,6 +726,12 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     disease_count, medicine_count = len(main) + len(wide), len(entries)
     lede = lede_of(row, disease_count, medicine_count, how_record.get("release", "")) or ""
     figure = shape_figure(row)
+    # Ticket PMFIX1 (R06): the page opens on the first section that has content. A section with nothing in it
+    # moves after the ones that have something; otherwise the order is as it was.
+    parts = [("medicines", bool(entries), medicines_section(row, entries, medicine_links, pages)),
+             ("diseases", bool(main or wide), diseases_section(row, main, wide, pages))]
+    parts.sort(key=lambda part: not part[1])
+    sections = "\n      ".join(html for _id, _full, html in parts)
     body = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, lede)}
@@ -721,8 +739,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
       {figure}
       {_uniprot(row)}
       {_how_we_know(how_record)}
-      {medicines_section(row, entries, medicine_links, pages)}
-      {diseases_section(row, main, wide, pages)}
+      {sections}
       {clue_box(row)}
     </div>
     {_foot_actions()}
@@ -730,13 +747,14 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     canonical = f"{SITE}/protein/{row['slug']}"
     head = disease_page._head(title_of(row), description_of(row, disease_count, medicine_count), canonical,
                               "index" if is_listed(row) else "noindex",
-                              extra_css=medicine_page.MED_CSS + PROTEIN_CSS
+                              extra_css=medicine_page.MED_CSS + medicine_page.PMFIX1_CSS + PROTEIN_CSS
                               + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS,
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + disease_page.share_script() + disease_page._umami_only())
-    return disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
+    page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
+    return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', parts[0][0])  # R29
 
 
 def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_page.Medicines],

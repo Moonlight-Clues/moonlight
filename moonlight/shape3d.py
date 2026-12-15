@@ -175,6 +175,8 @@ CSS = (
     "@keyframes s3d-turn{to{transform:rotate(360deg)}}"
     "@media (prefers-reduced-motion:reduce){.s3d-spin{animation-duration:4s}}"
     "@media(max-width:540px){.s3d-open{padding:7px 2px}}"
+    # Ticket PMFIX1 (R15): 44 px of tap at every width, by the same padding as the phone rule.
+    "@media(min-width:541px){.s3d-open{padding:7px 2px}}"
     "@media print{.s3d,dialog.s3d-view{display:none!important}}\n"
 )
 
