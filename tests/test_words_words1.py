@@ -1,9 +1,10 @@
 """Ticket WORDS1: moonlight/words.json lists every public word on a live page or MCP answer.
 
 Fails when (a) a live word's text differs from words.json, (b) a live word in the code is missing from
-words.json, or (c) a row added or changed after 2026-12-14 has signed_by other than "Shreshth".
+words.json, or (c) a row added or changed after 2026-12-14 has signed_by other than "Shreshth" or "Kashish".
 Rows on the 2026-12-14 baseline are pinned below by a short hash of their text. A row that is not pinned
-(new, or its text changed) must be signed by Shreshth, with a date on or after the baseline.
+(new, or its text changed) must be signed by Shreshth or Kashish (Kashish, 15 Dec 2026), with a date on or after the
+baseline.
 No network. The module list below is the live set: add a module here when a new live page module appears.
 """
 import ast
@@ -125,12 +126,12 @@ def test_live_words_are_listed_exactly_and_new_ones_are_signed_by_shreshth():
         elif r["signed_by"] != "Kashish" and not r["signed_on"]:
             bad_rows.append(r["key"])
         if PINS.get(r["key"]) != _digest(r["text"]):  # added, or its text changed, since the baseline
-            if r["signed_by"] != "Shreshth" or r["signed_on"] < BASELINE:
+            if r["signed_by"] not in ("Shreshth", "Kashish") or r["signed_on"] < BASELINE:
                 unsigned.append(r["key"])
     if bad_rows:
         problems.append("Row with a wrong signature shape:\n" + "\n".join(bad_rows))
     if unsigned:
-        problems.append("Added or changed after " + BASELINE + " and not signed by Shreshth:\n" + "\n".join(unsigned))
+        problems.append("Added or changed after " + BASELINE + " and not signed by Shreshth or Kashish:\n" + "\n".join(unsigned))
     assert not problems, SENTENCE + "\n\n" + "\n\n".join(problems)
 
 

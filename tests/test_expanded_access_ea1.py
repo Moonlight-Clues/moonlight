@@ -508,28 +508,33 @@ def _word_constants():
 
 
 NOT_LINES = ("These are records in a public register. They are not offers of treatment.",
-             "A record says its sponsor may provide a treatment outside a trial. It does not say who would be accepted.",
-             "Moonlight cannot tell you whether a record is still open.")
+             "A record says a company or hospital may provide a treatment outside a trial. It does not say who would be "
+             "accepted.",
+             "Moonlight cannot tell you whether a record is still open.",
+             "Only a doctor can ask for it for their patient.")
 
 
-def test_the_signed_words_are_in_words_json_and_only_k1_k4_k5_wait_in_the_holding_file():
-    """Ticket EAW1: every word signed by Shreshth 2026-12-15 is in words.json; the three "What this does not mean"
-    lines (K1, K4, K5) stay unsigned in the holding file until Kashish signs, and the page reads them from there."""
-    rows = json.loads(eap.WORDS_FILE.read_text(encoding="utf-8"))
-    assert {r["key"]: r["text"] for r in rows} == {f"expanded_access_page.NOT_LINES/{n}": t for n, t in enumerate(NOT_LINES)}
-    for r in rows:
-        assert set(r) == {"key", "file", "text", "signed_by", "signed_on"}
-        assert r["signed_by"] == "UNSIGNED" and r["signed_on"] == "" and r["file"] == "moonlight/expanded_access_page.py"
-    assert eap.not_lines_held() == NOT_LINES
+def test_every_word_is_signed_in_words_json_and_the_holding_file_is_empty():
+    """Ticket EAW1: the page's words signed by Shreshth 2026-12-15, and its four "What this does not mean" lines
+    signed by Kashish 2026-12-15, are all in words.json; expanded_access_words.json holds no row."""
+    assert json.loads(eap.WORDS_FILE.read_text(encoding="utf-8")) == [] and eap.unsigned_rows() == []
+    assert eap.NOT_LINES == NOT_LINES
     signed = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))
               if r["key"].startswith("expanded_access_page.")}
     assert {k: r["text"] for k, r in signed.items()} == _word_constants()
-    assert all((r["signed_by"], r["signed_on"]) == ("Shreshth", "2026-12-15") for r in signed.values())
+    lines = {f"expanded_access_page.NOT_LINES/{n}" for n in range(4)}
+    assert lines <= set(signed)
+    for key, r in signed.items():
+        assert (r["signed_by"], r["signed_on"]) == (("Kashish" if key in lines else "Shreshth"), "2026-12-15"), key
     assert "expanded_access_page.DECIDED_BY" not in signed and not hasattr(eap, "DECIDED_BY")
 
 
-def test_with_the_switch_on_the_app_does_not_start_while_any_word_is_unsigned(on, monkeypatch):
-    assert eap.unsigned_rows(), "the words are unsigned today"
+def test_with_the_switch_on_the_app_does_not_start_while_any_word_is_unsigned(on, monkeypatch, tmp_path):
+    held = tmp_path / "expanded_access_words.json"
+    held.write_text(json.dumps([{"key": "expanded_access_page.X", "file": "moonlight/expanded_access_page.py",
+                                 "text": "A word not signed yet", "signed_by": "UNSIGNED", "signed_on": ""}]))
+    monkeypatch.setattr(eap, "WORDS_FILE", held)
+    assert eap.unsigned_rows()
     with pytest.raises(RuntimeError, match="unsigned"):
         eap.check_words()
     with pytest.raises(RuntimeError, match="unsigned"):
@@ -608,6 +613,7 @@ def test_on_the_route_draws_the_page_and_no_hidden_id(site, monkeypatch):
 
 def test_on_the_route_refuses_while_words_are_unsigned(site, monkeypatch):
     monkeypatch.setenv(ea.SETTING, "1")
+    monkeypatch.setattr(eap, "unsigned_rows", lambda: [{"key": "expanded_access_page.X", "text": "A word"}])
     with pytest.raises(RuntimeError, match="unsigned"):
         site.get("/expanded-access")
 

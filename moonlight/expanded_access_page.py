@@ -28,9 +28,9 @@ SHOWN_NAMES = 2               # names before "and N more"
 OTHER_SLUG = "other"
 
 # ---------------------------------------------------------------- the words
-# Signed by Shreshth 2026-12-15 (ticket EAW1), in words.json. The three "What this does not mean" lines (K1, K4, K5)
-# are not signed yet: they stay in expanded_access_words.json and are read from there (not_lines below), and the app
-# does not start with the switch on while that file holds a row.
+# Signed by Shreshth 2026-12-15 (ticket EAW1), in words.json; the four "What this does not mean" lines (NOT_LINES) are
+# signed by Kashish 2026-12-15. expanded_access_words.json holds no row: the app does not start with the switch on
+# while it holds one.
 TITLE = "Expanded access records"
 DESCRIPTION = ("Treatments still being studied that a company or hospital has told ClinicalTrials.gov it may provide "
                "outside a trial. A public register, not an offer.")
@@ -48,6 +48,11 @@ CLEAR = "Clear"
 NO_MATCH = "No record matches “{q}”."
 BY_DEPARTMENT = "By department"
 NOT_TITLE = "What this does not mean"
+NOT_LINES = ("These are records in a public register. They are not offers of treatment.",
+             "A record says a company or hospital may provide a treatment outside a trial. It does not say who would "
+             "be accepted.",
+             "Moonlight cannot tell you whether a record is still open.",
+             "Only a doctor can ask for it for their patient.")
 PLACE_NOTE = ("A record that names several diseases is listed under each department those diseases belong to. "
               "Records Moonlight could not place are under Other.")
 OTHER = "Other"
@@ -86,20 +91,6 @@ def unsigned_rows() -> list:
     if not WORDS_FILE.exists():
         return []
     return list(json.loads(WORDS_FILE.read_text(encoding="utf-8")))
-
-
-def not_lines_held() -> Tuple[str, ...]:
-    """The "What this does not mean" lines (K1, K4, K5), read from the holding file while they wait for Kashish's
-    signature, in their order. When she signs, they move into words.json and back into this module as a constant."""
-    held = {}
-    for row in unsigned_rows():
-        key = row["key"]
-        if key.startswith(_NOT_LINES_KEY):
-            held[int(key[len(_NOT_LINES_KEY):])] = row["text"]
-    return tuple(held[n] for n in sorted(held))
-
-
-_NOT_LINES_KEY = "expanded_access_page.NOT_LINES/"
 
 
 def check_words() -> None:
@@ -341,7 +332,7 @@ def body(data: "expanded_access.Data", site: Site) -> str:
     chips = "".join(f'<li data-ea-chip="{esc(slug)}"><a class="ea-chip" href="#{esc(slug)}"><b>{esc(name)}</b> '
                     f'<span>{num(len(entries))}</span></a></li>' for slug, name, entries in groups)
     temporary = f'<p class="ea-number-fact">{esc(TEMPORARY_LINE.format(n=num(paused)))}</p>' if paused else ""
-    not_lines = "".join(f"<li>{esc(line)}</li>" for line in not_lines_held())
+    not_lines = "".join(f"<li>{esc(line)}</li>" for line in NOT_LINES)
     corrections = f'<a href="/corrections">{esc(CORRECTIONS_LINK)}</a>'
     band = (f'<section class="ea-band"><p>{disease_page_band()}</p><a href="/trials">{esc(_trials_band_button())} '
             f'<span aria-hidden="true">→</span></a></section>' if site.trials_on else "")
