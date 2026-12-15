@@ -9,6 +9,8 @@ With MCP_APP_ENABLED on, for each panel (panels/*.py) whose tool the server has:
        the panel has something to show. The text answer (content and structuredContent) is the tool's own, byte for
        byte: the answer goes through the tool's own converter, and only _meta is added.
 A panel that cannot be built (a pinned file changed) is left out: its tool is then exactly as it was.
+Ticket EA3: while EXPANDED_ACCESS_ENABLED is on too, the disease and medicine panels are served at new addresses with
+the expanded access view added (expanded_access_view.py); off, they are as they were.
 With the switch off, nothing happens.
 """
 
@@ -18,7 +20,7 @@ from typing import Any, Optional
 from mcp.types import CallToolResult, PaginatedRequestParams, ReadResourceRequestParams
 
 from moonlight import app
-from moonlight.app import frame, panels
+from moonlight.app import expanded_access_view, frame, panels
 
 OUTPUT_TEMPLATE = "openai/outputTemplate"
 
@@ -75,6 +77,12 @@ def attach(made) -> None:
         return
     manager = made._tool_manager
     for panel in panels.all_panels():
+        if expanded_access_view.applies(panel):  # ticket EA3: a new address with the expanded access view; off, as was
+            try:
+                panel = expanded_access_view.wrap(panel)
+            except frame.NotServed as wrong:
+                logging.getLogger(__name__).error("EA3 view on %s not served: %s", panel.name, wrong)
+                continue
         tool = manager.get_tool(panel.tool)
         if tool is None or tool.is_async:
             continue

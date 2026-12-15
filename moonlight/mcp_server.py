@@ -168,7 +168,7 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, claim_check, corrections_page, data_json, description_credits, disease_page,
-                       mcp_counts, mcp_shape_image, mcp_shape_view, medicine_page, one_search, ot_copy,
+                       expanded_access_mcp, mcp_counts, mcp_shape_image, mcp_shape_view, medicine_page, one_search, ot_copy,
                        protein_page, protein_shape, trials, trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
@@ -503,6 +503,31 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "", curso
             return {**_error("no_match_choices", kind=key, typed=text, tool=kind.tool), "matches": candidates}, None
         return _error("no_match", kind=key, typed=text, tool=kind.tool), None
     return answer, slug
+
+
+def _ea_section_asked(key: str, section: str) -> bool:
+    """Ticket EA3. The expanded access section (expanded_access_mcp.SECTION) asked of a disease or a medicine, while
+    EXPANDED_ACCESS_ENABLED is on. Off, the word is handed to the route like any other section, which refuses it in
+    its own words, as before."""
+    return key in ("disease", "medicine") and section == expanded_access_mcp.SECTION and expanded_access_mcp.enabled()
+
+
+def _ea_section_answer(key: str, text: str, detail: str = "", cursor: str = "", limit: Any = DEFAULT_ROWS) -> dict:
+    """Ticket EA3. The page's head as _page_answer gives it (its errors, its moved_from, as before), then the expanded
+    access section (expanded_access_mcp). _page_answer itself is main's, unchanged."""
+    kind = _kinds()[key]
+    head, slug = _page_answer(key, text, "", "", "", limit)
+    if slug is None:
+        return head
+    if (detail or "") not in ("", data_json.FULL):
+        return _error("bad_argument", words=data_json.BAD_DETAIL, tool=kind.tool)
+    if cursor and not cursor.isdigit():
+        return _error("bad_argument", words=data_json.BAD_CURSOR, tool=kind.tool)
+    answer = expanded_access_mcp.answer(head, key, int(cursor) if cursor else 0, _rows(limit))
+    if "moved_from" in head:
+        rest = {k: v for k, v in answer.items() if k not in ("safety", "tokens", "token_method")}
+        answer = data_json.with_tokens({"safety": answer["safety"], "moved_from": head["moved_from"], **rest})
+    return answer
 
 
 def disease_answer(name_or_id: str, section: str = "", detail: str = "", cursor: str = "",
@@ -984,6 +1009,7 @@ def trial_answer(nct_id: str, cursor: Any = "") -> dict:
         start = len(diseases)
     limit = max(0, len(diseases) - start)
     said = WORDS["trial_detail"]
+    linked = expanded_access_mcp.linked_records(found["nct_id"]) if expanded_access_mcp.enabled() else []
     countries_all = found["countries"]
     country_cut = None
     while True:
@@ -1001,6 +1027,8 @@ def trial_answer(nct_id: str, cursor: Any = "") -> dict:
             answer["countries_total"] = len(countries_all)
         if after < len(diseases) or start:
             answer.update(data_json.paging(len(part), start, len(diseases), said["again"].format(cursor=after)))
+        if linked:  # ticket EA3: only when a shown expanded access record names this trial; else as before
+            answer[expanded_access_mcp.TRIAL_FIELD] = linked
         sized = _sized(answer)
         if sized["tokens"] <= TOKEN_CAP:
             return sized
@@ -1165,20 +1193,29 @@ def build() -> MCPServer:
         return _safe(search_answer(q))
 
     # AG3b: section, detail and cursor go straight to the .json route; AG3e: limit, the rows of each list.
+    # Ticket EA3: while EXPANDED_ACCESS_ENABLED is on, the disease and medicine tools' section words name
+    # expanded_access_mcp.SECTION (signed by Shreshth 2026-12-15, in words.json); off, they are main's.
+    page_section = (Field(description=WORDS["arguments"]["section"] + expanded_access_mcp.section_argument())
+                    if expanded_access_mcp.enabled() else _arg("section"))
+
     @counted
     def moonlight_get_disease(name_or_id: Annotated[str, _arg("name_or_id")],
-                              section: Annotated[str, _arg("section")] = "",
+                              section: Annotated[str, page_section] = "",
                               detail: Annotated[str, _arg("detail")] = "",
                               cursor: Annotated[str, _arg("cursor")] = "",
                               limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        if _ea_section_asked("disease", section):  # ticket EA3: only by name, only while its switch is on
+            return _safe(description_credits.attach(_ea_section_answer("disease", name_or_id, detail, cursor, limit)))
         return _safe(disease_answer(name_or_id, section, detail, cursor, limit))
 
     @counted
     def moonlight_get_medicine(name: Annotated[str, _arg("name")],
-                               section: Annotated[str, _arg("section")] = "",
+                               section: Annotated[str, page_section] = "",
                                detail: Annotated[str, _arg("detail")] = "",
                                cursor: Annotated[str, _arg("cursor")] = "",
                                limit: Limit = DEFAULT_ROWS) -> dict[str, Any]:
+        if _ea_section_asked("medicine", section):  # ticket EA3: only by name, only while its switch is on
+            return _safe(_ea_section_answer("medicine", name, detail, cursor, limit))
         return _safe(medicine_answer(name, section, detail, cursor, limit))
 
     @counted
