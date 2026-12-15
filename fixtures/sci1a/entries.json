@@ -1,0 +1,18 @@
+{
+ "ticket": "SCI1a",
+ "note": "entries.dat.gz: the HBB, TP53 and TTN entries, each cut byte for byte from the pinned file (protein_science_pin.json), in this order. uniprot_rest_2026_04.json.gz: the same three entries from rest.uniprot.org/uniprotkb/<accession>.json on 2026-12-15 (X-UniProt-Release 2026_04), kept fields only: primaryAccession, entryAudit, sequence length and molWeight, the PDB, HGNC, AlphaFoldDB and Ensembl cross-references, and the Binding site and Active site features.",
+ "entries": {
+  "P68871": {
+   "bytes": 149331,
+   "sha256": "d5fbc2cf6d743e29f6a70fec15c227bbc3fae894341b01b3bab82c258f7c9cf8"
+  },
+  "P04637": {
+   "bytes": 439289,
+   "sha256": "db6321809a6074e84391bcfa91fe0489901c288a07d09bc7b8177be27ec1a971"
+  },
+  "Q8WZ42": {
+   "bytes": 270713,
+   "sha256": "e404d7337e1ac839826ed09c7e94a599eef7375107a9e01e1acd04dcd3a992a3"
+  }
+ }
+}
