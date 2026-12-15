@@ -484,8 +484,12 @@ def test_the_mcp_corrections_answer_holds_no_expanded_access_record(on):
 
 
 def test_no_answer_reads_the_expanded_access_data():
+    # Ticket EA3 (Kashish's order, 15 Dec 2026) puts the records in two MCP answers, behind this switch: mcp_server.py
+    # reads them only through moonlight/expanded_access_mcp.py (tested in test_expanded_access_mcp_ea3.py).
     for name in ("mcp_server", "data_json", "claim_check", "mcp_service"):
         source = (ROOT / "moonlight" / f"{name}.py").read_text(encoding="utf-8")
+        if name == "mcp_server":
+            source = source.replace("expanded_access_mcp", "")
         assert "expanded_access" not in source, name
 
 

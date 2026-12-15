@@ -2226,6 +2226,55 @@
   "signed_on": "2026-12-15"
  },
  {
+  "key": "expanded_access_mcp.SHOWN_LINE",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "{n} records shown, each listed as available.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_mcp.SHOWN_LINE_ONE",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "1 record shown, listed as available.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_mcp.NONE_HERE",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "Moonlight shows no expanded access record for {name}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_mcp.K7",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "Records in a public register, not offers of treatment. A record does not say who would be accepted.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_mcp.K6",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "Register records, not offers of treatment.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_mcp.LEFT_OUT",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "Some records are left out by hand. Each one is on the Corrections page, with the reason.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
+  "key": "expanded_access_mcp.SECTION_ARGUMENT",
+  "file": "moonlight/expanded_access_mcp.py",
+  "text": "Ask for expanded_access to see the expanded access records.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-15"
+ },
+ {
   "key": "medicine_page.PROTEIN_KINDS/0",
   "file": "moonlight/medicine_page.py",
   "text": "Antibody",

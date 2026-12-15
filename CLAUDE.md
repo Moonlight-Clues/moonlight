@@ -148,6 +148,13 @@ Where things really live today (the six steps above are the idea; this is the co
   to the box, on /trials and on the Recruiting now rows; signed words in expanded_access_box_words.py and
   words.json (the safety block K1, K2, K3, K8 by Kashish, the rest by Shreshth, 2026-12-15); the title, the
   "Temporarily not available" heading and the checked line are EA1's own signed words; same switch),
+  expanded_access_mcp.py and app/expanded_access_view.py (ticket EA3, same switch: moonlight_get_disease and
+  moonlight_get_medicine take section "expanded_access", only by name: the K7 safety line, checked_on, left_out, the
+  shown records' rows with "Treatment shown", the label and the amber flag, and the sources; moonlight_get_trial gets
+  expanded_access_records only for a trial a shown record links to; left-out and waiting ids are in no answer;
+  with MCP_APP_ENABLED too, the disease and medicine panels move to disease-4 and medicine-4 with a compact view,
+  K6 as its red line; K7 and K6 signed by Kashish, and the count, no-record, left-out and section-argument words
+  by Shreshth, 2026-12-15, all in words.json; server version 1.3.0),
   version.py (which build is live),
   what_changed.py (ticket CHG1: the What changed box and the Atom feeds. The Open
   Targets lines are written at image build by scripts/build_changes.py from the pages

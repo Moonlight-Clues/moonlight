@@ -3095,7 +3095,7 @@ MCP_SERVER_CARD = {
     "name": "com.moonlightclues/moonlight",
     "title": "Moonlight",
     "description": "Search diseases, medicines and proteins, find recruiting trials, and see a medicine's sources.",
-    "version": "1.2.0",  # ticket APP8: follows server.json
+    "version": "1.3.0",  # ticket EA3 (was 1.2.0, ticket APP8): follows server.json
     "websiteUrl": "https://moonlightclues.com",
     "repository": {
         "url": "https://github.com/Moonlight-Clues/moonlight",
