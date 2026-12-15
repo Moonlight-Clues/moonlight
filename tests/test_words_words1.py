@@ -5,6 +5,8 @@ words.json, or (c) a row added or changed after 2026-12-14 has signed_by other t
 Rows on the 2026-12-14 baseline are pinned below by a short hash of their text. A row that is not pinned
 (new, or its text changed) must be signed by Shreshth or Kashish (Kashish, 15 Dec 2026), with a date on or after the
 baseline.
+WORDS2: a new or changed row may instead be signed_by "Pending V2.0", with its date and a "log" field naming
+its entry in MAIN's word log (L1, L2, ...). test_words_words2_freeze.py fails while any such row is left (V2_FREEZE=1).
 No network. The module list below is the live set: add a module here when a new live page module appears.
 """
 import ast
@@ -17,6 +19,8 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORDS = ROOT / "moonlight" / "words.json"
 BASELINE = "2026-12-14"
+PENDING = "Pending V2.0"  # WORDS2: a new or changed row waiting for MAIN's word log (log field: L1, L2, ...)
+BASE_KEYS = {"key", "file", "text", "signed_by", "signed_on"}
 SENTENCE = "New public words need Shreshth's signature: add signed_by Shreshth and the date in words.json."
 
 PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page disease_index corrections_page "
@@ -120,14 +124,17 @@ def test_live_words_are_listed_exactly_and_new_ones_are_signed_by_shreshth():
     bad_rows = []
     unsigned = []
     for r in rows:
-        if set(r) != {"key", "file", "text", "signed_by", "signed_on"} or r["signed_by"] not in ("Shreshth", "Kashish", "baseline"):
+        if r.get("signed_by") == PENDING:
+            if set(r) != BASE_KEYS | {"log"} or not re.fullmatch(r"L\d+", str(r["log"])) or not r["signed_on"]:
+                bad_rows.append(r["key"])
+        elif set(r) != BASE_KEYS or r["signed_by"] not in ("Shreshth", "Kashish", "baseline"):
             bad_rows.append(r["key"])
         elif r["signed_by"] == "baseline" and r["signed_on"] != BASELINE:
             bad_rows.append(r["key"])
         elif r["signed_by"] != "Kashish" and not r["signed_on"]:
             bad_rows.append(r["key"])
         if PINS.get(r["key"]) != _digest(r["text"]):  # added, or its text changed, since the baseline
-            if r["signed_by"] not in ("Shreshth", "Kashish") or r["signed_on"] < BASELINE:
+            if r["signed_by"] not in ("Shreshth", "Kashish", PENDING) or r["signed_on"] < BASELINE:
                 unsigned.append(r["key"])
     if bad_rows:
         problems.append("Row with a wrong signature shape:\n" + "\n".join(bad_rows))
