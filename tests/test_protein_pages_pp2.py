@@ -246,9 +246,10 @@ def test_each_medicine_s_approved_diseases_are_its_medicine_page_s_own(site, bui
     for medicine_id, row in full_medicine_pages_on(built, NR3C1).items():
         item = re.search(rf'<li class="mrow" data-medicine="{medicine_id}">.*?</li>', section, re.S).group(0)
         main, wide = medicine_page.split_approved(row["diseases"], row["extra"].get("wide_groups"))
-        approved = re.search(r'<p class="mfor" data-part="approved">.*?</p>', item, re.S)
+        # Ticket PMFIX1 (PF5): the line is a div, so its "Show more" stays inside it (a <p> cannot hold a <details>).
+        approved = re.search(r'<div class="mfor" data-part="approved">.*?</div>', item, re.S)
         assert (hrefs(approved.group(0), "/disease/") if approved else []) == [e["disease_slug"] for e in main]
-        wider = re.search(r'<p class="mfor" data-part="wider">.*?</p>', item, re.S)
+        wider = re.search(r'<div class="mfor" data-part="wider">.*?</div>', item, re.S)
         assert (hrefs(wider.group(0), "/disease/") if wider else []) == [e["disease_slug"] for e in wide]
         # the same diseases the medicine page's Approved tab shows
         medicine = site.get(f"/medicine/{row['slug']}").text
