@@ -28,6 +28,13 @@
   "signed_on": "2026-12-13"
  },
  {
+  "key": "department_pages.INDEX_H1",
+  "file": "moonlight/department_pages.py",
+  "text": "Diseases, by department",
+  "signed_by": "",
+  "signed_on": ""
+ },
+ {
   "key": "department_pages.INDEX_LINE",
   "file": "moonlight/department_pages.py",
   "text": "Diseases grouped by hospital department. Each shows how many of its diseases have an approved medicine and how many have a trial recruiting.",

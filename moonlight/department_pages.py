@@ -20,7 +20,7 @@ import json
 import re
 from typing import Dict, Mapping, Optional, Sequence, Tuple
 
-from moonlight import disease_page, doctor_view, trials_page
+from moonlight import disease_index, disease_page, doctor_view, trials_page
 
 esc = html.escape
 
@@ -32,6 +32,9 @@ BRAND = "Moonlight"
 BETA = "Beta: these lists are subject to review and change."  # Shreshth, signed 2026-12-12 (DOCTOR1b)
 KIND = "Hospital department"  # signed Shreshth 2026-12-13
 INDEX_TITLE = "Departments"  # signed Shreshth 2026-12-13
+# Ticket DEPT1 (MAIN 14): /departments' heading, in the /diseases pattern ("by department" in gold). Word log L17,
+# PENDING: not signed yet.
+INDEX_H1 = "Diseases, by department"  # L17, pending
 INDEX_LINE = ("Diseases grouped by hospital department. Each shows how many of its diseases have an "  # signed Shreshth 2026-12-13
               "approved medicine and how many have a trial recruiting.")
 DEPARTMENTS = "departments"  # signed Shreshth 2026-12-13
@@ -218,6 +221,15 @@ body[data-page="departments"] .al-row input[type=email]{min-width:0;max-width:10
 body[data-page="departments"] .safety-inner span{text-wrap:pretty}
 """
 
+# DEPT1 (MAIN 14): /departments only, so the department pages are drawn byte for byte as before. The band is /diseases'
+# own (disease_index.IX_CSS); these lines fit the Doctor View pieces in it: the band sits under the header as /diseases'
+# does, and the Beta line is one quiet line in the band's muted text, as .ix-nums, not a boxed outline.
+index_css = """
+body[data-page="departments"] .main:has(.dx-band){padding-top:0}
+.ix-band .dv-crumb{margin:0}
+.ix-band p.dv-beta{margin:6px 0 0;padding:0;border:0;font-size:13px;line-height:1.5;color:#C4D2D9;max-width:40ch}
+"""
+
 SCRIPT = """<script>(function(){
 var L=document.getElementById('dv-letters');if(!L)return;
 var on=L.querySelector('a[aria-current]');if(!on)return;
@@ -309,9 +321,9 @@ def canonical(slug: str = "") -> str:
 
 
 def _page(title: str, main: str, extras: Mapping[str, str], script: str = "", description: str = "",
-          canonical_url: str = "") -> str:
+          canonical_url: str = "", css: str = "") -> str:
     head = disease_page._head(title, description or None, canonical_url or None, "index",
-                              extra_css=trials_page.CSS + trials_page.NIGHT_CSS + CSS, share=True)
+                              extra_css=trials_page.CSS + trials_page.NIGHT_CSS + CSS + css, share=True)
     footer = disease_page._footer(**extras)
     tail = disease_page._umami_only() + script
     return disease_page._shell(head, main, footer, ' data-page="departments"', tail)
@@ -423,14 +435,16 @@ def index_page(view: doctor_view.View, extras: Mapping[str, str]) -> str:
             f'<span class="dx-n">{_n(counts.diseases)}<small>{esc(DISEASES)}</small></span></span>'
             f'<span class="dx-facts"><span><b>{_n(counts.with_approved)}</b> {esc(A_LABEL)}</span>'
             f'{t_line}</span></a></li>')
-    main = f"""<section class="t-sky dv-hero" aria-labelledby="dv-h1">
-<div class="t-lead">
+    # DEPT1 (MAIN 14): the band is /diseases' own (disease_index's .ix-band): the heading with its gold part, the
+    # line under it, one gold number with its word under it, then the Beta line as one quiet line below the count.
+    main = f"""<section class="ix-band dx-band" aria-labelledby="dv-h1">
+<div class="ix-lead">
 {_crumb(("/", CRUMB_HOME))}
-{_tags()}
-<h1 class="dv-h1 dx-h1" id="dv-h1">{esc(INDEX_TITLE)}</h1>
-<p class="t-line">{esc(INDEX_LINE)}</p>
+{disease_index._gold_h1(INDEX_H1, ' class="dv-h1 dx-h1" id="dv-h1"')}
+<p class="ix-def">{esc(INDEX_LINE)}</p>
 </div>
-<div class="dv-nums dx-nums"><p class="dv-num big"><b>{_n(len(index.departments))}</b><span>{esc(DEPARTMENTS)}</span></p></div>
+<div class="ix-count"><b class="ix-num">{_n(len(index.departments))}</b><p class="ix-numl">{esc(DEPARTMENTS)}</p>
+<p class="dv-beta">{esc(BETA)}</p></div>
 </section>
 {_not_box()}
 <ul class="dx-grid">{"".join(tiles)}</ul>
@@ -438,7 +452,7 @@ def index_page(view: doctor_view.View, extras: Mapping[str, str]) -> str:
 {_sources(view.checked, view.release)}
 {_band()}"""
     return _page(f"{INDEX_TITLE} | {BRAND}", main, extras, description=INDEX_DESCRIPTION,
-                 canonical_url=canonical())
+                 canonical_url=canonical(), css=disease_index.IX_CSS + index_css)
 
 
 # ---------------------------------------------------------------- /departments/<slug>
