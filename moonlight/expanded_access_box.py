@@ -156,7 +156,12 @@ def wide_line(here: Here) -> str:
     department = here.departments.get(slug, "")
     if not department:
         return ""
-    return f'<p class="eab-wide">{esc(WIDE_LINE.format(name=here.name, department=department))}</p>'
+    # The signed line names the page twice: the first {name} as the page writes it, the second in lower case
+    # ("one kind of cancer"; MAIN 14, PR 531).
+    first, rest = WIDE_LINE.split("{name}", 1)
+    line = (first + "{name}" + rest.replace("{name}", "{lower}")).format(
+        name=here.name, lower=here.name.lower(), department=department)
+    return f'<p class="eab-wide">{esc(line)}</p>'
 
 
 def _linked(entries: Sequence["expanded_access.Entry"]) -> Dict[str, str]:

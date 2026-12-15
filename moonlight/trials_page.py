@@ -463,7 +463,7 @@ CSS = """
 .t-band div{font-family:"Space Grotesk",system-ui,sans-serif;font-weight:700;font-size:30px;line-height:1.12;letter-spacing:-.035em}
 .t-band a{background:#101F31;color:#F5F0E8;text-decoration:none;font-weight:650;font-size:15px;padding:0 20px;min-height:48px;border-radius:10px;display:inline-flex;align-items:center;gap:8px}
 .t-band a:focus-visible{outline:3px solid #101F31;outline-offset:3px}
-.t-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px}
 .t-crumb{display:inline-flex;align-items:center;min-height:44px;font-size:13px}
 .t-page-wrap h1.t-h1{font-size:29px;line-height:1.12;margin:0}
 .t-filters{display:flex;flex-direction:column;gap:12px}

@@ -182,22 +182,23 @@ def test_no_script_error(result):
 
 
 def test_no_sideways_scroll(result):
+    # MAIN 14 (PR 531): /trials too, with and without the trial-card row, at every width and in both fonts.
     for view in _views(result):
-        if view["kind"] == "trials":
-            continue
         for m in _measures(view):
             assert m["scrollWidth"] <= m["clientWidth"], (view["page"], view["width"], view["font"])
 
 
-def test_the_trial_card_row_adds_no_sideways_scroll(result):
-    """The /trials list itself scrolls sideways by a few px at 320 in the wide font (its phase line, today's page,
-    switch off too): the row adds nothing to that."""
+def test_the_trials_list_at_320_does_not_scroll_sideways_in_either_font(result):
+    """It used to scroll 4 px in DejaVu Sans: the card's top line (number and phase) could not wrap."""
+    seen = set()
     for view in _views(result):
-        if view["page"] != "trial-cards":
-            continue
-        off = next(v for v in result["report"] if v["page"] == "trial-cards-off" and v["width"] == view["width"]
-                   and v["scheme"] == view["scheme"] and v["font"] == view["font"])
-        assert view["closed"]["scrollWidth"] == off["closed"]["scrollWidth"], (view["width"], view["font"])
+        if view["kind"] == "trials" and view["width"] == 320:
+            assert view["closed"]["scrollWidth"] <= view["closed"]["clientWidth"], (view["page"], view["font"])
+            seen.add(view["font"])
+    # every font that really loads on this machine (CI has no Inter: _views leaves out a fallback font), and always
+    # DejaVu Sans, the wide one that scrolled
+    widths = result["fontWidths"]
+    assert seen == {f for f in FONTS if abs(widths[f] - widths["monospace"]) >= 0.5} and "DejaVu Sans" in seen
 
 
 def test_every_tap_target_is_at_least_44px(result):
@@ -264,7 +265,7 @@ def test_with_scripts_off_every_row_is_readable(result):
     for found in result["scriptsOff"]:
         m = found["all"]
         assert m["small"] == [] and m["cut"] == [], found["page"]
-        assert m["scrollWidth"] <= m["clientWidth"] or found["kind"] == "trials", found["page"]
+        assert m["scrollWidth"] <= m["clientWidth"], found["page"]
         if found["kind"] == "trials":
             assert m["trialRows"] == (2 if found["page"] == "trial-cards" else 0)
         else:

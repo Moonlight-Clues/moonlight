@@ -198,14 +198,23 @@ def test_temporarily_not_available_gets_its_own_three_rows_and_fold():
 def test_the_wide_group_line_is_on_cancer_only():
     data = ea.current()
     cancer = box.box(box.for_disease(data, CANCER), _here(CANCER, "Cancer"), data.pin_date)
-    # the signed words (Shreshth, 2026-12-15): {name} is the page's own name both times
-    line = ("Cancer is a wide group. Records written for one kind of Cancer are on that disease&#x27;s page and in the "
+    # the signed words (Shreshth, 2026-12-15): {name} is the page's own name; MAIN 14: the second one in lower case
+    line = ("Cancer is a wide group. Records written for one kind of cancer are on that disease&#x27;s page and in the "
             "list, under Oncology.")
     assert f'<p class="eab-wide">{line}</p>' in cancer
     assert cancer.index("eab-wide") > cancer.index("eab-row")  # after the rows, as on the board
     assert "eab-wide" not in box.box(box.for_disease(data, NSCLC), _here(NSCLC, "x"), data.pin_date)
     assert "eab-wide" not in box.box([_entry("NCT00000501", [CANCER], medicine_ids=["C1"])],
                                      _here("C1", "Cancer", "medicine"), data.pin_date)
+
+
+def test_the_wide_line_keeps_the_first_name_as_it_is_and_lowers_the_second():
+    # MAIN 14 (PR 531): "Records written for one kind of cancer...", the first {name} unchanged.
+    here = _here(CANCER, "Cancer")
+    drawn = box.wide_line(here)
+    assert drawn.startswith('<p class="eab-wide">Cancer is a wide group. ')
+    assert "one kind of cancer are on" in drawn and "one kind of Cancer" not in drawn
+    assert drawn.count("Cancer") == 1 and drawn.count("cancer") == 1
 
 
 def test_the_wide_list_names_real_departments_and_a_wrong_one_stops_the_app(monkeypatch):
