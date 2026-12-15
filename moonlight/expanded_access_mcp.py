@@ -19,7 +19,8 @@ On:
             rows            one row for each shown record whose decided pages name this disease or medicine:
                             nct_id, treatment (the decisions file's "Treatment shown" where it is filled, else the
                             register's), diseases (the record's decided disease pages, else the register's
-                            conditions), who, label (the decisions file's Label; a CHECK: label shows nothing),
+                            conditions; [] when the register lists none, with diseases_note "Not given in the
+                            record", the signed expanded_access_page.WHO_NONE, ticket EA7a), who, label (the decisions file's Label; a CHECK: label shows nothing),
                             status, last_confirmed, amber (EA1's amber note when the record was last confirmed
                             more than 12 months before the pin date, else null) and url (the register record)
             list_page       /expanded-access
@@ -126,10 +127,11 @@ def disease_names(entry: "expanded_access.Entry", named=shown_name) -> List[str]
 
 
 def row(entry: "expanded_access.Entry", named=shown_name) -> dict:
-    return {
+    diseases = disease_names(entry, named)
+    out = {
         "nct_id": entry.nct,
         "treatment": list(entry.treatments),
-        "diseases": disease_names(entry, named),
+        "diseases": diseases,
         "who": expanded_access_page.who_words(entry),
         "label": entry.label or None,
         "status": entry.status,
@@ -137,6 +139,11 @@ def row(entry: "expanded_access.Entry", named=shown_name) -> dict:
         "amber": expanded_access_page.OLD if entry.amber else None,
         "url": expanded_access_page.REGISTER + entry.nct,
     }
+    if not diseases:   # ticket EA7a: the register lists no condition; say so (signed WHO_NONE), never an empty line
+        out = {**{k: out[k] for k in ("nct_id", "treatment", "diseases")},
+               "diseases_note": expanded_access_page.WHO_NONE,
+               **{k: v for k, v in out.items() if k not in ("nct_id", "treatment", "diseases")}}
+    return out
 
 
 HEAD_KEYS = ("kind", "id", "name", "url", "listed", "release", "release_read_on", "build")
@@ -194,7 +201,8 @@ def panel_rows(entries: Sequence["expanded_access.Entry"], named=shown_name, mos
         names = disease_names(entry, named)
         out.append({"treatment": entry.treatments[0] if entry.treatments else "",
                     "treatment_more": max(0, len(entry.treatments) - 1),
-                    "disease": names[0] if names else "", "disease_more": max(0, len(names) - 1),
+                    "disease": names[0] if names else expanded_access_page.WHO_NONE,   # ticket EA7a
+                    "disease_none": not names, "disease_more": max(0, len(names) - 1),
                     "who": expanded_access_page.who_words(entry), "label": entry.label,
                     "confirmed": expanded_access_page.CONFIRMED.format(
                         month=expanded_access_page.month_words(entry.confirmed)),
