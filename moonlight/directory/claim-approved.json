@@ -1,0 +1,102 @@
+{
+  "_meta": {
+    "moonlight/app": {
+      "page": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension",
+      "panel": {
+        "checks": [],
+        "disease": {
+          "name": "Pulmonary arterial hypertension",
+          "url": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension"
+        },
+        "headline": "Approved",
+        "links": [
+          {
+            "name": "FDA",
+            "url": "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895"
+          },
+          {
+            "name": "DailyMed",
+            "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783"
+          }
+        ],
+        "medicine": {
+          "name": "Sildenafil",
+          "url": "https://moonlightclues.com/medicine/sildenafil"
+        },
+        "small": "in at least one country",
+        "standing": "approved"
+      }
+    },
+    "ui": {
+      "resourceUri": "ui://moonlight/app/claim-3.html"
+    }
+  },
+  "content": [
+    {
+      "text": "{\n  \"safety\": \"For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.\",\n  \"schema\": \"1\",\n  \"kind\": \"claim_check\",\n  \"medicine\": {\n    \"id\": \"CHEMBL192\",\n    \"name\": \"Sildenafil\",\n    \"url\": \"https://moonlightclues.com/medicine/sildenafil\"\n  },\n  \"disease\": {\n    \"id\": \"MONDO_0015924\",\n    \"name\": \"Pulmonary arterial hypertension\",\n    \"url\": \"https://moonlightclues.com/disease/pulmonary-arterial-hypertension\"\n  },\n  \"standing\": {\n    \"value\": \"approved\",\n    \"means\": \"Already approved for this disease in at least one country, according to the database.\"\n  },\n  \"evidence\": {\n    \"page\": \"https://moonlightclues.com/disease/pulmonary-arterial-hypertension\",\n    \"box\": \"main\",\n    \"links\": [\n      \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895\",\n      \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783\"\n    ]\n  },\n  \"hand_checks\": [],\n  \"hand_checks_note\": \"No hand check on record for this pair.\",\n  \"release\": \"Open Targets 26.12\",\n  \"release_read_on\": \"2026-12-06\",\n  \"build\": \"1d89a9ccd129\",\n  \"sources\": [\n    {\n      \"name\": \"Open Targets\",\n      \"used_for\": \"Diseases, medicines, proteins, links\",\n      \"licence\": \"CC0 1.0.\"\n    },\n    {\n      \"name\": \"ClinicalTrials.gov\",\n      \"used_for\": \"Trials\",\n      \"licence\": \"Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).\"\n    },\n    {\n      \"name\": \"FDA\",\n      \"used_for\": \"Approvals and boxed warnings, United States, read by hand\",\n      \"licence\": \"openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.\"\n    },\n    {\n      \"name\": \"EMA\",\n      \"used_for\": \"Approvals, European Union, read by hand\",\n      \"licence\": \"Source: European Medicines Agency.\"\n    },\n    {\n      \"name\": \"PMDA\",\n      \"used_for\": \"Approvals, Japan, read by hand\",\n      \"licence\": \"Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.\"\n    }\n  ],\n  \"tokens\": 620,\n  \"token_method\": \"Estimated: the answer's UTF-8 bytes divided by 3, rounded up.\"\n}",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "build": "1d89a9ccd129",
+    "disease": {
+      "id": "MONDO_0015924",
+      "name": "Pulmonary arterial hypertension",
+      "url": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension"
+    },
+    "evidence": {
+      "box": "main",
+      "links": [
+        "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895",
+        "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783"
+      ],
+      "page": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension"
+    },
+    "hand_checks": [],
+    "hand_checks_note": "No hand check on record for this pair.",
+    "kind": "claim_check",
+    "medicine": {
+      "id": "CHEMBL192",
+      "name": "Sildenafil",
+      "url": "https://moonlightclues.com/medicine/sildenafil"
+    },
+    "release": "Open Targets 26.12",
+    "release_read_on": "2026-12-06",
+    "safety": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+    "schema": "1",
+    "sources": [
+      {
+        "licence": "CC0 1.0.",
+        "name": "Open Targets",
+        "used_for": "Diseases, medicines, proteins, links"
+      },
+      {
+        "licence": "Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).",
+        "name": "ClinicalTrials.gov",
+        "used_for": "Trials"
+      },
+      {
+        "licence": "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.",
+        "name": "FDA",
+        "used_for": "Approvals and boxed warnings, United States, read by hand"
+      },
+      {
+        "licence": "Source: European Medicines Agency.",
+        "name": "EMA",
+        "used_for": "Approvals, European Union, read by hand"
+      },
+      {
+        "licence": "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.",
+        "name": "PMDA",
+        "used_for": "Approvals, Japan, read by hand"
+      }
+    ],
+    "standing": {
+      "means": "Already approved for this disease in at least one country, according to the database.",
+      "value": "approved"
+    },
+    "token_method": "Estimated: the answer's UTF-8 bytes divided by 3, rounded up.",
+    "tokens": 620
+  }
+}

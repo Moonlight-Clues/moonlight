@@ -1,0 +1,149 @@
+{
+  "_meta": {
+    "moonlight/app": {
+      "page": "https://moonlightclues.com/medicine/metformin",
+      "panel": {
+        "approved": [
+          {
+            "name": "Diabetes mellitus",
+            "url": "https://moonlightclues.com/disease/diabetes-mellitus"
+          },
+          {
+            "name": "Type 2 diabetes mellitus",
+            "url": "https://moonlightclues.com/disease/type-2-diabetes-mellitus"
+          }
+        ],
+        "drawing": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 168 86.8\" role=\"img\" class=\"mol-svg\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n<title>Drawing of the Metformin molecule</title>\n<g class=\"mol-dots\" display=\"none\" stroke=\"none\"><circle class=\"d-N\" cx=\"42.1\" cy=\"48.9\" r=\"9.6\"/><circle class=\"d-N\" cx=\"68.7\" cy=\"17\" r=\"9.6\"/><circle class=\"d-N\" cx=\"83\" cy=\"56.1\" r=\"9.6\"/><circle class=\"d-N\" cx=\"109.7\" cy=\"24.2\" r=\"9.6\"/><circle class=\"d-N\" cx=\"124\" cy=\"63.2\" r=\"9.6\"/></g>\n<path vector-effect=\"non-scaling-stroke\" d=\"M23.7 33.5L35.9 43.7M41 55.3L37.9 72.6M48.3 46.7L64.6 40.7M66.8 41.1L69.9 23.4M62.4 40.3L65.3 23.4M64.6 40.7L76.8 50.9M89.2 53.8L105.6 47.8M107.8 48.2L110.9 30.6M103.4 47.4L106.3 30.6M105.6 47.8L117.8 58\"/>\n<g class=\"mol-letters\" fill=\"currentColor\" stroke=\"none\" font-family=\"system-ui,-apple-system,Segoe UI,sans-serif\" font-size=\"14\" font-weight=\"600\" text-anchor=\"middle\"><text x=\"42.1\" y=\"53.9\">N</text><text x=\"68.7\" y=\"22\">N</text><text x=\"74\" y=\"22\" text-anchor=\"start\">H</text><text x=\"83\" y=\"61.1\">N</text><text x=\"83\" y=\"74.9\">H</text><text x=\"109.7\" y=\"29.2\">N</text><text x=\"115\" y=\"29.2\" text-anchor=\"start\">H</text><text x=\"124\" y=\"68.2\">N</text><text x=\"129.3\" y=\"68.2\" text-anchor=\"start\">H<tspan dy=\"3\" font-size=\"10\">2</tspan></text></g>\n</svg>",
+        "more": null,
+        "name": "Metformin",
+        "tiles": [
+          {
+            "label": "diseases it is approved for",
+            "n": 2
+          },
+          {
+            "label": "diseases it is in trials for",
+            "n": 188
+          },
+          {
+            "label": "proteins it acts on",
+            "n": 2
+          }
+        ],
+        "type": "Small molecule",
+        "warning": {
+          "line": "The US label carries a boxed warning, its strongest safety warning.",
+          "link": "DailyMed",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1b9b6db9-1bac-4252-a03c-18dc0271f05f"
+        },
+        "withdrawal": null
+      }
+    },
+    "ui": {
+      "resourceUri": "ui://moonlight/app/medicine-3.html"
+    }
+  },
+  "content": [
+    {
+      "text": "{\n  \"safety\": \"For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.\",\n  \"schema\": \"1\",\n  \"kind\": \"medicine\",\n  \"id\": \"CHEMBL1431\",\n  \"name\": \"Metformin\",\n  \"url\": \"https://moonlightclues.com/medicine/metformin\",\n  \"listed\": true,\n  \"release\": \"Open Targets 26.12\",\n  \"release_read_on\": \"2026-12-06\",\n  \"build\": \"1d89a9ccd129\",\n  \"counts\": {\n    \"approved\": {\n      \"n\": 2,\n      \"means\": \"Diseases it is approved for in at least one country, according to the database.\"\n    },\n    \"approved_wider_group\": {\n      \"n\": 0,\n      \"means\": \"Wider groups of diseases it is approved for, according to the database. Not counted under approved.\"\n    },\n    \"no_regulator_record\": {\n      \"n\": 0,\n      \"means\": \"Diseases it is listed as approved for, according to the database, with no regulator record. Not counted under approved.\"\n    },\n    \"in_trials\": {\n      \"n\": 188,\n      \"means\": \"Diseases it is being tested for, leaving out those it is approved for, according to the database. Not a prediction of effectiveness.\"\n    },\n    \"proteins\": {\n      \"n\": 2,\n      \"means\": \"Proteins it acts on. Proteins that work as one count once.\"\n    }\n  },\n  \"sources\": [\n    {\n      \"name\": \"Open Targets\",\n      \"used_for\": \"Diseases, medicines, proteins, links\",\n      \"licence\": \"CC0 1.0.\"\n    },\n    {\n      \"name\": \"ClinicalTrials.gov\",\n      \"used_for\": \"Trials\",\n      \"licence\": \"Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).\"\n    },\n    {\n      \"name\": \"FDA\",\n      \"used_for\": \"Approvals and boxed warnings, United States, read by hand\",\n      \"licence\": \"openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.\"\n    },\n    {\n      \"name\": \"EMA\",\n      \"used_for\": \"Approvals, European Union, read by hand\",\n      \"licence\": \"Source: European Medicines Agency.\"\n    },\n    {\n      \"name\": \"PMDA\",\n      \"used_for\": \"Approvals, Japan, read by hand\",\n      \"licence\": \"Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.\"\n    }\n  ],\n  \"withdrawal\": null,\n  \"boxed_warning\": \"The US label carries a boxed warning, its strongest safety warning.\",\n  \"tabs\": {\n    \"approved\": {\n      \"rows_total\": 2,\n      \"shown\": \"shown 2 of 2\",\n      \"cursor\": \"0\",\n      \"rows\": [\n        {\n          \"name\": \"Diabetes mellitus\",\n          \"id\": \"MONDO_0005015\",\n          \"url\": \"https://moonlightclues.com/disease/diabetes-mellitus\",\n          \"sources\": [\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4383c6ec-53ad-4c79-b0af-316b3284b2fb\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Type 2 diabetes mellitus\",\n          \"id\": \"MONDO_0005148\",\n          \"url\": \"https://moonlightclues.com/disease/type-2-diabetes-mellitus\",\n          \"sources\": [\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009797a6-5b91-42aa-ac9f-f0d2d0675624\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        }\n      ],\n      \"next_cursor\": null,\n      \"rest\": null\n    }\n  },\n  \"tokens\": 866,\n  \"token_method\": \"Estimated: the answer's UTF-8 bytes divided by 3, rounded up.\"\n}",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "boxed_warning": "The US label carries a boxed warning, its strongest safety warning.",
+    "build": "1d89a9ccd129",
+    "counts": {
+      "approved": {
+        "means": "Diseases it is approved for in at least one country, according to the database.",
+        "n": 2
+      },
+      "approved_wider_group": {
+        "means": "Wider groups of diseases it is approved for, according to the database. Not counted under approved.",
+        "n": 0
+      },
+      "in_trials": {
+        "means": "Diseases it is being tested for, leaving out those it is approved for, according to the database. Not a prediction of effectiveness.",
+        "n": 188
+      },
+      "no_regulator_record": {
+        "means": "Diseases it is listed as approved for, according to the database, with no regulator record. Not counted under approved.",
+        "n": 0
+      },
+      "proteins": {
+        "means": "Proteins it acts on. Proteins that work as one count once.",
+        "n": 2
+      }
+    },
+    "id": "CHEMBL1431",
+    "kind": "medicine",
+    "listed": true,
+    "name": "Metformin",
+    "release": "Open Targets 26.12",
+    "release_read_on": "2026-12-06",
+    "safety": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+    "schema": "1",
+    "sources": [
+      {
+        "licence": "CC0 1.0.",
+        "name": "Open Targets",
+        "used_for": "Diseases, medicines, proteins, links"
+      },
+      {
+        "licence": "Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).",
+        "name": "ClinicalTrials.gov",
+        "used_for": "Trials"
+      },
+      {
+        "licence": "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.",
+        "name": "FDA",
+        "used_for": "Approvals and boxed warnings, United States, read by hand"
+      },
+      {
+        "licence": "Source: European Medicines Agency.",
+        "name": "EMA",
+        "used_for": "Approvals, European Union, read by hand"
+      },
+      {
+        "licence": "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.",
+        "name": "PMDA",
+        "used_for": "Approvals, Japan, read by hand"
+      }
+    ],
+    "tabs": {
+      "approved": {
+        "cursor": "0",
+        "next_cursor": null,
+        "rest": null,
+        "rows": [
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "MONDO_0005015",
+            "name": "Diabetes mellitus",
+            "sources": [
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4383c6ec-53ad-4c79-b0af-316b3284b2fb"
+            ],
+            "url": "https://moonlightclues.com/disease/diabetes-mellitus"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "MONDO_0005148",
+            "name": "Type 2 diabetes mellitus",
+            "sources": [
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=009797a6-5b91-42aa-ac9f-f0d2d0675624"
+            ],
+            "url": "https://moonlightclues.com/disease/type-2-diabetes-mellitus"
+          }
+        ],
+        "rows_total": 2,
+        "shown": "shown 2 of 2"
+      }
+    },
+    "token_method": "Estimated: the answer's UTF-8 bytes divided by 3, rounded up.",
+    "tokens": 866,
+    "url": "https://moonlightclues.com/medicine/metformin",
+    "withdrawal": null
+  }
+}

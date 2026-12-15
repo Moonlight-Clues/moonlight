@@ -266,7 +266,10 @@ def test_browser_evidence_hand_checks_and_taps(browsed):
     assert run["text"].startswith("In trials\nPhase 3")
     assert "NCT07264010" in run["text"] and "NCT01371981" in run["text"] and "example.org" in run["text"]
     assert "Hand check" in run["text"]
-    assert "A label quote." in run["text"] and "C-12" in run["text"] and "2026-11-23" in run["text"]
+    assert "A label quote." in run["text"] and "C-12" in run["text"]
+    assert "Read by hand on 23 November 2026 \u00b7 C-12" in " ".join(run["text"].split())  # APP10: date written out, then the id
+    assert "Withdrawal" not in run["text"]  # no list name
+    assert not any(l["text"].strip() == "C-12" for l in run["links"])  # the id is plain text until anchors exist
     assert all(link["h"] >= 44 for link in run["links"] if link["href"])
     assert run["opened"] and run["opened"][0].startswith("https://")  # a tap asks the host, never navigates
     assert browsed["narrow"]["scrollW"] <= browsed["narrow"]["clientW"]

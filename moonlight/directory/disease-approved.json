@@ -1,0 +1,485 @@
+{
+  "_meta": {
+    "moonlight/app": {
+      "page": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension",
+      "panel": {
+        "approved": {
+          "counted": [
+            "main"
+          ],
+          "empty": false,
+          "main": 11,
+          "page": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension",
+          "rows": [
+            {
+              "box": "main",
+              "name": "Sotatercept",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761363",
+                "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/761363Orig1s000lbl.pdf"
+              ],
+              "url": "https://moonlightclues.com/medicine/sotatercept"
+            },
+            {
+              "box": "main",
+              "name": "Selexipag",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=207947",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a7a23b87-f892-4e2c-8e2e-ebf841220f90"
+              ],
+              "url": "https://moonlightclues.com/medicine/selexipag"
+            },
+            {
+              "box": "main",
+              "name": "Macitentan",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204410",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e484a50-55db-4b85-8c57-6cd1b0353abd"
+              ],
+              "url": "https://moonlightclues.com/medicine/macitentan"
+            },
+            {
+              "box": "main",
+              "name": "Riociguat",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204819",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3"
+              ],
+              "url": "https://moonlightclues.com/medicine/riociguat"
+            },
+            {
+              "box": "main",
+              "name": "Ambrisentan",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022081",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a4978a54-1799-43d6-85dd-05fa9de0a5d7"
+              ],
+              "url": "https://moonlightclues.com/medicine/ambrisentan"
+            },
+            {
+              "box": "main",
+              "name": "Iloprost",
+              "sources": [
+                "https://www.ema.europa.eu/en/medicines/human/EPAR/ventavis",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3bebc1c-f032-402a-bbc9-aff024276ed1"
+              ],
+              "url": "https://moonlightclues.com/medicine/iloprost"
+            },
+            {
+              "box": "main",
+              "name": "Tadalafil",
+              "sources": [
+                "https://www.ema.europa.eu/en/medicines/human/EPAR/cialis",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a404db2-7a7d-476f-81cf-979a67d37f66"
+              ],
+              "url": "https://moonlightclues.com/medicine/tadalafil"
+            },
+            {
+              "box": "main",
+              "name": "Treprostinil",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021272",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6c80bb38-e8db-4138-9f0d-dbbf9c673185"
+              ],
+              "url": "https://moonlightclues.com/medicine/treprostinil"
+            },
+            {
+              "box": "main",
+              "name": "Bosentan",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021290",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e43152a-d7e0-4501-83ea-cc723e0f8c61"
+              ],
+              "url": "https://moonlightclues.com/medicine/bosentan"
+            },
+            {
+              "box": "main",
+              "name": "Sildenafil",
+              "sources": [
+                "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895",
+                "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783"
+              ],
+              "url": "https://moonlightclues.com/medicine/sildenafil"
+            }
+          ],
+          "total": 14
+        },
+        "in_trials": {
+          "count": 69,
+          "counted": [
+            "main",
+            "more_in_trials",
+            "new_in_trials",
+            "ctgov_only"
+          ],
+          "page": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension?tab=trials",
+          "rows": [
+            {
+              "box": "main",
+              "name": "Vardenafil",
+              "phase": "Phase 3",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT04266197",
+                "https://clinicaltrials.gov/study/NCT05343637",
+                "https://clinicaltrials.gov/study/NCT00718952"
+              ],
+              "url": "https://moonlightclues.com/medicine/vardenafil"
+            },
+            {
+              "box": "main",
+              "name": "Udenafil",
+              "phase": "Phase 2/3",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT02304198",
+                "https://clinicaltrials.gov/study/NCT01553721"
+              ],
+              "url": "https://moonlightclues.com/medicine/udenafil"
+            },
+            {
+              "box": "main",
+              "name": "Sapropterin",
+              "phase": "Phase 1",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT00435331"
+              ],
+              "url": "https://moonlightclues.com/medicine/sapropterin"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Colchicine",
+              "phase": "Phase 2",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT07907757"
+              ],
+              "url": "https://moonlightclues.com/medicine/colchicine"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Tacrolimus",
+              "phase": "Phase 3",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT07612657",
+                "https://clinicaltrials.gov/study/NCT01647945"
+              ],
+              "url": "https://moonlightclues.com/medicine/tacrolimus"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Artesunate",
+              "phase": "Phase 1",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT06872112"
+              ],
+              "url": "https://moonlightclues.com/medicine/artesunate"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Empagliflozin",
+              "phase": "Phase 2",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT06992440",
+                "https://clinicaltrials.gov/study/NCT06554301"
+              ],
+              "url": "https://moonlightclues.com/medicine/empagliflozin"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Pioglitazone",
+              "phase": "Phase 2",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT06336798"
+              ],
+              "url": "https://moonlightclues.com/medicine/pioglitazone"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Valsartan",
+              "phase": "Phase 2",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT06053580"
+              ],
+              "url": "https://moonlightclues.com/medicine/valsartan"
+            },
+            {
+              "box": "more_in_trials",
+              "name": "Dapagliflozin",
+              "phase": "Phase 2",
+              "sources": [
+                "https://clinicaltrials.gov/study/NCT05179356"
+              ],
+              "url": "https://moonlightclues.com/medicine/dapagliflozin"
+            }
+          ],
+          "total": 69
+        },
+        "new_clues": {
+          "count": 36,
+          "page": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension?tab=clues"
+        },
+        "open": "approved"
+      }
+    },
+    "ui": {
+      "resourceUri": "ui://moonlight/app/disease-3.html"
+    }
+  },
+  "content": [
+    {
+      "text": "{\n  \"safety\": \"For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.\",\n  \"schema\": \"1\",\n  \"kind\": \"disease\",\n  \"id\": \"MONDO_0015924\",\n  \"name\": \"Pulmonary arterial hypertension\",\n  \"url\": \"https://moonlightclues.com/disease/pulmonary-arterial-hypertension\",\n  \"listed\": true,\n  \"release\": \"Open Targets 26.12\",\n  \"release_read_on\": \"2026-12-06\",\n  \"build\": \"1d89a9ccd129\",\n  \"counts\": {\n    \"approved\": {\n      \"n\": 11,\n      \"means\": \"Already approved for this disease in at least one country, according to the database.\"\n    },\n    \"approved_narrower\": {\n      \"n\": 0,\n      \"means\": \"Approved for a narrower disease, according to the database. Not counted under approved.\"\n    },\n    \"approved_wider_group\": {\n      \"n\": 1,\n      \"means\": \"Approved for a wider group, according to the database. Not counted under approved.\"\n    },\n    \"no_regulator_record\": {\n      \"n\": 1,\n      \"means\": \"Listed as approved for this disease, according to the database, but the database gives no regulator record for them. Not counted under approved.\"\n    },\n    \"looks_like_a_mistake\": {\n      \"n\": 1,\n      \"means\": \"Listed as approved for this disease, according to the database. They look like mistakes. Not counted under approved.\"\n    },\n    \"in_trials\": {\n      \"n\": 69,\n      \"means\": \"Medicines being tested for this disease. A separate research category, not a prediction of effectiveness.\"\n    },\n    \"new_clues\": {\n      \"n\": 36,\n      \"means\": \"Medicines approved for some other disease, according to the database, that act on a protein linked to this disease. Connections worth reading about, never treatments. Empty when the page does not count them.\"\n    },\n    \"new_clues_opposite_way\": {\n      \"n\": 1,\n      \"means\": \"These push the opposite way to the approved medicines for this disease.\"\n    },\n    \"left_out_not_approved\": {\n      \"n\": 97,\n      \"means\": \"Left out of the page: not approved anywhere, according to the database.\"\n    },\n    \"left_out_no_test_in_people\": {\n      \"n\": 0,\n      \"means\": \"Left out of the page: no test in people yet for this disease.\"\n    }\n  },\n  \"sources\": [\n    {\n      \"name\": \"Open Targets\",\n      \"used_for\": \"Diseases, medicines, proteins, links\",\n      \"licence\": \"CC0 1.0.\"\n    },\n    {\n      \"name\": \"ClinicalTrials.gov\",\n      \"used_for\": \"Trials\",\n      \"licence\": \"Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).\"\n    },\n    {\n      \"name\": \"FDA\",\n      \"used_for\": \"Approvals and boxed warnings, United States, read by hand\",\n      \"licence\": \"openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.\"\n    },\n    {\n      \"name\": \"EMA\",\n      \"used_for\": \"Approvals, European Union, read by hand\",\n      \"licence\": \"Source: European Medicines Agency.\"\n    },\n    {\n      \"name\": \"PMDA\",\n      \"used_for\": \"Approvals, Japan, read by hand\",\n      \"licence\": \"Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.\"\n    }\n  ],\n  \"tabs\": {\n    \"approved\": {\n      \"rows_total\": 14,\n      \"shown\": \"shown 14 of 14\",\n      \"cursor\": \"0\",\n      \"rows\": [\n        {\n          \"name\": \"Sotatercept\",\n          \"id\": \"CHEMBL1743073\",\n          \"url\": \"https://moonlightclues.com/medicine/sotatercept\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761363\",\n            \"https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/761363Orig1s000lbl.pdf\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Selexipag\",\n          \"id\": \"CHEMBL238804\",\n          \"url\": \"https://moonlightclues.com/medicine/selexipag\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=207947\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a7a23b87-f892-4e2c-8e2e-ebf841220f90\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Macitentan\",\n          \"id\": \"CHEMBL2103873\",\n          \"url\": \"https://moonlightclues.com/medicine/macitentan\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204410\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e484a50-55db-4b85-8c57-6cd1b0353abd\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Riociguat\",\n          \"id\": \"CHEMBL2107834\",\n          \"url\": \"https://moonlightclues.com/medicine/riociguat\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204819\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Ambrisentan\",\n          \"id\": \"CHEMBL1111\",\n          \"url\": \"https://moonlightclues.com/medicine/ambrisentan\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022081\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a4978a54-1799-43d6-85dd-05fa9de0a5d7\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Iloprost\",\n          \"id\": \"CHEMBL494\",\n          \"url\": \"https://moonlightclues.com/medicine/iloprost\",\n          \"sources\": [\n            \"https://www.ema.europa.eu/en/medicines/human/EPAR/ventavis\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3bebc1c-f032-402a-bbc9-aff024276ed1\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Tadalafil\",\n          \"id\": \"CHEMBL779\",\n          \"url\": \"https://moonlightclues.com/medicine/tadalafil\",\n          \"sources\": [\n            \"https://www.ema.europa.eu/en/medicines/human/EPAR/cialis\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a404db2-7a7d-476f-81cf-979a67d37f66\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Treprostinil\",\n          \"id\": \"CHEMBL1237119\",\n          \"url\": \"https://moonlightclues.com/medicine/treprostinil\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021272\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6c80bb38-e8db-4138-9f0d-dbbf9c673185\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Bosentan\",\n          \"id\": \"CHEMBL957\",\n          \"url\": \"https://moonlightclues.com/medicine/bosentan\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021290\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e43152a-d7e0-4501-83ea-cc723e0f8c61\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Sildenafil\",\n          \"id\": \"CHEMBL192\",\n          \"url\": \"https://moonlightclues.com/medicine/sildenafil\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Epoprostenol\",\n          \"id\": \"CHEMBL1139\",\n          \"url\": \"https://moonlightclues.com/medicine/epoprostenol\",\n          \"sources\": [\n            \"https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020444\",\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8e4b636e-ee9c-4111-779d-28c8369d283b\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"main\"\n        },\n        {\n          \"name\": \"Tolazoline\",\n          \"id\": \"CHEMBL770\",\n          \"url\": \"https://moonlightclues.com/medicine/tolazoline\",\n          \"sources\": [\n            \"https://ttd.idrblab.cn/data/drug/details/D03RZV\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"wider_group\"\n        },\n        {\n          \"name\": \"Beraprost\",\n          \"id\": \"CHEMBL1207745\",\n          \"url\": \"https://moonlightclues.com/medicine/beraprost\",\n          \"sources\": [\n            \"https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html\"\n          ],\n          \"hand_corrections\": [],\n          \"box\": \"no_regulator_record\"\n        },\n        {\n          \"name\": \"Nitric Oxide\",\n          \"id\": \"CHEMBL1200689\",\n          \"url\": \"https://moonlightclues.com/medicine/nitric-oxide\",\n          \"sources\": [\n            \"https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27586e4f-66f1-4583-981c-e0bccb8b02e0\"\n          ],\n          \"hand_corrections\": [\n            {\n              \"id\": \"C-127\",\n              \"list\": \"corrections\",\n              \"status\": \"in force\"\n            }\n          ],\n          \"box\": \"looks_like_a_mistake\"\n        }\n      ],\n      \"next_cursor\": null,\n      \"rest\": null\n    }\n  },\n  \"tokens\": 2385,\n  \"token_method\": \"Estimated: the answer's UTF-8 bytes divided by 3, rounded up.\",\n  \"orphanet_statement\": \"Based on Orphanet data; may not be a true reflection of it. Orphanet is not responsible for this answer.\"\n}",
+      "type": "text"
+    }
+  ],
+  "isError": false,
+  "structuredContent": {
+    "build": "1d89a9ccd129",
+    "counts": {
+      "approved": {
+        "means": "Already approved for this disease in at least one country, according to the database.",
+        "n": 11
+      },
+      "approved_narrower": {
+        "means": "Approved for a narrower disease, according to the database. Not counted under approved.",
+        "n": 0
+      },
+      "approved_wider_group": {
+        "means": "Approved for a wider group, according to the database. Not counted under approved.",
+        "n": 1
+      },
+      "in_trials": {
+        "means": "Medicines being tested for this disease. A separate research category, not a prediction of effectiveness.",
+        "n": 69
+      },
+      "left_out_no_test_in_people": {
+        "means": "Left out of the page: no test in people yet for this disease.",
+        "n": 0
+      },
+      "left_out_not_approved": {
+        "means": "Left out of the page: not approved anywhere, according to the database.",
+        "n": 97
+      },
+      "looks_like_a_mistake": {
+        "means": "Listed as approved for this disease, according to the database. They look like mistakes. Not counted under approved.",
+        "n": 1
+      },
+      "new_clues": {
+        "means": "Medicines approved for some other disease, according to the database, that act on a protein linked to this disease. Connections worth reading about, never treatments. Empty when the page does not count them.",
+        "n": 36
+      },
+      "new_clues_opposite_way": {
+        "means": "These push the opposite way to the approved medicines for this disease.",
+        "n": 1
+      },
+      "no_regulator_record": {
+        "means": "Listed as approved for this disease, according to the database, but the database gives no regulator record for them. Not counted under approved.",
+        "n": 1
+      }
+    },
+    "id": "MONDO_0015924",
+    "kind": "disease",
+    "listed": true,
+    "name": "Pulmonary arterial hypertension",
+    "orphanet_statement": "Based on Orphanet data; may not be a true reflection of it. Orphanet is not responsible for this answer.",
+    "release": "Open Targets 26.12",
+    "release_read_on": "2026-12-06",
+    "safety": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
+    "schema": "1",
+    "sources": [
+      {
+        "licence": "CC0 1.0.",
+        "name": "Open Targets",
+        "used_for": "Diseases, medicines, proteins, links"
+      },
+      {
+        "licence": "Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).",
+        "name": "ClinicalTrials.gov",
+        "used_for": "Trials"
+      },
+      {
+        "licence": "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.",
+        "name": "FDA",
+        "used_for": "Approvals and boxed warnings, United States, read by hand"
+      },
+      {
+        "licence": "Source: European Medicines Agency.",
+        "name": "EMA",
+        "used_for": "Approvals, European Union, read by hand"
+      },
+      {
+        "licence": "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.",
+        "name": "PMDA",
+        "used_for": "Approvals, Japan, read by hand"
+      }
+    ],
+    "tabs": {
+      "approved": {
+        "cursor": "0",
+        "next_cursor": null,
+        "rest": null,
+        "rows": [
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL1743073",
+            "name": "Sotatercept",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=761363",
+              "https://www.accessdata.fda.gov/drugsatfda_docs/label/2024/761363Orig1s000lbl.pdf"
+            ],
+            "url": "https://moonlightclues.com/medicine/sotatercept"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL238804",
+            "name": "Selexipag",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=207947",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a7a23b87-f892-4e2c-8e2e-ebf841220f90"
+            ],
+            "url": "https://moonlightclues.com/medicine/selexipag"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL2103873",
+            "name": "Macitentan",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204410",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=1e484a50-55db-4b85-8c57-6cd1b0353abd"
+            ],
+            "url": "https://moonlightclues.com/medicine/macitentan"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL2107834",
+            "name": "Riociguat",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=204819",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=7b57509a-3d5d-41d4-8fed-1471e26372a3"
+            ],
+            "url": "https://moonlightclues.com/medicine/riociguat"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL1111",
+            "name": "Ambrisentan",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=022081",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a4978a54-1799-43d6-85dd-05fa9de0a5d7"
+            ],
+            "url": "https://moonlightclues.com/medicine/ambrisentan"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL494",
+            "name": "Iloprost",
+            "sources": [
+              "https://www.ema.europa.eu/en/medicines/human/EPAR/ventavis",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=d3bebc1c-f032-402a-bbc9-aff024276ed1"
+            ],
+            "url": "https://moonlightclues.com/medicine/iloprost"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL779",
+            "name": "Tadalafil",
+            "sources": [
+              "https://www.ema.europa.eu/en/medicines/human/EPAR/cialis",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=3a404db2-7a7d-476f-81cf-979a67d37f66"
+            ],
+            "url": "https://moonlightclues.com/medicine/tadalafil"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL1237119",
+            "name": "Treprostinil",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021272",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=6c80bb38-e8db-4138-9f0d-dbbf9c673185"
+            ],
+            "url": "https://moonlightclues.com/medicine/treprostinil"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL957",
+            "name": "Bosentan",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=021290",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=4e43152a-d7e0-4501-83ea-cc723e0f8c61"
+            ],
+            "url": "https://moonlightclues.com/medicine/bosentan"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL192",
+            "name": "Sildenafil",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020895",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=31c0f8ab-ed2e-4ead-a8c0-4055f6c43783"
+            ],
+            "url": "https://moonlightclues.com/medicine/sildenafil"
+          },
+          {
+            "box": "main",
+            "hand_corrections": [],
+            "id": "CHEMBL1139",
+            "name": "Epoprostenol",
+            "sources": [
+              "https://www.accessdata.fda.gov/scripts/cder/daf/index.cfm?event=overview.process&ApplNo=020444",
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=8e4b636e-ee9c-4111-779d-28c8369d283b"
+            ],
+            "url": "https://moonlightclues.com/medicine/epoprostenol"
+          },
+          {
+            "box": "wider_group",
+            "hand_corrections": [],
+            "id": "CHEMBL770",
+            "name": "Tolazoline",
+            "sources": [
+              "https://ttd.idrblab.cn/data/drug/details/D03RZV"
+            ],
+            "url": "https://moonlightclues.com/medicine/tolazoline"
+          },
+          {
+            "box": "no_regulator_record",
+            "hand_corrections": [],
+            "id": "CHEMBL1207745",
+            "name": "Beraprost",
+            "sources": [
+              "https://www.pmda.go.jp/english/review-services/reviews/approved-information/drugs/0001.html"
+            ],
+            "url": "https://moonlightclues.com/medicine/beraprost"
+          },
+          {
+            "box": "looks_like_a_mistake",
+            "hand_corrections": [
+              {
+                "id": "C-127",
+                "list": "corrections",
+                "status": "in force"
+              }
+            ],
+            "id": "CHEMBL1200689",
+            "name": "Nitric Oxide",
+            "sources": [
+              "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=27586e4f-66f1-4583-981c-e0bccb8b02e0"
+            ],
+            "url": "https://moonlightclues.com/medicine/nitric-oxide"
+          }
+        ],
+        "rows_total": 14,
+        "shown": "shown 14 of 14"
+      }
+    },
+    "token_method": "Estimated: the answer's UTF-8 bytes divided by 3, rounded up.",
+    "tokens": 2385,
+    "url": "https://moonlightclues.com/disease/pulmonary-arterial-hypertension"
+  }
+}

@@ -209,6 +209,7 @@ from moonlight import trials_page  # ticket TRIALS1
 from moonlight import department_pages, departments, doctor_view  # tickets DOCTOR1b, DOCTOR1c
 from moonlight import alerts  # ticket DOCTOR3
 from moonlight import expanded_access, expanded_access_page  # ticket EA1
+from moonlight import directory as directory_png  # ticket HOST2
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -2998,6 +2999,16 @@ APPLE_TOUCH_ICON = pathlib.Path(__file__).resolve().parent / "apple-touch-icon.p
 def apple_touch_icon() -> Response:
     return Response(APPLE_TOUCH_ICON.read_bytes(), media_type="image/png",
                     headers={"Cache-Control": disease_page.CACHE_CONTROL})
+
+
+# Ticket HOST2. Claude directory carousel images: a fixed list only; not in the sitemap or any page.
+@app.get("/directory/{name}.png", include_in_schema=False)
+def directory_carousel_png(name: str) -> Response:
+    body = directory_png.png_bytes(name)
+    if body is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(body, media_type="image/png",
+                    headers={"Cache-Control": "public, max-age=31536000, immutable"})
 
 
 # Ticket BOT1. Training crawlers that get their own robots.txt group: one name per line.
