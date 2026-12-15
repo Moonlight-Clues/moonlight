@@ -156,6 +156,11 @@ Where things really live today (the six steps above are the idea; this is the co
   K6 as its red line; K7 and K6 signed by Kashish, and the count, no-record, left-out and section-argument words
   by Shreshth, 2026-12-15, all in words.json; server version 1.3.0),
   version.py (which build is live),
+  page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,
+  /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; the
+  address as api._visitor reads it; other paths and Googlebot, bingbot and DuckDuckBot are never limited or counted;
+  in memory per instance; one log line per limited address per hour; off, every answer byte for byte as before,
+  unless RATE_LIMIT_ENABLED is set),
   what_changed.py (ticket CHG1: the What changed box and the Atom feeds. The Open
   Targets lines are written at image build by scripts/build_changes.py from the pages
   just built and the gzipped 26.09 row file. The pin checks that file's checksum, and
