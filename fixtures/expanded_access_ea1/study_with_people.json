@@ -1,0 +1,17 @@
+{
+ "_about": "Ticket EA1. A made-up expanded access record in the shape of a ClinicalTrials.gov API v2 answer (field names as the live answer for NCT04233047 on 2026-12-15), holding a sponsor, contacts, an official, a site and a title, so a test can see the build keeps none of them.",
+ "protocolSection": {
+  "identificationModule": {"nctId": "NCT09999999", "briefTitle": "A Title Naming Acme", "organization": {"fullName": "Acme Pharma"}},
+  "statusModule": {"statusVerifiedDate": "2026-11", "overallStatus": "AVAILABLE", "expandedAccessInfo": {"hasExpandedAccess": false}},
+  "sponsorCollaboratorsModule": {"responsibleParty": {"type": "SPONSOR"}, "leadSponsor": {"name": "Acme Pharma", "class": "INDUSTRY"}},
+  "conditionsModule": {"conditions": ["Thing"]},
+  "designModule": {"studyType": "EXPANDED_ACCESS", "expandedAccessTypes": {"treatment": true, "individual": true}},
+  "armsInterventionsModule": {"interventions": [{"type": "DRUG", "name": "Drug X", "description": "Given by Jane Example."}, {"type": "DRUG", "name": "Placebo"}]},
+  "contactsLocationsModule": {
+   "centralContacts": [{"name": "Jane Example", "role": "CONTACT", "email": "jane@example.org", "phone": "555-0100"}],
+   "overallOfficials": [{"name": "Pat Official", "affiliation": "Example Hospital", "role": "STUDY_DIRECTOR"}],
+   "locations": [{"facility": "Example Hospital", "city": "Springfield", "country": "United States"}]
+  }
+ },
+ "hasResults": false
+}

@@ -208,6 +208,7 @@ from moonlight import data_json  # ticket DATA1
 from moonlight import trials_page  # ticket TRIALS1
 from moonlight import department_pages, departments, doctor_view  # tickets DOCTOR1b, DOCTOR1c
 from moonlight import alerts  # ticket DOCTOR3
+from moonlight import expanded_access, expanded_access_page  # ticket EA1
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
                               CTGOV_TRIAL_LINE, TRIALS_SOURCES_LINE, Tabs, _family_id,
@@ -429,6 +430,12 @@ async def _check_hand_lists(_app: FastAPI):
         narrower_by_hand()  # ticket NARROW1: read while its switch is on, never otherwise
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
     pmda_summaries()
+    # Ticket EA1. With EXPANDED_ACCESS_ENABLED on, the app does not start while any of its words is unsigned
+    # (moonlight/expanded_access_words.json holds a row), or while its three files cannot be read as they must be.
+    # Off, nothing of it is read.
+    if expanded_access.enabled():
+        expanded_access_page.check_words()
+        expanded_access.current()
     # Ticket 2.66. The public corrections page, built once from the lists.
     # An entry with no name in names.json, or no link, stops the app here:
     # the page never shows an ID or an empty link.
@@ -2597,6 +2604,61 @@ def protein_clues(id: str = "") -> dict:
                                      medicine_links=_page_medicine_links())
 
 
+# Ticket EA1. The expanded access list page, /expanded-access (EXP1 canvas, List page). OFF unless
+# EXPANDED_ACCESS_ENABLED is 1, true, on or yes: off, it is the plain 404 of an address the site never had and every
+# other page is byte for byte what it was. On, expanded_access_page.py draws it from expanded_access.py's records,
+# with the site's own facts: which diseases have a listed page (pages.sqlite), the departments those diseases sit in
+# (departments.py, with the Open Targets copy's areas) and which medicines have a listed page (medicines.sqlite, only
+# while the medicine pages are on). Missing files: no links, and every record under Other. noindex, in no sitemap.
+_EA_AREAS: Optional[Tuple[int, Dict[str, Tuple[str, ...]]]] = None
+
+
+def _ea_areas() -> Dict[str, Tuple[str, ...]]:
+    global _EA_AREAS
+    copy = ot_copy.current()
+    if copy is None:
+        return {}
+    if _EA_AREAS is None or _EA_AREAS[0] != id(copy):
+        try:
+            _EA_AREAS = (id(copy), doctor_view.areas_of(copy))
+        except (sqlite3.Error, TypeError, ValueError):
+            return {}
+    return _EA_AREAS[1]
+
+
+def _ea_medicines(ids: Sequence[str]) -> Dict[str, str]:
+    """medicine (or form) id -> the slug of its listed medicine page, for these ids; {} with the pages off."""
+    if _medicines is None or not _medicine_pages_on() or not ids:
+        return {}
+    marks = ",".join("?" for _ in ids)
+    try:
+        return {row["id"]: row["slug"] for row in _medicines._all(
+            "select f.id, m.slug from form f join medicine m on m.id = f.medicine_id "
+            f"where m.page = ? and m.page_listed = 1 and f.id in ({marks})", (medicine_page.FULL, *ids))}
+    except (sqlite3.Error, KeyError, TypeError):
+        return {}
+
+
+def _ea_site(data: expanded_access.Data) -> expanded_access_page.Site:
+    listed = _listed_for_trials()
+    wanted = {d for entry in data.entries for d in entry.disease_ids if d in listed}
+    areas = _ea_areas()
+    placed = departments.build({d: tuple(areas.get(d, ())) for d in wanted})
+    return expanded_access_page.Site(
+        diseases=listed, placed=placed, departments=[(d.slug, d.name) for d in departments.departments()],
+        medicines=_ea_medicines(sorted({m for entry in data.entries for m in entry.medicine_ids})),
+        extras=_index_extras(), trials_on=_trials_index() is not None)
+
+
+@app.get(expanded_access_page.PATH, response_class=HTMLResponse, include_in_schema=False)
+def expanded_access_route():
+    if not expanded_access.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    expanded_access_page.check_words()
+    data = expanded_access.current()
+    return _disease_answer(expanded_access_page.page(data, _ea_site(data)), noindex=True)
+
+
 # Ticket TRIALS1. The trials page, /trials (design TRIALS-D1, direction A; data TRIALS0). OFF unless TRIALS_PAGE_ENABLED is
 # 1, true, on or yes: off, /trials is the plain 404 of an address the site never had and every other page is byte for
 # byte what it was. On, trials_page.py draws it on the server from the trials file (read once, as an index), pages.sqlite
@@ -2730,6 +2792,8 @@ def trials_route(request: Request):
         return _disease_answer(body, noindex=True)
     plain = not request.query_params   # ticket TRIALS1d: /trials with nothing after it is the one indexed address
     body = trials_page.landing(index, site, query, country, indexable=plain)
+    if expanded_access.enabled():  # ticket EA1: one line linking to /expanded-access; off, byte for byte
+        body = expanded_access_page.with_trials_line(body)
     if departments.enabled():  # ticket DOCTOR1f: "Browse diseases by hospital department (beta)."; off, byte for byte
         body = department_pages.with_trials_line(body)
     return _disease_answer(body, noindex=not plain)
