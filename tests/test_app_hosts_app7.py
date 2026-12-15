@@ -619,8 +619,13 @@ def test_browser_disease_tabs_sized_to_their_labels_never_cut(probe):
         assert all(t["h"] == 44 for t in tabs), (_where(run), [t["h"] for t in tabs])
         assert all(bar["reach"]), _where(run)
         assert bar["r"] <= run["clientW"] - 15, _where(run)
+        # all three whole and in view at every width, 320 too (PR 526): no sideways scroll in the bar, and every
+        # tab's right edge inside it, whichever tab is picked
+        for seen in (run, run.get("cluesTab") or run, run.get("trialsTab") or run):
+            assert seen["tabBar"]["sw"] <= seen["tabBar"]["cw"], (_where(run), seen["tabBar"])
+            for t in seen["tabs"]:
+                assert t["l"] >= seen["tabBar"]["l"] - 0.5 and t["r"] <= seen["tabBar"]["r"] + 0.5, (_where(run), t)
         if run["width"] >= 390:
-            assert bar["sw"] <= bar["cw"] and tabs[-1]["r"] <= run["clientW"] - 15, _where(run)  # all three in view
             assert len({round(t["w"]) for t in tabs}) > 1, _where(run)  # as wide as their labels, not thirds
         on = [t for t in tabs if t["on"] == "true"]
         assert len(on) == 1 and on[0]["fontWeight"] == "650" and on[0]["borderBottomWidth"] == "2px"

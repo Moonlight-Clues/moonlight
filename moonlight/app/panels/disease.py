@@ -81,7 +81,8 @@ CSS = (
     "line-height:18px;font-weight:500;cursor:pointer;text-align:left}"
     ".dp-tab[aria-selected=true]{color:var(--navy);font-weight:650;border-bottom-color:var(--teal-text)}"
     ".dp-tab:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}"
-    "@media (max-width:359px){.dp-tabs{column-gap:12px}}"
+    # at 320px all three labels fit whole, side by side, with a 6px gap
+    "@media (max-width:359px){.dp-tabs{column-gap:6px}}"
     ".dp-empty{margin:0;padding:10px 0 12px}"
     ".dp-rows{list-style:none;margin:0;padding:0}"
     ".dp-row{margin:0;padding:0;border-bottom:1px solid var(--line)}"
