@@ -19,6 +19,7 @@ import pathlib
 from typing import Callable, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from moonlight import disease_page, expanded_access
+from moonlight.disease_index import X11 as TOP   # the signed word "Top", as on the A to Z letter pages
 from moonlight.disease_page import BRAND, day_words, esc, num
 
 PATH = "/expanded-access"
@@ -27,6 +28,7 @@ WORDS_FILE = pathlib.Path(__file__).resolve().parent / "expanded_access_words.js
 REGISTER = "https://clinicaltrials.gov/study/"
 SHOWN_NAMES = 2               # names before "and N more"
 OTHER_SLUG = "other"
+CHIPS_ID = "ea-chips"          # ticket EA6: where "Top" goes back to: the department label and chips
 
 # ---------------------------------------------------------------- the words
 # Signed by Shreshth 2026-12-15 (ticket EAW1), in words.json; the four "What this does not mean" lines (NOT_LINES) are
@@ -237,7 +239,8 @@ def _section(slug: str, name: str, entries: Sequence["expanded_access.Entry"], s
         parts.append(f'<div class="ea-paused" data-ea-part><h3>{esc(TEMPORARY_HEADING)}</h3>{_list(paused, site)}</div>')
     return (f'<section class="ea-sec" id="{esc(slug)}" aria-labelledby="{esc(slug)}-h" data-ea-sec>'
             f'<div class="ea-sec-head"><h2 id="{esc(slug)}-h">{esc(name)}</h2>'
-            f'<p class="ea-cnt"><b>{num(len(entries))}</b> <span>{esc(word)}</span></p></div>{"".join(parts)}</section>')
+            f'<p class="ea-cnt"><b>{num(len(entries))}</b> <span>{esc(word)}</span></p>'
+            f'<a class="ea-top" href="#{CHIPS_ID}"><span aria-hidden="true">↑</span> {esc(TOP)}</a></div>{"".join(parts)}</section>')
 
 
 # ---------------------------------------------------------------- the page
@@ -271,8 +274,18 @@ CSS = """
 .ea-not h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:16px;line-height:1.3;margin:0 0 4px}
 .ea-not ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .ea-note{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0}
-.ea-sec{min-width:0}
+.ea-sec{min-width:0;scroll-margin-top:var(--ea-below-band)}
+.ea-page{--ea-below-band:96px}
+#ea-chips{scroll-margin-top:var(--ea-below-band)}#ea-chips:focus{outline:0}#ea-chips:focus-visible{outline:3px solid #E9B45B;outline-offset:4px;border-radius:8px}
 .ea-sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 8px}
+.ea-sec-head h2{flex:1 1 auto}
+.ea-top{flex:none;align-self:center;margin-left:-4px;display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px;font-size:12px;color:var(--teal-text);text-decoration:none;white-space:nowrap}
+.ea-top:hover{text-decoration:underline;text-underline-offset:3px}.ea-top:focus-visible{outline:3px solid #E9B45B;outline-offset:2px}
+.ea-fab{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:8;width:52px;height:52px;border-radius:50%;border:2px solid #E9B45B;background:#101F31;color:#fff;box-shadow:0 3px 12px rgba(16,31,49,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0;font:650 12px/1.1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
+.ea-fab span{font-size:16px;line-height:1}
+.ea-fab:focus-visible{outline:3px solid #E9B45B;outline-offset:3px}
+.ea-fab[hidden]{display:none}
+@media(min-width:1024px){.ea-fab{display:none}}
 .ea-sec-head h2{font-family:"Space Grotesk",system-ui,sans-serif;font-size:22px;line-height:1.15;letter-spacing:-.02em;color:var(--teal-text);margin:0;overflow-wrap:anywhere;min-width:0}
 .ea-cnt{margin:0;text-align:right;flex:none}
 .ea-cnt b{display:block;font-family:"Space Grotesk",system-ui,sans-serif;font-size:30px;line-height:1;letter-spacing:-.03em}
@@ -309,9 +322,9 @@ CSS = """
 .ea-row{padding:10px 0}
 .ea-dis,.ea-who{margin-top:0}.ea-who,.ea-date{font-size:13px}.ea-nct{margin-top:-12px}
 }
-@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]) .ea-page{--ea-amber:#E9B45B;--ea-amber-bg:#3A3320}}
-@media screen{html[data-mode="dark"] .ea-page{--ea-amber:#E9B45B;--ea-amber-bg:#3A3320}}
-@media print{.ea-filter,.ea-band a{display:none!important}}
+@media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]) .ea-page{--ea-amber:#E9B45B;--ea-amber-bg:#3A3320}html:not([data-mode="light"]) .ea-fab{background:#E9B45B;border-color:#fff;color:#101F31}}
+@media screen{html[data-mode="dark"] .ea-page{--ea-amber:#E9B45B;--ea-amber-bg:#3A3320}html[data-mode="dark"] .ea-fab{background:#E9B45B;border-color:#fff;color:#101F31}}
+@media print{.ea-filter,.ea-band a,.ea-top,.ea-fab{display:none!important}}
 """
 
 # The filter. Only help: with scripts off it is not drawn, and every row is in the page.
@@ -326,6 +339,19 @@ s.hidden=!!(box&&!box.querySelector("[data-ea]:not([hidden])"))});
 if(v&&!any){none.textContent=none.getAttribute("data-words").replace("{q}",q.value.trim());none.hidden=false}else{none.hidden=true}}
 q.addEventListener("input",run);c.addEventListener("click",function(){q.value="";run();q.focus()});
 })()</script>"""
+
+# Ticket EA6: the round Top button for phones and tablets (CSS hides it from 1024 px). Made by the script, so with scripts
+# off there is no dead button; the "Top" links in each heading still work. It shows once the chips have scrolled off
+# above the screen, and takes the reader back to them and moves focus there.
+FAB_SCRIPT = ("<script>(function(){var t=document.getElementById(\"" + CHIPS_ID + "\");if(!t)return;"
+              "var b=document.createElement(\"button\");b.type=\"button\";b.className=\"ea-fab\";b.hidden=true;"
+              "b.innerHTML='<span aria-hidden=\"true\">\\u2191</span>'+" + json.dumps(TOP) + ";document.body.appendChild(b);"
+              "function check(){b.hidden=!(t.getBoundingClientRect().bottom<0)}"
+              "if(\"IntersectionObserver\" in window){new IntersectionObserver(function(e){"
+              "b.hidden=e[0].isIntersecting||e[0].boundingClientRect.bottom>=0},{threshold:0}).observe(t)}"
+              "else{addEventListener(\"scroll\",check,{passive:true});check()}"
+              "b.addEventListener(\"click\",function(){var m=matchMedia(\"(prefers-reduced-motion: reduce)\").matches;"
+              "t.scrollIntoView({behavior:m?\"auto\":\"smooth\",block:\"start\"});t.focus({preventScroll:true})})})()</script>")
 
 
 def body(data: "expanded_access.Data", site: Site) -> str:
@@ -354,8 +380,8 @@ def body(data: "expanded_access.Data", site: Site) -> str:
         f'<div class="ea-box">{SEARCH_GLYPH}<input id="ea-q" type="search" autocomplete="off" maxlength="100" '
         f'placeholder="{esc(FILTER_HINT)}"><button class="ea-clear" id="ea-clear" type="button" hidden>{esc(CLEAR)}'
         f'</button></div><p class="ea-none" id="ea-none" role="status" hidden data-words="{esc(NO_MATCH)}"></p></div>'
-        f'<p class="ea-label ea-by" id="ea-by">{esc(BY_DEPARTMENT)}</p>'
-        f'<nav aria-labelledby="ea-by"><ul class="ea-chips">{chips}</ul></nav></div></section>'
+        f'<div id="{CHIPS_ID}" tabindex="-1"><p class="ea-label ea-by" id="ea-by">{esc(BY_DEPARTMENT)}</p>'
+        f'<nav aria-labelledby="ea-by"><ul class="ea-chips">{chips}</ul></nav></div></div></section>'
         f'<section class="ea-not" aria-labelledby="ea-not-h"><h2 id="ea-not-h">{esc(NOT_TITLE)}</h2><ul>{not_lines}</ul>'
         f'</section><p class="ea-note">{esc(PLACE_NOTE)}</p>'
         + "".join(_section(slug, name, entries, site) for slug, name, entries in groups) +
@@ -380,7 +406,7 @@ def page(data: "expanded_access.Data", site: Site) -> str:
     head = disease_page._head(f"{TITLE} | {BRAND}", DESCRIPTION, CANONICAL, "index", extra_css=CSS)
     footer = disease_page._footer(**site.extras)
     return disease_page._shell(head, body(data, site), footer, ' data-page="expanded-access"',
-                               disease_page._umami_only() + SCRIPT)
+                               disease_page._umami_only() + SCRIPT + FAB_SCRIPT)
 
 
 def sitemap_text() -> str:
