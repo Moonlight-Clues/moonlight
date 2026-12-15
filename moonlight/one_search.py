@@ -351,6 +351,7 @@ class Names:
                 self._everyday.setdefault(fold(row.typed), []).append(at)
         # SEARCHP1: a protein's full name and synonyms, by their American-spelling key.
         self._alias: Dict[str, List[int]] = {}
+        self._own: Dict[str, List[int]] = {}  # SEARCHP2: full names only, the names a family list may use
         for protein_id, aliases in (protein_names or {}).items():
             at = self._at.get(("protein", protein_id))
             if at is None:
@@ -359,6 +360,9 @@ class Names:
                 key = us_spelling(fold(alias))
                 if key and at not in self._alias.setdefault(key, []):
                     self._alias[key].append(at)
+            own = us_spelling(fold(aliases[0])) if aliases else ""  # SEARCHP2: the first is the full name
+            if own and at not in self._own.setdefault(own, []):
+                self._own[own].append(at)
         self._alias_keys: List[str] = sorted(self._alias)
         self._classes: Dict[str, List[str]] = {}
         for words, medicine_ids in (classes or {}).items():
@@ -413,18 +417,24 @@ class Names:
                 ordered.insert(0, ordered.pop(other))
         return ordered
 
-    def _family(self, key: str) -> List[int]:
+    def _family(self, key: str) -> Tuple[List[int], List[int]]:
         """SEARCHP1. Every protein with a name that starts with these whole words ("hemoglobin" ->
-        "hemoglobin subunit beta"), in A to Z order of the names."""
-        found: List[int] = []
+        "hemoglobin subunit beta"), in A to Z order of the names. SEARCHP2: the first list holds the
+        proteins whose own full name starts so (a family list takes only these); the second, those
+        found only by a synonym ("haemoglobin scavenger receptor" -> CD163), for the Proteins group."""
+        own: List[int] = []
+        other: List[int] = []
         start = key + " "
         for name in self._alias_keys[bisect.bisect_left(self._alias_keys, start):]:
             if not name.startswith(start):
                 break
             for at in self._alias[name]:
-                if at not in found:
-                    found.append(at)
-        return found
+                if at in self._own.get(name, ()):
+                    if at not in own:
+                        own.append(at)
+                elif at not in other:
+                    other.append(at)
+        return own, [at for at in other if at not in own]
 
     def search(self, text: str, families: bool = True) -> Found:
         text = (text or "").strip()[:QUERY_LONGEST]
@@ -465,13 +475,15 @@ class Names:
             named = self._alias.get(key, [])
             for at in named:
                 whole[at] = (2, None)  # found by, never shown
-            family = [at for at in self._family(key) if at not in whole] \
-                if families and letters(q) >= WHOLE_ONLY_UNDER else []
+            family, by_synonym = self._family(key) \
+                if families and letters(q) >= WHOLE_ONLY_UNDER else ([], [])
+            family = [at for at in family if at not in whole]
+            by_synonym = [at for at in by_synonym if at not in whole]
             if not named and 2 <= len(family) <= FAMILY_MOST:
                 for at in family:
                     whole[at] = (3, None)  # the members to pick from
-            else:
-                family_rows = [(0, at, None) for at in family]
+                family = []
+            family_rows = [(0, at, None) for at in family + by_synonym]  # SEARCHP2: synonym-only go here
         exact: List[Hit] = []
         for kind in KINDS:  # rule 1: whatever its kind; SR1's order inside the diseases
             exact += self._order([(step, at, also) for at, (step, also) in whole.items()
@@ -586,7 +598,7 @@ class Names:
                 except sqlite3.Error:
                     pass
                 for protein_id, synonyms in protein_synonyms().items():
-                    protein_names.setdefault(protein_id, []).extend(synonyms)
+                    protein_names.setdefault(protein_id, [""]).extend(synonyms)  # the first is the full name
         except (sqlite3.Error, ValueError, TypeError):
             return None
         short = {a.abbreviation: ("disease", a.disease_id) for a in abbreviations.by_hand().values()}

@@ -75,6 +75,25 @@ def test_a_family_name_offers_its_members_on_the_pick_list(typed):
     assert found.straight_to is None  # several members: the visitor picks
 
 
+def _with_cd163(typed):
+    entries = list(DISEASES) + [Entry("protein", i, slug, symbol) for i, slug, symbol, _n in PROTEINS]
+    entries += [Entry("protein", "ENSG00000177575", "cd163", "CD163"), Entry("protein", "ENSG00000100000", "hbz", "HBZ")]
+    protein_names = {i: [name] for i, _s, _y, name in PROTEINS}
+    protein_names["ENSG00000177575"] = ["scavenger receptor cysteine-rich type 1 protein M130",
+                                        "haemoglobin scavenger receptor"]
+    protein_names["ENSG00000100000"] = ["hemoglobin subunit zeta"]
+    return Names(entries, protein_names=protein_names).search(typed)
+
+
+@pytest.mark.parametrize("typed", ["haemoglobin", "hemoglobin"])
+def test_a_family_list_takes_no_protein_found_only_by_an_alias(typed):
+    """SEARCHP2: CD163 is matched only by its alias; it goes to the Proteins group, not the pick list."""
+    found = _with_cd163(typed)
+    assert set(_symbols(found.exact)) == HEMOGLOBINS | {"HBZ"}
+    proteins = [hit.entry.name for kind, hits in found.groups if kind.key == "protein" for hit in hits]
+    assert "CD163" in proteins and "CD163" not in _symbols(found.exact)
+
+
 @pytest.mark.parametrize("typed", ["p53", "P53"])
 def test_p53_finds_tp53_by_its_synonym(typed):
     found = _names().search(typed)
