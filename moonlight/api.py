@@ -2266,6 +2266,7 @@ MEDICINE_PAGES_SETTING = "MEDICINE_PAGES_ENABLED"
 _MEDICINES_SITEMAP = "sitemap-medicines.xml"
 _PROTEINS_SITEMAP = "sitemap-proteins.xml"  # ticket PP-3
 _TRIALS_SITEMAP = "sitemap-trials.xml"      # ticket TRIALS1d
+_EA_SITEMAP = "sitemap-expanded-access.xml"  # ticket EA5
 
 
 def _medicine_pages_on() -> bool:
@@ -2616,7 +2617,8 @@ def protein_clues(id: str = "") -> dict:
 # other page is byte for byte what it was. On, expanded_access_page.py draws it from expanded_access.py's records,
 # with the site's own facts: which diseases have a listed page (pages.sqlite), the departments those diseases sit in
 # (departments.py, with the Open Targets copy's areas) and which medicines have a listed page (medicines.sqlite, only
-# while the medicine pages are on). Missing files: no links, and every record under Other. noindex, in no sitemap.
+# while the medicine pages are on). Missing files: no links, and every record under Other. Ticket EA5: indexable, with
+# its canonical address, in sitemap-expanded-access.xml (same switch and SITEMAP_ENABLED).
 _EA_AREAS: Optional[Tuple[int, Dict[str, Tuple[str, ...]]]] = None
 
 
@@ -2694,7 +2696,7 @@ def expanded_access_route():
         raise HTTPException(status_code=404, detail="Not Found")
     data = expanded_access.current()
     expanded_access_page.check(data)
-    return _disease_answer(expanded_access_page.page(data, _ea_site(data)), noindex=True)
+    return _disease_answer(expanded_access_page.page(data, _ea_site(data)))  # ticket EA5: indexable
 
 
 # Ticket TRIALS1. The trials page, /trials (design TRIALS-D1, direction A; data TRIALS0). OFF unless TRIALS_PAGE_ENABLED is
@@ -3201,6 +3203,8 @@ def sitemap_index() -> Response:
         parts.append(_TRIALS_SITEMAP)  # ticket TRIALS1d: /trials only
     if departments.enabled() and doctor_view.current(_pages, ot_copy.current(), _trials_index()) is not None:
         parts.append("sitemap-departments.xml")  # ticket DOCTOR1h: /departments and the 16 clean addresses
+    if expanded_access.enabled():
+        parts.append(_EA_SITEMAP)  # ticket EA5: /expanded-access only
     body = answer.body.decode("utf-8")
     if parts and "</sitemapindex>" in body:
         entries = "".join(f"<sitemap><loc>{disease_page.SITE}/{part}</loc></sitemap>\n"
@@ -3230,6 +3234,13 @@ def sitemap_trials() -> Response:
     if not (_sitemap_on() and trials_page.enabled() and _trials_index() is not None):
         raise HTTPException(status_code=404, detail="Not Found")
     return Response(trials_page.sitemap_text().encode("utf-8"), media_type="application/xml")
+
+
+@app.get("/" + _EA_SITEMAP)
+def sitemap_expanded_access() -> Response:
+    if not (_sitemap_on() and expanded_access.enabled()):
+        raise HTTPException(status_code=404, detail="Not Found")
+    return Response(expanded_access_page.sitemap_text().encode("utf-8"), media_type="application/xml")
 
 
 @app.get("/sitemap-{n}.xml")

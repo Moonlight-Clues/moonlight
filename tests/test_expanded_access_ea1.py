@@ -437,11 +437,11 @@ def test_every_row_is_in_the_page_with_scripts_off_and_the_filter_is_not_drawn_w
     assert 'f.hidden=false' in eap.SCRIPT
 
 
-def test_the_page_carries_the_safety_line_and_is_noindex(on):
+def test_the_page_carries_the_safety_line_and_is_indexable(on):  # ticket EA5: was noindex
     data = ea.current()
     page = eap.page(data, _site(data))
     assert "For learning and research exploration, not medical advice." in page
-    assert '<meta name="robots" content="noindex">' in page
+    assert '<meta name="robots" content="index">' in page and "noindex" not in page
 
 
 # ---------------------------------------------------------------- /corrections
@@ -608,7 +608,7 @@ def test_on_the_route_draws_the_page_and_no_hidden_id(site, monkeypatch):
     monkeypatch.setenv(ea.SETTING, "1")
     monkeypatch.setattr(eap, "unsigned_rows", lambda: [])  # as once Shreshth has signed
     answer = site.get("/expanded-access")
-    assert answer.status_code == 200 and answer.headers["X-Robots-Tag"] == "noindex"
+    assert answer.status_code == 200 and "X-Robots-Tag" not in answer.headers  # ticket EA5
     assert answer.text.count('class="ea-row"') == 163
     for nct in NOT_SHOWN | set(ea.current().waiting):
         assert nct not in answer.text
@@ -629,7 +629,7 @@ def test_the_homepage_and_web_index_are_untouched():
     assert "expanded_access" not in (ROOT / "moonlight" / "home_v3.py").read_text(encoding="utf-8")
 
 
-def test_the_page_is_in_no_sitemap():
+def test_the_route_itself_does_no_sitemap_work():  # ticket EA5: the sitemap part is its own route
     source = (ROOT / "moonlight" / "api.py").read_text(encoding="utf-8")
     assert "sitemap" not in source[source.index("def expanded_access_route"):][:600]
 
@@ -662,3 +662,71 @@ def test_a_left_out_reason_that_is_not_one_of_the_five_stops_the_app():
         eap.check_reasons(_left_out_data("A device"))
     with pytest.raises(RuntimeError):
         eap.corrections_rows(_left_out_data("Reads like a regular study, not expanded access"))
+
+
+# ---------------------------------------------------------------- ticket EA5: indexed, canonical, in the sitemap
+
+def _sitemap_dir(tmp_path, monkeypatch):
+    (tmp_path / "sitemap.xml").write_text('<?xml version="1.0"?><sitemapindex xmlns="x"></sitemapindex>')
+    monkeypatch.setenv("SITEMAP_ENABLED", "on")
+    monkeypatch.setenv("SITEMAP_DIR", str(tmp_path))
+
+
+def test_ea5_the_page_names_its_canonical_address_and_asks_to_be_indexed(site, monkeypatch):
+    monkeypatch.setenv(ea.SETTING, "1")
+    monkeypatch.setattr(eap, "unsigned_rows", lambda: [])
+    answer = site.get("/expanded-access")
+    assert answer.status_code == 200
+    assert answer.text.count('<link rel="canonical" href="https://moonlightclues.com/expanded-access">') == 1
+    assert '<meta name="robots" content="index">' in answer.text and "noindex" not in answer.text
+    assert "X-Robots-Tag" not in answer.headers
+    assert eap.CANONICAL == "https://moonlightclues.com/expanded-access"
+
+
+def test_ea5_off_the_address_stays_the_plain_404_and_no_sitemap_part(site, monkeypatch, tmp_path):
+    monkeypatch.delenv(ea.SETTING, raising=False)
+    _sitemap_dir(tmp_path, monkeypatch)
+    assert site.get("/expanded-access").status_code == 404
+    assert site.get("/sitemap-expanded-access.xml").status_code == 404
+    assert "expanded-access" not in site.get("/sitemap.xml").text
+
+
+def test_ea5_on_the_part_holds_the_one_address_and_the_index_names_it(site, monkeypatch, tmp_path):
+    monkeypatch.setenv(ea.SETTING, "1")
+    _sitemap_dir(tmp_path, monkeypatch)
+    part = site.get("/sitemap-expanded-access.xml")
+    assert part.status_code == 200 and part.headers["content-type"].startswith("application/xml")
+    assert part.text.count("<loc>") == 1
+    assert "<loc>https://moonlightclues.com/expanded-access</loc>" in part.text
+    index = site.get("/sitemap.xml").text
+    assert index.count("<loc>https://moonlightclues.com/sitemap-expanded-access.xml</loc>") == 1
+
+
+def test_ea5_the_part_needs_the_sitemap_switch_too(site, monkeypatch, tmp_path):
+    monkeypatch.setenv(ea.SETTING, "1")
+    _sitemap_dir(tmp_path, monkeypatch)
+    monkeypatch.delenv("SITEMAP_ENABLED")
+    assert site.get("/sitemap-expanded-access.xml").status_code == 404
+
+
+def test_ea5_the_redirect_addresses_are_in_no_sitemap(site, monkeypatch, tmp_path):
+    monkeypatch.setenv(ea.SETTING, "1")
+    _sitemap_dir(tmp_path, monkeypatch)
+    texts = [eap.sitemap_text(), site.get("/sitemap-expanded-access.xml").text, site.get("/sitemap.xml").text]
+    for text in texts:
+        assert "/expandedaccess" not in text
+        assert "/expanded-access/" not in text
+    assert [d.slug for d in dep.departments()]  # there are departments to name; none is in the part
+    for d in dep.departments():
+        assert f"expanded-access/{d.slug}" not in texts[1]
+
+
+def test_ea5_no_page_other_than_the_list_is_named_by_the_part():
+    assert eap.sitemap_text().count("<url>") == 1
+
+
+def test_ea5_both_deploy_files_turn_the_switch_on_and_say_who():
+    for name in ("service.yaml", "mcp-service.yaml"):
+        text = (ROOT / "deploy" / name).read_text(encoding="utf-8")
+        assert re.search(r'- name: EXPANDED_ACCESS_ENABLED\n\s+value: "1"', text), name
+        assert "turned on live by Sidha, 15 Dec 2026" in text, name
