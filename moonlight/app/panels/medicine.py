@@ -1,6 +1,6 @@
-"""Ticket APP5. The medicine panel on the shared frame, for moonlight_get_medicine.
+"""Ticket APP5 (layout: ticket APP9, after app9-mock.html). The medicine panel on the shared frame, for moonlight_get_medicine.
 
-What it shows, top to bottom (the frame's header and safety line above it, its footer below):
+What it shows, top to bottom (the frame's footer below):
     name            the answer's own name (the medicine page's heading)
     type line       Open Targets' drugType for the medicine, exactly as it comes ("Small molecule", "Antibody", ...);
                     none when the data says "Unknown" or nothing
@@ -12,11 +12,12 @@ What it shows, top to bottom (the frame's header and safety line above it, its f
     boxed warning   medicine_page.BOXED_WARNING_LINE, red, with the official label's link (the medicine's
                     boxed_warning_source), named DailyMed when it is a DailyMed address, else the page's "Source record"
     withdrawal      the answer's own withdrawal line, when it has one (as the medicine page shows it)
-    approved        under medicine_page.W52 (always shown, on a phone too: ticket APP7 C3), up to SHOWN of the
-                    answer's Approved rows in the main box (the exact diseases) as links in one line, then
-                    "Show all {n}" (medicine_page.SHOW_ALL, n the medicine's approved count), which opens up to MOST
-                    rows, each its own 44px row; a list cut short ends with protein_page.P9 "Showing {k} of {n}."
-                    beside a Full page link to the medicine page's Approved tab (ticket APP6)
+    approved        ticket APP9: the heading "Diseases it is approved for" (15px, 650, the text colour) under a thin
+                    rule, then up to SHOWN of the answer's Approved rows in the main box (the exact diseases), one
+                    44px row each, sharing the title's left edge; then "Show all {n}" (medicine_page.SHOW_ALL, n the
+                    medicine's approved count; at the right end of the heading's row, so the first view stays under
+                    460 px with a boxed warning), which opens up to MOST rows; a list cut short then ends with
+                    protein_page.P9 "Showing {k} of {n}." The frame's "See the full page" opens the medicine page
 
 The panel's data goes only in the result's _meta (frame.DATA_KEY): the text answer is unchanged. The drawing is
 inline in that data: the panel loads nothing, so its CSP names no origin.
@@ -30,16 +31,15 @@ from moonlight import api, data_json, drawings, medicine_page
 from moonlight.app import frame
 
 TOOL = "moonlight_get_medicine"
-URI = "ui://moonlight/app/medicine-2.html"  # APP7 A2: a new address, since hosts cache by URI
+URI = "ui://moonlight/app/medicine-3.html"  # APP9: a new address, since hosts cache by URI
 CSP: dict = {}  # nothing is fetched: the drawing comes in the result's _meta
 WORDS_FILE = "medicine.json"
 WORDS = frame.load_words(WORDS_FILE)
 PAGE = data_json.SITE + "/medicine/"
 DAILYMED = "https://dailymed.nlm.nih.gov/"
-TAB = "?tab=approved#tabs"  # the medicine page's Approved tab, as its tile links it (medicine_page)
 UNKNOWN_TYPE = "Unknown"  # Open Targets' own word for a medicine of no known type: no type line
 DRAWING = 48  # px, the drawing beside the name: no taller than the name and type, so the first view stays short
-SHOWN = 3  # approved diseases shown at first (APP7 C3)
+SHOWN = 3  # approved diseases shown at first (APP7 C3, APP9)
 MOST = 10  # approved diseases "Show all" opens
 # The page's tiles, in the page's order: (count key, the word for 1, the word for any other number).
 TILES = (("approved", medicine_page.M1, medicine_page.W52),
@@ -48,36 +48,34 @@ TILES = (("approved", medicine_page.M1, medicine_page.W52),
 
 
 CSS = (
-    ".md-top{display:flex;gap:12px;align-items:flex-start}"
+    ".md-top{display:flex;gap:10px;align-items:center}"
     # The type beside the name, on the name's line where it fits, so the first view stays short
-    ".md-id{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}"
+    ".md-id{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}"
+    ".mf .md-id h1{margin:6px 0}"
     ".md-type{margin:0;font-size:13px;color:var(--muted)}"
     f".md-pic{{flex:none;width:{DRAWING}px}}"
     ".md-pic svg{display:block;width:100%;height:auto;color:var(--teal-text)}"
     ".md-pic svg path{stroke-width:1.1px}"
-    ".md-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0;padding:0;"
+    ".md-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;padding:0;"
     "list-style:none}"
-    ".md-tile{margin:0;padding:2px 8px;border:1px solid var(--line);border-radius:10px}"
+    ".md-tile{margin:0;padding:4px 8px;border:1px solid var(--line);border-radius:10px}"
     ".md-n{display:block;font-size:20px;font-weight:700;line-height:24px}"
     ".md-lab{display:block;font-size:12px;line-height:15px;color:var(--muted)}"
-    ".md-warn{margin:12px 0 0;padding:0 0 0 10px;border-left:3px solid var(--red);color:var(--red);"
+    ".md-warn{margin:10px 0;padding:0 0 0 10px;border-left:3px solid var(--red);color:var(--red);"
     "font-size:14px;font-weight:650;line-height:1.45}"
     f".mf .md-warn a{{padding:{frame.INLINE_PAD} 0}}"
-    ".md-note{margin:12px 0 0;font-size:13px;color:var(--muted)}"
-    ".md-list{margin:16px 0 0}"
-    ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px}"
-    ".md-h{margin:0;font-size:13px;line-height:20px;font-weight:650;color:var(--muted)}"
-# Up to three names on a line, each a 44px tap in its own 44px row (never covering the next line's); Show all sits
-    # at the right of the heading's row, so the names keep the whole width and stay on one line where they can
-    ".md-rows{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center}"
-    ".md-rows li{display:flex;align-items:center;margin:0;padding:0;min-width:0}"
-    ".md-rows li+li::before{content:'\\00B7';margin:0 .4em;color:var(--muted)}"
-    f".mf .md-rows a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
-    ".md-rows.md-open li{display:block;flex:0 0 100%;border-top:1px solid var(--line)}"
-    ".md-rows.md-open li::before{content:none}"
-    f".mf .md-rows.md-open a.mf-row{{display:block;padding:{frame.ROW_PAD} 0;line-height:1.45}}"
-    ".md-plain{font-weight:600}"
-    f".md-open .md-plain{{display:block;padding:{frame.ROW_PAD} 0}}"
+    ".md-note{margin:10px 0;font-size:13px;color:var(--muted)}"
+    # The approved list (APP9): a 15/650 heading under a thin rule, then one 44px row each
+    # "Show all {n}" at the right end of the heading's row, so the first view stays under 460 with a warning
+    ".md-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;"
+    "margin:14px 0 0;padding-top:2px;border-top:1px solid var(--line)}"
+    ".md-h{margin:0;font-size:15px;line-height:1.45;font-weight:650;color:var(--navy)}"
+    ".md-rows{list-style:none;margin:0;padding:0}"
+    ".md-rows li{margin:0;padding:0;border-bottom:1px solid var(--line)}"
+    ".md-rows li:last-child{border-bottom:0}"
+    f".mf .md-rows a.mf-row,.md-plain{{display:flex;align-items:center;min-height:{frame.TAP}px;padding:0;"
+    "line-height:1.3;font-weight:600}"
+    ".md-plain{color:var(--teal-text)}"
     ".md-list .mf-cut{border-top:1px solid var(--line)}"
 )
 
@@ -94,7 +92,7 @@ def body_html() -> str:
         '<p class="md-warn" id="md-warn" hidden><span id="md-warn-line"></span> <a id="md-warn-link"></a></p>'
         '<p class="md-note" id="md-withdrawal" hidden></p>'
         '<section class="md-list" id="md-list" hidden><div class="md-head">'
-        f'<h2 class="md-h" id="md-h">{esc(medicine_page.W52)}</h2>'
+        f'<h2 class="md-h" id="md-h">{esc(WORDS["approved_heading"])}</h2>'
         '<button type="button" class="md-all mf-tb" id="md-all" aria-controls="md-rows" hidden></button></div>'
         '<ul class="md-rows" id="md-rows"></ul><div id="md-more"></div></section>')
 
@@ -103,7 +101,7 @@ def body_html() -> str:
 # when it is the plain shapes DR1 draws: no script, no link, no style, nothing that could reach out.
 SCRIPT = r"""
 const PANEL=(()=>{
-const PAGE=__PAGE__,SHOWN=__SHOWN__,MOST=__MOST__,SHOW_ALL=__SHOW_ALL__,$=kit.$;
+const SHOWN=__SHOWN__,MOST=__MOST__,SHOW_ALL=__SHOW_ALL__,$=kit.$;
 const PARTS=["svg","g","path","text","tspan","circle","title"];
 function drawing(svg){
   if(typeof svg!=="string"||!svg)return null;
@@ -134,20 +132,19 @@ return {show(d){
   else{warn.hidden=true;wl.textContent=""}
   $("md-withdrawal").textContent=text(d.withdrawal);$("md-withdrawal").hidden=!text(d.withdrawal);
   const rows=(Array.isArray(d.approved)?d.approved:[]).filter((r)=>r&&typeof r.name==="string"&&r.name);
-  const m=d.more,cutOk=m&&Number.isInteger(m.k)&&Number.isInteger(m.n)&&m.k<m.n&&kit.ok(m.page,PAGE);
+  const m=d.more,cutOk=m&&Number.isInteger(m.n)&&m.n>rows.length;
   const total=cutOk?m.n:rows.length;
-  // Up to SHOWN diseases in one line, then "Show all {n}"; open, up to MOST rows, then the cut line (APP7 C3).
+  // Up to SHOWN diseases, one row each, then "Show all {n}"; open, up to MOST rows, then the cut line (APP9).
   const all=$("md-all");
-  const draw=(open)=>{const ul=$("md-rows"),shown=rows.slice(0,open?MOST:SHOWN);
-    ul.className="md-rows"+(open?" md-open":"");ul.replaceChildren();
+  const draw=(open)=>{const ul=$("md-rows"),shown=rows.slice(0,open?MOST:SHOWN);ul.replaceChildren();
     for(const r of shown){const li=document.createElement("li");let el;
       if(r.url&&kit.ok(r.url,"https://")){el=document.createElement("a");el.className="mf-row";kit.link(el,r.url)}
       else{el=document.createElement("span");el.className="md-plain"}
       el.textContent=r.name;li.appendChild(el);ul.appendChild(li)}
-    all.hidden=open||total<=shown.length;
+    all.hidden=open||Math.min(MOST,rows.length)<=shown.length;
     all.textContent=SHOW_ALL.replace("{n}",kit.num(total));all.setAttribute("aria-expanded",open?"true":"false");
     const box=$("md-more");box.replaceChildren();
-    if(cutOk&&(open||rows.length<=SHOWN)&&shown.length<m.n)box.appendChild(kit.cut(shown.length,m.n,m.page))};
+    if(all.hidden&&shown.length<total)box.appendChild(kit.cut(shown.length,total))};
   all.onclick=()=>{draw(true);const f=$("md-rows").querySelectorAll("li")[SHOWN];
     const a=f&&f.querySelector("a");if(a)a.focus()};
   draw(false);
@@ -158,7 +155,7 @@ return {show(d){
 
 
 def script() -> str:
-    return frame.fill(SCRIPT, {"__PAGE__": PAGE, "__SHOWN__": SHOWN, "__MOST__": MOST,
+    return frame.fill(SCRIPT, {"__SHOWN__": SHOWN, "__MOST__": MOST,
                                "__SHOW_ALL__": medicine_page.SHOW_ALL}).strip()
 
 
@@ -210,9 +207,9 @@ def warning(answer: dict, row: dict) -> Optional[dict]:
 
 
 def approved(answer: dict) -> tuple:
-    """(the Approved tab's rows in its main box, each {name, url}, and {k, n, page} when the list is cut short, else
-    None: k rows shown of the n the medicine is approved for, and the medicine page's Approved tab, where all n are).
-    Only from the first row of the tab: an answer that starts further down shows no list."""
+    """(the Approved tab's rows in its main box, each {name, url}, and {n} when the list is cut short, else None:
+    n the diseases the medicine is approved for). Only from the first row of the tab: an answer that starts further
+    down shows no list."""
     tab = (answer.get("tabs") or {}).get("approved")
     if not isinstance(tab, dict) or str(tab.get("cursor", "0")) != "0":
         return [], None
@@ -223,9 +220,7 @@ def approved(answer: dict) -> tuple:
         url = row.get("url")
         rows.append({"name": row["name"], "url": url if isinstance(url, str) and url.startswith("https://") else None})
     n = ((answer.get("counts") or {}).get("approved") or {}).get("n")
-    url = answer.get("url")
-    more = ({"k": len(rows), "n": n, "page": url + TAB} if rows and isinstance(n, int) and not isinstance(n, bool)
-            and len(rows) < n and isinstance(url, str) and url.startswith(PAGE) else None)
+    more = {"n": n} if rows and isinstance(n, int) and not isinstance(n, bool) and len(rows) < n else None
     return rows, more
 
 
@@ -245,7 +240,7 @@ def data(answer: dict) -> Optional[dict]:
     withdrawal = answer.get("withdrawal")
     return {"name": name, "type": type_line(row), "drawing": drawing_svg(row, name), "tiles": tiles(answer),
             "warning": warning(answer, row), "withdrawal": withdrawal if isinstance(withdrawal, str) else None,
-            "approved": rows, "more": more, "follow_up": WORDS["follow_up"].format(name=name)}
+            "approved": rows, "more": more}
 
 
 PANEL = frame.Panel(tool=TOOL, uri=URI, name="moonlight_app_medicine", body=body_html(), script=script(),

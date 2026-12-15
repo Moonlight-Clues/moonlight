@@ -1,12 +1,11 @@
 {
  "ticket": "APP2",
  "signed": true,
- "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The trials panel (moonlight/app/panels/trials.py), for moonlight_find_trials. Every other word on it is read from where it is already signed: 'Country' (trials_page.COUNTRY_LABEL), 'All countries ({n})', 'Checked on {date}.' and 'Started {year}' (trials_page.py), 'Show all {n}' (medicine_page.SHOW_ALL), '{n} more are by invitation only.' (disease_page.py), 'Showing {k} of {n}.' (protein_page.P9), the frame's Full page, 'Phase not given' and the phases (the answer), and the caution and the empty-state sentence (the answer's own caution and note).",
+ "note": "Signed by Shreshth on 15 Dec 2026 (MAIN 14's APP9) for the words new in APP9, and on 14 Dec 2026 (APP6) for the rest: every word below is in moonlight/words.json. The trials panel (moonlight/app/panels/trials.py), for moonlight_find_trials. Every other word on it is already signed: 'Country' (trials_page.COUNTRY_LABEL), 'All countries ({n})', 'Checked on {date}.' and 'Started {year}' (trials_page.py), 'Show all {n}' (medicine_page.SHOW_ALL), '{n} more are by invitation only.' (disease_page.py), 'Showing {k} of {n}.' (protein_page.P9), 'Phase not given' and the phases (the answer), and the empty-state sentence (the answer's own note).",
  "words": [
   {"key": "count_one", "text": "1 trial is recruiting.", "signed": true},
   {"key": "count_many", "text": "{n} trials are recruiting.", "signed": true},
   {"key": "country_option", "text": "{country} ({n})", "signed": true},
-  {"key": "show_fewer", "text": "Show fewer", "signed": true},
-  {"key": "follow_up", "text": "What else does Moonlight show about trials for {disease}?", "signed": true}
+  {"key": "show_fewer", "text": "Show fewer", "signed": true}
  ]
 }

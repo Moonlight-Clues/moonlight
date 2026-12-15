@@ -6,7 +6,7 @@ here from the file (test_zz_mcptrials1_find_trials's own helpers), never read ba
 the real-browser check answers every request itself and refuses anything outside.
 
 The cases: the panel's data is the answer's own (no new field); the count line and its checked date; the filter's
-counts; the first trial, "Show all" up to 10; the caution; the empty state from the answer; the taps (a trial number
+counts; the first 3 trials, "Show all" up to 10 (ticket APP9: no caution on the panel); the empty state from the answer; the taps (a trial number
 goes to ClinicalTrials.gov, a title to Moonlight, both through the host); the switch off changes nothing; and the
 text answer is byte for byte the tool's own with the switch on.
 """
@@ -64,7 +64,7 @@ def test_the_data_is_the_answers_own_trials_with_their_countries(site, monkeypat
         assert mine["meta"].startswith(theirs["phase"])
         if theirs["start_year"]:
             assert mine["meta"].endswith(trials_page.STARTED.format(year=theirs["start_year"]))
-    assert data["caution"] == answer["caution"]
+    assert "caution" not in data and "follow_up" not in data  # ticket APP9: the caution stays in the text answer
     assert data["note"] == ""
 
 
@@ -109,7 +109,8 @@ def test_the_empty_state_is_the_answers_own_note(site, monkeypatch):
     answer = find(switch_on(monkeypatch), EMPTY)
     assert answer["trials"] == [] and answer["note"].startswith("No trials are recruiting for ")
     data = panel_data(answer)
-    assert data["trials"] == [] and data["note"] == answer["note"] and data["caution"] == answer["caution"]
+    assert data["trials"] == [] and data["note"] == answer["note"] and "caution" not in data
+    assert data["count_line"] == f"Checked on {DATE}."  # ticket APP9: the checked date alone
 
 
 def test_no_panel_data_for_an_error_or_an_answer_it_cannot_read(site, monkeypatch):
@@ -117,7 +118,6 @@ def test_no_panel_data_for_an_error_or_an_answer_it_cannot_read(site, monkeypatc
     assert panel_data({"kind": "trials"}) is None
     answer = find(switch_on(monkeypatch), "multiple sclerosis")
     assert panel_data(dict(answer, checked_on="")) is None
-    assert panel_data({k: v for k, v in answer.items() if k != "caution"}) is None
 
 
 def test_every_new_word_is_in_the_words_file_signed_and_the_rest_is_reused():
@@ -153,8 +153,7 @@ def test_the_switch_on_the_panel_is_served_and_the_text_answer_is_unchanged(site
     assert got.content == off.content and got.structured_content == off.structured_content
     meta = got.meta[frame.DATA_KEY]
     assert meta["panel"]["trials"] and meta["page"] == got.structured_content["url"]
-    assert meta["follow_up"] == ("What else does Moonlight show about trials for "
-                                 f"{got.structured_content['disease']['name']}?")
+    assert set(meta) == {"page", "panel"}  # ticket APP9: no follow-up
 
 
 def test_the_switch_off_nothing_is_added(site, monkeypatch):
@@ -199,9 +198,9 @@ addEventListener("message",(e)=>{const m=e.data;if(!m||m.jsonrpc!=="2.0"||e.sour
       metas:[...document.querySelectorAll(".tp-meta span")].map((a)=>a.textContent),
       titles:[...document.querySelectorAll(".tp-title")].map((a)=>a.textContent),
       more:document.getElementById("tp-more").hidden?"":document.getElementById("tp-more").textContent,
-      cut:[...document.querySelectorAll("#tp-cut .mf-cut > *")].map((e)=>e.textContent),
+      cut:[...document.querySelectorAll("#tp-cut .mf-cut")].map((e)=>e.textContent),
       note:document.getElementById("tp-note").hidden?"":document.getElementById("tp-note").textContent,
-      caution:document.getElementById("tp-caution").textContent,
+      caution:!!document.getElementById("tp-caution"),
       scrollW:document.documentElement.scrollWidth,clientW:document.documentElement.clientWidth,
       height:Math.ceil(document.getElementById("mf").getBoundingClientRect().height),
       taps:[...document.querySelectorAll("a,button,select")].filter((e)=>e.getBoundingClientRect().height>0&&!e.closest("details"))
@@ -265,10 +264,10 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     one, narrow, empty, breast = out
     assert all(r["outside"] == [] for r in out)
 
-    # the first view: the count line, the filter, the first trial, Show all, the caution; at most 460 px at 390 wide
+    # the first view: the count line, the filter, the first 3 trials, Show all, no caution; at most 460 px at 390 wide
     first = one["first"]
     assert first["count"] == f"5 trials are recruiting. 1 more is by invitation only. Checked on {DATE}."
-    assert len(first["ids"]) == 1 and len(first["titles"]) == 1 and first["more"] == "Show all 6"
+    assert len(first["ids"]) == 3 and len(first["titles"]) == 3 and first["more"] == "Show all 6"
     limit = first_view_limit()
     assert first["height"] <= limit and breast["first"]["height"] <= limit, (first["height"], breast["first"]["height"])
     assert first["options"][0] == f"All countries ({len(ms)})"
@@ -277,24 +276,24 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
         for c in r["countries"]:
             by_country[c] = by_country.get(c, 0) + 1
     assert first["options"][1:] == [f"{c} ({n})" for c, n in sorted(by_country.items(), key=lambda kv: (-kv[1], kv[0]))]
-    assert first["caution"] == mcp_server.WORDS["optional_notes"]["caution"]
+    assert first["caution"] is False
     assert all(m.startswith("Phase") and "Started 2026" in m for m in first["metas"])
     assert all(t["h"] >= 44 for t in first["taps"])
     assert first["scrollW"] <= first["clientW"] and narrow["first"]["scrollW"] <= narrow["first"]["clientW"]
 
-    # Show all opens the rest (6 here), Show fewer goes back to 1
+    # Show all opens the rest (6 here), Show fewer goes back to 3
     assert len(one["all"]["ids"]) == 6 and one["all"]["more"] == "Show fewer"
-    assert len(one["again"]["ids"]) == 1 and one["again"]["more"] == "Show all 6"
+    assert len(one["again"]["ids"]) == 3 and one["again"]["more"] == "Show all 6"
 
     # the filter: France's own trials, and its own Show all
-    assert len(one["filtered"]["ids"]) == min(1, len(france))
+    assert len(one["filtered"]["ids"]) == min(3, len(france))
     # ticket APP6: picking a country changes the count line to that country's own
     france_line = panel_data(find(switch_on(monkeypatch), "multiple sclerosis"))["scopes"]
     france_line = next(s["line"] for s in france_line if s["name"] == "France")
     assert one["filtered"]["count"] == france_line != first["count"]
     france_n = next(s["n"] for s in panel_data(find(switch_on(monkeypatch), "multiple sclerosis"))["scopes"]
                     if s["name"] == "France")
-    assert one["filtered"]["more"] == (f"Show all {france_n:,}" if len(france) > 1 else "")  # APP7 C4: true total
+    assert one["filtered"]["more"] == (f"Show all {france_n:,}" if france_n > 3 else "")  # APP7 C4: true total
 
     # taps open the right places, through the host, and the panel never navigates
     nct = one["first"]["ids"][0]
@@ -302,14 +301,14 @@ def test_in_a_browser_the_first_view_the_filter_show_all_and_the_taps(site, monk
     assert one["opened"][1].startswith(data_json.SITE + "/")
     assert one["frameUrl"].endswith("/panel.html")
 
-    # no trials: the answer's note, no filter, no list, the caution
+    # no trials: the checked date, the answer's note, no filter, no list, no caution
     assert empty["first"]["ids"] == [] and empty["first"]["pickHidden"] and empty["first"]["more"] == ""
     assert empty["first"]["note"].startswith("No trials are recruiting for ")
-    assert empty["first"]["caution"]
+    assert empty["first"]["count"] == f"Checked on {DATE}." and empty["first"]["caution"] is False
 
     # 1,205 trials: only the answer's 50 are read; Show all names the true total (APP7 C4) and opens 10
-    assert len(breast["first"]["ids"]) == 1 and breast["first"]["more"] == "Show all 1,205"
+    assert len(breast["first"]["ids"]) == 3 and breast["first"]["more"] == "Show all 1,205"
     assert len(breast["all"]["ids"]) == 10
-    # ticket APP6: past 10 of 1,205, "Showing 10 of 1,205." beside the Full page link (protein_page.P9)
-    assert breast["first"]["cut"] == [] and breast["all"]["cut"] == ["Showing 10 of 1,205.", "Full page"]
+    # past 10 of 1,205, "Showing 10 of 1,205." (protein_page.P9); the footer's See the full page goes further
+    assert breast["first"]["cut"] == [] and breast["all"]["cut"] == ["Showing 10 of 1,205."]
     assert one["all"]["cut"] == []  # all 6 shown: nothing cut short

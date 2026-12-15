@@ -1,11 +1,9 @@
 {
  "ticket": "APP4",
  "signed": true,
- "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The disease panel on the shared frame (moonlight/app/panels/disease.py), for moonlight_get_disease. Every other word on it is the site's own, read from its own place: the tab names (disease_page.TAB_NAMES), the Approved meaning line (disease_page.APPROVED_WORDS, its order note and its empty state), the folded boxes' titles, the In trials words, the New clues tab's own line (web/index.html), Show all (medicine_page.SHOW_ALL), Showing (protein_page.P9) and the frame's Full page.",
+ "note": "Signed by Shreshth on 15 Dec 2026 (MAIN 14's APP9) for the words new in APP9, and on 14 Dec 2026 (APP6) for the rest: every word below is in moonlight/words.json. The disease panel (moonlight/app/panels/disease.py), for moonlight_get_disease. Every other word on it is the site's own: the tab names (disease_page.TAB_NAMES), the empty state (disease_page.APPROVED_EMPTY), the folded boxes' titles, the first sentence of the New clues tab's own line (web/index.html), Show all (medicine_page.SHOW_ALL), Showing (protein_page.P9) and the frame's Sources.",
  "words": [
   {"key": "new_clues_one", "text": "1 new clue", "signed": true},
-  {"key": "new_clues_many", "text": "{n} new clues", "signed": true},
-  {"key": "clues_link", "text": "Read them on the full page", "signed": true},
-  {"key": "follow_up", "text": "What else does Moonlight show about {name}?", "signed": true}
+  {"key": "new_clues_many", "text": "{n} new clues", "signed": true}
  ]
 }

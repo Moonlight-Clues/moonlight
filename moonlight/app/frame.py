@@ -1,14 +1,13 @@
-"""Ticket APP1 (design and hosts: ticket APP7). The shared frame: one self-contained HTML file per panel, built
-from a Panel spec.
+"""Ticket APP1 (design and hosts: ticket APP7; layout: ticket APP9). The shared frame: one self-contained HTML
+file per panel, built from a Panel spec.
 
-The page, top to bottom:
-    band        one navy block, full width (APP7 B3). Row 1, 44px: the wordmark left, a "Full page" link to the
-                answer's own page on moonlightclues.com right. Row 2: the safety line, inside the band, word for word:
-                data_json.SAFETY_LINE, the same constant every tool answer starts with (mcp_server.SAFETY_LINE),
-                baked into the HTML, so it shows before any data and whatever the host does.
+The page, top to bottom (ticket APP9, after app9-mock.html):
     body        the panel's own markup (the body slot), hidden until the tool result hands it data.
-    footer      a top border; "Sources" left (folded: the answer's sources, each link with a 44px tap area) and
-                "Ask a follow-up" at the right end, shown only when the host can send it. No release line (APP7 B7).
+    footer      one line after a thin rule: "See the full page" left, a link to the panel's own page (a panel may
+                change it: the disease panel names its open tab's address), and "Not medical advice." right, 12px
+                muted. Bottom padding max(10px, the host's bottom safe area).
+No band, no wordmark, no safety line, no footer Sources and no follow-up in the panel: the tool's text answer
+still starts with the safety line, word for word, and it is unchanged.
 
 Shared script (one inline module, after the pinned MCP Apps client, as mcp_shape_view.py inlines it):
     - theme: the host's (hostContext.theme, and its changes; ChatGPT's window.openai.theme), else
@@ -22,16 +21,13 @@ Shared script (one inline module, after the pinned MCP Apps client, as mcp_shape
       after every show and resize where it exists; the page is never under MIN_HEIGHT px, so 0 is never reported;
     - links: every click on a link is stopped; a link opens only through the host: ui/open-link, else
       window.openai.openExternal. Nothing in the frame navigates by itself;
-    - follow-up: shown when the host takes messages (hostCapabilities.message) or window.openai.sendFollowUpMessage
-      exists, and sent by whichever exists;
     - one console.info("moonlight-app", {connected, gotData, source, height}) once a panel shows (or, if none has
       after a few seconds, then), for a tester to paste. Console only.
 
-Tap rule (APP7 B5): a row link (a.mf-row) is a block whose padding makes its 44px; never line-height, never
-inline-flex inside a sentence. Links have no underline until hovered or focused.
-First view: at most FIRST_VIEW px tall at 390px wide, light and dark (ticket APP6). Fonts differ by machine (CI's
-draw about 17 px taller), so each panel aims near 430 px, well under the limit, wherever it is drawn.
-A list cut short (ticket APP6): protein_page.P9 "Showing {k} of {n}." beside a "Full page" link (kit.cut).
+Tap rule (APP7 B5): every link and button is at least TAP px tall, made by its own box (min-height or padding),
+and no tap box crosses another. Links have no underline until hovered or focused.
+First view: at most FIRST_VIEW px tall at 390px wide, light and dark (ticket APP6).
+A list cut short: protein_page.P9 "Showing {k} of {n}." (kit.cut); the footer's link is the way to the whole list.
 
 No CDN, ever: every script is inline. A pinned file whose hash is not pin.json's is never served (NotServed).
 """
@@ -49,9 +45,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 WORDS_DIR = HERE / "words"
 MIME = mcp_shape_view.MIME  # text/html;profile=mcp-app
 DATA_KEY = "moonlight/app"  # the panel's data, in the tool result's _meta
-SAFETY_LINE = data_json.SAFETY_LINE  # the same constant the tools return
 SITE = data_json.SITE
-HEADER = 44
 TAP = 44
 FIRST_VIEW = 460  # px, at 390px wide (ticket APP6); panels aim near 430, since fonts differ by machine
 MIN_HEIGHT = 96  # px: the page is never shorter, so a host is never told 0 (APP7 A4)
@@ -59,12 +53,14 @@ MIN_HEIGHT = 96  # px: the page is never shorter, so a host is never told 0 (APP
 # The frame's own palettes (APP7 B2): the text colours are always these; only the surface may be the host's. The
 # names are the site's (web/index.html), so 3D1's view and PV-1's drawing read them as they do on the site.
 # navy is the text colour, teal-text the link colour, paper the surface when the host's does not fit.
+# APP9: mark-gold and tick are the claim marks' colours (app9-mock.html's --gold and --okink); gold stays the
+# protein drawing's.
 LIGHT = {"navy": "#101F31", "paper": "#FFFFFF", "teal": "#429D9A", "teal-text": "#2F7778", "gold": "#E9B45B",
-         "line": "#D5E0E2", "muted": "#566877", "focus": "#287D7C", "red": "#B3261E", "band": "#101F31",
-         "band-text": "#F5F0E8"}
+         "line": "#D5E0E2", "muted": "#566877", "focus": "#287D7C", "red": "#B3261E", "mark-gold": "#B07A14",
+         "tick": "#FFFFFF"}
 DARK = {"navy": "#ECE7DD", "paper": "#1F1F1E", "teal": "#4FAFAB", "teal-text": "#79C7C2", "gold": "#E9B45B",
-        "line": "rgba(255,255,255,.14)", "muted": "#A7B3C1", "focus": "#E9B45B", "red": "#FF8A80", "band": "#13233A",
-        "band-text": "#F5F0E8"}
+        "line": "rgba(255,255,255,.14)", "muted": "#A7B3C1", "focus": "#E9B45B", "red": "#FF8A80",
+        "mark-gold": "#E9B45B", "tick": "#10201F"}
 # The surfaces the text must read on (APP7 B2): the frame's own, and Claude's and ChatGPT's dark backgrounds.
 SURFACES = {"light": ("#FFFFFF",), "dark": ("#1F1F1E", "#262624", "#212121")}
 # A host's surface is taken only when it fits the theme: lightness under DARK_MOST by night, over LIGHT_LEAST by day.
@@ -127,48 +123,30 @@ CSS = (
     ":root[data-theme=dark]{" + _vars(DARK) + "color-scheme:dark}"
     "*,*::before,*::after{box-sizing:border-box}"
     f"html,body{{margin:0;padding:0;min-height:{MIN_HEIGHT}px;background:{SURFACE};color:var(--navy)}}"
-    "body{font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}"
+    "body{font:15px/1.45 Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow-wrap:anywhere}"
     "[hidden]{display:none!important}"
     ".mf{width:100%}"
     ".mf a{color:var(--teal-text);text-decoration:none;text-underline-offset:3px}"
     ".mf a:hover,.mf a:focus-visible{text-decoration:underline}"
     ".mf a:focus-visible,.mf button:focus-visible,.mf summary:focus-visible,.mf select:focus-visible{"
     "outline:3px solid var(--focus);outline-offset:2px}"
-    # The band: one navy block, the wordmark and Full page on a 44px row, the safety line under them (B3).
-    ".mf-band{margin:0;background:var(--band);color:var(--band-text)}"
-    f".mf-head{{display:flex;align-items:center;justify-content:space-between;gap:8px;height:{HEADER}px;"
-    "padding:0 4px 0 16px}"
-    ".mf-mark{font-size:15px;line-height:20px;font-weight:700;letter-spacing:.01em}"
-    f".mf .mf-full{{display:block;padding:{(TAP - 20) // 2}px 12px;font-size:13px;line-height:20px;font-weight:650;"
-    "color:var(--band-text)}"
-    ".mf .mf-full:focus-visible{outline-color:var(--gold);outline-offset:-3px}"
-    ".mf-safety{margin:0;padding:0 16px 10px;font-size:12.5px;line-height:1.4;font-weight:500;color:var(--band-text)}"
-    # The body (B4): title 18/650, text 15/1.45, small 13, micro 12; a 4px grid, 12px between sections.
-    ".mf-body{padding:14px 16px 0}"
-    ".mf h1{margin:0;font-size:18px;line-height:1.3;font-weight:650}"
+    # The body (APP9): 4px above, 16px each side; title 18/650, text 15/1.45, small 13, micro 12.
+    ".mf-body{padding:4px 16px 0}"
+    ".mf h1{margin:8px 0 2px;font-size:18px;line-height:1.3;font-weight:650}"
     f".mf a.mf-row{{display:block;padding:{ROW_PAD} 0;line-height:1.45;font-weight:600}}"
-    # A text button (B6): no border, weight 650, its 44px tap made by padding.
-    f".mf .mf-tb{{display:inline-block;margin:0;padding:{(TAP - 20) // 2}px 0;border:0;background:transparent;"
-    "color:var(--teal-text);font:inherit;font-size:14px;line-height:20px;font-weight:650;cursor:pointer;"
-    "text-align:left}"
+    # A text button (B6): no border, weight 650, its 44px tap made by its own box.
+    f".mf .mf-tb{{display:flex;align-items:center;min-height:{TAP}px;margin:0;padding:0;border:0;"
+    "background:transparent;color:var(--teal-text);font:inherit;font-size:15px;line-height:20px;font-weight:650;"
+    "cursor:pointer;text-align:left}"
     ".mf .mf-tb:hover{text-decoration:underline}"
-    # The footer (B7): Sources left, Ask a follow-up at the right end, no release line.
-    ".mf-foot{position:relative;margin-top:12px;padding:0 16px max(10px,var(--safe-b,0px));"
-    f"min-height:calc({TAP}px + max(10px,var(--safe-b,0px)));border-top:1px solid var(--line);font-size:13px}}"
-    f".mf-src summary{{display:inline-block;padding:{(TAP - 20) // 2}px 0;line-height:20px;cursor:pointer;"
-    "color:var(--teal-text);font-weight:650}"
-    ".mf-src ul{list-style:none;margin:0 0 4px;padding:0}"
-    # A closed box's list is not drawn at all (not clipped), so its links are neither tappable nor read out
-    ".mf details:not([open])>:not(summary){display:none}"
-    ".mf-src li{margin:0;padding:0}.mf-src li+li{margin-top:4px}"
-    f".mf a.mf-src-link{{display:block;padding:{ROW_PAD} 0;line-height:1.45;font-weight:600}}"
-    ".mf-src-name{display:block;padding:4px 0;font-weight:600}"
-    ".mf-src-use{display:block;margin:-6px 0 0;padding:0 0 6px;color:var(--muted);font-size:12px}"
-    f".mf-ask{{position:absolute;top:0;right:16px;height:{TAP}px;padding:0 16px;border:1px solid var(--teal-text);"
-    "border-radius:999px;background:transparent;color:var(--teal-text);font:inherit;font-size:13px;"
-    "line-height:20px;font-weight:650;cursor:pointer}"
-    ".mf-cut{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0;font-size:13px;color:var(--muted)}"
-    ".mf .mf-cut a.mf-row{font-weight:650}"
+    ".mf-cut{margin:0;padding:10px 0;font-size:13px;color:var(--muted)}"
+    # The footer (APP9): one line after a thin rule, See the full page left, Not medical advice. right.
+    ".mf-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;"
+    "margin:2px 16px 0;padding:0 0 max(10px,var(--safe-b,0px));border-top:1px solid var(--line)}"
+    f".mf a.mf-page{{display:flex;align-items:center;min-height:{TAP}px;font-size:14px;line-height:20px;"
+    "font-weight:600}"
+    ".mf a.mf-page::after{content:'\\00a0\\203A'}"
+    ".mf-nma{font-size:12px;line-height:20px;color:var(--muted)}"
 )
 
 # Set before the first paint, from the device's own setting; the module then follows the host's theme.
@@ -222,48 +200,32 @@ function open(url){if(!ok(url,"https://"))return;const o=OA();
 function stop(e){const a=e.target&&e.target.closest?e.target.closest("a"):null;if(!a)return;e.preventDefault();
   if(e.type==="click")open(a.getAttribute("data-url"))}
 document.addEventListener("click",stop,true);document.addEventListener("auxclick",stop,true);
-// A list cut short: "Showing {k} of {n}." beside a Full page link to where the whole list is (ticket APP6).
+// A list cut short: "Showing {k} of {n}." (ticket APP9: the footer's link is the way to the whole list).
 const num=(n)=>Number(n).toLocaleString("en-US");
-function cut(k,n,url){const p=document.createElement("p");p.className="mf-cut";
-  const s=document.createElement("span");s.textContent=FW.showing.replace("{k}",num(k)).replace("{n}",num(n));
-  p.appendChild(s);const a=document.createElement("a");a.className="mf-row";a.textContent=FW.full_page;
-  if(link(a,url))p.appendChild(a);return p}
-const kit={$:$,ok:ok,link:link,cut:cut,num:num};
+function cut(k,n){const p=document.createElement("p");p.className="mf-cut";
+  p.textContent=FW.showing.replace("{k}",num(k)).replace("{n}",num(n));return p}
+// The footer's "See the full page": the panel's own page, or the address a panel names (the disease panel's tab).
+function page(url){const a=$("mf-page");if(!link(a,url)||!ok(url,SITE+"/")){a.hidden=true;return false}
+  a.hidden=false;return true}
+const kit={$:$,ok:ok,link:link,cut:cut,num:num,page:page};
 """
 
 FRAME_START = r"""
-let followUp="",last="",gotData=false,source="",told=false,lastH=0;
-function canAsk(){return !!(caps().message||has(OA(),"sendFollowUpMessage"))}
-function foot(){$("mf-foot").hidden=$("mf-body").hidden||($("mf-src").hidden&&$("mf-ask").hidden)}
-function askState(){$("mf-ask").hidden=!(followUp&&canAsk());foot()}
-$("mf-ask").addEventListener("click",()=>{if(!followUp)return;
-  if(caps().message){app.sendMessage({role:"user",content:[{type:"text",text:followUp}]}).catch(()=>{});return}
-  const o=OA();if(has(o,"sendFollowUpMessage"))try{Promise.resolve(o.sendFollowUpMessage({prompt:followUp})).catch(()=>{})}catch(e){}});
-function sources(list){const ul=$("mf-src-list");ul.replaceChildren();
-  for(const s of Array.isArray(list)?list:[]){if(!s||typeof s.name!=="string")continue;
-    const li=document.createElement("li");let name;
-    if(s.url&&ok(s.url,"https://")){name=document.createElement("a");name.className="mf-src-link";link(name,s.url)}
-    else{name=document.createElement("span");name.className="mf-src-name"}
-    name.textContent=s.name;li.appendChild(name);
-    if(typeof s.used_for==="string"&&s.used_for){const u=document.createElement("span");u.className="mf-src-use";
-      u.textContent=s.used_for;li.appendChild(u)}
-    ul.appendChild(li)}
-  $("mf-src").hidden=!ul.children.length}
+let last="",gotData=false,source="",told=false,lastH=0;
+function foot(){$("mf-foot").hidden=$("mf-body").hidden}
 // The height (APP7 A4): never under MIN_H, told to ChatGPT after every show and resize, beside autoResize.
 function height(){return Math.max(MIN_H,Math.ceil(document.body.getBoundingClientRect().height))}
 function tell(){const h=height(),o=OA();
   if(h!==lastH&&has(o,"notifyIntrinsicHeight")){lastH=h;try{o.notifyIntrinsicHeight(h)}catch(e){}}return h}
 function report(){if(told)return;told=true;
   console.info("moonlight-app",{connected:connected,gotData:gotData,source:source,height:height()})}
-function hide(){$("mf-body").hidden=true;$("mf-full").hidden=true;followUp="";last="";gotData=false;askState();tell()}
+function hide(){$("mf-body").hidden=true;last="";gotData=false;foot();tell()}
 function show(d){
   if(!d||typeof d!=="object"||!ok(d.page,SITE+"/")){hide();return false}
+  page(d.page);
   let shown=false;try{shown=PANEL.show(d.panel)===true}catch(e){shown=false}
   if(!shown){hide();return false}
-  link($("mf-full"),d.page);$("mf-full").hidden=false;
-  sources(d.sources);
-  followUp=typeof d.follow_up==="string"?d.follow_up:"";
-  $("mf-body").hidden=false;askState();tell();return true}
+  $("mf-body").hidden=false;foot();tell();return true}
 // The data (APP7 A3): the notice's _meta, else ChatGPT's toolResponseMetadata (itself, or the tool result's _meta
 // inside it). The same data twice is drawn once (ChatGPT sends its globals often).
 const META=(m)=>m&&typeof m==="object"&&m[KEY]&&typeof m[KEY]==="object"?m[KEY]:null;
@@ -277,15 +239,15 @@ app.ontoolresult=(result)=>{const d=META(result&&result._meta);
   if(d){take(d,"tool-result");return}
   const o=fromOpenAI();if(o){take(o,"openai");return}
   if(!gotData)hide()};
-app.onhostcontextchanged=(ctx)=>{fromHost(ctx);askState()};
+app.onhostcontextchanged=(ctx)=>{fromHost(ctx)};
 window.addEventListener("openai:set_globals",(e)=>{theme();
   const g=e&&e.detail&&e.detail.globals,d=fromOpenAI(g&&"toolResponseMetadata" in g?g.toolResponseMetadata:undefined)||fromOpenAI();
-  if(d)take(d,"set_globals");askState()});
+  if(d)take(d,"set_globals")});
 new ResizeObserver(()=>tell()).observe(document.body);
-theme();{const d=fromOpenAI();if(d)take(d,"openai")}askState();tell();
+theme();{const d=fromOpenAI();if(d)take(d,"openai")}tell();
 setTimeout(()=>{if(!gotData)report()},4000);
 app.connect().then(()=>{connected=true;fromHost(app.getHostContext());
-  if(!gotData){const d=fromOpenAI();if(d)take(d,"openai")}askState();tell()}).catch(()=>{});
+  if(!gotData){const d=fromOpenAI();if(d)take(d,"openai")}tell()}).catch(()=>{});
 """
 
 
@@ -320,7 +282,7 @@ def bridge() -> Tuple[str, str]:
 
 
 def frame_js() -> str:
-    return fill(FRAME_JS, {"__FRAME_WORDS__": {"showing": protein_page.P9, "full_page": WORDS["full_page"]},
+    return fill(FRAME_JS, {"__FRAME_WORDS__": {"showing": protein_page.P9},
                            "__KEY__": DATA_KEY,
                            "__SITE__": SITE,
                            "__MIN_HEIGHT__": MIN_HEIGHT,
@@ -328,19 +290,14 @@ def frame_js() -> str:
 
 
 def shell(body: str) -> str:
-    """The frame's markup around a panel's body: the band (wordmark, Full page, safety line), body slot, footer."""
+    """The frame's markup around a panel's body: the body slot, then the footer (ticket APP9)."""
     esc = html.escape
     return (
         '<div class="mf" id="mf">'
-        '<header class="mf-band" id="mf-band"><div class="mf-head">'
-        f'<span class="mf-mark">{esc(WORDS["wordmark"])}</span>'
-        f'<a class="mf-full" id="mf-full" hidden>{esc(WORDS["full_page"])}</a></div>'
-        f'<p class="mf-safety" id="mf-safety" role="note">{esc(SAFETY_LINE)}</p></header>'
         f'<main class="mf-body" id="mf-body" hidden>{body}</main>'
         '<footer class="mf-foot" id="mf-foot" hidden>'
-        f'<details class="mf-src" id="mf-src"><summary>{esc(WORDS["sources"])}</summary>'
-        '<ul id="mf-src-list"></ul></details>'
-        f'<button type="button" class="mf-ask" id="mf-ask" hidden>{esc(WORDS["ask"])}</button>'
+        f'<a class="mf-page" id="mf-page" hidden>{esc(WORDS["full_page"])}</a>'
+        f'<span class="mf-nma">{esc(WORDS["not_advice"])}</span>'
         '</footer></div>')
 
 
@@ -355,7 +312,6 @@ def html_text(panel: Panel) -> str:
                         FRAME_START.strip(), "}"))
     return ("<!DOCTYPE html>\n<html lang=\"en\"><head><meta charset=\"utf-8\">"
             "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">"
-            f"<title>{html.escape(WORDS['wordmark'])}</title>"
             f"<script>{THEME_JS}</script>"
             f"<style>{CSS}{panel.css}</style></head><body>{shell(panel.body)}\n"
             + notices + scripts
@@ -363,30 +319,13 @@ def html_text(panel: Panel) -> str:
             "</body></html>\n")
 
 
-def _sources(answer: dict) -> list:
-    out = []
-    for source in answer.get("sources") or []:
-        if not isinstance(source, dict) or not isinstance(source.get("name"), str):
-            continue
-        row = {"name": source["name"]}
-        if isinstance(source.get("used_for"), str):
-            row["used_for"] = source["used_for"]
-        url = source.get("url")
-        if isinstance(url, str) and url.startswith("https://"):
-            row["url"] = url
-        out.append(row)
-    return out
-
-
 def result_data(answer: dict, panel_data: Optional[dict]) -> Optional[dict]:
-    """What the frame reads from the result's _meta[DATA_KEY]: the answer's page and sources, the follow-up the
-    panel offers, and the panel's own data. None when the panel has nothing to show. No release (APP7 B7)."""
+    """What the frame reads from the result's _meta[DATA_KEY]: the answer's page (the footer's link) and the panel's
+    own data. None when the panel has nothing to show. No release (APP7 B7), no sources and no follow-up (APP9)."""
     if not isinstance(answer, dict) or not isinstance(panel_data, dict):
         return None
     panel_data = dict(panel_data)
     page = panel_data.pop("open_page", None) or answer.get("url")  # APP3: the claim answer has no url of its own
     if not isinstance(page, str) or not page.startswith(SITE + "/"):
         return None
-    follow_up = panel_data.pop("follow_up", "")
-    return {"page": page, "sources": _sources(answer),
-            "follow_up": follow_up if isinstance(follow_up, str) else "", "panel": panel_data}
+    return {"page": page, "panel": panel_data}

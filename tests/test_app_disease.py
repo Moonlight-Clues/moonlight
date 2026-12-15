@@ -1,18 +1,20 @@
-"""Ticket APP4. The disease panel on the APP1 frame, for moonlight_get_disease (behind MCP_APP_ENABLED, off).
+"""Ticket APP4 (layout: ticket APP9). The disease panel on the APP1 frame, for moonlight_get_disease (behind
+MCP_APP_ENABLED).
 
 Behaviour:
-    - switch on: moonlight_get_disease names the panel (ui://moonlight/app/disease-2.html, no outside origin), and
+    - switch on: moonlight_get_disease names the panel (ui://moonlight/app/disease-3.html, no outside origin), and
       every answer's content and structuredContent are the same bytes as with the switch off; the panel's data is in
       _meta only;
     - the data is the same whatever section or limit the call asked for: the first 10 rows of Approved and of In
       trials, with their red and grey lines and sources, read from the tool's own route at detail=full, and the
-      counts; New clues is its count and its link only (no rows, so no live call); the section picks the open tab;
-    - every word is the page's own (disease_page.py, web/index.html) but the few in words/disease.json, UNSIGNED;
+      counts; New clues is its count only (no rows, so no live call); the section picks the open tab;
+    - every word is the page's own (disease_page.py, web/index.html) but the two in words/disease.json, signed;
     - Barth syndrome (no approved medicine) gets the page's own empty state;
     - in a real browser (Playwright, a small host page that speaks the MCP Apps protocol) at 320, 390 and 768 px,
-      light and dark: three tabs with the page's counts, 2 rows, "Show all {n}" shows up to 10 and then the full
-      page, the red mistake line in red, "1 new clue" in the singular, no sideways scroll, the first view at most
-      460 px tall at 390, every link at least 44 px tall and opened only through the host.
+      light and dark: three tabs with the page's counts, 5 rows, "Show all {n}" shows up to 10 and then "Showing
+      {k} of {n}." (APP9), no meaning line, the red mistake line in red, "1 new clue" in the singular, the footer's
+      "See the full page" following the open tab, no sideways scroll, the first view at most 460 px tall at 390,
+      every link at least 44 px tall and opened only through the host.
 
 No network: the small site of tests/med3/helper.py with every outside request refused, mcp's in-process Client,
 the TRIALSYN1 pages file for Barth syndrome, and a browser that answers every request itself.
@@ -108,17 +110,17 @@ def test_the_panel_is_found_by_scanning_and_reaches_nothing():
     assert "disease" in panels.names()
     assert disease.PANEL in panels.all_panels()
     assert disease.PANEL.tool == TOOL == disease.TOOL
-    assert disease.PANEL.uri == "ui://moonlight/app/disease-2.html"
+    assert disease.PANEL.uri == "ui://moonlight/app/disease-3.html"
     assert disease.PANEL.csp == {}
     assert disease.PANEL.words == "disease.json"
     assert "const PANEL=" in disease.PANEL.script
 
 
 def test_the_words_file_is_signed_and_in_words1():
-    """Ticket APP6: signed by Shreshth on 14 Dec 2026; "Show all {n}" is medicine_page.SHOW_ALL now."""
+    """Ticket APP6: signed by Shreshth on 14 Dec 2026; APP9: the link and follow-up words are gone."""
     data = json.loads((ROOT / "moonlight" / "app" / "words" / "disease.json").read_text(encoding="utf-8"))
     assert data["ticket"] == "APP4" and data["signed"] is True
-    assert [w["key"] for w in data["words"]] == ["new_clues_one", "new_clues_many", "clues_link", "follow_up"]
+    assert [w["key"] for w in data["words"]] == ["new_clues_one", "new_clues_many"]
     assert all(w["signed"] is True for w in data["words"])
     assert "app/words/disease.json" in (HERE / "test_words_words1.py").read_text(encoding="utf-8")
 
@@ -128,22 +130,26 @@ def test_the_page_s_own_words_are_reused_not_retyped():
     w = disease.SCRIPT_WORDS
     assert w["tabs"] == {"approved": "Approved", "in_trials": "In trials", "new_clues": "New clues"}
     assert w["tabs"] == {k: disease_page.TAB_NAMES[p] for k, p in disease.TABS}
-    assert w["approved"] == disease_page.APPROVED_WORDS  # the Approved meaning line
-    assert w["approved_newest"] + disease_page.OLD_ORDER_WORDS == disease_page.APPROVED_WORDS
-    assert w["order_note"] == disease_page.ORDER_NOTE
     assert w["approved_empty"] == disease_page.APPROVED_EMPTY  # Barth syndrome's empty state
     assert w["boxes"]["looks_like_a_mistake"] == disease_page.WRONG_TITLE
-    assert w["trials"] == disease_page.TRIALS_WORDS and w["not_studied"] == disease_page.NOT_STUDIED
-    assert "full_page" not in w  # a list cut short: the frame's own "Showing k of n." and Full page (kit.cut)
+    assert w["sources"] == frame.WORDS["sources"] == "Sources"
     page = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
-    assert f'<p class="tab-words">{w["clues"]}</p>' in page  # the New clues tab's own line
-    assert "of 1 new clue." in page and " new clues." in page  # singular and plural, as the site writes them (G15)
+    lines = [part.split("</p>", 1)[0] for part in page.split('<p class="tab-words">')[1:]]
+    assert any(line.startswith(w["clues"] + " ") for line in lines)  # the New clues tab's own line, its first
+    # sentence only (APP9)
+    assert w["clues"] == "Approved for another disease, with no recorded link to this one."
     assert w["clues_one"] == "1 new clue" and w["clues_many"] == "{n} new clues"
     assert w["show_all"] == medicine_page.SHOW_ALL == "Show all {n}"
     text = frame.html_text(disease.PANEL)
-    for key in ("approved", "approved_newest", "order_note", "approved_empty", "trials", "not_studied", "clues"):
+    for key in ("approved_empty", "clues"):
         assert json.dumps(w[key]) in text, key
-    assert text.count(frame.SAFETY_LINE) == 1  # the frame's own line; the panel never repeats it
+    # APP9: no meaning line, no order note, no In trials words, no link to the clues, no safety line
+    for gone in (disease_page.APPROVED_WORDS, disease_page.ORDER_NOTE, disease_page.TRIALS_WORDS,
+                 disease_page.NOT_STUDIED, "Read them on the full page", data_json.SAFETY_LINE):
+        assert json.dumps(gone)[1:-1] not in text, gone
+    assert disease.FIRST == 5 and disease.ROWS == 10
+    assert disease.COUNTED == {"approved": ["main"],
+                               "in_trials": ["main", "more_in_trials", "new_in_trials", "ctgov_only"]}
 
 
 def test_the_red_mistake_line_is_the_card_s_own_red_line():
@@ -193,7 +199,7 @@ def test_the_data_is_the_same_whatever_section_or_limit_only_the_open_tab_follow
         assert on["calls"][name]["_meta"]["ui"] == {"resourceUri": disease.URI}
         same = {k: v for k, v in got["panel"].items() if k != "open"}
         assert same == {k: v for k, v in first["panel"].items() if k != "open"}, name
-        assert got["follow_up"] == first["follow_up"] == "What else does Moonlight show about Acute myeloid leukemia?"
+        assert set(got) == {"page", "panel"}  # APP9: no sources, no follow-up
     assert panels_of["in trials"]["panel"]["open"] == "in_trials"
     for name in ("plain", "limit 1", "approved from 3", "full", "by name"):
         assert panels_of[name]["panel"]["open"] == "approved", name
@@ -220,8 +226,9 @@ def test_the_rows_are_the_route_s_own_first_10_with_red_and_grey_lines_and_sourc
     assert got["approved"]["main"] == counts["approved"]["n"] == 18
     assert got["in_trials"]["count"] == counts["in_trials"]["n"]
     assert got["new_clues"] == {"count": counts["new_clues"]["n"],
-                                "page": data_json.SITE + "/disease/" + BIG + "?tab=clues"}  # count and link only
-    assert got["approved"]["years"] is True and got["approved"]["empty"] is False
+                                "page": data_json.SITE + "/disease/" + BIG + "?tab=clues"}  # its count only
+    assert got["approved"]["empty"] is False and got["approved"]["counted"] == ["main"]
+    assert "years" not in got["approved"]  # APP9: no order note, so no years
     assert got["in_trials"]["page"] == data_json.SITE + "/disease/" + BIG + "?tab=trials"
 
 
@@ -275,7 +282,7 @@ def test_barth_syndrome_gets_the_page_s_empty_state(monkeypatch):
     assert got["approved"]["main"] == 0 and got["approved"]["empty"] is True
     assert [r["box"] for r in got["approved"]["rows"]] == ["wider_group"]  # under the page's own box title
     assert got["in_trials"]["count"] == 1
-    assert got["follow_up"] == "What else does Moonlight show about Barth syndrome?"
+    assert "follow_up" not in got
 
 
 # ---------------------------------------------------------------- in a real browser
@@ -319,6 +326,8 @@ async function look(frame){
       all:open&&open.querySelector(".dp-all")?{text:open.querySelector(".dp-all").textContent,
         h:open.querySelector(".dp-all").getBoundingClientRect().height}:null,
       rowLinks:open?[...open.querySelectorAll("a.mf-row")].map((a)=>({text:a.textContent,url:a.getAttribute("data-url")})):[],
+      page:document.getElementById("mf-page").getAttribute("data-url"),
+      cut:open?[...open.querySelectorAll(".mf-cut")].map((p)=>p.textContent):[],
       red:[...document.querySelectorAll(".dp-red")].filter(vis).map((p)=>({text:p.textContent,color:getComputedStyle(p).color})),
       links:[...document.querySelectorAll("a")].filter(vis).map((a)=>({id:a.id,cls:a.className,text:a.textContent,
         h:a.getBoundingClientRect().height}))}})}
@@ -343,8 +352,7 @@ async function look(frame){
     if(name){await name.click();await page.waitForTimeout(100)}
     await frame.click("#dp-tab-in_trials");await page.waitForTimeout(100);m.trials=await look(frame);
     await frame.click("#dp-tab-new_clues");await page.waitForTimeout(100);m.clues=await look(frame);
-    const clue=await frame.$("#dp-panel-new_clues a.mf-row");
-    if(clue){await clue.click();await page.waitForTimeout(100)}
+    await frame.click("#mf-page");await page.waitForTimeout(100);
     await frame.focus("#dp-tab-new_clues");await page.keyboard.press("ArrowRight");await page.waitForTimeout(50);
     m.keys=await look(frame);
     m.opened=await page.evaluate(()=>window.__opened);m.frameUrl=frame.url();m.outside=outside;
@@ -442,25 +450,33 @@ def test_browser_three_tabs_with_the_page_s_counts_approved_open(probe):
         assert run["first"]["open"] == "dp-panel-approved"
 
 
-def test_browser_two_rows_then_show_all_up_to_10_then_the_full_page(probe):
+def test_browser_five_rows_then_show_all_up_to_10_then_the_cut_line(probe):
     panel = probe["big"]["_meta"]["moonlight/app"]["panel"]
     names = [r["name"] for r in panel["approved"]["rows"]]
     for run in _runs(probe, "big"):
         first, opened = run["first"], run["all"]
-        assert first["rows"] == names[:2]  # ticket APP6: two rows, so the first view stays short
-        # ticket APP7 C2: the open tab's own count (18 approved), not the rows with its boxes (25)
+        assert first["rows"] == names[:5] and first["cut"] == []  # APP9: five rows
+        # the open tab's own count (18 approved), not the rows with its boxes (25)
         assert first["all"]["text"] == f"Show all {panel['approved']['main']}" and first["all"]["h"] >= 44
         assert opened["rows"] == names[:10] and opened["all"] is None
-        assert {"text": "Full page", "url": panel["approved"]["page"]} in opened["rowLinks"]  # past 10: the page
-        assert run["trials"]["rows"] == [r["name"] for r in panel["in_trials"]["rows"][:2]]
+        k = sum(1 for r in panel["approved"]["rows"][:10] if r["box"] == "main")
+        assert opened["cut"] == [f"Showing {k} of {panel['approved']['main']}."]  # k: the rows the count covers
+        assert "Full page" not in [link["text"] for link in opened["links"]]
+        assert run["trials"]["rows"] == [r["name"] for r in panel["in_trials"]["rows"][:5]]
 
 
-def test_browser_the_approved_meaning_line(probe):
-    newest = disease_page.APPROVED_WORDS[:-len(disease_page.OLD_ORDER_WORDS)]  # it has years: newest first
+def test_browser_no_meaning_line_and_no_order_note(probe):
     for run in _runs(probe, "big"):
-        assert run["first"]["words"] == [newest]
-        assert run["all"]["words"] == [newest, disease_page.ORDER_NOTE]  # the page's order note, under the list
-        assert run["trials"]["words"] == [disease_page.TRIALS_WORDS]
+        assert run["first"]["words"] == [] and run["all"]["words"] == [] and run["trials"]["words"] == []
+
+
+def test_browser_see_the_full_page_follows_the_open_tab(probe):
+    panel = probe["big"]["_meta"]["moonlight/app"]["panel"]
+    for run in _runs(probe, "big"):
+        assert run["first"]["page"] == panel["approved"]["page"]
+        assert run["trials"]["page"] == panel["in_trials"]["page"]
+        assert run["clues"]["page"] == panel["new_clues"]["page"]
+        assert run["opened"][-1] == panel["new_clues"]["page"]  # tapped on the New clues tab
 
 
 def test_browser_a_row_s_grey_lines_and_sources_fold_under_its_sources_toggle(probe):
@@ -478,7 +494,7 @@ def test_browser_a_row_s_grey_lines_and_sources_fold_under_its_sources_toggle(pr
     assert run["more"]["grey"] == [empty["where"]] + empty["grey"]
 
 
-def test_browser_new_clues_count_meaning_line_and_link_only(probe):
+def test_browser_new_clues_count_and_its_line_only(probe):
     panel = probe["big"]["_meta"]["moonlight/app"]["panel"]
     for run in _runs(probe, "big"):
         clues = run["clues"]
@@ -486,8 +502,7 @@ def test_browser_new_clues_count_meaning_line_and_link_only(probe):
         assert clues["count"] == f"{panel['new_clues']['count']} new clues"
         _frame, _panels, disease = modules()
         assert clues["words"] == [disease.CLUES_LINE]
-        assert clues["rowLinks"] == [{"text": "Read them on the full page", "url": panel["new_clues"]["page"]}]
-        assert run["opened"][-1] == panel["new_clues"]["page"]
+        assert clues["rowLinks"] == [] and [link["text"] for link in clues["links"]] == ["See the full page"]
 
 
 def test_browser_one_new_clue_in_the_singular(probe):
@@ -509,13 +524,13 @@ def test_browser_barth_syndrome_shows_the_empty_state_then_its_box(probe):
         first = run["first"]
         assert first["tabs"][0]["text"] == "Approved (0)"
         assert first["empty"] == [disease_page.APPROVED_EMPTY]
-        assert first["words"] == []  # no main list: no meaning line, as the page
+        assert first["words"] == []  # no meaning line (APP9)
         assert first["boxes"] == [disease_page.WIDER_TITLE] and first["rows"] == ["Nartograstim"]
         assert first["all"] is None
     (empty,) = _runs(probe, "empty")
     assert empty["first"]["empty"] == [disease_page.APPROVED_EMPTY]
     _frame, _panels, disease = modules()
-    assert disease.FIRST == 2  # ticket APP6: the first view's row count
+    assert disease.FIRST == 5  # ticket APP9: the first view's row count
     assert empty["first"]["boxes"] == [disease_page.WIDER_TITLE] and len(empty["first"]["rows"]) == disease.FIRST
 
 

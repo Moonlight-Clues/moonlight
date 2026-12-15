@@ -1,17 +1,22 @@
 {
  "ticket": "APP3",
  "signed": true,
- "note": "Signed by Shreshth on 14 Dec 2026 (MAIN 14's APP6, the sheet \"Words for Shreshth to sign\"): every word below is in moonlight/words.json. The claim panel (moonlight/app/panels/claim.py), for moonlight_check_claim. The standing's short title is the disease page's own (disease_page.TAB_NAMES, NARROWER_TITLE, WIDER_TITLE) for approved, approved_narrower, approved_wider_group, in_trials and new_clue; the other four show the answer's meaning line alone (claim_check.means). The hand-check line is the answer's own hand_checks_note, and the no-match sentences are the answer's own message and how_to_fix.",
+ "note": "Signed by Shreshth on 15 Dec 2026 (MAIN 14's APP9) for the words new in APP9, and on 14 Dec 2026 (APP6) for the rest: every word below is in moonlight/words.json. The claim panel (moonlight/app/panels/claim.py), for moonlight_check_claim. Ticket APP9: a mark, a headline and one small line per standing. The headlines for approved, approved_narrower, approved_wider_group and in_trials are the disease page's own (disease_page.TAB_NAMES, NARROWER_TITLE, WIDER_TITLE); in_trials' small line is the answer's phase. The rows' labels are medicine_page.W47, disease_page.W106 and the frame's Sources; a source is named FDA, EMA or PMDA (data_json's sources), DailyMed (medicine.json), a trial number, else its link's host.",
  "words": [
-  {"key": "medicine", "text": "Medicine:", "signed": true},
-  {"key": "disease", "text": "Disease:", "signed": true},
-  {"key": "phase", "text": "Trial phase:", "signed": true},
-  {"key": "source_links", "text": "Source links", "signed": true},
-  {"key": "no_source_links", "text": "No source links for this pair.", "signed": true},
-  {"key": "more_links", "text": "More links ({count})", "signed": true},
   {"key": "hand_checks", "text": "Hand check", "signed": true},
   {"key": "read_on", "text": "read {date}", "signed": true},
+  {"key": "more_links", "text": "More links ({count})", "signed": true},
   {"key": "empty_title", "text": "No match", "signed": true},
-  {"key": "follow_up", "text": "What does Moonlight show about {medicine} and {disease}?", "signed": true}
+  {"key": "head_new_clue", "text": "New clue", "signed": true},
+  {"key": "head_looks_like_a_mistake", "text": "Looks like a mistake", "signed": true},
+  {"key": "head_no_regulator_record", "text": "No regulator record", "signed": true},
+  {"key": "head_left_out", "text": "Left out of this page", "signed": true},
+  {"key": "head_not_on_page", "text": "Not on this page", "signed": true},
+  {"key": "small_approved", "text": "in at least one country", "signed": true},
+  {"key": "small_new_clue", "text": "approved for another disease, no recorded link to this one", "signed": true},
+  {"key": "small_looks_like_a_mistake", "text": "in the database; the official label is for a different disease", "signed": true},
+  {"key": "small_no_regulator_record", "text": "the database lists it as approved", "signed": true},
+  {"key": "small_not_on_page", "text": "no tab or box lists this medicine", "signed": true},
+  {"key": "small_no_match", "text": "Moonlight could not find that medicine or disease", "signed": true}
  ]
 }
