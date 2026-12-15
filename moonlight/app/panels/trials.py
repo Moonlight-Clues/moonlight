@@ -40,6 +40,8 @@ CSS = (
     f".tp-pick select{{flex:0 1 auto;min-width:0;max-width:100%;min-height:{frame.TAP}px;padding:0 12px;"
     f"border:1px solid var(--line);border-radius:8px;background:{frame.SURFACE};color:var(--navy);font:inherit;"
     "font-size:14px}"
+    # Under 360px the Country box keeps its whole label, count and all: Show all drops below the row there.
+    "@media (max-width:359px){.tp-pick{flex-wrap:wrap}.tp-pick select{flex:none}}"
     ".tp-list{list-style:none;margin:0;padding:0}"
     ".tp-list li{margin:0;padding:0;border-bottom:1px solid var(--line)}.tp-list li:last-child{border-bottom:0}"
     # The title and the meta line are each at least 44px tall and their links fill them, padding only sideways:

@@ -71,9 +71,12 @@ SCRIPT_WORDS = {
 }
 
 CSS = (
-    # The tabs (APP9): each as wide as its label, 14px, 18px apart; a label never cut (it may wrap at 320px).
-    ".dp-tabs{display:flex;gap:0 18px;margin:0;border-bottom:1px solid var(--line)}"
-    f".dp-tab{{flex:0 1 auto;min-height:{frame.TAP}px;margin:0 0 -1px;padding:4px 0;border:0;"
+    # The tabs (APP9): each as wide as its label, 14px, 18px apart, each label on one line, never cut. Where the
+    # three do not fit (320px), the tab bar scrolls sideways inside itself, never the page.
+    ".dp-tabs{display:flex;gap:0 18px;margin:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;"
+    "box-shadow:inset 0 -1px 0 var(--line)}"
+    ".dp-tabs::-webkit-scrollbar{display:none}"
+    f".dp-tab{{flex:none;white-space:nowrap;min-height:{frame.TAP}px;margin:0;padding:4px 0;border:0;"
     "border-bottom:2px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:14px;"
     "line-height:18px;font-weight:500;cursor:pointer;text-align:left}"
     ".dp-tab[aria-selected=true]{color:var(--navy);font-weight:650;border-bottom-color:var(--teal-text)}"
@@ -183,6 +186,8 @@ function clues(p,t){
 let pages={};
 function pick(key){for(const k of KEYS){const on=k===key;$("dp-tab-"+k).setAttribute("aria-selected",on?"true":"false");
   $("dp-tab-"+k).tabIndex=on?0:-1;$("dp-panel-"+k).hidden=!on}
+  const bar=$("dp-tabs"),b=bar.getBoundingClientRect(),t=$("dp-tab-"+key).getBoundingClientRect();
+  if(t.left<b.left)bar.scrollLeft-=b.left-t.left;else if(t.right>b.right)bar.scrollLeft+=t.right-b.right;
   if(kit.ok(pages[key],PAGE))kit.page(pages[key])}
 let wired=false;
 function wire(){if(wired)return;wired=true;

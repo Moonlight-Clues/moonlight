@@ -317,7 +317,12 @@ const LOOK=()=>{
     // the disease panel
     tabs:all(".dp-tab").map((t)=>({text:t.textContent,on:t.getAttribute("aria-selected"),sw:t.scrollWidth,cw:t.clientWidth,
       ...box(t),...st(t,"fontSize","fontWeight","borderBottomWidth","borderBottomColor")})),
-    tabBar:q("#dp-tabs")?{sw:q("#dp-tabs").scrollWidth,cw:q("#dp-tabs").clientWidth,...box(q("#dp-tabs"))}:null,
+    tabBar:q("#dp-tabs")?{sw:q("#dp-tabs").scrollWidth,cw:q("#dp-tabs").clientWidth,...box(q("#dp-tabs")),
+      // each tab brought fully into the bar by scrolling the bar alone (then the bar goes back)
+      reach:all(".dp-tab").map((t)=>{const bar=q("#dp-tabs"),was=bar.scrollLeft;
+        bar.scrollLeft=t.offsetLeft-bar.firstElementChild.offsetLeft;
+        const b=bar.getBoundingClientRect(),r=t.getBoundingClientRect(),ok=r.left>=b.left-0.5&&r.right<=b.right+0.5;
+        bar.scrollLeft=was;return ok})}:null,
     dpRows:all(".dp-panel:not([hidden]) .dp-row").map((r)=>r.querySelector(".dp-name").textContent),
     dpOrder:all(".dp-panel:not([hidden]) .dp-row .dp-name, .dp-panel:not([hidden]) .dp-box, .dp-panel:not([hidden]) .mf-cut").map((e)=>e.textContent),
     dpRed:all(".dp-panel:not([hidden]) .dp-red").map((e)=>({text:e.textContent,...st(e,"color")})),
@@ -330,7 +335,12 @@ const LOOK=()=>{
     mdHead:q("#md-h")&&vis(q("#md-h"))?{text:q("#md-h").textContent,...box(q("#md-h")),...st(q("#md-h"),"fontSize","fontWeight","color"),rule:getComputedStyle(q("#md-h").parentElement).borderTopWidth}:null,
     mdRows:all("#md-rows li").map((li)=>({text:li.textContent,l:li.firstElementChild.getBoundingClientRect().left})),
     // the trials panel
-    tpCount:text(q("#tp-count")),tpSelect:q("#tp-country")&&vis(q("#tp-country"))?{text:q("#tp-country").selectedOptions[0].textContent,...box(q("#tp-country"))}:null,
+    tpCount:text(q("#tp-count")),tpSelect:q("#tp-country")&&vis(q("#tp-country"))?{text:q("#tp-country").selectedOptions[0].textContent,...box(q("#tp-country")),
+      // the box's own width for its label, unsqueezed: a box narrower than that cuts its label
+      need:(()=>{const c=q("#tp-country").cloneNode(true);c.value=q("#tp-country").value;c.removeAttribute("id");
+        Object.assign(c.style,{position:"absolute",visibility:"hidden",flex:"none",width:"auto",maxWidth:"none"});
+        q("#tp-pick").appendChild(c);const w=c.getBoundingClientRect().width;c.remove();return w})()}:null,
+    tpMore:q("#tp-more")&&vis(q("#tp-more"))?box(q("#tp-more")):null,
     tpNote:text(q("#tp-note")),
     trials:all("#tp-list li").map((li)=>({first:li.firstElementChild.className,title:st(li.querySelector(".tp-title"),"fontSize","fontWeight"),
       titleBox:box(li.querySelector(".tp-title span")),meta:li.querySelector(".tp-meta").textContent,metaSt:st(li.querySelector(".tp-meta"),"fontSize"),
@@ -601,12 +611,17 @@ def test_browser_disease_tabs_sized_to_their_labels_never_cut(probe):
         tabs, bar = run["tabs"], run["tabBar"]
         assert [t["text"] for t in tabs] == ["Approved (11)", "In trials (26)", "New clues (36)"], _where(run)
         assert all(t["fontSize"] == "14px" and t["h"] >= 44 for t in tabs), _where(run)
-        assert bar["sw"] <= bar["cw"] and tabs[-1]["r"] <= run["clientW"] - 15, _where(run)  # all three in view
+        assert run["scrollW"] <= run["clientW"], _where(run)  # the page never scrolls sideways
         for t in tabs:
             assert t["sw"] <= t["cw"], (_where(run), t)  # no label cut
+        # one line each, at every width, 320 included (PR 526 fix): where the three do not fit, the bar scrolls
+        # sideways inside itself and every tab can be brought fully into view
+        assert all(t["h"] == 44 for t in tabs), (_where(run), [t["h"] for t in tabs])
+        assert all(bar["reach"]), _where(run)
+        assert bar["r"] <= run["clientW"] - 15, _where(run)
         if run["width"] >= 390:
+            assert bar["sw"] <= bar["cw"] and tabs[-1]["r"] <= run["clientW"] - 15, _where(run)  # all three in view
             assert len({round(t["w"]) for t in tabs}) > 1, _where(run)  # as wide as their labels, not thirds
-            assert all(t["h"] == 44 for t in tabs), _where(run)  # one line each
         on = [t for t in tabs if t["on"] == "true"]
         assert len(on) == 1 and on[0]["fontWeight"] == "650" and on[0]["borderBottomWidth"] == "2px"
         assert on[0]["borderBottomColor"] == LINK[run["mode"]]
@@ -679,6 +694,13 @@ def test_browser_trials_three_first_show_all_ten_show_fewer_and_the_cut_line(pro
     for run in _runs(probe, case="trials"):
         assert run["tpCount"] == "26 trials are recruiting. Checked on 30 November 2026.", _where(run)
         assert run["tpSelect"]["text"] == "All countries (26)" and run["tpSelect"]["h"] >= 44
+        # the Country box shows its whole label, count included, at every width, 320 too (PR 526 fix)
+        assert run["tpSelect"]["w"] >= run["tpSelect"]["need"] - 0.5, (_where(run), run["tpSelect"])
+        more = run["tpMore"]
+        if run["width"] < 360:  # Show all drops below the row there
+            assert more["t"] >= run["tpSelect"]["b"] - 0.5, (_where(run), more)
+        else:  # beside the box, on its row
+            assert abs((more["t"] + more["b"]) - (run["tpSelect"]["t"] + run["tpSelect"]["b"])) <= 2, _where(run)
         assert len(run["trials"]) == 3 and run["cut"] == []
         assert [b["text"] for b in run["textButtons"]] == ["Show all 26"], _where(run)
         opened = run["opened"]
@@ -697,6 +719,7 @@ def test_browser_trials_none_recruiting(probe):
     for run in _runs(probe, case="trials_none"):
         assert run["tpCount"] == "Checked on 7 December 2026.", _where(run)
         assert run["tpSelect"]["text"] == "Iceland (0)"
+        assert run["tpSelect"]["w"] >= run["tpSelect"]["need"] - 0.5, (_where(run), run["tpSelect"])
         assert run["tpNote"] == "No trials are recruiting for pulmonary arterial hypertension in Iceland."
         assert run["trials"] == [] and run["textButtons"] == []
 
