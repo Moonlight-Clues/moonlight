@@ -21,6 +21,7 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import corr2a_restore  # ticket CORR2a: put back the old Source record links
+import group1_restore  # ticket GROUP1: put back the old proteins count sentence
 import link1_restore  # ticket LINK1: put back the old ?tab= addresses and the links to noindex pages
 import src2_restore  # ticket SRC2: draw with main's sources (the only thing SRC2 changed in a route)
 import test_mcp_server_ag3 as ag3  # noqa: E402  (AG3's small site and client; its tests are not collected here)
@@ -299,7 +300,7 @@ def test_remap1_breast_cancer_json_route_digests(site):
             if "breast-cancer" not in path:
                 continue
             answer = site.get(path)
-            undone = link1_restore.restore_bytes(answer.content)
+            undone = group1_restore.restore_bytes(link1_restore.restore_bytes(answer.content))
             got = hashlib.sha256(corr2a_restore.restore_bytes(undone)).hexdigest()
             if record:
                 before[path] = [answer.status_code, got]
@@ -316,7 +317,7 @@ def test_the_json_routes_are_byte_identical_to_before_and_take_no_limit(site):
     with src2_restore.main_sources():  # SRC2's undo wraps the rest: LINK1's undo draws a route again
         for path, (status, digest) in before.items():
             answer = site.get(path)
-            undone = link1_restore.restore_bytes(answer.content)  # newest undo first
+            undone = group1_restore.restore_bytes(link1_restore.restore_bytes(answer.content))  # newest undo first
             assert (answer.status_code, hashlib.sha256(corr2a_restore.restore_bytes(undone)).hexdigest()) == (status, digest), path
     for path in ("/disease/asthma.json", "/disease/asthma.json?section=in_trials"):
         joined = "&" if "?" in path else "?"

@@ -126,7 +126,7 @@ MEDICINE_COUNTS = {
                             "record. Not counted under approved."),
     "in_trials": ("Diseases it is being tested for, leaving out those it is approved for, according to the "
                   "database. Not a prediction of effectiveness."),
-    "proteins": "Proteins it acts on. The pieces of one machine count once.",
+    "proteins": "Proteins it acts on. Proteins that work as one count once.",
 }
 
 PROTEIN_COUNTS = {

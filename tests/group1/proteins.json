@@ -1,0 +1,529 @@
+{
+ "_about": "Ticket GROUP1. Saved from moonlightclues.com/medicine/metformin and /medicine/lidocaine on 2026-12-15 (Open Targets 26.12): each protein's symbol, full name, direction and group. The mixed group's directions are made up for the test (one up, one down, one unknown), to draw a group whose directions differ.",
+ "metformin": [
+  {
+   "id": "M0",
+   "symbol": "MT-ND6",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 6",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M1",
+   "symbol": "NDUFA10",
+   "name": "NADH:ubiquinone oxidoreductase subunit A10",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M2",
+   "symbol": "NDUFS8",
+   "name": "NADH:ubiquinone oxidoreductase core subunit S8",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M3",
+   "symbol": "MT-ND4L",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 4L",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M4",
+   "symbol": "NDUFA6",
+   "name": "NADH:ubiquinone oxidoreductase subunit A6",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M5",
+   "symbol": "MT-ND1",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M6",
+   "symbol": "NDUFB6",
+   "name": "NADH:ubiquinone oxidoreductase subunit B6",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M7",
+   "symbol": "COXFA4",
+   "name": "cytochrome c oxidase associated subunit FA4",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M8",
+   "symbol": "NDUFA11",
+   "name": "NADH:ubiquinone oxidoreductase subunit A11",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M9",
+   "symbol": "NDUFB7",
+   "name": "NADH:ubiquinone oxidoreductase subunit B7",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M10",
+   "symbol": "MT-ND2",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M11",
+   "symbol": "NDUFS2",
+   "name": "NADH:ubiquinone oxidoreductase core subunit S2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M12",
+   "symbol": "MT-ND5",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 5",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M13",
+   "symbol": "NDUFA8",
+   "name": "NADH:ubiquinone oxidoreductase subunit A8",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M14",
+   "symbol": "NDUFB5",
+   "name": "NADH:ubiquinone oxidoreductase subunit B5",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M15",
+   "symbol": "MT-ND4",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 4",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M16",
+   "symbol": "MT-ND3",
+   "name": "mitochondrially encoded NADH:ubiquinone oxidoreductase core subunit 3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M17",
+   "symbol": "NDUFAB1",
+   "name": "NADH:ubiquinone oxidoreductase subunit AB1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M18",
+   "symbol": "NDUFA1",
+   "name": "NADH:ubiquinone oxidoreductase subunit A1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M19",
+   "symbol": "NDUFS4",
+   "name": "NADH:ubiquinone oxidoreductase subunit S4",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M20",
+   "symbol": "NDUFB3",
+   "name": "NADH:ubiquinone oxidoreductase subunit B3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M21",
+   "symbol": "NDUFC1",
+   "name": "NADH:ubiquinone oxidoreductase subunit C1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M22",
+   "symbol": "NDUFA2",
+   "name": "NADH:ubiquinone oxidoreductase subunit A2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M23",
+   "symbol": "NDUFS5",
+   "name": "NADH:ubiquinone oxidoreductase subunit S5",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M24",
+   "symbol": "NDUFS7",
+   "name": "NADH:ubiquinone oxidoreductase core subunit S7",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M25",
+   "symbol": "NDUFS6",
+   "name": "NADH:ubiquinone oxidoreductase subunit S6",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "ENSG00000183648",
+   "symbol": null,
+   "name": null,
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M27",
+   "symbol": "NDUFS3",
+   "name": "NADH:ubiquinone oxidoreductase core subunit S3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M28",
+   "symbol": "NDUFA3",
+   "name": "NADH:ubiquinone oxidoreductase subunit A3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M29",
+   "symbol": "NDUFB4",
+   "name": "NADH:ubiquinone oxidoreductase subunit B4",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M30",
+   "symbol": "NDUFB8",
+   "name": "NADH:ubiquinone oxidoreductase subunit B8",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M31",
+   "symbol": "NDUFB2",
+   "name": "NADH:ubiquinone oxidoreductase subunit B2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M32",
+   "symbol": "NDUFA7",
+   "name": "NADH:ubiquinone oxidoreductase subunit A7",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M33",
+   "symbol": "NDUFC2",
+   "name": "NADH:ubiquinone oxidoreductase subunit C2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M34",
+   "symbol": "NDUFB10",
+   "name": "NADH:ubiquinone oxidoreductase subunit B10",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M35",
+   "symbol": "NDUFV2",
+   "name": "NADH:ubiquinone oxidoreductase core subunit V2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M36",
+   "symbol": "NDUFS1",
+   "name": "NADH:ubiquinone oxidoreductase core subunit S1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M37",
+   "symbol": "NDUFV1",
+   "name": "NADH:ubiquinone oxidoreductase core subunit V1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M38",
+   "symbol": "NDUFV3",
+   "name": "NADH:ubiquinone oxidoreductase subunit V3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M39",
+   "symbol": "NDUFA5",
+   "name": "NADH:ubiquinone oxidoreductase subunit A5",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M40",
+   "symbol": "NDUFA9",
+   "name": "NADH:ubiquinone oxidoreductase subunit A9",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M41",
+   "symbol": "NDUFAF2",
+   "name": "NADH:ubiquinone oxidoreductase complex assembly factor 2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M42",
+   "symbol": "NDUFAF3",
+   "name": "NADH:ubiquinone oxidoreductase complex assembly factor 3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M43",
+   "symbol": "COXFA4L2",
+   "name": "cytochrome c oxidase hypoxia associated subunit FA4L2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M44",
+   "symbol": "NDUFB11",
+   "name": "NADH:ubiquinone oxidoreductase subunit B11",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M45",
+   "symbol": "NDUFAF4",
+   "name": "NADH:ubiquinone oxidoreductase complex assembly factor 4",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M46",
+   "symbol": "NDUFA13",
+   "name": "NADH:ubiquinone oxidoreductase subunit A13",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M47",
+   "symbol": "NDUFA12",
+   "name": "NADH:ubiquinone oxidoreductase subunit A12",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M48",
+   "symbol": "NDUFAF1",
+   "name": "NADH:ubiquinone oxidoreductase complex assembly factor 1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M49",
+   "symbol": "NDUFB9",
+   "name": "NADH:ubiquinone oxidoreductase subunit B9",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "M50",
+   "symbol": "GPD2",
+   "name": "glycerol-3-phosphate dehydrogenase 2",
+   "direction": "down",
+   "machine": 2,
+   "piece_of_machine": false
+  }
+ ],
+ "lidocaine": [
+  {
+   "id": "L0",
+   "symbol": "SCN1A",
+   "name": "sodium voltage-gated channel alpha subunit 1",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L1",
+   "symbol": "SCN5A",
+   "name": "sodium voltage-gated channel alpha subunit 5",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L2",
+   "symbol": "SCN4A",
+   "name": "sodium voltage-gated channel alpha subunit 4",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L3",
+   "symbol": "SCN7A",
+   "name": "sodium voltage-gated channel alpha subunit 7",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L4",
+   "symbol": "SCN2A",
+   "name": "sodium voltage-gated channel alpha subunit 2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L5",
+   "symbol": "SCN9A",
+   "name": "sodium voltage-gated channel alpha subunit 9",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L6",
+   "symbol": "SCN3A",
+   "name": "sodium voltage-gated channel alpha subunit 3",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L7",
+   "symbol": "SCN11A",
+   "name": "sodium voltage-gated channel alpha subunit 11",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L8",
+   "symbol": "SCN8A",
+   "name": "sodium voltage-gated channel alpha subunit 8",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "L9",
+   "symbol": "SCN10A",
+   "name": "sodium voltage-gated channel alpha subunit 10",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  }
+ ],
+ "mixed": [
+  {
+   "id": "G1",
+   "symbol": "GABRA1",
+   "name": "gamma-aminobutyric acid type A receptor subunit alpha1",
+   "direction": "up",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "G2",
+   "symbol": "GABRB2",
+   "name": "gamma-aminobutyric acid type A receptor subunit beta2",
+   "direction": "down",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "G3",
+   "symbol": "GABRG2",
+   "name": "gamma-aminobutyric acid type A receptor subunit gamma2",
+   "direction": "unknown",
+   "machine": 1,
+   "piece_of_machine": true
+  },
+  {
+   "id": "G4",
+   "symbol": "PTGS2",
+   "name": "prostaglandin-endoperoxide synthase 2",
+   "direction": "up",
+   "machine": 2,
+   "piece_of_machine": false
+  }
+ ]
+}
