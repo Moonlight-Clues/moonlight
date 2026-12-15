@@ -46,7 +46,7 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import description_credits, medicine_names, not_diseases, site_chrome, what_changed
+from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -75,8 +75,10 @@ def serves_noindex(row: dict) -> bool:
     return row.get("level") != LISTED
 
 
-TOP_PROTEINS = 6  # shown before "Show more proteins" (D-1 row 19)
-MORE_SHOWN = 20  # cards shown in a trial box before "Show all" (tickets 2.T14, T14b, T8)
+# Ticket R2-STYLE: a list shows r2_style.STEP rows, then the shared "Show {k} more" (it replaces "Show more
+# proteins" and a trial box's "Show all {n}"; tickets D-1 row 19, 2.T14, T14b, T8).
+TOP_PROTEINS = r2_style.STEP
+MORE_SHOWN = r2_style.STEP
 RECRUITING_US = "United States"
 
 # ---------------------------------------------------------------- words
@@ -156,7 +158,6 @@ W109 = "proteins linked to it"
 W107_ONE = "medicine approved for it"
 W108_ONE = "medicine in trials for it"
 W109_ONE = "protein linked to it"
-W111 = "Show more proteins"
 W121 = "approved for a wider group"
 W137 = "{name}: approved medicines and clinical trials"
 W138 = ("{n} medicines approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
@@ -225,7 +226,8 @@ def share_button(button_id: str) -> str:
 
 
 def top_actions(print_hidden: bool = False) -> str:
-    """UI2: Print this page and New search, directly under the title block. The pair at the foot stays.
+    """UI2: Print this page and New search, directly under the title block. Ticket R2-STYLE: the only row (the
+    foot row is gone), the same bordered buttons at every width (r2_style.CSS).
     Its Print button has its own id (ids are never repeated); the page's one print handler serves both.
     Ticket SHARE1: Share sits in that row, beside Print."""
     hide = " hidden" if print_hidden else ""
@@ -1096,17 +1098,17 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
 
 
 def _trial_box(box_id: str, title: str, cards: List[str], count_id: str) -> str:
-    after = ""
-    if len(cards) > MORE_SHOWN:
-        after = (f'<button type="button" id="{box_id.replace("-box", "-show-all")}" class="show-all">Show all '
-                 f'{len(cards)}</button>')
+    # Ticket R2-STYLE: the first MORE_SHOWN cards, then the shared steps. The first step keeps the old button's
+    # id, which web/index.html's script removes before it draws the box again with its own steps.
+    cards_id = box_id.replace("-box", "-cards")
+    after = r2_style.more_steps(cards_id, cards[MORE_SHOWN:], "div", "cards",
+                                rest_id=box_id.replace("-box", "-show-all"))
     caution = f'<p class="doctor-line" data-part="caution">{CAUTION_LINE}</p>'
     if not cards:
         return (f'<details class="wider-box" id="{box_id}" hidden><summary>{TRIANGLE_SVG}{title} (<span id="{count_id}"></span>) '
                 f'<span data-part="tap">{TAP_OPEN}</span></summary>{caution}'
                 f'<div class="cards" id="{box_id.replace("-box", "-cards")}"></div></details>')
-    box = _box(box_id, title, len(cards), "".join(cards), True, caution, count_id)
-    return box.replace("</div></details>", "</div>" + after + "</details>") if after else box
+    return _box(box_id, title, len(cards), "".join(cards[:MORE_SHOWN]), True, caution, count_id, after=after)
 
 
 def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]:
@@ -1127,21 +1129,20 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
     note = "" if (studied or more or new) else NOT_STUDIED
     only = facts.get("ctgov_only") or None
     only_items = only.get("cards") if only and isinstance(only.get("cards"), list) else []
-    only_cards = [ctgov_only_card(item, only.get("line"), place >= MORE_SHOWN) for place, item in enumerate(only_items)]
+    only_cards = [ctgov_only_card(item, only.get("line")) for item in only_items]
     if only_cards:
         # Ticket D2-H/D2-I: medicines (the cards in the box) first, trials second, as web/index.html writes it.
         trial_words = "1 trial" if only.get("trials") == 1 else f'{esc(only.get("trials"))} trials'
         trials_words = ("1 medicine" if len(only_cards) == 1 else f"{len(only_cards)} medicines") + ", " + trial_words
-        after = ""
-        if len(only_cards) > MORE_SHOWN:
-            after += f'<button type="button" id="ctgov-only-show-all" class="show-all">Show all {len(only_cards)}</button>'
+        after = r2_style.more_steps("ctgov-only-cards", only_cards[MORE_SHOWN:], "div", "cards",
+                                    rest_id="ctgov-only-show-all")  # R2-STYLE
         if only.get("more_url"):
             after += (f'<a id="ctgov-only-more" class="all-studies" href="{esc(only["more_url"])}">All '
                       f'{esc(only.get("trials"))} trials on ClinicalTrials.gov</a>')
         only_box = (f'<details class="wider-box" id="ctgov-only-box" open><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials">{trials_words}</span>)</summary>'
                     f'<p class="trials-count" id="ctgov-only-note">{esc(only.get("note") or "")}</p>'
-                    f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards)}</div>{after}</details>')
+                    f'<div class="cards" id="ctgov-only-cards">{"".join(only_cards[:MORE_SHOWN])}</div>{after}</details>')
     else:
         only_box = (f'<details class="wider-box" id="ctgov-only-box" hidden><summary>{TRIANGLE_SVG}{CTGOV_ONLY_TITLE} '
                     f'(<span id="ctgov-only-trials"></span>)</summary><p class="trials-count" id="ctgov-only-note">'
@@ -1155,9 +1156,9 @@ def trials_panel(facts: dict, disease_name: str, shown: bool) -> Tuple[str, int]
         f'{all_line}<p class="filter-note" id="studied-note">{note}</p>'
         f'<div class="cards" id="studied-cards">{"".join(studied_card(c, disease_name) for c in studied)}</div>'
         + _trial_box("more-trials-box", MORE_TRIALS_TITLE,
-                     [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(more)], "more-trials-count")
+                     [trial_box_card(c) for c in more], "more-trials-count")
         + _trial_box("new-trials-box", NEW_TRIALS_TITLE,
-                     [trial_box_card(c, p >= MORE_SHOWN) for p, c in enumerate(new)], "new-trials-count")
+                     [trial_box_card(c) for c in new], "new-trials-count")
         + only_box + "</section>")
     return panel, len(studied) + len(more) + len(new) + len(only_cards)
 
@@ -1717,12 +1718,11 @@ def _proteins(row: dict) -> str:
         return f'<div class="prow"><p class="pname">{PROTEIN_GLYPH}<b>{protein_symbol(p)}</b>{full}</p>{line}</div>'
 
     first, rest = proteins[:TOP_PROTEINS], proteins[TOP_PROTEINS:]
-    more = (f'<details class="more-proteins"><summary>{W111}</summary><div class="plist">'
-            f'{"".join(one(p) for p in rest)}</div></details>' if rest else "")
+    more = r2_style.more_steps("protein-rows", [one(p) for p in rest], "div", "plist")  # R2-STYLE
     return (f'<section class="section" id="proteins" aria-labelledby="proteins-title">'
             f'<h2 id="proteins-title">{W105}</h2><p class="section-desc">'
             f'{W96.format(k=len(first), n=num(row["proteins_total"]))}</p>'
-            f'<div class="plist">{"".join(one(p) for p in first)}</div>{more}</section>')
+            f'<div class="plist" id="protein-rows">{"".join(one(p) for p in first)}</div>{more}</section>')
 
 
 # The parts of today's page the page's script looks up by id but that a
@@ -1842,21 +1842,22 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
         </div>
       </section>
     </div>
-    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>{share_button("share-page")}<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>{_trials_checked(trials_checked_line(facts))}
+{_trials_checked(trials_checked_line(facts))}
   </section>"""
     feed_href = f"/disease/{row['slug']}/changes.xml"  # ticket CHG1
     main = what_changed.place_box(
         main, what_changed.box_html(what_changed.lines_for_disease(row["id"]), feed_href, TRIANGLE_SVG))
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
-                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS,
+                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS
+                 + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True, feed_href=feed_href)
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs,
                   _clue_parts() + _script_opening_on(live_parts()["tail"], opening)
-                  + (link_script() if linked else "") + share_script() + DA2_SCRIPT)
+                  + (link_script() if linked else "") + share_script() + DA2_SCRIPT + r2_style.script())
 
 
 def _letter_href(name: str) -> str:

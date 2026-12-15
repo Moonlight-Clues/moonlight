@@ -268,7 +268,8 @@ async function oneSearch(browser, answer) {
       : box === "new-trials-box" ? "#new-trials-show-all" : null;  // ticket T14b
     if (showAllId) {
       const showAll = page.locator(showAllId);
-      if (await showAll.count() && await showAll.isVisible()) await showAll.click();
+      // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every card is on screen.
+      while (await showAll.count() && await showAll.isVisible()) await showAll.click();
     }
     out.places[name] = await page.evaluate(readCards, [cardsId, SENTENCE, OLD_WORDS, NO_STUDY]);
   }

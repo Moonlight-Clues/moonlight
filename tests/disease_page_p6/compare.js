@@ -53,7 +53,8 @@ async function read(page, tab) {
     const panel = document.getElementById("panel-" + tab);
     const counts = {};
     for (const name of ["approved", "trials", "clues"]) counts[name] = words(document.querySelector("#tab-" + name + " [data-part=count]"));
-    const boxes = [...panel.querySelectorAll("details")].filter(box => !box.hidden)
+    // Ticket R2-STYLE: a "Show {k} more" step (details.r2-more) is a step of its list, not a folded box.
+    const boxes = [...panel.querySelectorAll("details:not(.r2-more)")].filter(box => !box.hidden)
       .map(box => [box.id, box.open ? "open" : "shut", words(box.querySelector("[data-part=tap]"))]);
     const recruiting = document.getElementById("recruiting-panel");
     const shownRecruiting = recruiting && !recruiting.hidden && getComputedStyle(recruiting).display !== "none";
@@ -71,6 +72,12 @@ async function read(page, tab) {
   await page.evaluate(tab => {
     const panel = document.getElementById("panel-" + tab);
     for (const el of panel.querySelectorAll(".report-row, .order-switch, .show-all, .sr-only")) el.remove();
+    // Ticket R2-STYLE: every "Show {k} more" step's rows join its list, as a tap on each step does.
+    for (const step of [...panel.querySelectorAll("details.r2-more")]) {
+      const list = document.getElementById(step.dataset.list), rows = step.querySelector(":scope > .r2-more-rows");
+      if (list && rows) while (rows.firstElementChild) list.appendChild(rows.firstElementChild);
+    }
+    for (const step of [...panel.querySelectorAll("details.r2-more")]) if (step.isConnected) step.remove();
     for (const box of panel.querySelectorAll("details")) box.open = true;
     for (const card of panel.querySelectorAll(".card[hidden]")) card.hidden = false;
   }, tab);

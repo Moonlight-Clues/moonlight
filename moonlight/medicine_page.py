@@ -41,7 +41,7 @@ import urllib.parse
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names
+from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names, r2_style
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, SITE, STAR,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, esc, listed, num)
 
@@ -55,11 +55,12 @@ FILE_ENV = "MOONLIGHT_MEDICINES_FILE"
 TABS = ("approved", "trials", "clues")
 FIRST_TAB = "approved"
 FULL, SHORT = "full", "short"
-# MP1 section 4 (K2 A): how much of a long list shows before "Show all {n}". Every row is in the HTML.
-APPROVED_SHOWN = 20
-TRIALS_SHOWN = 20
-CLUES_SHOWN = 10
-PROTEINS_SHOWN = 10
+# MP1 section 4 (K2 A): how much of a long list shows first. Every row is in the HTML.
+# Ticket R2-STYLE: every list shows r2_style.STEP rows, then "Show {k} more" opens the next STEP.
+APPROVED_SHOWN = r2_style.STEP
+TRIALS_SHOWN = r2_style.STEP
+CLUES_SHOWN = r2_style.STEP
+PROTEINS_SHOWN = r2_style.STEP
 FORMS_SHOWN = 6
 # The kinds of medicine that get "Protein medicine" where the drawing would be (MP1 section 3).
 PROTEIN_KINDS = ("Antibody", "Protein", "Enzyme", "Antibody drug conjugate")
@@ -168,7 +169,7 @@ NO_REGULATOR_TITLE = disease_page.NO_REGULATOR_TITLE
 WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
                    "That does not mean it is withdrawn everywhere.")
 TRIALS_LIVE_LINE = disease_page.TRIALS_WORDS.split(". ", 1)[1]  # "A separate research category, ..."
-SHOW_ALL = "Show all {n}"
+SHOW_ALL = "Show all {n}"  # R2-STYLE: no longer on this page's lists; the expanded access box (EA2) keeps it
 SOURCE_RECORD = "Source record"
 FORMS = "Forms: "
 PRINT = disease_page.PRINT
@@ -627,12 +628,6 @@ def _hidden(flag: bool) -> str:
     return " hidden" if flag else ""
 
 
-def _show_rest(box_id: str, total: int, inside: str) -> str:
-    """The rows past the cap, in the HTML, behind a handle that opens with scripts off."""
-    return (f'<details class="show-rest" id="{box_id}"><summary>{SHOW_ALL.format(n=num(total))}</summary>'
-            f'{inside}</details>')
-
-
 def _disease_shown(entry: dict) -> str:
     """The name a medicine page prints for a disease it lists. The address stays the stored slug."""
     return disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
@@ -698,9 +693,9 @@ def approved_panel(row: dict, shown: bool) -> str:
              f'{_hidden(not shown)}><h2 class="sr-only">{TAB_NAMES["approved"]}</h2>'
              f'<p class="tab-words">{W56}</p><p class="doctor-line">{DOCTOR_LINE}</p>{order}'
              f'<div class="cards" id="approved-cards">{"".join(disease_card(e) for e in first)}</div>']
-    if rest:
-        parts.append(_show_rest("approved-rest", len(main),
-                                f'<div class="cards">{"".join(disease_card(e) for e in rest)}</div>'))
+    if rest:  # R2-STYLE: the shared "Show {k} more" steps
+        parts.append(r2_style.more_steps("approved-cards", [disease_card(e) for e in rest], "div", "cards",
+                                         rest_id="approved-rest"))
     if wide:
         parts.append(f'<details class="wider-box" id="wider-box"><summary>{disease_page.TRIANGLE_SVG}{WIDER_TITLE} '
                      f'<span id="wider-count">({len(wide)})</span> <span data-part="tap">{TAP_OPEN}</span></summary>'
@@ -745,8 +740,8 @@ def trials_panel(row: dict, shown: bool) -> str:
         out += f'<ul class="trows" id="trials-rows">{"".join(_trial_row(e) for e in first)}</ul>'
     else:
         out += '<ul class="trows" id="trials-rows" hidden></ul>'
-    if rest:
-        out += _show_rest("trials-rest", len(rows), f'<ul class="trows">{"".join(_trial_row(e) for e in rest)}</ul>')
+    if rest:  # R2-STYLE
+        out += r2_style.more_steps("trials-rows", [_trial_row(e) for e in rest], "ul", "trows", rest_id="trials-rest")
     return out + "</section>"
 
 
@@ -838,9 +833,9 @@ def proteins_section(row: dict) -> str:
         return head + f'<p class="section-desc" id="no-proteins">{words}</p></section>'
     first, rest = rows[:PROTEINS_SHOWN], rows[PROTEINS_SHOWN:]
     out = head + f'<div class="plist" id="protein-rows">{"".join(_protein_row(r, names) for r in first)}</div>'
-    if rest:
-        out += _show_rest("proteins-rest", len(rows),
-                          f'<div class="plist">{"".join(_protein_row(r, names) for r in rest)}</div>')
+    if rest:  # R2-STYLE
+        out += r2_style.more_steps("protein-rows", [_protein_row(r, names) for r in rest], "div", "plist",
+                                   rest_id="proteins-rest")
     return out + "</section>"
 
 
@@ -1039,13 +1034,14 @@ def structured_data(row: dict, canonical: str) -> str:
 # ------------------------------------------------------------------ the script
 
 def page_script(row: dict) -> str:
-    """The page's own small script. With it off the page still works: tabs are links, "Show all"
+    """The page's own small script. With it off the page still works: tabs are links, "Show {k} more"
     is a folded part, and New clues shows the line that scripts are off. With it on: tabs switch
     without a new page, the box says Tap to close, Print works, and the New clues link rows are
     drawn from /api/medicine-clues. No clue is in this script or anywhere in the HTML."""
     parts = disease_page.live_parts()
     words = {"id": row["id"], "w77": W77.format(name=row["name"]), "m10": M10.format(name=row["name"]),
-             "doctor": DOCTOR_LINE, "through": W160, "read": W161, "showAll": SHOW_ALL, "cap": CLUES_SHOWN,
+             "doctor": DOCTOR_LINE, "through": W160, "read": W161, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
+             "step": r2_style.STEP,
              "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
              "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
@@ -1076,6 +1072,16 @@ for(var j=0;j<tiles.length;j++)tiles[j].addEventListener("click",onTab);
 var prints=document.querySelectorAll("#print-page,#print-page-top");
 function printPage(){window.print()}
 for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;prints[pb].addEventListener("click",printPage)}
+// Ticket R2-STYLE: "Show {k} more" adds the next rows to the same list and moves focus to the first of them.
+function stepButton(list,rows,shown){
+  var button=make("button","r2-more-btn");button.type="button";button.id="clues-rest";
+  function label(){button.textContent=W.showMore.replace("{k}",String(Math.min(W.step,rows.length-shown)))}
+  label();
+  button.addEventListener("click",function(){
+    var first=null;rows.slice(shown,shown+W.step).forEach(function(r){var li=clueRow(r);if(!first)first=li;list.appendChild(li)});
+    shown+=W.step;if(shown>=rows.length)button.remove();else label();
+    if(first){var link=first.querySelector("a[href]");if(link)link.focus();else{first.tabIndex=-1;first.focus()}}});
+  return button}
 function clueRow(row){
   var li=make("li","trow crow"),name=make("span","cname");
   name.innerHTML=W.glyph;name.appendChild(make("span","",row.disease));li.appendChild(name);
@@ -1093,11 +1099,7 @@ function drawClues(data){
   if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.m10));panel.appendChild(none);return}
   var list=make("ul","trows");list.id="clue-rows";panel.appendChild(list);
   data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r))});
-  if(data.rows.length>W.cap){
-    var more=make("details","show-rest");more.id="clues-rest";
-    more.appendChild(make("summary","",W.showAll.replace("{n}",data.rows.length)));
-    var rest=make("ul","trows");data.rows.slice(W.cap).forEach(function(r){rest.appendChild(clueRow(r))});
-    more.appendChild(rest);panel.appendChild(more)}
+  if(data.rows.length>W.cap)panel.appendChild(stepButton(list,data.rows,W.cap));
   panel.appendChild(make("p","ending",data.ending));
 }
 function clues(){
@@ -1120,6 +1122,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
         css += disease_page.SHARE_CSS
     if first_line:
         css += FIRST_LINE_CSS
+    css += r2_style.CSS  # ticket R2-STYLE: last, so the shared style holds
     # SEO2's share-card tags go on every medicine head. `share` here is only the Share button's CSS.
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
                               share=True, feed_href=feed_href)
@@ -1229,7 +1232,6 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
       {proteins_section(row)}
       {_how_we_know(row, record, numbers["trials"] >= 1)}
     </div>
-    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page" hidden>{PRINT}</button></p>{disease_page.share_button("share-page")}<a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a></div>
   </section>"""
     from moonlight import what_changed
     feed_href, box = _change_box(row, family_ids)
@@ -1239,7 +1241,7 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True, feed_href=feed_href, first_line=True)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
-                  page_script(row) + disease_page.share_script()
+                  page_script(row) + r2_style.script() + disease_page.share_script()
                   + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
                   + disease_page._umami_only(), skip_to="tabs")
 

@@ -25,7 +25,7 @@ PAGE_FILE = ROOT / "web" / "index.html"
 PAH_FILE = ROOT / "fixtures" / "labels_read" / "2.52" / "page_answers" / "MONDO_0015924.clues.json"
 PAH = json.loads(PAH_FILE.read_text(encoding="utf-8"))
 PAH_NAMES = [card["medicine"] for card in PAH["more_in_trials"]]
-FIRST = 20
+FIRST = 10  # R2-STYLE (MAIN 14): 10 rows at a time, "Show {k} more" (was 20 and "Show all {n}")
 
 BROWSER_SCRIPT = r"""
 "use strict";
@@ -86,6 +86,8 @@ async function oneSearch(browser, answer) {
     await page.waitForTimeout(300);
     out.reopened = await page.evaluate(readBox);
     await page.click("#more-trials-show-all");
+    out.stepped = await page.evaluate(readBox);  // R2-STYLE: one tap adds the next 10 to the same list
+    while (await page.locator("#more-trials-show-all").count()) await page.click("#more-trials-show-all");
     out.shown = await page.evaluate(readBox);
   }
   await context.close();
@@ -142,7 +144,7 @@ def test_pah_starts_open_with_the_first_20_and_show_all_48(seen):
     assert opened["summary"].endswith("(48) Tap to close")
     assert opened["names"] == PAH_NAMES  # every card stays in the page, in the same order
     assert opened["onScreen"] == [True] * FIRST + [False] * (48 - FIRST)
-    assert opened["showAll"] == "Show all 48"
+    assert opened["showAll"] == "Show 10 more"  # R2-STYLE: was "Show all 48"
     assert opened["showAllTag"] == "BUTTON"
     assert opened["showAllHeight"] >= 44
     assert opened["buttonAfterCards"] is True
@@ -156,10 +158,13 @@ def test_pah_the_summary_still_folds_the_box_and_reopening_keeps_the_first_20(se
     again = seen["pah"]["reopened"]
     assert again["open"] is True
     assert again["onScreen"] == [True] * FIRST + [False] * (48 - FIRST)
-    assert again["showAll"] == "Show all 48"
+    assert again["showAll"] == "Show 10 more"  # R2-STYLE: was "Show all 48"
 
 
 def test_pah_show_all_48_shows_every_card_and_the_button_goes_away(seen):
+    stepped = seen["pah"]["stepped"]  # R2-STYLE: the first tap adds 10 more to the same list
+    assert stepped["onScreen"] == [True] * (2 * FIRST) + [False] * (48 - 2 * FIRST)
+    assert stepped["showAll"] == "Show 10 more"
     shown = seen["pah"]["shown"]
     assert shown["open"] is True
     assert shown["names"] == PAH_NAMES
@@ -170,7 +175,7 @@ def test_pah_show_all_48_shows_every_card_and_the_button_goes_away(seen):
 def test_a_box_of_20_shows_every_card_and_has_no_button(seen):
     opened = seen["twenty"]["open"]
     assert "shown" not in seen["twenty"]
-    assert opened["open"] is True and opened["count"] == "20"
+    assert opened["open"] is True and opened["count"] == str(FIRST)  # R2-STYLE: the box cut to FIRST (10) cards
     assert opened["names"] == PAH_NAMES[:FIRST]
     assert opened["onScreen"] == [True] * FIRST
     assert opened["showAll"] is None

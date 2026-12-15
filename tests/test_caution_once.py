@@ -155,7 +155,8 @@ async function oneSearch(browser, answer) {
   }
   // ticket 2.T14: reveal cards past 20 before the reads that expect every card on screen.
   const showAll = page.locator("#more-trials-show-all");  // ticket 2.T14
-  if (await showAll.count() && await showAll.isVisible()) await showAll.click();  // ticket 2.T14
+  // R2-STYLE (MAIN 14): "Show {k} more" adds 10 at a time; tap until every card is on screen.
+  while (await showAll.count() && await showAll.isVisible()) await showAll.click();  // ticket 2.T14
   out.tapped = await page.evaluate(readTrials);
   await context.close();
   return out;

@@ -228,7 +228,7 @@ async function run(browser, name, width) {
       add("order switch", $$("#order-switch button"));
     }
     add("show more", $$("#about-more"));
-    add("print", $$("#print-page"));
+    add("print", $$("#print-page, #print-page-top"));  // R2-STYLE (MAIN 14): one Print button, under the summary
     add("how to read a card", $$(".card-help a"));
     add("footer link", $$(".site-footer a"));
     add("new search", $$("a.new-search"));

@@ -1465,8 +1465,8 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   let recruiting = null;       // the API's recruiting key for the disease on the page, or null
   let recruitingOpen = false;
   let recruitingByHand = false;  // ticket 3.48: true once the person opens or shuts the list; then a country change leaves it alone
-  let recruitingAll = 20;      // how many rows show; "Show all" lifts it
-  const RECRUITING_FIRST = 20;
+  let recruitingAll = 10;      // how many rows show; R2-STYLE: "Show {k} more" adds STEP
+  const RECRUITING_FIRST = 10;
   const RECRUITING_SHORT = 3;  // ticket 3.48 (D18): a list of this many rows or fewer, recruiting and by invitation, starts open
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
                   "September", "October", "November", "December"];
@@ -1626,11 +1626,11 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       const all = document.createElement("button");
       all.type = "button";
       all.id = "recruiting-show-all";
-      all.className = "show-all";
-      all.textContent = "Show all " + num(n);
+      all.className = "show-all r2-more-btn";
+      all.textContent = showKMore(Math.min(STEP, n - recruitingAll));  // ticket R2-STYLE
       all.addEventListener("click", () => {
         const before = rows.children.length;
-        recruitingAll = Infinity;
+        recruitingAll += STEP;
         paintRecruiting();
         focusFirstNew(rows.children[before] && rows.children[before].firstElementChild);  // ticket R4
       });
@@ -1673,11 +1673,39 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     return recruitingTrials(country).length <= RECRUITING_SHORT;
   }
 
-  /* Ticket R4. After "Show all", keyboard focus goes to the first newly shown item. */
+  /* Ticket R4. After "Show {k} more", keyboard focus goes to the first newly shown item. */
   function focusFirstNew(item) {
     if (!item) return;
     if (item.tabIndex < 0 && !item.hasAttribute("tabindex")) item.tabIndex = -1;
     item.focus();
+  }
+
+  /* Ticket R2-STYLE (MAIN 14). The shared long list: STEP items show, then "Show {k} more" shows the next STEP
+     (or the rest) in the same list, and focus goes to the first one it showed. The words are moonlight/r2_style.py's
+     SHOW_K_MORE (word L2). The button goes after `after`, with this id; an old one with the id goes first. */
+  const STEP = 10;
+  function showKMore(k) { return "Show " + num(k) + " more"; }
+  function stepThrough(items, id, after) {
+    let shownCount = Math.min(STEP, items.length);
+    items.forEach((item, place) => { item.hidden = place >= shownCount; });
+    const old = byId(id);
+    if (old) old.remove();
+    if (items.length <= shownCount) return;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = id;
+    button.className = "show-all r2-more-btn";
+    const label = () => { button.textContent = showKMore(Math.min(STEP, items.length - shownCount)); };
+    label();
+    button.addEventListener("click", () => {
+      const first = shownCount;
+      shownCount = Math.min(shownCount + STEP, items.length);
+      for (let place = first; place < shownCount; place++) items[place].hidden = false;
+      if (shownCount >= items.length) button.remove();
+      else label();
+      focusFirstNew(items[first]);  // ticket R4
+    });
+    after.after(button);
   }
 
   byId("recruiting-country").addEventListener("change", () => {
@@ -1886,51 +1914,19 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     }
     byId("more-trials-cards").replaceChildren(...moreTrialsCards);
     byId("more-trials-count").textContent = moreTrialsCards.length;
-    // ticket 2.T14: the first 20 stay on screen. The rest stay in the page, hidden, until "Show all [N]".
-    const moreShown = 20;
-    moreTrialsCards.forEach((card, place) => { card.hidden = place >= moreShown; });
-    const oldShowAll = byId("more-trials-show-all");
-    if (oldShowAll) oldShowAll.remove();
-    if (moreTrialsCards.length > moreShown) {
-      const showAll = document.createElement("button");
-      showAll.type = "button";
-      showAll.id = "more-trials-show-all";
-      showAll.className = "show-all";
-      showAll.textContent = "Show all " + moreTrialsCards.length;
-      showAll.addEventListener("click", () => {
-        for (const card of moreTrialsCards) card.hidden = false;
-        showAll.remove();
-        focusFirstNew(moreTrialsCards[moreShown]);  // ticket R4
-      });
-      byId("more-trials-cards").after(showAll);
-    }
+    // ticket 2.T14: every card is in the page. Ticket R2-STYLE: the first 10 show, then "Show {k} more".
+    stepThrough(moreTrialsCards, "more-trials-show-all", byId("more-trials-cards"));
     byId("more-trials-box").hidden = !moreTrialsCards.length;
     byId("more-trials-box").open = moreTrialsCards.length > 0;  // ticket 2.T14: open whenever it holds cards
     tapWords(byId("more-trials-box"));
     byId("new-trials-cards").replaceChildren(...newTrialsCards);
     byId("new-trials-count").textContent = newTrialsCards.length;
-    // ticket T14b: the first 20 stay on screen. The rest stay in the page, hidden, until "Show all [N]".
-    const newFirst = 20;
-    newTrialsCards.forEach((card, place) => { card.hidden = place >= newFirst; });
-    const oldNewShowAll = byId("new-trials-show-all");
-    if (oldNewShowAll) oldNewShowAll.remove();
-    if (newTrialsCards.length > newFirst) {
-      const showAll = document.createElement("button");
-      showAll.type = "button";
-      showAll.id = "new-trials-show-all";
-      showAll.className = "show-all";
-      showAll.textContent = "Show all " + newTrialsCards.length;
-      showAll.addEventListener("click", () => {
-        for (const card of newTrialsCards) card.hidden = false;
-        showAll.remove();
-        focusFirstNew(newTrialsCards[newFirst]);  // ticket R4
-      });
-      byId("new-trials-cards").after(showAll);
-    }
+    // ticket T14b: every card is in the page. Ticket R2-STYLE: the first 10 show, then "Show {k} more".
+    stepThrough(newTrialsCards, "new-trials-show-all", byId("new-trials-cards"));
     byId("new-trials-box").hidden = !newTrialsCards.length;
     byId("new-trials-box").open = newTrialsCards.length > 0;  // ticket T14b: open whenever it holds cards
     tapWords(byId("new-trials-box"));
-    // Ticket T8. Medicines found only on ClinicalTrials.gov. Open, first 20, then "Show all [N]".
+    // Ticket T8. Medicines found only on ClinicalTrials.gov. Open, first 10, then (R2-STYLE) "Show {k} more".
     const only = data.ctgov_only || null;
     const onlyCards = only && Array.isArray(only.cards) ? only.cards.map(item => ctgovOnlyCard(item, only.line)) : [];
     byId("ctgov-only-cards").replaceChildren(...onlyCards);
@@ -1939,25 +1935,9 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     byId("ctgov-only-trials").textContent = !only ? ""
       : (onlyCards.length === 1 ? "1 medicine" : onlyCards.length + " medicines") + ", " + onlyTrials;
     byId("ctgov-only-note").textContent = only ? (only.note || "") : "";
-    const onlyShown = 20;
-    onlyCards.forEach((card, place) => { card.hidden = place >= onlyShown; });
-    const oldOnlyAll = byId("ctgov-only-show-all");
-    if (oldOnlyAll) oldOnlyAll.remove();
     const oldOnlyLink = byId("ctgov-only-more");
     if (oldOnlyLink) oldOnlyLink.remove();
-    if (onlyCards.length > onlyShown) {
-      const showAll = document.createElement("button");
-      showAll.type = "button";
-      showAll.id = "ctgov-only-show-all";
-      showAll.className = "show-all";
-      showAll.textContent = "Show all " + onlyCards.length;
-      showAll.addEventListener("click", () => {
-        for (const card of onlyCards) card.hidden = false;
-        showAll.remove();
-        focusFirstNew(onlyCards[onlyShown]);  // ticket R4
-      });
-      byId("ctgov-only-cards").after(showAll);
-    }
+    stepThrough(onlyCards, "ctgov-only-show-all", byId("ctgov-only-cards"));
     if (only && only.more_url) {
       const more = document.createElement("a");
       more.id = "ctgov-only-more";
