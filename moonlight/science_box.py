@@ -266,9 +266,10 @@ SHOW_CSS = """
 .sci-sites li[data-gold]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;row-gap:2px;min-width:0}
 .sci-show{min-height:44px;min-width:44px;margin:0;padding:0 14px;border:1px solid var(--teal);border-radius:999px;background:transparent;color:var(--teal-text);font:inherit;font-size:13px;font-weight:650;line-height:1.2;cursor:pointer;max-width:100%;white-space:normal;text-align:center}
 .sci-show:focus-visible{outline:3px solid var(--focus,#E9B45B);outline-offset:2px}
-.sci-sites li.sci-on{background:#E9B45B33;box-shadow:inset 4px 0 0 #E9B45B;padding-left:10px;padding-right:6px;border-radius:6px}
-.sci-sites li.sci-on .sci-show{background:#E9B45B;border-color:#E9B45B;color:#0D1626}
-@media print{.sci-show{display:none!important}.sci-sites li.sci-on{background:none;box-shadow:none;padding-left:0}}
+.sci-sites li.sci-on{background:#FBF1DC;padding-left:10px;padding-right:6px;border-radius:6px}
+.sci-sites li.sci-on .sci-show{border-color:#7A5208;color:#7A5208}
+@media screen{html[data-mode="dark"] .sci-sites li.sci-on{background:#3A3320}html[data-mode="dark"] .sci-sites li.sci-on .sci-show{border-color:#E9B45B;color:#E9B45B}}
+@media print{.sci-show{display:none!important}.sci-sites li.sci-on{background:none;padding-left:0}}
 """
 
 # The page's small script for the buttons. It makes them (so with scripts off there are none), and a tap opens 3D1's

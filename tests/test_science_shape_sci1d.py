@@ -9,6 +9,8 @@
    gold; Close clears it. "View in 3D" opens with no gold. Scripts off and print: no buttons. At 320, 390 and 1280:
    no sideways scroll, every tap at least 44 px.
 4. The words: L20, L21 and L22, Pending V2.0, 2026-12-16.
+5. The tapped row in the board's colours (MAIN, SCI1d round): day row #FBF1DC with the button's border and text
+   #7A5208, night row #3A3320 with #E9B45B; "Shown in gold" at least 4.5:1 on its row, day and night, as drawn.
 
 No network. The page is drawn by the protein page code itself, from R2-PROTEIN's ERBB2 rows
 (tests/test_r2protein_protein_page.py), with the real pinned ERBB2 backbone (moonlight/protein_shapes/P04626.csv.gz).
@@ -318,3 +320,40 @@ def test_320_390_1280_no_sideways_scroll_and_taps_44(seen):
             assert m["small"] == [], (where, state, m["small"])
         assert len(one["closed"]["buttons"]) == 3
         assert one["caption"] == ERBB2_SITES[1][2] and one["captionShown"], where
+
+
+def _rgb(value):
+    nums = [float(x) for x in re.findall(r"[\d.]+", value)]
+    return tuple(round(x) for x in nums[:3]), (nums[3] if len(nums) > 3 else 1.0)
+
+
+def _contrast(a, b):
+    def lum(c):
+        c = [x / 255 for x in c]
+        c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+        return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+BOARD = {"light": {"row": (0xFB, 0xF1, 0xDC), "button": (0x7A, 0x52, 0x08), "mode": None},
+         "dark": {"row": (0x3A, 0x33, 0x20), "button": (0xE9, 0xB4, 0x5B), "mode": "dark"}}
+
+
+def test_the_tapped_row_is_the_board_s_colours_and_its_button_text_is_4_5_to_1(seen):
+    for one in seen["widths"]:
+        where, c, board = (one["width"], one["scheme"]), one["colours"], BOARD[one["scheme"]]
+        assert c and c["text"] == science_box.SHOWN_IN_GOLD, where
+        assert (c["mode"] == "dark") == (board["mode"] == "dark"), where
+        row, alpha = _rgb(c["row"])
+        assert row == board["row"] and alpha == 1.0, where
+        assert _rgb(c["colour"])[0] == board["button"] and _rgb(c["border"])[0] == board["button"], where
+        assert _rgb(c["buttonBg"])[1] == 0.0, where   # the button shows its row
+        assert _contrast(_rgb(c["colour"])[0], row) >= 4.5, (where, _contrast(_rgb(c["colour"])[0], row))
+
+
+def test_the_3d_sticks_stay_gold_day_and_night():
+    assert shape3d.GOLD == "#E9B45B" and 'GOLD="#E9B45B"' in shape3d.VIEW_GOLD_JS
+    assert "data-mode" not in shape3d.VIEW_GOLD_JS.split("function paint")[1].split("function keys")[0]
+    css = science_box.SHOW_CSS
+    assert "#FBF1DC" in css and "#7A5208" in css and "#3A3320" in css and "E9B45B33" not in css

@@ -210,9 +210,16 @@ async function context(browser, item, log, opts) {
     await tapSite(page, 1);
     const shown = await page.evaluate(SIZES);
     const state = await page.evaluate(STATE);
+    // The "Shown in gold" button's text and its row, as drawn (computed colours), for the 4.5:1 check.
+    const colours = await page.evaluate(() => {
+      const li = document.querySelector('ul.sci-sites li.sci-on'), b = li && li.querySelector('.sci-show');
+      return li ? { mode: document.documentElement.getAttribute('data-mode'), text: b.textContent,
+                    colour: getComputedStyle(b).color, border: getComputedStyle(b).borderTopColor,
+                    buttonBg: getComputedStyle(b).backgroundColor, row: getComputedStyle(li).backgroundColor } : null;
+    });
     if (PLAN.shots) await page.screenshot({ path: path.join(PLAN.shots, `sci1d-${width}-${scheme}.png`) });
     await closeView(page);
-    out.widths.push({ width, scheme, closed, shown, caption: state.caption, captionShown: state.captionShown, errors });
+    out.widths.push({ width, scheme, closed, shown, caption: state.caption, captionShown: state.captionShown, colours, errors });
     await ctx.close();
   }
 
