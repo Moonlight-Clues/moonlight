@@ -20,10 +20,11 @@ Where everything comes from, and nothing else:
 So a protein page can never show a link the disease and medicine pages do not show.
 
 What the page never shows on the screen (Kashish, PP-1 answers 1 and 2): a rank, points, a score
-or a count of diseases or medicines. The one count on the screen is the signed "Show all {n}"
-of the New clue rows. Ticket PRT3c adds one print-only line, "Showing {k} of {n}.", on the
+or a count of diseases or medicines. Ticket PRT3c adds one print-only line, "Showing {k} of {n}.", on the
 linked-disease list (hidden on the screen, UNSIGNED).
-Long lists of diseases and medicines fold behind the live "Show more", with no number.
+Ticket R2-STYLE (MAIN 14): long lists of diseases, medicines and New clue rows show 10 rows, then the shared
+"Show {k} more" (r2_style.py), where k is the size of the next step (10, or what is left), never a total.
+A medicine's own "Approved for" line keeps its "Show more" (PMFIX1, PF5): it is one line, not a list of rows.
 
 What the server never writes here: a New clue. The New clues box is empty in the HTML and
 marked data-nosnippet; the browser fills it with link rows from /api/protein-clues, as the
@@ -47,10 +48,10 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, medicine_page, protein_shape, shape3d
+from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, shape3d
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
-from moonlight.medicine_page import CAPSULE_GLYPH, SHOW_ALL
+from moonlight.medicine_page import CAPSULE_GLYPH
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "proteins.sqlite"
@@ -59,11 +60,12 @@ SHAPE_IDS_FILE = HERE / "protein_shape_ids.json"
 SHAPE_IDS_ENV = "MOONLIGHT_SHAPE_IDS_FILE"
 LISTED, UNLISTED = "listed", "unlisted"
 
-# How much of a long list shows before its handle. Every row is in the HTML.
-MEDICINES_SHOWN = 20
-DISEASES_SHOWN = 10
-DISEASES_PER_MEDICINE = 6   # a medicine's Approved diseases before its own "Show more"
-CLUES_SHOWN = 10            # PP-1 answer 2: the first 10, then "Show all {n}"
+# How much of a long list shows first. Every row is in the HTML.
+# Ticket R2-STYLE: every list shows r2_style.STEP rows, then "Show {k} more" opens the next STEP.
+MEDICINES_SHOWN = r2_style.STEP
+DISEASES_SHOWN = r2_style.STEP
+DISEASES_PER_MEDICINE = 6   # a medicine's Approved diseases on its line before its own "Show more" (PF5, R23)
+CLUES_SHOWN = r2_style.STEP  # PP-1 answer 2: the first 10, then (R2-STYLE) "Show {k} more"
 
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]*")              # build_proteins.SLUG
 TARGET_ID = re.compile(r"(?i)ensg[0-9]{11}")
@@ -476,11 +478,6 @@ def _print_showing(k: int, n: int) -> str:
     return f'<p class="showing-print" hidden>{esc(P9.format(k=num(k), n=num(n)))}</p>'
 
 
-def _show_more(box_id: str, inside: str) -> str:
-    """The rows past the cap, in the HTML, behind a handle with no number that opens with scripts off."""
-    return f'<details class="show-rest" id="{box_id}"><summary>{SHOW_MORE}</summary>{inside}</details>'
-
-
 def medicines_section(row: dict, entries: List[dict], medicine_links: Optional[Dict[str, str]],
                       pages: Optional[disease_page.Pages] = None) -> str:
     head = (f'<section class="section" id="medicines" aria-labelledby="medicines-title">'
@@ -490,9 +487,9 @@ def medicines_section(row: dict, entries: List[dict], medicine_links: Optional[D
     first, rest = entries[:MEDICINES_SHOWN], entries[MEDICINES_SHOWN:]
     out = (head + f'<p class="section-desc">{W99}</p><p class="doctor-line">{DOCTOR_LINE}</p>'
            f'<ul class="mrows" id="medicine-rows">{"".join(_medicine_row(e, medicine_links, pages) for e in first)}</ul>')
-    if rest:
-        out += _show_more("medicines-rest",
-                          f'<ul class="mrows">{"".join(_medicine_row(e, medicine_links, pages) for e in rest)}</ul>')
+    if rest:  # R2-STYLE
+        out += r2_style.more_steps("medicine-rows", [_medicine_row(e, medicine_links, pages) for e in rest], "ul",
+                                   "mrows", rest_id="medicines-rest")
     return out + "</section>"
 
 
@@ -516,8 +513,9 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict],
         first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
         out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e, pages) for e in first)}</ul>'
         out += _print_showing(len(first), len(main))
-        if rest:
-            out += _show_more("diseases-rest", f'<ul class="trows">{"".join(_disease_row(e, pages) for e in rest)}</ul>')
+        if rest:  # R2-STYLE
+            out += r2_style.more_steps("disease-rows", [_disease_row(e, pages) for e in rest], "ul", "trows",
+                                       rest_id="diseases-rest")
     if wide:
         out += (f'<details class="wider-box" id="wide-box"><summary>{P4} <span data-part="tap">{TAP_OPEN}</span>'
                 f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e, pages) for e in wide)}</ul></details>')
@@ -573,15 +571,6 @@ def _actions() -> str:
     return (f'<div class="page-actions top" id="page-actions"><p class="print-line"><button class="ghost-btn" '
             f'type="button" id="print-page" hidden>{PRINT}</button></p>'
             f'{disease_page.share_button("share-page")}'
-            f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
-
-
-def _foot_actions() -> str:
-    """Ticket UI3: the foot row the disease and medicine pages have: Print this page, Share, New search.
-    Its own ids (ids are never repeated); no "top" class, so the top row's styles do not reach it."""
-    return (f'<div class="page-actions" id="page-actions-foot"><p class="print-line"><button class="ghost-btn" '
-            f'type="button" id="print-page-foot" hidden>{PRINT}</button></p>'
-            f'{disease_page.share_button("share-page-foot")}'
             f'<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>')
 
 
@@ -653,7 +642,8 @@ def page_script(row: dict) -> str:
     in this script or in the HTML."""
     parts = disease_page.live_parts()
     words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]), "p7": P7.format(symbol=row["symbol"]),
-             "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showAll": SHOW_ALL, "cap": CLUES_SHOWN,
+             "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
+             "step": r2_style.STEP,
              "p9": P9, "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
              "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
@@ -664,10 +654,20 @@ def page_script(row: dict) -> str:
 _SCRIPT = r"""
 function byId(id){return document.getElementById(id)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
-var prints=document.querySelectorAll("#print-page,#print-page-foot");
+var prints=document.querySelectorAll("#print-page");
 for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;prints[pb].addEventListener("click",function(){window.print()})}
 ["wide-box","clue-box"].forEach(function(id){var box=byId(id);
   if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
+// Ticket R2-STYLE: "Show {k} more" adds the next rows to the same list and moves focus to the first of them.
+function stepButton(list,rows,shown){
+  var button=make("button","r2-more-btn");button.type="button";button.id="clues-rest";
+  function label(){button.textContent=W.showMore.replace("{k}",String(Math.min(W.step,rows.length-shown)))}
+  label();
+  button.addEventListener("click",function(){
+    var first=null;rows.slice(shown,shown+W.step).forEach(function(r){var li=clueRow(r);if(!first)first=li;list.appendChild(li)});
+    shown+=W.step;if(shown>=rows.length)button.remove();else label();
+    if(first){var link=first.querySelector("a[href]");if(link)link.focus();else{first.tabIndex=-1;first.focus()}}});
+  return button}
 function clueRow(row){
   var li=make("li","trow crow"),name=make("span","cname");
   name.innerHTML=W.glyph;name.appendChild(make("span","",row.disease));li.appendChild(name);
@@ -689,10 +689,7 @@ function drawClues(data){
     // Ticket PRT3d. Paper prints the first rows only: say so. Hidden on the screen, shown in print.
     var line=make("p","showing-print",W.p9.replace("{k}",W.cap.toLocaleString("en-US")).replace("{n}",data.rows.length.toLocaleString("en-US")));
     line.hidden=true;panel.appendChild(line);
-    var more=make("details","show-rest");more.id="clues-rest";
-    more.appendChild(make("summary","",W.showAll.replace("{n}",data.rows.length.toLocaleString("en-US"))));
-    var rest=make("ul","trows");data.rows.slice(W.cap).forEach(function(r){rest.appendChild(clueRow(r))});
-    more.appendChild(rest);panel.appendChild(more)}
+    panel.appendChild(stepButton(list,data.rows,W.cap))}
   panel.appendChild(make("p","ending",data.ending));
 }
 var asked=false,box=byId("clue-box");
@@ -742,16 +739,16 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
       {sections}
       {clue_box(row)}
     </div>
-    {_foot_actions()}
   </section>"""
     canonical = f"{SITE}/protein/{row['slug']}"
     head = disease_page._head(title_of(row), description_of(row, disease_count, medicine_count), canonical,
                               "index" if is_listed(row) else "noindex",
                               extra_css=medicine_page.MED_CSS + medicine_page.PMFIX1_CSS + PROTEIN_CSS
-                              + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS,
+                              + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS
+                              + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
-    tail = (page_script(row) + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
+    tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
     return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', parts[0][0])  # R29

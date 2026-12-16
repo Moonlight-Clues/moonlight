@@ -1464,13 +1464,6 @@
   "signed_on": "2026-12-14"
  },
  {
-  "key": "disease_page.W111",
-  "file": "moonlight/disease_page.py",
-  "text": "Show more proteins",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
- },
- {
   "key": "disease_page.W121",
   "file": "moonlight/disease_page.py",
   "text": "approved for a wider group",
@@ -8567,5 +8560,13 @@
   "text": "Listed as temporarily not available",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-15"
+ },
+ {
+  "key": "r2_style.SHOW_K_MORE",
+  "file": "moonlight/r2_style.py",
+  "text": "Show {k} more",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-15",
+  "log": "L2"
  }
 ]
