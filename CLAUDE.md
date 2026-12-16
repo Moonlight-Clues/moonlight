@@ -184,6 +184,10 @@ Where things really live today (the six steps above are the idea; this is the co
   refusing one that is not the pinned bytes, and /api/protein-science/<slug> (the protein page's slug, from
   protein_addresses.json) answers the protein's row as JSON; no outside call, no words, no page reads it yet;
   switch off, the plain 404; on, an unknown slug or a protein with no row is the plain 404 too.
+  protein_science_mcp.py (ticket SCI1f): moonlight_get_protein takes section "science" only when asked by
+  name, the row from row_for_slug plus the two L14 source lines with their links, or an empty section with
+  the L15 line when the protein has no row; same switch; off, the tool's answer is byte for byte as before.
+  No new words. The tool's schema text is unchanged, so server.json is not bumped.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
