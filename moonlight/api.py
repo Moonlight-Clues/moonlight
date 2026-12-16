@@ -1869,6 +1869,14 @@ def _kept_query(tab: str, order: str) -> str:
     return "?" + urllib.parse.urlencode(kept, quote_via=urllib.parse.quote) if kept else ""
 
 
+def _kept_raw_query(path: str, request: Request) -> str:
+    """Ticket ADDR1. The path plus this request's query string, unchanged."""
+    raw = request.scope.get("query_string") or b""
+    if raw:
+        return path + "?" + raw.decode("latin-1")
+    return path
+
+
 # Ticket DATA1. A read-only data address per page (data_json.py), from the prebuilt files only: no live
 # Open Targets, no Gemini. OFF unless DATA_JSON_ENABLED is 1, true, on or yes: off, each address answers
 # the plain 404 of an address the site never had. A medicine's or protein's also needs its page's own
@@ -2091,17 +2099,63 @@ def diseases_search(q: str = ""):
     return _disease_answer(disease_index.search_page(_index, q, **_index_extras()), noindex=True)
 
 
+def _entity_target(kind: str, slug: str) -> Optional[str]:
+    """Ticket ADDR1. The entity page this slug names, when that page exists. None otherwise,
+    including while the page's switch is off, so nothing redirects into a closed page."""
+    if not slug or "/" in slug or slug == "search":
+        return None
+    if kind == "disease":
+        shelf, root, pattern = _pages, "/disease/", disease_page.SLUG
+    elif kind == "medicine":
+        if not _medicine_pages_on():
+            return None
+        shelf, root, pattern = _medicines, "/medicine/", medicine_page.SLUG
+    elif kind == "protein":
+        if not _protein_pages_on():
+            return None
+        shelf, root, pattern = _proteins, "/protein/", protein_page.SLUG
+    else:
+        return None
+    if shelf is None or pattern.fullmatch(slug) is None or shelf.by_slug(slug) is None:
+        return None
+    return root + urllib.parse.quote(slug, safe="-")
+
+
+def _close_entity(request: Request, kind: str, slug: str) -> Optional[RedirectResponse]:
+    """301 to the entity page, query string kept. None leaves today's answer."""
+    target = _entity_target(kind, slug)
+    if target is None:
+        return None
+    return RedirectResponse(_public_url(_kept_raw_query(target, request)), status_code=301)
+
+
+def _plural_redirects(path: str) -> bool:
+    """True when this address 301s to an entity page that exists. The limiter does not count it."""
+    for kind, root in (("disease", "/diseases/"), ("medicine", "/medicines/"), ("protein", "/proteins/")):
+        if path.startswith(root):
+            rest = path[len(root):]
+            if rest and "/" not in rest:
+                return _entity_target(kind, rest) is not None
+    return False
+
+
+page_limit.redirects_away = _plural_redirects
+
+
 @app.get("/diseases/{letter}", response_class=HTMLResponse)
-def diseases_letter(letter: str):
-    if _index is None:
-        return _no_index_page()
+def diseases_letter(request: Request, letter: str):
     low = letter.lower()
-    if not _INDEX_KEY.fullmatch(low) or (low.upper() if low != "0-9" else low) not in _index.keys:
-        return _no_index_page()
-    if low != letter:
-        return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low), status_code=301)
-    key = low.upper() if low != "0-9" else disease_index.DIGITS
-    return _disease_answer(disease_index.letter_page(_index, key, own_search=not _home_v2_on(), **_index_extras()))
+    if _INDEX_KEY.fullmatch(low):
+        if _index is None or (low.upper() if low != "0-9" else low) not in _index.keys:
+            return _no_index_page()
+        if low != letter:
+            return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low), status_code=301)
+        key = low.upper() if low != "0-9" else disease_index.DIGITS
+        return _disease_answer(disease_index.letter_page(_index, key, own_search=not _home_v2_on(), **_index_extras()))
+    moved = _close_entity(request, "disease", letter)
+    if moved is not None:
+        return moved
+    return _no_index_page()
 
 
 # Ticket DOCTOR1b. Doctor View's pages: /departments and /departments/<slug>, drawn by department_pages.py from
@@ -2145,11 +2199,11 @@ def _department_answer(slug: str, letter: str) -> HTMLResponse:
 
 
 @app.get("/departments/{slug}", include_in_schema=False)
-def old_department(slug: str, letter: str = ""):
-    """Ticket DOCTOR1h: the old address 301s to the clean one (the letter kept)."""
+def old_department(request: Request, slug: str):
+    """Ticket DOCTOR1h: the old address 301s to the clean one. Ticket ADDR1: the whole query string stays."""
     if _doctor_view().page(slug) is None:
         return _no_department_page()
-    return RedirectResponse(_public_url(department_pages.href(slug, letter)), status_code=301)
+    return RedirectResponse(_public_url(_kept_raw_query(department_pages.href(slug), request)), status_code=301)
 
 
 def _register_department_routes() -> None:
@@ -2172,6 +2226,18 @@ def _register_department_routes() -> None:
                           include_in_schema=False)
     for name, slug in department_pages.SHORT_NAMES.items():
         app.add_api_route("/" + name, short(slug), methods=["GET"], include_in_schema=False)
+
+    def written_and(real: str):
+        def answer(request: Request, real: str = real):
+            # Switch off, or no pages: the plain 404, same as an address the site never had.
+            view = _doctor_view()
+            if view.page(real) is None:
+                raise HTTPException(status_code=404, detail="Not Found")
+            return RedirectResponse(_public_url(_kept_raw_query("/" + real, request)), status_code=301)
+        return answer
+
+    for written, real in departments.and_spellings().items():
+        app.add_api_route("/" + written, written_and(real), methods=["GET"], include_in_schema=False)
 
 
 _register_department_routes()
@@ -2467,19 +2533,22 @@ def medicines_search(q: str = ""):
 
 
 @app.get("/medicines/{letter}", response_class=HTMLResponse)
-def medicines_letter(letter: str):
+def medicines_letter(request: Request, letter: str):
     _medicines_or_404()
-    if _medicine_index is None:
-        return _no_medicine_page()
     low = letter.lower()
-    if not _INDEX_KEY.fullmatch(low) or (low.upper() if low != "0-9" else low) not in _medicine_index.keys:
-        return _no_medicine_page()
-    if low != letter:
-        return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low,
-                                                          medicine_page.INDEX_KIND), status_code=301)
-    key = low.upper() if low != "0-9" else disease_index.DIGITS
-    return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
-                                                     own_search=not _home_v2_on(), **_index_extras()))
+    if _INDEX_KEY.fullmatch(low):
+        if _medicine_index is None or (low.upper() if low != "0-9" else low) not in _medicine_index.keys:
+            return _no_medicine_page()
+        if low != letter:
+            return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low,
+                                                              medicine_page.INDEX_KIND), status_code=301)
+        key = low.upper() if low != "0-9" else disease_index.DIGITS
+        return _disease_answer(disease_index.letter_page(_medicine_index, key, kind=medicine_page.INDEX_KIND,
+                                                         own_search=not _home_v2_on(), **_index_extras()))
+    moved = _close_entity(request, "medicine", letter)
+    if moved is not None:
+        return moved
+    return _no_medicine_page()
 
 
 # Ticket PP-2. The protein pages (PP-1's contract, Kashish's answers of 5 Dec). OFF unless
@@ -2542,19 +2611,22 @@ def proteins_search(q: str = ""):
 
 
 @app.get("/proteins/{letter}", response_class=HTMLResponse)
-def proteins_letter(letter: str):
+def proteins_letter(request: Request, letter: str):
     _proteins_or_404()
-    if _protein_index is None:
-        return _no_protein_page()
     low = letter.lower()
-    if not _INDEX_KEY.fullmatch(low) or (low.upper() if low != "0-9" else low) not in _protein_index.keys:
-        return _no_protein_page()
-    if low != letter:
-        return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low,
-                                                          protein_page.INDEX_KIND), status_code=301)
-    key = low.upper() if low != "0-9" else disease_index.DIGITS
-    return _disease_answer(disease_index.letter_page(_protein_index, key, kind=protein_page.INDEX_KIND,
-                                                     own_search=not _home_v2_on(), **_index_extras()))
+    if _INDEX_KEY.fullmatch(low):
+        if _protein_index is None or (low.upper() if low != "0-9" else low) not in _protein_index.keys:
+            return _no_protein_page()
+        if low != letter:
+            return RedirectResponse(disease_index.letter_path(low.upper() if low != "0-9" else low,
+                                                              protein_page.INDEX_KIND), status_code=301)
+        key = low.upper() if low != "0-9" else disease_index.DIGITS
+        return _disease_answer(disease_index.letter_page(_protein_index, key, kind=protein_page.INDEX_KIND,
+                                                         own_search=not _home_v2_on(), **_index_extras()))
+    moved = _close_entity(request, "protein", letter)
+    if moved is not None:
+        return moved
+    return _no_protein_page()
 
 
 @app.get("/protein/{slug}", response_class=HTMLResponse)

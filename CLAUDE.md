@@ -175,7 +175,9 @@ Where things really live today (the six steps above are the idea; this is the co
   "Approved for:" as plain text, no line for a medicine that lists none; New clues: the closed fold "The medicines
   in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0),
   page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,
-  /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; the
+  /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; ticket
+  ADDR1 adds /diseases/<slug>, /medicines/<slug> and /proteins/<slug> for one page slug, never a letter page or
+  /search, and a close-address 301 is never counted or limited; the
   address as api._visitor reads it; other paths and Googlebot, bingbot and DuckDuckBot are never limited or counted;
   in memory per instance; one log line per limited address per hour; off, every answer byte for byte as before,
   unless RATE_LIMIT_ENABLED is set),
