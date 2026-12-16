@@ -148,9 +148,10 @@ def test_a_disease_with_no_page_is_muted():
     assert re.search(r"\.ea-nolink\{color:var\(--muted\)", eap.CSS)
 
 
-def test_a_record_naming_no_disease_keeps_its_line_with_a_muted_mark_and_no_word():
+def test_a_record_naming_no_disease_keeps_its_line_under_its_caption():
+    """EA7a's signed "Not given in the record" (merged first), under the Disease caption."""
     dis = re.search(r'<div class="ea-dis">(.*?)</div>', eap.row(_one(conditions=()), _site(None))).group(1)
-    assert dis == '<span class="ea-cap">Disease</span><span class="ea-nolink">—</span>'
+    assert dis == '<span class="ea-cap">Disease</span><span class="ea-gap">Not given in the record</span>'
 
 
 # ---------------------------------------------------------------- 10 and 11. the box

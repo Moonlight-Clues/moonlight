@@ -228,8 +228,9 @@ def _disease_cell(entry: "expanded_access.Entry", site: Site, department: str = 
                          else f'<span class="ea-nolink">{esc(expanded_access.clean_name(name))}</span>')
     else:
         names = [f'<span class="ea-nolink">{esc(expanded_access.clean_name(c))}</span>' for c in entry.conditions]
-    # A record that names no disease at all keeps its line, a muted mark and no word (AUDIT-EA1, fault 11).
-    return _with_more(names) if names else '<span class="ea-nolink">—</span>'
+    if not names:   # ticket EA7a: the register lists no condition; never an empty disease line
+        return f'<span class="ea-gap">{esc(WHO_NONE)}</span>'
+    return _with_more(names)
 
 
 
@@ -335,7 +336,7 @@ CSS = """
 .ea-med{margin-top:0;font-weight:650;font-size:16px;line-height:1.35;overflow-wrap:anywhere}
 .ea-med .ea-cap{font-weight:700}
 .ea-dis{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
-.ea-who,.ea-date{font-size:12.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.ea-who,.ea-date,.ea-gap{font-size:12.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .ea-who-one{display:block}
 .ea-roll{display:block;color:var(--navy);font-weight:650;margin-top:1px}
 .ea-nolink{color:var(--muted)}
@@ -368,7 +369,7 @@ CSS = """
 .ea-head,.ea-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) 132px 138px;column-gap:14px;align-items:start}
 .ea-head{padding:10px 0 6px;font-size:12px;color:var(--muted);font-weight:650}
 .ea-row{padding:4px 0}
-.ea-med,.ea-dis,.ea-who,.ea-date,.ea-reg{margin-top:0}.ea-who,.ea-date{font-size:13px}
+.ea-med,.ea-dis,.ea-who,.ea-date,.ea-reg{margin-top:0}.ea-who,.ea-date,.ea-gap{font-size:13px}
 .ea-who,.ea-date{padding-top:12px}
 }
 @media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]) .ea-page{--ea-amber:#E9B45B;--ea-amber-bg:#3A3320}}
