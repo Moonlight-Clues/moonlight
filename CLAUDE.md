@@ -185,6 +185,11 @@ Where things really live today (the six steps above are the idea; this is the co
   Targets lines are written at image build by scripts/build_changes.py from the pages
   just built and the gzipped 26.09 row file. The pin checks that file's checksum, and
   a mismatch fails the build).
+- Symptom terms (ticket PF3, Harper 16 Dec 2026, no switch, no words): symptom_terms.py's shown() is the one rule; an HP_
+  disease is left out of a protein page's "Diseases linked to it" (main and Wide groups), its New clues and a
+  medicine page's New clues unless its page is listed or a signed row of symptom_terms_keep.json (34 rows, Harper)
+  keeps it; read by medicine_page.Medicines and protein_page.diseases_named, so pages, .json, MCP and counts
+  agree; HP_ pages, search and disease pages unchanged; scripts/check_pf3.py reports the counts on a build.
 - Chemical codes (ticket CHEM1, behind MEDICINE_PAGES_ENABLED, words unsigned): chem_block.py draws SMILES and
   InChIKey in their own block under the molecule drawing, only where a drawing is shown; the SMILES is
   medicine_facts.json's, the InChIKey is medicine_inchikeys.json's (scripts/build_inchikeys.py, same Open

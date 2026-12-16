@@ -41,7 +41,7 @@ import urllib.parse
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names, r2_style
+from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names, r2_style, symptom_terms
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, SITE,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, esc, listed, num)
 
@@ -418,6 +418,8 @@ def _parsed(row: sqlite3.Row) -> dict:
     found = dict(row)
     for key in _JSON_COLUMNS:
         found[key] = json.loads(found[key])
+    # Ticket PF3: a symptom term (HP_) whose page is not listed, and not kept by hand, is not a New clue row here.
+    found["clues"] = [c for c in found["clues"] if symptom_terms.shown(c.get("disease_id"), c.get("disease_level"))]
     return found
 
 

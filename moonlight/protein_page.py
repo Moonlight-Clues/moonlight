@@ -54,7 +54,7 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, science_box, shape3d
+from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, science_box, shape3d, symptom_terms
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH
@@ -356,7 +356,9 @@ def shape_ids(path: Optional[pathlib.Path] = None) -> Dict[str, str]:
 
 
 def diseases_named(pages: Optional[disease_page.Pages], ids: Sequence[str]) -> Dict[str, Tuple[str, str]]:
-    """disease id -> (slug, name) from pages.sqlite, for the ids that have an address."""
+    """disease id -> (slug, name) from pages.sqlite, for the ids that have an address. Every list on the page goes
+    through here (its diseases, its wide groups, its New clues), so ticket PF3's rule is applied here once: a symptom
+    term (HP_) whose page is not listed, and not kept by hand, is left out."""
     found: Dict[str, Tuple[str, str]] = {}
     if pages is None:
         return found
@@ -366,6 +368,12 @@ def diseases_named(pages: Optional[disease_page.Pages], ids: Sequence[str]) -> D
         marks = ",".join("?" * len(part))
         for r in pages._all(f"select id, slug, name from page where slug is not null and id in ({marks})", part):
             found[r["id"]] = (r["slug"], r["name"])
+    terms = [i for i in found if i.startswith(symptom_terms.PREFIX)]
+    if terms:
+        listed = pages.listed_ids(terms)
+        for disease_id in terms:
+            if not symptom_terms.shown(disease_id, symptom_terms.LISTED if disease_id in listed else None):
+                del found[disease_id]
     return found
 
 
