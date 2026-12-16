@@ -46,6 +46,32 @@ function measure(taps) {
   out.clueOne = one && visible(one) ? one.textContent.trim() : null;
   out.clueMeta = [...document.querySelectorAll('#clue-rows .tmeta')].filter(visible).length;
   out.clueRows = [...document.querySelectorAll('#clue-rows > li')].filter(visible).length;
+  // Approved: flat rows, the name on the left, Source record on the right, notes under the name in muted words.
+  const probeMuted = document.createElement('span');
+  probeMuted.style.color = 'var(--muted)';
+  document.getElementById('found').appendChild(probeMuted);
+  const muted = getComputedStyle(probeMuted).color;
+  probeMuted.remove();
+  const clear = c => c === 'rgba(0, 0, 0, 0)' || c === 'transparent';
+  out.approvedRows = [...document.querySelectorAll('#panel-approved .card')].filter(visible).map(card => {
+    const name = card.querySelector('h3[data-slot="disease-name"]').getBoundingClientRect();
+    const foot = card.querySelector('.card-foot').getBoundingClientRect();
+    const box = card.closest('.cards'), cs = getComputedStyle(card), bs = getComputedStyle(box);
+    const notes = [...card.querySelectorAll('.proof-note')].filter(visible);
+    const middle = (foot.top + foot.bottom) / 2;
+    return {
+      folded: !!card.closest('details.wider-box'),
+      sourceRight: foot.left >= name.left + 40 && middle >= name.top - 2 && middle <= name.bottom + 2,
+      notesUnder: notes.every(p => p.getBoundingClientRect().top >= name.bottom - 1),
+      notesMuted: notes.every(p => getComputedStyle(p).color === muted && clear(getComputedStyle(p).backgroundColor)
+                                   && parseFloat(getComputedStyle(p).borderTopWidth) === 0),
+      notes: notes.length,
+      cardFlat: clear(cs.backgroundColor) && cs.boxShadow === 'none' && parseFloat(cs.borderLeftWidth) === 0
+                && parseFloat(cs.borderTopWidth) === 0,
+      boxPaper: !clear(bs.backgroundColor) && parseFloat(bs.borderTopWidth) === 1,
+      boxFlat: clear(bs.backgroundColor) && parseFloat(bs.borderTopWidth) === 0,
+    };
+  });
   out.font = title ? getComputedStyle(document.querySelector('#first-line') || title).fontFamily : '';
   return out;
 }

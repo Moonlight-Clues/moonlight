@@ -146,3 +146,18 @@ def test_the_warning_keeps_its_red_edge_day_and_night(probe):
     for item in probe:
         if item["page"] in ("metformin", "biologic"):
             assert item["states"]["first"]["warning"].endswith(" 5px"), item["page"]
+
+
+def test_approved_cards_are_flat_rows_in_one_box(probe):
+    """Second round: the Approved tab's cards are flat rows in one box (the folds' rows flat, no box), as the boards
+    draw them: the disease name on the left, Source record on the right, any note under the name in muted words."""
+    seen = {"main": 0, "folded": 0, "notes": 0}
+    for item in probe:
+        rows = item["states"].get("approved", {}).get("approvedRows", [])
+        for one in rows:
+            where = (item["page"], item["width"], item["scheme"], item["font"], one)
+            assert one["sourceRight"] and one["notesUnder"] and one["notesMuted"] and one["cardFlat"], where
+            assert one["boxFlat"] if one["folded"] else one["boxPaper"], where
+            seen["folded" if one["folded"] else "main"] += 1
+            seen["notes"] += one["notes"]
+    assert seen["main"] and seen["folded"] and seen["notes"], seen

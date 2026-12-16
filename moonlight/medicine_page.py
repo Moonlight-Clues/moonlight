@@ -379,6 +379,22 @@ R2_MEDICINE_CSS = f"""
 @media(hover:hover){{{_SCOPE_CSS} nav#tabs a.tab.tile:not(.on):hover{{background:var(--mist);border-color:var(--teal)}}}}
 @media(min-width:768px){{{_SCOPE_CSS} nav#tabs a.tab.tile .tab-count{{font-size:30px}}{_SCOPE_CSS} nav#tabs a.tab.tile .tab-name{{font-size:14px}}}}
 {_SCOPE_CSS} .panel{{margin-top:12px}}
+/* Approved (second round): flat rows in one box, as the boards draw them. The disease name on the left, Source
+   record on the right, any note under the name in muted words. In the folds the rows are flat with no box. */
+{_SCOPE_CSS} #panel-approved .cards{{display:block;margin:12px 0 0;padding:0 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:none}}
+{_SCOPE_CSS} #panel-approved .cards:empty{{display:none}}
+{_SCOPE_CSS} #panel-approved details.wider-box .cards{{margin:0;padding:0;background:none;border:0;border-radius:0}}
+{_SCOPE_CSS} #panel-approved .cards>.card{{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;margin:0;padding:6px 0 10px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}}
+{_SCOPE_CSS} #panel-approved .cards>.card:last-child{{border-bottom:0}}
+{_SCOPE_CSS} #panel-approved .card>*{{grid-column:1/-1;min-width:0}}
+{_SCOPE_CSS} #panel-approved .card>.card-top{{grid-column:1;grid-row:1}}
+{_SCOPE_CSS} #panel-approved .card>.card-foot{{grid-column:2;grid-row:1;margin:0;justify-content:flex-end;font-size:13px}}
+{_SCOPE_CSS} #panel-approved .card>.card-foot a{{white-space:nowrap}}
+{_SCOPE_CSS} #panel-approved .card h3[data-slot="disease-name"]{{margin:0;font-size:15.5px;font-weight:500}}
+{_SCOPE_CSS} #panel-approved .card .proof-note{{margin:2px 0 0;padding:0;font-size:13px;line-height:1.45;color:var(--muted);background:none;border:0;border-radius:0}}
+{_SCOPE_CSS} #panel-approved .card .wrong-warning{{margin:6px 0 4px}}
+{_SCOPE_CSS} #panel-approved details.r2-more>.cards.r2-more-rows{{margin-top:0;border-top:0}}
+{_SCOPE_CSS} #panel-approved details.r2-more>.cards.r2-more-rows>.card:first-child{{border-top:1px solid var(--line)}}
 /* New clues through one protein: said once above the list, with its direction. */
 {_SCOPE_CSS} #panel-clues .state-box h3{{overflow-wrap:anywhere}}
 {_SCOPE_CSS} .clue-one{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--navy)}}
