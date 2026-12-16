@@ -392,10 +392,11 @@ def test_the_page_draws_every_shown_record_and_no_other(on):
 def test_counts_are_the_shown_records_only(on):
     data = ea.current()
     page = eap.page(data, _site(data))
-    assert '<div class="ea-number">163</div>' in page
+    assert '<div class="ea-number" data-ea-big>163</div>' in page  # EA7b: the filter counts it
     assert "records shown here, each listed as available." in page
     # with no department known, every record is under Other: one section of 163
-    assert re.search(r'<h2 id="other-h">Other</h2><p class="ea-cnt"><b>163</b>', page)
+    # EA7b (MAIN 14): the count sits in the fold's bar
+    assert re.search(r'<h2 id="other-h">Other</h2><span class="ea-cnt"><b data-ea-n>163</b>', page)
 
 
 def test_sections_chips_and_counts_agree(on):
