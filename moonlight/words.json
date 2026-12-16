@@ -8787,5 +8787,21 @@
   "signed_by": "Pending V2.0",
   "signed_on": "2026-12-16",
   "log": "L3"
+ },
+ {
+  "key": "protein_science_mcp.SOURCE_UNIPROT",
+  "file": "moonlight/protein_science_mcp.py",
+  "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L14"
+ },
+ {
+  "key": "protein_science_mcp.SOURCE_PDB",
+  "file": "moonlight/protein_science_mcp.py",
+  "text": "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L14"
  }
 ]

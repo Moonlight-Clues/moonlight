@@ -201,6 +201,11 @@ Where things really live today (the six steps above are the idea; this is the co
   binding and active sites as a plain list, the source and empty lines; a plain <details>, works with scripts off;
   links only to rcsb.org, uniprot.org and alphafold.ebi.ac.uk; words L10 to L15 "Pending V2.0" in words.json; no
   page places it yet (R2-PROTEIN does); a protein with no row, or the switch off, draws nothing.
+  protein_science_mcp.py (ticket SCI1f, MAIN 15): moonlight_get_protein takes section "science" only when
+  asked by name, the row from row_for_slug plus the two L14 source lines with their links, or "science": null
+  when the protein has a page and no row; same switch; off, the tool's answer is byte for byte as before.
+  The two lines are words.json rows under this module, Pending V2.0, log L14, the same text as SCI1c.
+  The tool's schema text is unchanged, so server.json is not bumped.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
