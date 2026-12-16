@@ -23,7 +23,7 @@ PENDING = "Pending V2.0"  # WORDS2: a new or changed row waiting for MAIN's word
 BASE_KEYS = {"key", "file", "text", "signed_by", "signed_on"}
 SENTENCE = "New public words need Shreshth's signature: add signed_by Shreshth and the date in words.json."
 
-PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page disease_index corrections_page "
+PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page disease_index corrections_page r2_style "
       "medicine_page one_search protein_page guide_page home_page add_page trials_page privacy_page engine "
       "data_json description_credits what_changed expanded_access_page expanded_access_box_words "
       "expanded_access_mcp science_box").split()  # EA3: its signed words; SCI1c: the For scientists box

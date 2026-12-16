@@ -448,11 +448,11 @@ def test_proteins_most_linked_show_no_points(site, built):
     proteins, total = lite.execute("select proteins, proteins_total from page where id = ?", (PAH,)).fetchone()
     lite.close()
     proteins = json.loads(proteins)
-    assert text_of(section).startswith(f"Proteins most linked to it Strongest link first. Showing 6 of {total:,}. "
+    assert text_of(section).startswith(f"Proteins most linked to it Strongest link first. Showing 10 of {total:,}. "
                                        "Source: Open Targets.")
     symbols = re.findall(r"<b>([^<]+)</b>", section)
     assert symbols == [p["symbol"] for p in proteins]
-    assert "Show more proteins" in section
+    assert re.search(r'<summary class="r2-more-btn">Show \d+ more', section)  # R2-STYLE: was "Show more proteins"
     assert "Linked to this disease by:" in section
     assert not re.search(r"\d+\s*/\s*100", section) and "points" not in section.lower()
 
@@ -971,10 +971,11 @@ def test_d2b_an_unlisted_page_says_so_under_the_description_and_above_the_tiles(
 def test_d2b_print_and_how_we_know_come_after_the_last_panel(site, slug):
     _, page = get(site, "/disease/" + slug)
     order = [_at(page, 'id="panel-clues"'), _at(page, 'id="proteins"'), _at(page, 'id="how-we-know"'),
-             _at(page, 'data-slot="left-out"'), _at(page, 'id="print-page"'), page.rindex(NEW_SEARCH_LINK)]  # UI2: the last one is the foot's
+             _at(page, 'data-slot="left-out"')]
     assert order == sorted(order), order
-    # Print sits in the page's foot, beside New search.
-    assert 'id="print-page"' in element(page, "page-actions")
+    # Ticket R2-STYLE (MAIN 14): Print, Share and New search appear once, under the summary. The foot row is gone.
+    assert 'id="print-page"' not in page and page.count(NEW_SEARCH_LINK) == 1
+    assert _at(page, 'id="print-page-top"') < _at(page, 'id="tiles"') < _at(page, 'id="panel-clues"')
 
 
 NEW_SEARCH_LINK = 'class="ghost-btn new-search"'
@@ -1055,7 +1056,7 @@ const READ = `(() => {
   const line = [...$("#found").children].find(e => e.matches("p.muted"));
   out.blocks = { h1: box($("h1")), line: box(line), about: box($("#about")), unlisted: box($(".unlisted")),
     tiles: box($("#tiles")), firstTabLine: box($("#first-tab-line")), topActions: box($(".top-actions")), topPos: css($(".top-actions"), "position"), tabs: box($("#tabs")), how: box($("#how-we-know")), proteins: box($("#proteins")),
-    leftOut: box($('[data-slot="left-out"]')), print: box($("#print-page")), newSearch: box($(".new-search")),
+    leftOut: box($('[data-slot="left-out"]')), print: box($("#print-page-top")), newSearch: box($(".new-search")),
     lastPanel: Math.max(...["panel-approved", "panel-trials", "panel-clues"].map(id => box($("#" + id)).bottom)) };
   out.margins = { how: css($("#how-we-know"), "marginTop"), proteins: $("#proteins") && css($("#proteins"), "marginTop"),
     leftOut: css($('[data-slot="left-out"]'), "marginTop") };
@@ -1158,9 +1159,10 @@ def laid_out(built, tmp_path_factory):
 
 
 @pytest.mark.parametrize("width", D2B_PHONES)
-def test_d2b_on_pah_the_tiles_start_above_560_px_and_the_whole_tab_bar_is_on_the_first_screen(laid_out, width):
+def test_d2b_on_pah_the_tiles_start_above_564_px_and_the_whole_tab_bar_is_on_the_first_screen(laid_out, width):
     blocks = laid_out[f"pah@{width}"]["first"]["blocks"]
-    assert blocks["tiles"]["top"] < 560, blocks["tiles"]
+    # R2-STYLE (MAIN 15): the action row sits above the tiles; the tab bar check below is what keeps the tabs on the first screen. Approved by Kashish.
+    assert blocks["tiles"]["top"] < 564, blocks["tiles"]
     assert blocks["tabs"]["bottom"] <= 780, blocks["tabs"]  # 360 x 780 and 390 x 780 screens
 
 
@@ -1169,7 +1171,8 @@ def test_d2b_on_pah_the_tiles_start_above_560_px_and_the_whole_tab_bar_is_on_the
 def test_d2b_on_screen_the_blocks_come_in_the_new_order(laid_out, name, width):
     b = laid_out[f"{name}@{width}"]["first"]["blocks"]
     assert b["h1"]["bottom"] <= b["line"]["top"] <= b["about"]["top"] <= b["tiles"]["top"] < b["tabs"]["top"]
-    assert b["lastPanel"] <= b["how"]["top"] < b["leftOut"]["top"] < b["print"]["top"]
+    assert b["lastPanel"] <= b["how"]["top"] < b["leftOut"]["top"]
+    assert b["print"]["bottom"] <= b["tiles"]["top"]  # R2-STYLE: Print once, under the summary
     if b["proteins"]:
         assert b["proteins"]["bottom"] <= b["how"]["top"]
 

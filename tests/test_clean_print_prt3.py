@@ -288,7 +288,7 @@ async function shotAtSavedPlace(tab, before, shot) {
       const result = { route };
       // 1. Read the page as it is on paper, by this route alone.
       if (route === "button") {
-        await tab.evaluate(() => document.getElementById("print-page").click());
+        await tab.evaluate(() => (document.getElementById("print-page") || document.getElementById("print-page-top")).click());
         result.printCalls = await tab.evaluate(() => window.__printCalls);
       } else if (route === "ctrl-p") {
         await tab.keyboard.press("Control+P");  // nothing happens in a headless browser; the events below are what Chrome sends
@@ -306,7 +306,7 @@ async function shotAtSavedPlace(tab, before, shot) {
 
       // 2. Print it to a PDF. The browser's own print sends before-print and after-print (swallowed on the phone,
       //    which hears matchMedia instead). For the button, it is pressed first, as a visitor would.
-      if (route === "button") await tab.evaluate(() => document.getElementById("print-page").click());
+      if (route === "button") await tab.evaluate(() => (document.getElementById("print-page") || document.getElementById("print-page-top")).click());
       const pdf = IN.folder + "/" + kind + "-" + route + ".pdf";
       await tab.pdf({ path: pdf, format: "A4", printBackground: true,
                       margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } });
@@ -420,7 +420,8 @@ def seen(built, tmp_path_factory):
     # Each page holds what the tests need: a zoom icon, tabs, breadcrumbs and a Print button.
     assert 'class="mol-open"' in pages["medicine"]["html"] and 'class="ps-open"' in pages["protein"]["html"]
     for page in pages.values():
-        assert 'id="print-page"' in page["html"] and 'id="breadcrumb"' in page["html"]
+        # R2-STYLE (MAIN 14): one Print button, under the summary: #print-page-top on disease and medicine pages.
+        assert ('id="print-page"' in page["html"] or 'id="print-page-top"' in page["html"]) and 'id="breadcrumb"' in page["html"]
     source = folder / "in.json"
     source.write_text(json.dumps({"pages": pages, "answers": answers, "routes": ROUTES, "cards": CARDS,
                                   "notOnPaper": NOT_ON_PAPER, "folder": str(folder)}), encoding="utf-8")
@@ -639,8 +640,8 @@ def test_a_medicine_approved_for_69_diseases_prints_all_69_cards_with_no_show_al
     run = subprocess.run([node, "-e", script, str(page), str(pdf)], capture_output=True, text=True, timeout=300, cwd=str(pp2.ROOT))
     assert run.returncode == 0, run.stderr[-2000:]
     seen_here = json.loads(run.stdout)
-    # On the screen: 20 cards, and the line that says so (unchanged).
-    assert seen_here["screenCards"] == 20 and "Showing 20 of 69." in seen_here["screenNote"]
+    # On the screen: 10 cards (R2-STYLE: 10 rows at a time), and the line that says so.
+    assert seen_here["screenCards"] == 10 and "Showing 10 of 69." in seen_here["screenNote"]
     assert seen_here["screenAfter"] == seen_here["screenNote"]
     # On paper: all 69, no "Show all", and the order words without the "Showing" part.
     assert seen_here["paper"]["cards"] == 69 and seen_here["paper"]["more"] == 0

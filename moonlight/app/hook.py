@@ -11,6 +11,8 @@ With MCP_APP_ENABLED on, for each panel (panels/*.py) whose tool the server has:
 A panel that cannot be built (a pinned file changed) is left out: its tool is then exactly as it was.
 Ticket EA3: while EXPANDED_ACCESS_ENABLED is on too, the disease and medicine panels are served at new addresses with
 the expanded access view added (expanded_access_view.py); off, they are as they were.
+Ticket ALIAS1: every earlier address of an attached panel (aliases.EVER) answers resources/read with the panel's
+current body; only the current address is listed.
 With the switch off, nothing happens.
 """
 
@@ -20,7 +22,7 @@ from typing import Any, Optional
 from mcp.types import CallToolResult, PaginatedRequestParams, ReadResourceRequestParams
 
 from moonlight import app
-from moonlight.app import expanded_access_view, frame, panels
+from moonlight.app import aliases, expanded_access_view, frame, panels
 
 OUTPUT_TEMPLATE = "openai/outputTemplate"
 
@@ -76,6 +78,7 @@ def attach(made) -> None:
     if not app.enabled():
         return
     manager = made._tool_manager
+    served = {}
     for panel in panels.all_panels():
         if expanded_access_view.applies(panel):  # ticket EA3: a new address with the expanded access view; off, as was
             try:
@@ -100,3 +103,5 @@ def attach(made) -> None:
         meta[OUTPUT_TEMPLATE] = panel.uri  # ticket APP7 A1: ChatGPT reads the panel's address from this key
         tool.meta = meta
         tool.fn = _wrapped(tool, panel)
+        served[panel.tool] = panel.uri
+    aliases.install(made, served)  # ticket ALIAS1: hosts cache a panel by its address, so old ones keep working
