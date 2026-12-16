@@ -38,7 +38,7 @@ ANSWER_SOURCES = {
     "_body": "45228622de37a3f35c07e238e403b6a945d28b01fb7225b297fea112dacabf6e",  # MCP2: **more, the disease route's box_count
     "disease_answer": "a9430777d97fdd96aeb5c266e493d2868df1aa42fef9ef86bdc9473cf516d87f",
     "medicine_answer": "7d1043fc32966dda27a0fefd47bb80c983e7e0e8253b4b78ac526261afe33a5b",
-    "protein_answer": "87023b0e0595c1f8cc0a6b7945cd0c1417128555340c93963ff4a529e9cd431f",
+    "protein_answer": "4e47aa86a78b017db405e7783c8af946971edb3c202c318d9d5051550a5ac841",  # SCI1f: section science while the switch is on
     "_trial_disease": "af470d152a8937faf7dfe215075a8508f5226c29d033ef44edab58fc2aeae322",
     "_page_number": "ce9b5098f6ce5ed0132300e0122d3897211d3081759c8d533e7d99ecfb3421d9",
     "_rows": "eec55d5431605e6222db001e7075583f68303ebe67ecb40b1c85ec025735ce0c",
