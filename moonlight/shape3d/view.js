@@ -92,7 +92,31 @@ function build(symbol){
 function ring(v){
   v.stage.addEventListener("pointerdown",function(){v.stage.setAttribute("data-pointer","")});
   v.stage.addEventListener("keydown",function(){v.stage.removeAttribute("data-pointer")});
-  v.stage.addEventListener("blur",function(){v.stage.removeAttribute("data-pointer")})}
+  v.stage.addEventListener("blur",function(){v.stage.removeAttribute("data-pointer")})}/*+gold*/
+/* Ticket SCI1d. This part is only in the gold view (shape3d.VIEW_GOLD_JS), which a protein page loads only when
+   its "For scientists" box shows "Show on the shape". Moonlight3D(button, {from, to, caption, back, on, off}) opens the
+   same view with that site's amino acids in gold (sticks and the cartoon), and the caption under the title; called
+   with no site ("View in 3D"), the view is as today. One site at a time; Close takes the gold away, calls off() and
+   gives focus back to the tapped button. shape3d.view_js() leaves every /*+gold*/ part out of today's view. */
+if(window.Moonlight3D)return;
+var GOLD="#E9B45B",gold=null;
+function paint(v,g){
+  var old=gold,viewer=v.viewer,cap=document.getElementById("shape-3d-gold");gold=g;
+  if(old&&old!==g&&old.off)old.off();
+  if(viewer){
+    viewer.setStyle({},{cartoon:{colorfunc:function(a){return g&&a.resi>=g.from&&a.resi<=g.to?GOLD:band(a.b)}}});
+    if(g){var list=[];for(var k=g.from;k<=g.to;k++)list.push(k);viewer.addStyle({resi:list},{stick:{color:GOLD}})}
+    viewer.render();
+    // The amino acids the view has just drawn in gold sticks, read back from the atoms, for the tests.
+    v.stage.setAttribute("data-gold",viewer.getModel().selectedAtoms({}).filter(function(a){
+      return a.atom==="CA"&&a.style&&a.style.stick}).map(function(a){return a.resi}).join(","))}
+  if(g){if(!cap){cap=make("p","s3d-gold");cap.id="shape-3d-gold";v.dialog.insertBefore(cap,v.stage)}
+    cap.textContent="";var sw=make("span","s3d-sw");sw.setAttribute("aria-hidden","true");cap.appendChild(sw);
+    cap.appendChild(document.createTextNode(g.caption));
+    v.stage.setAttribute("aria-describedby","shape-3d-gold shape-3d-hint shape-3d-key")}
+  else{if(cap)cap.remove();v.stage.setAttribute("aria-describedby","shape-3d-hint shape-3d-key")}
+  if(g&&g!==old&&g.on)g.on()}
+/*-gold*/
 function keys(v){
   v.stage.addEventListener("keydown",function(e){
     var turn={ArrowLeft:[-10,"y"],ArrowRight:[10,"y"],ArrowUp:[-10,"x"],ArrowDown:[10,"x"]}[e.key],
@@ -121,21 +145,23 @@ function draw($3D,v,m,base){
       .map(function(a){return a.resi}).join(","));
     if(window.MutationObserver)new MutationObserver(function(){viewer.setBackgroundColor(paper());viewer.render()})
       .observe(document.documentElement,{attributes:true,attributeFilter:["data-mode"]})})}
-window.Moonlight3D=function(button){
+window.Moonlight3D=function(button/*+gold*/,opts/*-gold*/){
   var box=button.parentNode,msg=box.querySelector(".s3d-msg"),base=button.getAttribute("data-model"),
       symbol=button.getAttribute("data-symbol")||"";
-  if(button.getAttribute("aria-busy")==="true")return;
+/*+gold*/  var want=opts&&opts.from?opts:null;
+/*-gold*/  if(button.getAttribute("aria-busy")==="true")return;
   function show(v){v.dialog.showModal();if(v.viewer){v.viewer.resize();v.viewer.render()}v.close.focus()}
-  if(view&&view.viewer){show(view);return}
+  if(view&&view.viewer){/*+gold*/paint(view,want);/*-gold*/show(view);return}
   function busy(on){if(on){button.setAttribute("aria-busy","true");box.classList.add("s3d-busy");msg.textContent=W.loading}
     else{button.removeAttribute("aria-busy");box.classList.remove("s3d-busy")}}
   busy(true);
   Promise.all([loadLib(),model(base)]).then(function(got){
-    if(!view){view=build(symbol);view.dialog.addEventListener("close",function(){button.focus()})}
+    if(!view){view=build(symbol);view.dialog.addEventListener("close",function(){/*+gold*/var back=gold&&gold.back;paint(view,null);if(back){back.focus();return}/*-gold*/button.focus()})}
     show(view);
     return draw(got[0],view,got[1],base)}).then(function(){
-    busy(false);msg.textContent="";if(view&&view.dialog.open)view.close.focus()}).catch(function(){
+/*+gold*/    paint(view,want);
+/*-gold*/    busy(false);msg.textContent="";if(view&&view.dialog.open)view.close.focus()}).catch(function(){
     busy(false);
     if(view){if(view.dialog.open)view.dialog.close();view.dialog.remove();view=null}
-    msg.textContent=W.error;button.focus()})};
+    msg.textContent=W.error;/*+gold*/if(want&&want.back){want.back.focus();return}/*-gold*/button.focus()})};
 })();

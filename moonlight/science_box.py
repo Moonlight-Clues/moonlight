@@ -23,13 +23,21 @@ only to www.rcsb.org, www.uniprot.org and alphafold.ebi.ac.uk.
 
 OFF unless SCIENTIST_VIEW_ENABLED is set (protein_science.enabled()): off, html() answers "".
 
+Ticket SCI1d: "Show on the shape". html(row, symbol, shape_length) marks each listed site row with its place
+(data-gold="start-end") and its caption (L22), and SHOW_JS adds one button to each, "Show on the shape" (L20). A tap
+opens 3D1's view (the gold view, shape3d.VIEW_GOLD_JS) with that site's amino acids in gold; the row turns gold and its
+button says "Shown in gold" (L21) until Close. Only when can_show(): both switches on (SCIENTIST_VIEW_ENABLED,
+PROTEIN_PAGES_ENABLED), the page shows 3D1's "View in 3D" (the caller passes shape_length only then: the number of
+amino acids in the pinned backbone), and that number is the row's length, so the numbering matches. Otherwise the box
+is byte for byte SCI1c's. The buttons are made by the script, so with scripts off there are none; print hides them.
+
 Words: L10 to L15 of MAIN's word log, each a words.json row signed "Pending V2.0" on 2026-12-16 with its log number.
 "Tap to open", "Tap to close" (disease_page) and "UniProt id:" (protein_page.P10) are live words reused, not new.
 """
 
 from typing import List, Optional
 
-from moonlight import protein_science
+from moonlight import protein_science, protein_shape
 from moonlight.disease_page import TAP_CLOSE, TAP_OPEN, esc, num
 
 BOX_ID = "for-scientists"
@@ -73,6 +81,11 @@ SOURCE_PDB = "Source: Protein Data Bank, as listed by UniProt. CC0 1.0."
 # L15, the empty lines. Pending V2.0.
 NO_STRUCTURE = "UniProt lists no lab-measured structure for {symbol}."
 NO_SITE = "UniProt lists no binding site for {symbol}."
+
+# L20 to L22, SCI1d's button, its "on" word and the 3D view's caption. Pending V2.0. {place} is AMINO_ACID or AMINO_ACIDS.
+SHOW_ON_SHAPE = "Show on the shape"
+SHOWN_IN_GOLD = "Shown in gold"
+PLACE_IN_GOLD = "{place} in gold."
 
 DOT = " · "
 
@@ -168,7 +181,18 @@ def shown_sites(row: dict) -> List[dict]:
             if s.get("kind") in ("binding", "active") and s.get("start") is not None]
 
 
-def sites_section(row: dict, symbol: str) -> str:
+def can_show(row: Optional[dict], shape_length: Optional[int]) -> bool:
+    """SCI1d: does the box show "Show on the shape"? Both switches on, a site listed, and the pinned backbone's
+    number of amino acids (given only when the page shows "View in 3D") the same as the row's length."""
+    if not row or not protein_science.enabled() or not protein_shape.enabled():
+        return False
+    if not isinstance(shape_length, int) or isinstance(shape_length, bool) or shape_length != row.get("length"):
+        return False
+    sites = shown_sites(row)
+    return bool(sites) and all(1 <= s["start"] <= (s.get("end") or s["start"]) <= shape_length for s in sites)
+
+
+def sites_section(row: dict, symbol: str, buttons: bool = False) -> str:
     head = f'<h3 id="sci-sites-h">{esc(SITES_HEADING)}</h3>'
     sites = shown_sites(row)
     if not sites:
@@ -178,20 +202,28 @@ def sites_section(row: dict, symbol: str) -> str:
     for s in sites:
         what = ACTIVE if s["kind"] == "active" else (s.get("ligand") or "")
         text = _place(s) + (DOT + what if what else "")
-        items.append(f"<li>{esc(text)}</li>")
+        if buttons:
+            start = s["start"]
+            end = s.get("end") or start
+            items.append(f'<li data-gold="{start}-{end}" data-caption="{esc(PLACE_IN_GOLD.format(place=_place(s)))}">'
+                         f'{esc(text)}</li>')
+        else:
+            items.append(f"<li>{esc(text)}</li>")
+    words = f' data-show="{esc(SHOW_ON_SHAPE)}" data-shown="{esc(SHOWN_IN_GOLD)}"' if buttons else ""
     return (f'<section class="sci-part" aria-labelledby="sci-sites-h">{head}'
-            f'<p class="sci-line">{esc(SITES_LINE)}</p><ul class="sci-sites">{"".join(items)}</ul></section>')
+            f'<p class="sci-line">{esc(SITES_LINE)}</p><ul class="sci-sites"{words}>{"".join(items)}</ul></section>')
 
 
-def html(row: Optional[dict], symbol: str) -> str:
-    """The closed "For scientists" box for one protein_science row; "" with no row or with the switch off."""
+def html(row: Optional[dict], symbol: str, shape_length: Optional[int] = None) -> str:
+    """The closed "For scientists" box for one protein_science row; "" with no row or with the switch off.
+    shape_length (SCI1d): the pinned backbone's number of amino acids, when the page shows "View in 3D"."""
     if not row or not protein_science.enabled():
         return ""
     return (f'<details class="sci" id="{BOX_ID}"><summary class="sci-sum"><i class="sci-tri" aria-hidden="true"></i>'
             f'<span class="sci-t"><span>{esc(TITLE)}</span><small>{esc(LINE)}</small></span>'
             f'<span class="sci-tap sci-tap-open">{TAP_OPEN}</span><span class="sci-tap sci-tap-close">{TAP_CLOSE}</span>'
             f'</summary><div class="sci-in">{ids_section(row)}{structures_section(row, symbol)}'
-            f'{sites_section(row, symbol)}<p class="sci-src">{esc(SOURCE_UNIPROT)}</p></div></details>')
+            f'{sites_section(row, symbol, can_show(row, shape_length))}<p class="sci-src">{esc(SOURCE_UNIPROT)}</p></div></details>')
 
 
 CSS = """
@@ -227,3 +259,34 @@ CSS = """
 .sci-src{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45;overflow-wrap:anywhere}
 @media print{.sci{break-inside:avoid}}
 """
+
+# Ticket SCI1d: the site buttons and the gold row. Only on a page whose box shows them (can_show), after CSS.
+SHOW_CSS = """
+/* Ticket SCI1d: "Show on the shape". The tap is 44 px; the row is gold while its site is shown. */
+.sci-sites li[data-gold]{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:12px;row-gap:2px;min-width:0}
+.sci-show{min-height:44px;min-width:44px;margin:0;padding:0 14px;border:1px solid var(--teal);border-radius:999px;background:transparent;color:var(--teal-text);font:inherit;font-size:13px;font-weight:650;line-height:1.2;cursor:pointer;max-width:100%;white-space:normal;text-align:center}
+.sci-show:focus-visible{outline:3px solid var(--focus,#E9B45B);outline-offset:2px}
+.sci-sites li.sci-on{background:#FBF1DC;padding-left:10px;padding-right:6px;border-radius:6px}
+.sci-sites li.sci-on .sci-show{border-color:#7A5208;color:#7A5208}
+@media screen{html[data-mode="dark"] .sci-sites li.sci-on{background:#3A3320}html[data-mode="dark"] .sci-sites li.sci-on .sci-show{border-color:#E9B45B;color:#E9B45B}}
+@media print{.sci-show{display:none!important}.sci-sites li.sci-on{background:none;padding-left:0}}
+"""
+
+# The page's small script for the buttons. It makes them (so with scripts off there are none), and a tap opens 3D1's
+# view through window.Moonlight3D, loading the view script named on the "View in 3D" button first if it is not there yet.
+SHOW_JS = (
+    '(function(){var list=document.querySelector("ul.sci-sites[data-show]"),open=document.getElementById("shape-3d-open");'
+    'if(!list||!open)return;var show=list.getAttribute("data-show"),shown=list.getAttribute("data-shown"),asked=false;'
+    'function mark(li,on){li.classList.toggle("sci-on",on);li.querySelector(".sci-show").textContent=on?shown:show}'
+    'function go(o){if(window.Moonlight3D)return window.Moonlight3D(open,o);if(asked)return;asked=true;'
+    'var box=open.parentNode,msg=box.querySelector(".s3d-msg");box.classList.add("s3d-busy");msg.textContent=open.getAttribute("data-loading");'
+    'var s=document.createElement("script");s.src=open.getAttribute("data-view");s.async=true;'
+    's.onload=function(){asked=false;box.classList.remove("s3d-busy");if(window.Moonlight3D)window.Moonlight3D(open,o);else s.onerror()};'
+    's.onerror=function(){asked=false;s.remove();box.classList.remove("s3d-busy");msg.textContent=open.getAttribute("data-error");o.back.focus()};'
+    'document.head.appendChild(s)}'
+    '[].forEach.call(list.querySelectorAll("li[data-gold]"),function(li){var b=document.createElement("button");'
+    'b.type="button";b.className="sci-show";b.setAttribute("aria-haspopup","dialog");b.textContent=show;li.appendChild(b);'
+    'b.addEventListener("click",function(){var g=li.getAttribute("data-gold").split("-");'
+    'go({from:+g[0],to:+g[1],caption:li.getAttribute("data-caption"),back:b,'
+    'on:function(){mark(li,true)},off:function(){mark(li,false)}})})})})();'
+)

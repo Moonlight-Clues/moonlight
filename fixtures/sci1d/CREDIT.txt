@@ -1,0 +1,13 @@
+Ticket SCI1d. Made on 16 December 2026 by tests/sci1d/make_cif.py, from moonlight/protein_shapes/P04626.csv.gz.
+
+AF-P04626-CA-v6.cif  ERBB2's (P04626) AlphaFold backbone as a small .cif: one CA atom per amino acid, 1 to 1255,
+                     AlphaFold's own coordinates and confidence (pLDDT, as the B factor). AlphaFold DB's own file
+                     could not be saved from the agent session (the host is refused there), so this is made from
+                     Moonlight's pinned copy of it (NB-1's file, from AF-P04626-F1-model_v6). Residue names are UNK.
+                     Each amino acid also has one O atom placed by the script, 1.24 A off its CA, only so 3Dmol.js
+                     can draw the cartoon (it draws none from CA atoms alone); that position is not AlphaFold's.
+                     tests/test_science_shape_sci1d.py hands it to the browser in place of the network.
+
+Licence (AlphaFold DB): "Data is available for academic and commercial use, under a CC-BY-4.0 licence."
+https://creativecommons.org/licenses/by/4.0/
+"AlphaFold Data provided by Google DeepMind: AlphaFold Data Copyright (2022) DeepMind Technologies Limited."

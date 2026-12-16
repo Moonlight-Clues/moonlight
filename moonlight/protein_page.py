@@ -598,14 +598,29 @@ def first_tab(numbers: Dict[str, int], asked: str = "") -> str:
     return next((one for one in TABS if numbers[one]), TABS[0])
 
 
-def science_slot(row: dict) -> str:
-    """Ticket SCI1c's "For scientists" box (science_box.py) for this page's protein: its row is
-    protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: ""."""
+def science_row(row: dict) -> Optional[dict]:
+    """protein_science.row_for_slug(the page's slug), or None (switch SCIENTIST_VIEW_ENABLED off, or no row)."""
     from moonlight import protein_science
     if not protein_science.enabled():
-        return ""
-    found = protein_science.row_for_slug(row["slug"])
-    return science_box.html(found, row["symbol"]) if found else ""
+        return None
+    return protein_science.row_for_slug(row["slug"])
+
+
+def science_slot(row: dict, shape_length: Optional[int] = None) -> str:
+    """Ticket SCI1c's "For scientists" box (science_box.py) for this page's protein: its row is
+    protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: "".
+    Ticket SCI1d: shape_length, the pinned backbone's number of amino acids when the page shows "View in 3D"."""
+    found = science_row(row)
+    return science_box.html(found, row["symbol"], shape_length) if found else ""
+
+
+def shape_length(row: dict, figure: str) -> Optional[int]:
+    """Ticket SCI1d: the number of amino acids in the protein's pinned backbone (NB-1's file), only when the page
+    shows 3D1's "View in 3D" (figure holds it); otherwise None."""
+    if 'id="shape-3d-open"' not in figure:
+        return None
+    rows = protein_shape.load(shape_ids().get(row["id"]))
+    return len(rows) if rows else None
 
 
 def about_section(row: dict, figure: str, science: str = "") -> str:
@@ -618,12 +633,13 @@ def about_section(row: dict, figure: str, science: str = "") -> str:
             f'<h2 id="about-title">{esc(L1_ABOUT.format(symbol=row["symbol"]))}</h2>{inside}</section>')
 
 
-def shape_figure(row: dict) -> str:
+def shape_figure(row: dict, gold: bool = False) -> str:
     """PV-1's shape, or "" (no AlphaFold file for this protein, or the switch is off).
-    Ticket 3D1: with the drawing, and only with it, the "See the shape in 3D" button under it."""
+    Ticket 3D1: with the drawing, and only with it, the "See the shape in 3D" button under it.
+    Ticket SCI1d: gold, the button loads the gold view (the science box shows "Show on the shape")."""
     acc = shape_ids().get(row["id"])
     figure = protein_shape.shape_html(acc, row["symbol"]) if acc else ""
-    return figure + shape3d.block_html(acc, row["symbol"]) if figure else ""
+    return figure + shape3d.block_html(acc, row["symbol"], gold) if figure else ""
 
 
 def _how_we_know(record: dict) -> str:
@@ -838,7 +854,12 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     # Ticket R2-PROTEIN: the tiles are the tabs; the page opens on the first tab with content (PMFIX1, R06).
     numbers = {"medicines": medicine_count, "diseases": disease_count, "clues": max(0, int(clue_count or 0))}
     open_tab = first_tab(numbers, tab)
-    science = science_slot(row)
+    # Ticket SCI1d: the shape facts the science box needs, worked out here; with its buttons, the gold view.
+    length = shape_length(row, figure)
+    gold = science_box.can_show(science_row(row), length)
+    if gold:
+        figure = shape_figure(row, gold=True)
+    science = science_slot(row, length)
     body = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, lede)}
@@ -858,10 +879,12 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS
                               + R2_PROTEIN_CSS + (R2_PROTEIN_SHAPE_CSS if figure else "")
                               + (science_box.CSS if science else "")  # SCI1c, before r2_style.CSS
+                              + (science_box.SHOW_CSS if gold else "")  # SCI1d
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
+            + (f"<script>{science_box.SHOW_JS}</script>\n" if gold else "")  # SCI1d, after 3D1's script
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
     return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', open_tab)  # R29
