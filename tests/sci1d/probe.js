@@ -83,7 +83,28 @@ async function settle(page) {
   await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
+// The site's shell scrolls smoothly (html{scroll-behavior:smooth}), so a scroll glides for about 0.7 s. On CI's
+// Playwright (1.66), a click during a glide scrolled the button again, smoothly too, and never found it still ("element
+// is not stable" for 30 s). So: reduced motion as 3D1's probe has it (the shell then scrolls at once), the fonts ready,
+// and the button in the same place for 5 frames in a row before any tap.
+async function still(page, selector, k) {
+  await page.evaluate(() => document.fonts && document.fonts.ready);
+  await page.waitForFunction(([selector, k]) => new Promise(done => {
+    let last = null, same = 0, frames = 0;
+    (function look() {
+      const el = document.querySelectorAll(selector)[k], r = el && el.getBoundingClientRect();
+      const now = r ? [r.top, r.left, r.width, r.height].join(',') : null;
+      same = now !== null && now === last ? same + 1 : 0; last = now;
+      if (same >= 5) return done(true);
+      if (++frames > 120) return done(false);
+      requestAnimationFrame(look);
+    })();
+  }), [selector, k], { timeout: 15000 });
+}
+
 async function tapSite(page, k) {
+  await page.locator('#for-scientists .sci-show').nth(k).scrollIntoViewIfNeeded();
+  await still(page, '#for-scientists .sci-show', k);
   await page.locator('#for-scientists .sci-show').nth(k).click();
   await page.waitForFunction(() => {
     const d = document.getElementById('shape-3d-view'), s = document.getElementById('shape-3d-stage');
@@ -102,11 +123,12 @@ async function closeView(page) {
 async function openBox(page) {
   await page.evaluate(() => { const b = document.getElementById('for-scientists'); b.open = true; b.scrollIntoView(); });
   await settle(page);
+  await still(page, '#for-scientists > summary', 0);
 }
 
 async function context(browser, item, log, opts) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: item.width || 1280, height: item.height || 900 },
-                                                       deviceScaleFactor: 1 }, opts || {}));
+                                                       deviceScaleFactor: 1, reducedMotion: 'reduce' }, opts || {}));
   await ctx.route('**/*', r => answer(r, item, log));
   const page = await ctx.newPage();
   const errors = [];
