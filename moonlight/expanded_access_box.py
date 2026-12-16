@@ -105,6 +105,8 @@ def treatment_cell(entry: "expanded_access.Entry", here: Here) -> str:
 def disease_cell(entry: "expanded_access.Entry", here: Here) -> str:
     """The decided disease pages, linked where listed. On a disease page its own disease comes first, unlinked."""
     if not entry.disease_ids:
+        if not entry.conditions:   # ticket EA7a: the register lists no condition; never an empty disease line
+            return f'<span class="eab-gap">{esc(eap.WHO_NONE)}</span>'
         return _some([esc(c) for c in entry.conditions])
     names = []
     own = [p for p in zip(entry.disease_ids, entry.disease_names) if here.kind == "disease" and p[0] in here.page_ids]
@@ -237,7 +239,7 @@ CSS = """
 .eab-list:not(.eab-rest)>.eab-row:first-child{border-top:0}
 .eab-med{font-weight:650;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
 .eab-dis{font-size:14px;line-height:1.4;overflow-wrap:anywhere;margin-top:2px}
-.eab-who,.eab-date{font-size:12.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.eab-who,.eab-date,.eab-gap{font-size:12.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .eab-who{margin-top:4px}
 .eab-roll{display:block;color:var(--navy);font-weight:650;margin-top:1px}
 .eab-mu{color:var(--muted)}
@@ -264,7 +266,7 @@ CSS = """
 .eab-head,.eab-row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.3fr) minmax(0,1fr) 132px 138px;column-gap:14px;align-items:start}
 .eab-head{padding:6px 0 4px;font-size:12px;color:var(--muted);font-weight:650}
 .eab-row{padding:8px 0}
-.eab-dis,.eab-who{margin-top:0}.eab-who,.eab-date{font-size:13px}.eab-nct{margin-top:-12px}
+.eab-dis,.eab-who{margin-top:0}.eab-who,.eab-date,.eab-gap{font-size:13px}.eab-nct{margin-top:-12px}
 }
 @media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]) .eab{--eab-amber:#E9B45B;--eab-amber-bg:#3A3320}}
 @media screen{html[data-mode="dark"] .eab{--eab-amber:#E9B45B;--eab-amber-bg:#3A3320}}
