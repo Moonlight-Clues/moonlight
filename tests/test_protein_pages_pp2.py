@@ -204,7 +204,8 @@ def test_nr3c1_the_head_of_the_page(site, built):
 def test_print_and_new_search_sit_under_the_title(site):
     page = site.get("/protein/nr3c1").text
     title, actions = page.index('id="protein-title"'), page.index('id="page-actions"')
-    assert title < actions < page.index('id="uniprot"') < page.index('id="medicines"')
+    # R2-PROTEIN: the tiles follow the row; UniProt's words moved to "About {symbol}", below the tabs.
+    assert title < actions < page.index('id="tabs"') < page.index('id="medicines"') < page.index('id="uniprot"')
     block = element(page, "page-actions")
     assert f'id="print-page" hidden>{protein_page.PRINT}</button>' in block  # shown by the script
     assert f'<a class="ghost-btn new-search" href="/">{protein_page.NEW_SEARCH}</a>' in block
@@ -247,10 +248,19 @@ def test_each_medicine_s_approved_diseases_are_its_medicine_page_s_own(site, bui
         item = re.search(rf'<li class="mrow" data-medicine="{medicine_id}">.*?</li>', section, re.S).group(0)
         main, wide = medicine_page.split_approved(row["diseases"], row["extra"].get("wide_groups"))
         # Ticket PMFIX1 (PF5): the line is a div, so its "Show more" stays inside it (a <p> cannot hold a <details>).
+        # Ticket R2-PROTEIN: the names are plain text, no links, and there is no line for an empty list (L8).
         approved = re.search(r'<div class="mfor" data-part="approved">.*?</div>', item, re.S)
-        assert (hrefs(approved.group(0), "/disease/") if approved else []) == [e["disease_slug"] for e in main]
+        assert (approved is not None) == bool(main)
         wider = re.search(r'<div class="mfor" data-part="wider">.*?</div>', item, re.S)
-        assert (hrefs(wider.group(0), "/disease/") if wider else []) == [e["disease_slug"] for e in wide]
+        assert (wider is not None) == bool(wide)
+        for line, entries in ((approved, main), (wider, wide)):
+            if line:
+                assert hrefs(line.group(0), "/disease/") == []
+                shown = text_of(line.group(0))
+                at = 0
+                for e in entries:
+                    name = disease_page.display_name(e["disease_id"], e["disease_name"])
+                    at = shown.index(name, at)  # every name, in the medicine page's order
         # the same diseases the medicine page's Approved tab shows
         medicine = site.get(f"/medicine/{row['slug']}").text
         assert hrefs(element(medicine, "approved-cards"), "/disease/")[:len(main)] == [e["disease_slug"] for e in main][:20]
@@ -291,14 +301,15 @@ def test_no_rank_points_or_count_is_printed(site, built):
 
 def test_the_server_writes_no_new_clue(site, built):
     page = site.get("/protein/nr3c1").text
-    box = element(page, "clue-box", "details")
+    # R2-PROTEIN: the New clues tab (hidden until its tile is tapped) is empty on the server.
+    box = element(page, "clues", "section")
     assert "data-nosnippet" in box.split(">", 1)[0]
-    assert ' open' not in box.split(">", 1)[0]  # folded
+    assert ' hidden' in box.split(">", 1)[0]  # NR3C1 opens on Medicines
     assert text_of(strip_inert(element(box, "clue-panel"))) == ""
     assert disease_page.W206 in element(box, "clue-panel")  # scripts off
     visible = strip_inert(page)
     assert medicine_page.W161 not in visible
-    assert "?tab=clues" not in visible
+    assert not re.search(r'/disease/[^"]*\?tab=clues', visible)
 
 
 # ------------------------------------------------------------------ New clue rows

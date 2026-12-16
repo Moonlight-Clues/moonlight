@@ -2955,13 +2955,6 @@
   "signed_on": "2026-12-14"
  },
  {
-  "key": "protein_page.W102",
-  "file": "moonlight/protein_page.py",
-  "text": "New clues that go through {symbol}",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
- },
- {
   "key": "protein_page.W135",
   "file": "moonlight/protein_page.py",
   "text": "{symbol} protein: linked diseases and medicines",
@@ -2972,13 +2965,6 @@
   "key": "protein_page.W_OT2_GONE",
   "file": "moonlight/protein_page.py",
   "text": "The {release} data links this protein to no page on Moonlight.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "protein_page.W161",
-  "file": "moonlight/protein_page.py",
-  "text": "Read this clue on its page →",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
@@ -3028,13 +3014,6 @@
   "key": "protein_page.P5",
   "file": "moonlight/protein_page.py",
   "text": "Diseases whose own page lists a medicine that acts on {symbol} as a new clue, through {symbol}. Connections worth reading about, never treatments.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
- },
- {
-  "key": "protein_page.P6",
-  "file": "moonlight/protein_page.py",
-  "text": "with {medicines}",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
@@ -8568,5 +8547,21 @@
   "signed_by": "Pending V2.0",
   "signed_on": "2026-12-15",
   "log": "L2"
+ },
+ {
+  "key": "protein_page.L1_ABOUT",
+  "file": "moonlight/protein_page.py",
+  "text": "About {symbol}",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L1"
+ },
+ {
+  "key": "protein_page.L3_CLUE_MEDICINES",
+  "file": "moonlight/protein_page.py",
+  "text": "The medicines in these clues ({n})",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L3"
  }
 ]

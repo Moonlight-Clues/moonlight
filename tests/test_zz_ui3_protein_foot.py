@@ -29,7 +29,7 @@ def test_the_foot_row_is_there_with_its_own_ids_and_the_top_row_stays(site):
         assert part in top
     assert top.index("print-page") < top.index("share-page") < top.index("new-search")
     assert page.count('class="ghost-btn new-search"') == 1
-    assert page.index('id="protein-title"') < page.index('id="page-actions"') < page.index('id="clue-box"')
+    assert page.index('id="protein-title"') < page.index('id="page-actions"') < page.index('id="tabs"')  # R2-PROTEIN
     ids = re.findall(r'\bid="([^"]+)"', page)
     assert len(ids) == len(set(ids)), "ids are never repeated"
 

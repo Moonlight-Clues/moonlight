@@ -103,14 +103,17 @@ def test_r06_a_protein_with_no_medicine_opens_on_its_diseases(monkeypatch):
     pages = _stub_pages([("MONDO_0007739", "huntington-disease", "Huntington disease")])
     page = protein_page.render(_protein(diseases=[("MONDO_0007739", 1, False)]), RECORD,
                                medicines=None, pages=pages)
-    assert page.index('id="diseases"') < page.index('id="medicines"')
+    # Ticket R2-PROTEIN: the tiles are the tabs and the page opens on the first with content, the Diseases tab.
+    assert re.search(r'<a class="tile ptab on" id="tab-diseases"', page)
+    assert re.search(r'<section class="panel" id="medicines"[^>]* hidden>', page)
     assert 'class="ix-skip" href="#diseases"' in page
 
 
 def test_r06_a_protein_with_medicines_keeps_its_order():
     page = protein_page.render(_protein(), RECORD, medicines=None, pages=None)
-    # Both empty: the order is as it was.
+    # Both empty: the order is as it was, and the page opens on the first tab (R2-PROTEIN).
     assert page.index('id="medicines"') < page.index('id="diseases"')
+    assert re.search(r'<a class="tile ptab zero on" id="tab-medicines"', page)
 
 
 # ----------------------------------------------------------------- PF1
@@ -132,10 +135,10 @@ def test_pf1_a_disease_with_no_page_shares_one_line_plain_and_unlinked(monkeypat
 
 def test_pf5_show_more_continues_inline_comma_separated_in_one_block():
     entries = [{"disease_id": f"D_{i}", "disease_name": f"Disease {i}", "disease_slug": f"d-{i}"} for i in range(9)]
-    text = protein_page._disease_list(entries, None)
-    assert text.count("<details") == 1
+    text = protein_page._disease_list(entries)  # R2-PROTEIN: plain text, no links
+    assert text.count("<details") == 1 and "<a " not in text
     rest = text.split("<details", 1)[1]
-    assert re.match(r' class="mfor-rest"><summary>[^<]+</summary><span class="mfor-more">, <a ', rest)
+    assert re.match(r' class="mfor-rest"><summary>[^<]+</summary><span class="mfor-more">, Disease 6', rest)
     css = protein_page.PROTEIN_CSS
     assert ".mrow details.mfor-rest{display:inline}" in css
     assert "min-height:44px" in css.split(".mrow details.mfor-rest>summary{", 1)[1].split("}", 1)[0]

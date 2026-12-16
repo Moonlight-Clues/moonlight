@@ -26,9 +26,15 @@ Ticket R2-STYLE (MAIN 14): long lists of diseases, medicines and New clue rows s
 "Show {k} more" (r2_style.py), where k is the size of the next step (10, or what is left), never a total.
 A medicine's own "Approved for" line keeps its "Show more" (PMFIX1, PF5): it is one line, not a list of rows.
 
-What the server never writes here: a New clue. The New clues box is empty in the HTML and
+What the server never writes here: a New clue. The New clues tab is empty in the HTML and
 marked data-nosnippet; the browser fills it with link rows from /api/protein-clues, as the
 medicine page does.
+
+Ticket R2-PROTEIN (REFRESH2 canvas, protein boards): the tiles are the tabs (Medicines that act on it, Diseases
+linked to it, New clues), each with its number; the page opens on the first with content. Below the tabs, on every
+tab, "About {symbol}" holds the shape, the UniProt id and UniProt's words, and the science box's slot. The New
+clues tile's number is the count of rows /api/protein-clues answers (the route works it out); the rows stay in
+the browser. The tiles' numbers are the only counts on the screen besides "Show {k} more" and L3's ({n}).
 
 The whole feature sits behind PROTEIN_PAGES_ENABLED (protein_shape.SETTING), OFF unless set.
 Off, nothing in this file is reached. Unlisted pages send noindex.
@@ -49,7 +55,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
 from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, shape3d
-from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, STAR, TAP_CLOSE,
+from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH
 
@@ -81,11 +87,9 @@ W84 = "Full name:"  # UNSIGNED
 W91 = "In UniProt's words:"  # UNSIGNED
 W99 = ("Approved for at least one disease, according to the database. "
        '<span class="az-screen">A to Z. </span>Source: Open Targets.')  # UNSIGNED. PRT3d: "A to Z." does not print
-W102 = "New clues that go through {symbol}"  # UNSIGNED
 W135 = "{symbol} protein: linked diseases and medicines"  # UNSIGNED
 # UNSIGNED (ticket OT2, MAIN 9): a protein that had a page and has none in this release keeps its address.
 W_OT2_GONE = "The {release} data links this protein to no page on Moonlight."  # UNSIGNED
-W161 = medicine_page.W161  # "Read this clue on its page →", UNSIGNED (MP1)
 P1 = "Approved for:"  # UNSIGNED
 P2 = "No medicine with a page on Moonlight acts on {symbol}."  # UNSIGNED (W119, made exact)
 # UNSIGNED. Replaces W96 ("Strongest link first. Showing {k} of {n}."): no number (PP-1 answer 1).
@@ -98,9 +102,11 @@ P9 = "Showing {k} of {n}."
 P10 = "UniProt id:"  # UNSIGNED (ticket PROT1)
 P5 = ("Diseases whose own page lists a medicine that acts on {symbol} as a new clue, through {symbol}. "
       "Connections worth reading about, never treatments.")  # UNSIGNED (W77's pattern)
-P6 = "with {medicines}"  # UNSIGNED (W160's pattern)
 P7 = "No disease page lists a new clue through {symbol}."  # UNSIGNED (M10's pattern)
 P8 = "Moonlight has no page for this protein."  # UNSIGNED (W131's pattern)
+# Ticket R2-PROTEIN (REFRESH2 canvas, protein boards). MAIN's word log: signed_by "Pending V2.0" in words.json.
+L1_ABOUT = "About {symbol}"  # L1: the heading below the tabs, on every tab
+L3_CLUE_MEDICINES = "The medicines in these clues ({n})"  # L3: the closed fold at the top of New clues
 
 # Live words, used as they are.
 UNIPROT_CREDIT = "Written by UniProt, read through Open Targets. CC BY 4.0."  # web/index.html, sources list
@@ -109,6 +115,9 @@ SHOW_MORE = disease_page.SHOW_MORE
 PRINT = disease_page.PRINT
 NEW_SEARCH = disease_page.NEW_SEARCH
 FORMS = medicine_page.FORMS
+# Ticket R2-PROTEIN: the tiles are the tabs. Their names are the live words: W81, W80 and the tab word "New clues".
+TABS = ("medicines", "diseases", "clues")
+_tab_names = {"medicines": W81, "diseases": W80, "clues": disease_page.TAB_NAMES["clues"]}
 
 # Only the new parts. Lists, rows and folded boxes are the medicine page's (medicine_page.MED_CSS).
 PROTEIN_CSS = """
@@ -159,9 +168,6 @@ PROTEIN_CSS = """
 /* Ticket PMFIX1 (PF1): a linked disease's icon and name on one line, and a disease with no page the same, plain. */
 #diseases .trow>.plain{display:inline-flex;align-items:flex-start;gap:8px;max-width:100%;box-sizing:border-box;padding:11px 0;min-height:44px;font-weight:400;overflow-wrap:anywhere}
 #diseases .trow>.plain .g{flex:none;margin-top:3px}
-#clue-box>summary .star{width:14px;height:14px;flex:none;vertical-align:-1px;margin-right:7px;fill:var(--gold);stroke:var(--navy);stroke-width:1.3;stroke-linejoin:round}
-#clue-box .clue-body{padding:4px 0 0}
-#clue-box .crow .tmeta b{font-weight:650}
 @media print{.page-actions{display:none!important}}
 /* Ticket PRT3c. On paper the linked-disease lists print the rows the screen shows by default:
    the first rows of "Diseases whose own page lists it", not the "Show more" rest, and not the rows
@@ -171,15 +177,52 @@ PROTEIN_CSS = """
    hidden here, and its rows were drawn only when it was opened. Print only. */
 @media print{.showing-print[hidden]{display:block!important}
 #diseases-rest,#wide-rows,#clues-rest{display:none!important}
-[data-part="tap"]{display:none!important}
-#clue-box>summary{break-after:avoid;page-break-after:avoid}}
+[data-part="tap"]{display:none!important}}
 /* Ticket PRT3d. Honest partial lists on paper. "A to Z." does not print here. A heading whose box prints no
    rows does not print ("Wide groups of diseases linked to it" while it is closed). The New clues intro box
    is whole, and its heading stays with it. The footer is whole on one page, its contact line with it. */
-@media print{.az-screen,#wide-box{display:none!important}
+@media print{.az-screen,#wide-box,#clue-medicines{display:none!important}
 .clue-intro{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
 .site-footer,.site-footer .wrap,.site-footer .footer-row{break-inside:avoid;page-break-inside:avoid}
 .site-footer .footer-row{break-after:avoid;page-break-after:avoid}}
+"""
+
+
+# Ticket R2-PROTEIN (REFRESH2 canvas, protein boards). Loaded just before r2_style.CSS, which stays last. Only the page's variables, day
+# and night. The tiles are the tabs; About below them; the medicine row's direction at the right of its name.
+R2_PROTEIN_CSS = """
+/* ---- Ticket R2-PROTEIN: the protein page on the REFRESH2 canvas. ---- */
+body[data-kind="protein"] #found .prot-tabs{margin:14px 0 0}
+body[data-kind="protein"] #found .prot-tabs .tile{min-height:68px;min-width:0;padding:9px 10px 8px;background:transparent;gap:2px}
+body[data-kind="protein"] #found .prot-tabs .tile .lab{font-size:12.5px;line-height:1.25;overflow-wrap:anywhere}
+body[data-kind="protein"] #found .prot-tabs .tile.on{background:var(--paper);border-color:var(--teal);box-shadow:inset 0 -3px 0 var(--teal)}
+body[data-kind="protein"] #found .prot-tabs .tile.on .lab{color:var(--navy);font-weight:600}
+body[data-kind="protein"] #found .prot-tabs .tile.zero{border-style:dashed}
+body[data-kind="protein"] #found .prot-tabs .tile.zero .num{color:var(--muted)}
+@media(min-width:768px){body[data-kind="protein"] #found .prot-tabs .tile .num{font-size:30px}body[data-kind="protein"] #found .prot-tabs .tile .lab{font-size:14px}}
+body[data-kind="protein"] #found .panel{margin-top:12px}
+body[data-kind="protein"] #found .panel[hidden]{display:none}
+body[data-kind="protein"] #found .mrow .mname{flex-wrap:nowrap;justify-content:space-between}
+body[data-kind="protein"] #found .mrow .mname>:is(a,.plain){min-width:0}
+body[data-kind="protein"] #found .mrow .mname>.direction{flex:none;margin-left:auto}
+body[data-kind="protein"] #found .crow{padding-top:0;padding-bottom:0}
+body[data-kind="protein"] #found .crow>a.whole{display:flex;flex:1 1 100%;width:100%;align-items:center;gap:8px;min-height:48px;padding:8px 0;box-sizing:border-box;
+  font-size:15.5px;line-height:1.35;font-weight:500;color:var(--teal-text);text-decoration:none;overflow-wrap:anywhere}
+body[data-kind="protein"] #found .crow>a.whole:hover{text-decoration:underline;text-underline-offset:3px}
+body[data-kind="protein"] #found .crow>a.whole .g{flex:none}
+body[data-kind="protein"] #found .crow>a.whole .cn{flex:1;min-width:0}
+body[data-kind="protein"] #found .crow>a.whole::after{content:"";flex:none;width:8px;height:8px;margin-right:3px;border-right:2px solid var(--teal);border-top:2px solid var(--teal);transform:rotate(45deg)}
+body[data-kind="protein"] #found .mchips{list-style:none;margin:0;padding:8px 0 0;display:flex;flex-wrap:wrap;gap:6px 14px}
+body[data-kind="protein"] #found .mchip{display:inline-flex;align-items:center;gap:6px;min-height:32px;font-size:14px;font-weight:500;color:var(--navy)}
+body[data-kind="protein"] #found #clue-medicines{margin:0 0 12px}
+body[data-kind="protein"] #found .about{margin-top:26px}
+@media print{body[data-kind="protein"] #found .panel[hidden],body[data-kind="protein"] #found .print-head[hidden]{display:block!important}
+body[data-kind="protein"] #found .prot-tabs{display:none!important}
+body[data-kind="protein"] #found .print-head{break-after:avoid;page-break-after:avoid}}
+"""
+# Only with the shape (the page draws no shape CSS without it): the smaller shape in About.
+R2_PROTEIN_SHAPE_CSS = """
+body[data-kind="protein"] #found .about .ps{max-width:220px}
 """
 
 
@@ -429,32 +472,26 @@ def _direction(direction) -> str:
     return parts.get("direction-" + str(direction), parts["direction-unknown"])
 
 
-def _disease_link(entry: dict, pages: Optional[disease_page.Pages]) -> str:
-    shown = disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or "")
-    slug = entry.get("disease_slug")
-    if slug and pages is not None:
-        row = pages.by_slug(slug)
-        if row is not None and not disease_page.serves_noindex(row):
-            return f'<a href="/disease/{esc(slug)}">{esc(shown)}</a>'
-        return esc(shown)
-    if medicine_page.disease_may_link(entry):
-        return f'<a href="/disease/{esc(slug)}">{esc(shown)}</a>'
-    return esc(shown)
+def _disease_name(entry: dict) -> str:
+    return esc(disease_page.display_name(entry.get("disease_id") or "", entry.get("disease_name") or ""))
 
 
-def _disease_list(entries: List[dict], pages: Optional[disease_page.Pages]) -> str:
-    """A medicine's Approved diseases as links: the first few, then the rest behind "Show more".
+def _disease_list(entries: List[dict]) -> str:
+    """A medicine's Approved diseases as plain text (R2-PROTEIN): the first few, then the rest behind "Show more".
     Ticket PMFIX1 (PF5, R23): the rest continues the same line, after a comma, at the same indent."""
     first, rest = entries[:DISEASES_PER_MEDICINE], entries[DISEASES_PER_MEDICINE:]
-    out = ", ".join(_disease_link(e, pages) for e in first)
+    out = ", ".join(_disease_name(e) for e in first)
     if rest:
         out += (f'<details class="mfor-rest"><summary>{SHOW_MORE}</summary><span class="mfor-more">, '
-                + ", ".join(_disease_link(e, pages) for e in rest) + "</span></details>")
+                + ", ".join(_disease_name(e) for e in rest) + "</span></details>")
     return out
 
 
 def _medicine_row(entry: dict, medicine_links: Optional[Dict[str, str]],
                   pages: Optional[disease_page.Pages]) -> str:
+    """Ticket R2-PROTEIN: the name, its direction label at the right of the name line, the forms, then "Approved
+    for:" with its diseases as plain text, no links. No "Approved for" line when it lists none (L8: the board's
+    "no disease with a page on Moonlight" is not used)."""
     row = entry["row"]
     name = esc(row["name"])
     linked = medicine_links is not None and row["id"] in medicine_links
@@ -464,9 +501,9 @@ def _medicine_row(entry: dict, medicine_links: Optional[Dict[str, str]],
     out = (f'<li class="mrow" data-medicine="{esc(row["id"])}"><p class="mname">{name}'
            f'{_direction(entry["direction"])}</p>{medicine_page.forms_line(row).replace(" id=" + chr(34) + "forms" + chr(34), "")}')
     if main:
-        out += f'<div class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main, pages)}</div>'
+        out += f'<div class="mfor" data-part="approved"><span class="lab">{P1}</span> {_disease_list(main)}</div>'
     if wide:
-        out += f'<div class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide, pages)}</div>'
+        out += f'<div class="mfor" data-part="wider"><span class="lab">{WIDER_TITLE}:</span> {_disease_list(wide)}</div>'
     return out + "</li>"
 
 
@@ -478,19 +515,27 @@ def _print_showing(k: int, n: int) -> str:
     return f'<p class="showing-print" hidden>{esc(P9.format(k=num(k), n=num(n)))}</p>'
 
 
+def _panel(one: str, open_tab: str, inside: str, extra: str = "") -> str:
+    """One tab's panel. Ticket R2-PROTEIN: the tile is its name (aria-labelledby), so the panel has no heading.
+    Scripts off, the tiles are links (?tab=) and the server opens the one asked for."""
+    hidden = "" if one == open_tab else " hidden"
+    # On paper the tiles do not print and every panel does, under its tab's name (print only, as PRT3 printed it).
+    return (f'<section class="panel" id="{one}" data-tab-panel="{one}" aria-labelledby="tab-{one}"{extra}{hidden}>'
+            f'<h2 class="print-head" hidden>{_tab_names[one]}</h2>{inside}</section>')
+
+
 def medicines_section(row: dict, entries: List[dict], medicine_links: Optional[Dict[str, str]],
-                      pages: Optional[disease_page.Pages] = None) -> str:
-    head = (f'<section class="section" id="medicines" aria-labelledby="medicines-title">'
-            f'<h2 id="medicines-title">{W81}</h2>')
-    if not entries:
-        return head + f'<p class="section-desc" id="no-medicines">{esc(P2.format(symbol=row["symbol"]))}</p></section>'
+                      pages: Optional[disease_page.Pages] = None, open_tab: str = "medicines") -> str:
+    if not entries:  # P2 as live: one grey line
+        return _panel("medicines", open_tab,
+                      f'<p class="section-desc" id="no-medicines">{esc(P2.format(symbol=row["symbol"]))}</p>')
     first, rest = entries[:MEDICINES_SHOWN], entries[MEDICINES_SHOWN:]
-    out = (head + f'<p class="section-desc">{W99}</p><p class="doctor-line">{DOCTOR_LINE}</p>'
+    out = (f'<p class="section-desc">{W99}</p><p class="doctor-line">{DOCTOR_LINE}</p>'
            f'<ul class="mrows" id="medicine-rows">{"".join(_medicine_row(e, medicine_links, pages) for e in first)}</ul>')
     if rest:  # R2-STYLE
         out += r2_style.more_steps("medicine-rows", [_medicine_row(e, medicine_links, pages) for e in rest], "ul",
                                    "mrows", rest_id="medicines-rest")
-    return out + "</section>"
+    return _panel("medicines", open_tab, out)
 
 
 def _disease_row(entry: dict, pages: Optional[disease_page.Pages]) -> str:
@@ -506,9 +551,8 @@ def _disease_row(entry: dict, pages: Optional[disease_page.Pages]) -> str:
 
 
 def diseases_section(row: dict, main: List[dict], wide: List[dict],
-                     pages: Optional[disease_page.Pages] = None) -> str:
-    out = (f'<section class="section" id="diseases" aria-labelledby="diseases-title"><h2 id="diseases-title">{W80}</h2>'
-           f'<p class="section-desc">{esc(P3.format(symbol=row["symbol"]))}</p>')
+                     pages: Optional[disease_page.Pages] = None, open_tab: str = "diseases") -> str:
+    out = f'<p class="section-desc">{esc(P3.format(symbol=row["symbol"]))}</p>'
     if main:
         first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
         out += f'<ul class="trows" id="disease-rows">{"".join(_disease_row(e, pages) for e in first)}</ul>'
@@ -519,15 +563,62 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict],
     if wide:
         out += (f'<details class="wider-box" id="wide-box"><summary>{P4} <span data-part="tap">{TAP_OPEN}</span>'
                 f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e, pages) for e in wide)}</ul></details>')
-    return out + "</section>"
+    return _panel("diseases", open_tab, out)
 
 
-def clue_box(row: dict) -> str:
-    """Folded and empty: the browser fills it from /api/protein-clues. Scripts off: W206."""
-    return (f'<details class="wider-box" id="clue-box" data-nosnippet><summary>{STAR}'
-            f'{esc(W102.format(symbol=row["symbol"]))} <span data-part="tap">{TAP_OPEN}</span></summary>'
-            f'<div class="clue-body" id="clue-panel"><noscript><div class="state-box empty-box"><p>{W206}</p></div>'
-            f'</noscript></div></details>')
+def clues_section(row: dict, count: int, open_tab: str = "clues") -> str:
+    """Empty on the server: the browser fills #clue-panel from /api/protein-clues. Scripts off: W206.
+    With no clue row: P7 as live, one grey line, and nothing is asked for."""
+    if not count:
+        return _panel("clues", open_tab,
+                      f'<p class="section-desc" id="no-clues">{esc(P7.format(symbol=row["symbol"]))}</p>')
+    return _panel("clues", open_tab,
+                  f'<div class="clue-body" id="clue-panel"><noscript><div class="state-box empty-box"><p>{W206}</p>'
+                  f'</div></noscript></div>', extra=" data-nosnippet")
+
+
+def tiles(numbers: Dict[str, int], open_tab: str) -> str:
+    """Ticket R2-PROTEIN: the tiles are the tabs (one control). A tile whose number is 0 stays, muted."""
+    out = []
+    for one in TABS:
+        n = numbers[one]
+        on = one == open_tab
+        cls = "tile ptab" + (" zero" if n == 0 else "") + (" on" if on else "")
+        current = ' aria-current="true"' if on else ""
+        out.append(f'<a class="{cls}" id="tab-{one}" data-tab="{one}" href="{medicine_page.tab_href(one)}"{current}>'
+                   f'<span class="num">{num(n)}</span><span class="lab">{_tab_names[one]}</span></a>')
+    return f'<nav class="tiles prot-tabs" id="tabs" data-slot="tabs" aria-labelledby="protein-title">{"".join(out)}</nav>'
+
+
+def first_tab(numbers: Dict[str, int], asked: str = "") -> str:
+    """The tab asked for (?tab=), or the first tab with content (HTT opens on Diseases), or Medicines."""
+    if asked in TABS:
+        return asked
+    return next((one for one in TABS if numbers[one]), TABS[0])
+
+
+def science_slot(row: dict) -> str:
+    """One empty slot for the science box (ticket SCI1c). Drawn only when SCIENTIST_VIEW_ENABLED is on and
+    science_box.html exists; until then, nothing."""
+    from moonlight import protein_science
+    if not protein_science.enabled():
+        return ""
+    try:
+        from moonlight import science_box  # type: ignore[attr-defined]
+    except ImportError:
+        return ""
+    draw = getattr(science_box, "html", None)
+    return draw(row) if callable(draw) else ""
+
+
+def about_section(row: dict, figure: str) -> str:
+    """Ticket R2-PROTEIN: below the tabs, on every tab. "About {symbol}" (L1), the smaller shape with its zoom
+    on the picture corner and the 3D button, the UniProt id and UniProt's words, then the science box's slot."""
+    inside = figure + _uniprot(row) + science_slot(row)
+    if not inside:
+        return ""
+    return (f'<section class="section about" id="about" aria-labelledby="about-title">'
+            f'<h2 id="about-title">{esc(L1_ABOUT.format(symbol=row["symbol"]))}</h2>{inside}</section>')
 
 
 def shape_figure(row: dict) -> str:
@@ -636,17 +727,16 @@ def lede_of(row: dict, diseases: int, medicines: int, release: str) -> Optional[
 # ------------------------------------------------------------------ the script
 
 def page_script(row: dict) -> str:
-    """With scripts on: Print works, the folded boxes say Tap to close, and the New clues
-    link rows are drawn from /api/protein-clues when the page opens (ticket PRT3c: a print
-    can show them without a tap; the box stays closed on the screen until one). No clue is
-    in this script or in the HTML."""
+    """With scripts on: the tiles switch tabs without a new page, Print works, the folded boxes say Tap to
+    close, and the New clues rows are drawn from /api/protein-clues when the page opens (ticket PRT3c: a print
+    can show them without a tap). No clue is in this script or in the HTML."""
     parts = disease_page.live_parts()
-    words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]), "p7": P7.format(symbol=row["symbol"]),
-             "doctor": DOCTOR_LINE, "with": P6, "read": W161, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
+    words = {"id": row["id"], "p5": P5.format(symbol=row["symbol"]),
+             "doctor": DOCTOR_LINE, "l3": L3_CLUE_MEDICINES, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
              "step": r2_style.STEP,
              "p9": P9, "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
-             "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
-             "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
+             "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH, "tri": disease_page.TRIANGLE_SVG,
+             "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed")}}
     blob = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
     return "<script>\n(function(){\n\"use strict\";\nvar W=" + blob + ";\n" + _SCRIPT + "})();\n</script>\n"
 
@@ -656,8 +746,20 @@ function byId(id){return document.getElementById(id)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
 var prints=document.querySelectorAll("#print-page");
 for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;prints[pb].addEventListener("click",function(){window.print()})}
-["wide-box","clue-box"].forEach(function(id){var box=byId(id);
-  if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
+function tapWords(box){box.addEventListener("toggle",function(){var tap=box.querySelector('[data-part="tap"]');if(tap)tap.textContent=box.open?W.tapClose:W.tapOpen})}
+var wide=byId("wide-box");if(wide)tapWords(wide);
+// Ticket R2-PROTEIN: the tiles are the tabs. Scripts off they are links (?tab=); on, they switch in place.
+var tabs=document.querySelectorAll("a.ptab[data-tab]");
+function select(name){
+  for(var i=0;i<tabs.length;i++){var on=tabs[i].getAttribute("data-tab")===name;
+    tabs[i].className=tabs[i].className.replace(/ on\b/,"")+(on?" on":"");
+    if(on)tabs[i].setAttribute("aria-current","true");else tabs[i].removeAttribute("aria-current");
+    var panel=byId(tabs[i].getAttribute("data-tab"));if(panel)panel.hidden=!on}
+  try{history.replaceState(null,"","?tab="+name)}catch(e){}
+}
+function onTab(ev){var name=this.getAttribute("data-tab");
+  if(!name||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;ev.preventDefault();select(name)}
+for(var t=0;t<tabs.length;t++)tabs[t].addEventListener("click",onTab);
 // Ticket R2-STYLE: "Show {k} more" adds the next rows to the same list and moves focus to the first of them.
 function stepButton(list,rows,shown){
   var button=make("button","r2-more-btn");button.type="button";button.id="clues-rest";
@@ -668,21 +770,31 @@ function stepButton(list,rows,shown){
     shown+=W.step;if(shown>=rows.length)button.remove();else label();
     if(first){var link=first.querySelector("a[href]");if(link)link.focus();else{first.tabIndex=-1;first.focus()}}});
   return button}
+// Ticket R2-PROTEIN (L6): the whole row is the link to the disease page's New clues tab. Plain row, no medicines.
 function clueRow(row){
-  var li=make("li","trow crow"),name=make("span","cname");
-  name.innerHTML=W.glyph;name.appendChild(make("span","",row.disease));li.appendChild(name);
-  var meta=make("span","tmeta");
-  meta.appendChild(document.createTextNode(W["with"].replace("{medicines}","").replace(/\s+$/,"")));
-  row.medicines.forEach(function(m){meta.appendChild(make("b","",m.name));
-    var badge=make("span");badge.innerHTML=W.badges[m.direction]||W.badges.unknown;meta.appendChild(badge.firstChild)});
-  li.appendChild(meta);
-  var link=make("a","",W.read);link.href="/disease/"+encodeURIComponent(row.slug)+"?tab=clues";li.appendChild(link);
-  return li}
+  var li=make("li","trow crow"),link=make("a","whole");
+  link.href="/disease/"+encodeURIComponent(row.slug)+"?tab=clues";
+  link.innerHTML=W.glyph;link.appendChild(make("span","cn",row.disease));
+  li.appendChild(link);return li}
+// L3: one closed fold, every medicine of these clues once, A to Z, with its direction; "Unknown" is not shown.
+function medicineFold(rows){
+  var seen={},list=[];
+  rows.forEach(function(r){r.medicines.forEach(function(m){if(!seen[m.name]){seen[m.name]=1;list.push(m)}})});
+  list.sort(function(a,b){var x=a.name.toLowerCase(),y=b.name.toLowerCase();return x<y?-1:x>y?1:0});
+  var box=make("details","wider-box");box.id="clue-medicines";
+  var sum=make("summary");sum.innerHTML=W.tri;sum.appendChild(document.createTextNode(W.l3.replace("{n}",list.length.toLocaleString("en-US"))+" "));
+  sum.appendChild(make("span","",W.tapOpen)).setAttribute("data-part","tap");box.appendChild(sum);
+  var chips=make("ul","mchips");
+  list.forEach(function(m){var chip=make("li","mchip");chip.appendChild(make("span","",m.name));
+    var badge=W.badges[m.direction];if(badge){var hold=make("span");hold.innerHTML=badge;chip.appendChild(hold.firstChild)}
+    chips.appendChild(chip)});
+  box.appendChild(chips);tapWords(box);return box}
 function drawClues(data){
   var panel=byId("clue-panel");panel.textContent="";
   var intro=make("div","clue-intro");intro.appendChild(make("p","tab-words",W.p5));intro.appendChild(make("p","doctor-line",W.doctor));
   panel.appendChild(intro);
-  if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.p7));panel.appendChild(none);return}
+  if(!data.rows.length)return;
+  panel.appendChild(medicineFold(data.rows));
   var list=make("ul","trows");list.id="clue-rows";panel.appendChild(list);
   data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r))});
   if(data.rows.length>W.cap){
@@ -692,17 +804,17 @@ function drawClues(data){
     panel.appendChild(stepButton(list,data.rows,W.cap))}
   panel.appendChild(make("p","ending",data.ending));
 }
-var asked=false,box=byId("clue-box");
+var asked=false;
 function clues(){
-  // Ticket PRT3c. Drawn when the page opens, not only when the box is tapped, so paper can show
-  // the heading, the words and the default rows. The box stays closed on the screen until a tap.
-  if(asked)return;asked=true;
+  // Ticket PRT3c. Drawn when the page opens, not only when the tab is tapped, so paper can show the rows.
+  if(asked||!byId("clue-panel"))return;asked=true;
   fetch("/api/protein-clues?id="+encodeURIComponent(W.id)).then(function(r){if(!r.ok)throw new Error();return r.json()})
-   .then(drawClues).catch(function(){asked=false;if(!box.open)return;var panel=byId("clue-panel");panel.textContent="";
+   .then(drawClues).catch(function(){asked=false;var panel=byId("clue-panel");panel.textContent="";
      var boxEl=make("div","state-box empty-box");boxEl.setAttribute("role","alert");
      boxEl.appendChild(make("h3","",W.problem));boxEl.appendChild(make("p","",W.problemText));panel.appendChild(boxEl)});
 }
-if(box){box.addEventListener("toggle",clues);clues()}
+var clueTab=byId("tab-clues");if(clueTab)clueTab.addEventListener("click",clues);
+clues();
 """
 
 
@@ -710,10 +822,13 @@ if(box){box.addEventListener("toggle",clues);clues()}
 
 def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicines],
            pages: Optional[disease_page.Pages], medicine_links: Optional[Dict[str, str]] = None,
-           fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
+           fingerprint: str = "", paper_url: str = "", release: str = "", clue_count: int = 0,
+           tab: str = "") -> str:
     """The whole page for one proteins.sqlite row. medicine_links None (MEDICINE_PAGES_ENABLED
     off): the medicines are named without links. Otherwise medicine id -> slug for indexable
-    pages only (ticket LINK1), the same map disease pages use."""
+    pages only (ticket LINK1), the same map disease pages use.
+    Ticket R2-PROTEIN: clue_count is the number of rows /api/protein-clues answers (the New clues tile); tab is
+    the ?tab= asked for, scripts off."""
     entries = medicine_entries(row, medicines)
     named = diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
     main, wide = disease_rows(row, named)
@@ -723,21 +838,19 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     disease_count, medicine_count = len(main) + len(wide), len(entries)
     lede = lede_of(row, disease_count, medicine_count, how_record.get("release", "")) or ""
     figure = shape_figure(row)
-    # Ticket PMFIX1 (R06): the page opens on the first section that has content. A section with nothing in it
-    # moves after the ones that have something; otherwise the order is as it was.
-    parts = [("medicines", bool(entries), medicines_section(row, entries, medicine_links, pages)),
-             ("diseases", bool(main or wide), diseases_section(row, main, wide, pages))]
-    parts.sort(key=lambda part: not part[1])
-    sections = "\n      ".join(html for _id, _full, html in parts)
+    # Ticket R2-PROTEIN: the tiles are the tabs; the page opens on the first tab with content (PMFIX1, R06).
+    numbers = {"medicines": medicine_count, "diseases": disease_count, "clues": max(0, int(clue_count or 0))}
+    open_tab = first_tab(numbers, tab)
     body = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, lede)}
       {_actions()}
-      {figure}
-      {_uniprot(row)}
+      {tiles(numbers, open_tab)}
+      {medicines_section(row, entries, medicine_links, pages, open_tab)}
+      {diseases_section(row, main, wide, pages, open_tab)}
+      {clues_section(row, numbers["clues"], open_tab)}
+      {about_section(row, figure)}
       {_how_we_know(how_record)}
-      {sections}
-      {clue_box(row)}
     </div>
   </section>"""
     canonical = f"{SITE}/protein/{row['slug']}"
@@ -745,13 +858,14 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               "index" if is_listed(row) else "noindex",
                               extra_css=medicine_page.MED_CSS + medicine_page.PMFIX1_CSS + PROTEIN_CSS
                               + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS
+                              + R2_PROTEIN_CSS + (R2_PROTEIN_SHAPE_CSS if figure else "")
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
-    return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', parts[0][0])  # R29
+    return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', open_tab)  # R29
 
 
 def clues_answer(row: dict, proteins: Proteins, medicines: Optional[medicine_page.Medicines],

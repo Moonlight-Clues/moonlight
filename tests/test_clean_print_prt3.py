@@ -757,7 +757,8 @@ def test_nr3c1_prints_its_medicines_and_its_new_clues_with_honest_partial_lists(
         assert len(mrows) == 41, (route, len(mrows))
         assert len(clues) >= 1, route  # the rows the screen shows by default, drawn without a tap
         printed = " ".join(" ".join(result["pages"]).split())
-        assert "New clues that go through NR3C1" in printed, route
+        # R2-PROTEIN: the box heading (W102) is gone; on paper the New clues panel prints under its tab's name.
+        assert protein_page.disease_page.TAB_NAMES["clues"] in printed, route
         assert words in printed, route
         assert "Tap to open" not in printed and "Tap to close" not in printed, route
         # every list printed short has its "Showing" line; a list printed whole has none
@@ -793,7 +794,7 @@ def _clue_page():
     row = {"id": "ENSG1", "symbol": "NR3C1"}
     css = protein_page.medicine_page.MED_CSS + protein_page.PROTEIN_CSS
     return (f'<!doctype html><html><head><meta charset="utf-8"><style>{css}</style></head><body>'
-            f'{protein_page.clue_box(row)}{protein_page.page_script(row)}</body></html>')
+            f'{protein_page.clues_section(row, 1)}{protein_page.page_script(row)}</body></html>')  # R2-PROTEIN
 
 
 @pytest.mark.parametrize("count,line", [(25, ["Showing 10 of 25."]), (10, []), (3, [])])
