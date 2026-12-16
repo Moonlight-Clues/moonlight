@@ -76,6 +76,7 @@ def test_attach_names_the_panel_for_chatgpt_too(monkeypatch):
             return lambda fn: self.served.setdefault(uri, kwargs)
 
     monkeypatch.setenv("MCP_APP_ENABLED", "1")
+    monkeypatch.setenv("SCIENTIST_VIEW_ENABLED", "1")  # ticket SCI1g: the science panel needs this switch too
     monkeypatch.setattr(hook, "_keep_resources", lambda made: None)
     monkeypatch.setattr(frame, "html_text", lambda panel: "<!DOCTYPE html>")
     made = Made()
@@ -84,6 +85,38 @@ def test_attach_names_the_panel_for_chatgpt_too(monkeypatch):
         meta = made._tool_manager.tools[panel.tool].meta
         assert meta["ui"]["resourceUri"] == meta["ui/resourceUri"] == meta["openai/outputTemplate"] == panel.uri
         assert panel.uri in made.served
+
+
+def test_the_science_panel_is_not_attached_while_scientist_view_is_off(monkeypatch):
+    """Ticket SCI1g: with SCIENTIST_VIEW_ENABLED off, every other panel attaches but the science panel does not, and
+    moonlight_get_protein has no _meta.ui."""
+    frame, hook, panels = modules()
+
+    class Tool:
+        def __init__(self, name):
+            self.name, self.meta, self.is_async, self.fn = name, None, False, (lambda **k: {})
+
+    class Made:
+        def __init__(self):
+            tools = {p.tool: Tool(p.tool) for p in panels.all_panels()}
+            self._tool_manager = type("M", (), {"get_tool": staticmethod(tools.get), "tools": tools})()
+            self.served = {}
+
+        def resource(self, uri, **kwargs):
+            return lambda fn: self.served.setdefault(uri, kwargs)
+
+    monkeypatch.setenv("MCP_APP_ENABLED", "1")
+    monkeypatch.delenv("SCIENTIST_VIEW_ENABLED", raising=False)
+    monkeypatch.setattr(hook, "_keep_resources", lambda made: None)
+    monkeypatch.setattr(frame, "html_text", lambda panel: "<!DOCTYPE html>")
+    made = Made()
+    hook.attach(made)
+    science = next(p for p in panels.all_panels() if p.name == "moonlight_app_science")
+    assert science.uri not in made.served
+    assert made._tool_manager.tools["moonlight_get_protein"].meta is None
+    for panel in panels.all_panels():
+        if panel is not science:
+            assert panel.uri in made.served and made._tool_manager.tools[panel.tool].meta["ui"]["resourceUri"] == panel.uri
 
 
 # ---------------------------------------------------------------- contrast (B2)

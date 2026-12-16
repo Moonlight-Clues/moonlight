@@ -31,7 +31,7 @@ JSONS = ["departments.json", "mcp_words.json", "mcp_shape_words.json", "mcp_shap
          "shape3d_words.json", "protein_shape_words.json",
          # ticket APP6: the MCP app's words, signed by Shreshth on 2026-12-14 (drawing_words.json stays out)
          "app/words/claim.json", "app/words/disease.json", "app/words/frame.json", "app/words/medicine.json",
-         "app/words/protein.json", "app/words/trials.json"]
+         "app/words/protein.json", "app/words/science.json", "app/words/trials.json"]
 SKIP_NAME = re.compile(r"(^|_)(JS|SCRIPT|CSS|STYLE|QUERY|QUERIES|SVG|MAGNIFIER|ROTATE|SHARE|FILE|TOOLS|PROMPTS|"
                        r"PROMPT|DOT|TRIALS_TOOL|CACHE_CONTROL)(_|$)")
 SKIP_JSON_KEY = {"_about", "signed", "ticket", "note", "key", "n", "element", "id"}

@@ -1,6 +1,6 @@
 {
  "ticket": "SCI1g",
  "signed": true,
- "note": "The science panel (moonlight/app/panels/science.py), for moonlight_get_protein with section science (SCI1f). It has no words of its own and adds no row to moonlight/words.json: every word it shows is imported from SCI1c's moonlight/science_box.py (L10 to L15), from protein_page.P10 (UniProt id:) and from moonlight/protein_science_mcp.py (the two L14 source lines), all Pending V2.0 until the freeze signs them together. The \"signed\" flag above is for this empty file only, as protein.json's: nothing in it needed a signature.",
+ "note": "The science panel (moonlight/app/panels/science.py), for moonlight_get_protein with section science (SCI1f). This file holds no words, so nothing in it is signed; \"signed\": true stays only because the words test requires it. The panel adds no row to moonlight/words.json: every word it shows is imported from SCI1c's moonlight/science_box.py (L10 to L15), from protein_page.P10 (UniProt id:) and from moonlight/protein_science_mcp.py (the two L14 source lines), all Pending V2.0 until the freeze signs them together.",
  "words": []
 }
