@@ -2236,7 +2236,7 @@ def _register_department_routes() -> None:
             return RedirectResponse(_public_url(_kept_raw_query("/" + real, request)), status_code=301)
         return answer
 
-    for written, real in department_pages.and_spellings().items():
+    for written, real in departments.and_spellings().items():
         app.add_api_route("/" + written, written_and(real), methods=["GET"], include_in_schema=False)
 
 

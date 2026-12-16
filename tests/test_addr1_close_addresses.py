@@ -87,7 +87,7 @@ def _doctor_on(monkeypatch):
 
 
 def test_and_spellings_are_the_department_names_written_with_and():
-    assert department_pages.and_spellings() == AND_FORMS
+    assert departments.and_spellings() == AND_FORMS
     named = {dept.slug: dept.name for dept in departments.departments()}
     for written, real in AND_FORMS.items():
         assert " and " in named[real].lower()

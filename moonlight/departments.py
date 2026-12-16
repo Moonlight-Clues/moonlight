@@ -229,6 +229,21 @@ def by_slug(slug: str) -> Optional[Department]:
     return next((d for d in departments() if d.slug == slug), None)
 
 
+def and_spellings() -> Dict[str, str]:
+    """Ticket ADDR1. A department name written with "-and-" in the address, mapped to its real slug.
+
+    Read from departments.json only. "Obstetrics and gynaecology" is written
+    obstetrics-and-gynaecology and belongs at obstetrics-gynaecology. "Ear, nose and throat"
+    is written ear-nose-and-throat. A name with no separate "and" adds nothing.
+    """
+    found: Dict[str, str] = {}
+    for dept in departments():
+        written = re.sub(r"[^a-z0-9]+", "-", dept.name.casefold().replace(",", " ")).strip("-")
+        if written != dept.slug and "-and-" in written:
+            found[written] = dept.slug
+    return found
+
+
 # ---------------------------------------------------------------- the map
 
 def _rules(rows: Mapping[str, Row]) -> Tuple[Dict[str, Tuple[str, ...]], set, Dict[str, set]]:
