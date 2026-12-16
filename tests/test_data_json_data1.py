@@ -358,6 +358,10 @@ def test_the_withdrawal_line_is_the_pages_own(site, built):
             assert data["withdrawal"] == medicine_page.WITHDRAWAL_LINE, slug
         elif f'id="withdrawal-line" data-slot="withdrawal-note">{medicine_page.WITHDRAWAL_LINE}<' in html_page:
             assert data["withdrawal"] == medicine_page.WITHDRAWAL_LINE, slug
+        elif row["extra"].get("database_withdrawal") and medicine_page.withdrawal_on_a_card(row):
+            # R2-MEDICINE: the page says it once, on the card it is about; the answer still says it for the medicine.
+            assert f'data-slot="withdrawal-note">{medicine_page.WITHDRAWAL_LINE}<' in html_page, slug
+            assert data["withdrawal"] == medicine_page.WITHDRAWAL_LINE, slug
         else:
             assert data["withdrawal"] is None, slug
 
@@ -400,8 +404,9 @@ def test_every_medicine_counts_match_its_page(site, built):
         assert n["in_trials"] == tab_count(page, "trials"), slug
         assert n["approved_wider_group"] == span_count(page, "wider-count"), slug
         assert n["no_regulator_record"] == span_count(page, "no-regulator-count"), slug
-        tiles = re.findall(r'<span class="num">([^<]*)</span>', re.search(r'id="tiles">(.*?)</div>', page).group(1))
-        assert [n["approved"], n["in_trials"], n["proteins"]] == [number(t) for t in tiles], slug
+        # R2-MEDICINE: the tiles are the tabs (counted above); the proteins count is the rows of Proteins it acts on.
+        assert 'id="tiles"' not in page, slug
+        assert n["proteins"] == page.count('<div class="prow" data-kind='), slug
 
 
 def test_every_protein_counts_match_its_page(site, built):

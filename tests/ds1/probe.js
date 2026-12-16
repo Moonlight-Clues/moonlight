@@ -20,7 +20,8 @@ const MEASURE = `(() => {
   };
   const q = s => document.querySelector(s);
   const out = { overflow: document.documentElement.scrollWidth > innerWidth };
-  const title = q('h1'), pic = q('.mol-pic svg.mol-svg'), credit = q('.mol-credit'), fig = q('figure.mol');
+  // R2-MEDICINE: the drawing is its 88 px box (.mol-pic); the credit is its own line under the summary.
+  const title = q('h1'), pic = q('.mol-pic'), credit = q('#drawing-credit, .mol-credit'), fig = q('figure.mol');
   out.title = box(title);
   out.drawing = box(pic);
   out.figure = fig ? { phone: fig.getAttribute('data-phone') } : null;

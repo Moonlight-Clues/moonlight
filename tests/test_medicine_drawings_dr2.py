@@ -32,9 +32,12 @@ def test_sildenafil_shows_its_drawing(site, built):
     spot = _spot(page)
     assert '<svg xmlns="http://www.w3.org/2000/svg"' in spot and 'class="mol-svg"' in spot
     assert spot.count('class="mol-svg"') == 1
-    # The same file DR1 made, drawn by DR1's own function (small drawing, large view, key, credit).
-    assert drawings.drawing_html(SILDENAFIL, "Sildenafil") in spot
-    assert "mol-credit" in spot and "mol-large" in spot and "mol-key" in spot
+    # The same file DR1 made, drawn by DR1's own function (small drawing, large view, key). R2-MEDICINE: its credit
+    # is one line under the summary, so the figure's own caption is left out of the spot.
+    caption = '<figcaption class="mol-credit">' + drawings.WORDS["credit"]["text"] + "</figcaption>"
+    assert drawings.drawing_html(SILDENAFIL, "Sildenafil").replace(caption, "", 1) in spot
+    assert "mol-credit" not in spot and "mol-large" in spot and "mol-key" in spot
+    assert page.count(drawings.WORDS["credit"]["text"]) == 1 and 'id="drawing-credit"' in page
 
 
 def _slug_of(built, medicine_id):

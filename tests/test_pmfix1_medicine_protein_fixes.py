@@ -30,15 +30,18 @@ def _page(row, **given):
 # ----------------------------------------------------------------- R04
 
 def test_r04_the_boxed_warning_sits_under_the_name_and_summary_above_chemical_codes(monkeypatch):
-    monkeypatch.setattr(medicine_page, "chem_spot", lambda row: '<section id="chem-codes">codes</section>')
+    # R2-MEDICINE: Chemical codes moved below the tabs (a closed fold), and the warning stays directly under the
+    # name and summary, now above Print, Share and New search.
+    monkeypatch.setattr(medicine_page, "chem_fold", lambda row: '<section id="chem-codes">codes</section>')
     page = _page(_medicine())
     head_end = page.index('id="first-line"')
     warning = page.index('id="boxed-warning"')
+    actions = page.index('class="page-actions top-actions"')
+    tabs = page.index('id="tabs"')
     codes = page.index('id="chem-codes"')
-    tiles = page.index('id="tiles"')
-    assert head_end < warning < codes < tiles
-    # Directly under the name block: the head closes and the note follows, nothing between.
-    assert re.search(r'</div></div><p class="proof-note" id="boxed-warning"', page)
+    assert head_end < warning < actions < tabs < codes
+    # Directly under the name and summary block: the summary closes and the note follows, nothing between.
+    assert re.search(r'id="medicine-summary">.*?</div><p class="proof-note" id="boxed-warning"', page, re.S)
     assert page.count('id="boxed-warning"') == 1
 
 
@@ -66,18 +69,20 @@ def test_r06_a_page_with_only_a_wider_group_opens_on_approved():
     numbers = medicine_page.numbers_of(row)
     assert numbers["approved"] == 0 and numbers["wide"] == 1 and numbers["trials"] == 0
     page = _page(row)
-    assert re.search(r'class="tab on" id="tab-approved"', page)
+    assert re.search(r'class="tab tile[^"]* on" id="tab-approved"', page)  # R2-MEDICINE: the tiles are the tabs
     assert 'id="panel-approved" aria-labelledby="tab-approved">' in page  # not hidden
 
 
 def test_r06_zero_tiles_stay_visible_but_muted():
     row = medicine_page.row_for_tests(name="Doxa", slug="doxa", diseases={"approved": [], "trials": []})
     page = _page(row)
-    tiles = re.findall(r'<a class="(tile[^"]*)"[^>]*><span class="num">(\d+)</span>', page)
+    # R2-MEDICINE: the tiles are the tabs (Approved, In trials, New clues), each with its count.
+    tiles = re.findall(r'<a class="(tab tile[^"]*)"[^>]*><span class="tab-count" data-part="count">(\d+)</span>', page)
     assert len(tiles) == 3
     for cls, n in tiles:
         assert ("zero" in cls.split()) == (n == "0")
     assert ".tile.zero .num{color:var(--muted)}" in medicine_page.PMFIX1_CSS
+    assert "a.tab.tile.zero .tab-count{color:var(--muted)}" in medicine_page.R2_MEDICINE_CSS
 
 
 def _stub_pages(rows):

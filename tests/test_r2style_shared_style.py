@@ -172,7 +172,7 @@ def test_print_share_and_new_search_appear_once_under_the_summary(built, monkeyp
     try:
         for address, summary_end, next_part in (
                 ("/disease/pulmonary-arterial-hypertension", 'class="muted under-name"', 'id="tiles"'),
-                ("/medicine/sildenafil", 'id="first-line"', 'id="tiles"'),
+                ("/medicine/sildenafil", 'id="first-line"', 'id="tabs"'),  # R2-MEDICINE: the tiles are the tabs
                 ("/protein/nr3c1", 'id="protein-lede"', 'id="how-we-know"')):
             page = client.get(address).text
             body = page[page.index("<body"):page.index('<footer')]
