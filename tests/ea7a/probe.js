@@ -24,7 +24,8 @@ const cfg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
         let bgEl = li, bg = 'rgba(0, 0, 0, 0)';
         while (bgEl && (bg = css(bgEl).backgroundColor) === 'rgba(0, 0, 0, 0)') bgEl = bgEl.parentElement;
         const a = lum(rgb(css(gap).color)), b = lum(rgb(bg));
-        return { section: li.closest('.ea-sec').id, text: dis.textContent, gap: !!gap,
+        // EA7b: the cell also holds its phone caption, so read the gap's own words
+        return { section: li.closest('.ea-sec').id, text: gap ? gap.textContent : dis.textContent, gap: !!gap,
                  gapColor: css(gap).color, whoColor: css(who).color, gapSize: css(gap).fontSize, whoSize: css(who).fontSize,
                  contrast: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), disHeight: d.height,
                  inside: r.left >= 0 && r.right <= document.documentElement.clientWidth + 0.5,

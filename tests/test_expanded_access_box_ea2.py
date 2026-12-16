@@ -149,7 +149,7 @@ def test_three_rows_then_show_all_as_a_second_fold_that_holds_every_other_row():
     drawn = box.box(box.for_disease(data, NSCLC), _here(NSCLC, "Non-small cell lung carcinoma"), data.pin_date)
     first, rest = drawn.split('<details class="eab-all"', 1)
     assert len(_in(first, "eab-row")) == 3 and len(_in(rest, "eab-row")) == 5
-    assert "Showing 3 of 8." in rest and "Show all 8" in rest and "Showing 8 of 8." in rest
+    assert "Showing 3 of 8." in rest and "Show all 8" in rest and "Showing 8 of 8." not in rest  # EA7b
     assert '<summary class="eab-more">' in rest  # a <details>: it opens with scripts off
 
 
@@ -229,7 +229,7 @@ def test_a_disease_page_row_leads_with_the_page_disease_and_never_links_to_it():
     listed = {"MONDO_A": ("a-name", "A name"), MS: ("multiple-sclerosis", "Multiple sclerosis"),
               "MONDO_B": ("b-name", "B name")}
     cell = box.disease_cell(entry, _here(MS, "Multiple sclerosis", diseases=listed))
-    assert cell == ('Multiple sclerosis; <a href="/disease/a-name">A name</a> '
+    assert cell == ('<span class="eab-own">Multiple sclerosis</span>; <a href="/disease/a-name">A name</a> '  # EA7b
                     '<span class="eab-mu">and 1 more</span>')
     assert "/disease/multiple-sclerosis" not in box.box([entry], _here(MS, "Multiple sclerosis", diseases=listed),
                                                         "2026-12-15")

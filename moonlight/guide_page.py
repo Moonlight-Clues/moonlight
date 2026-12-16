@@ -483,8 +483,10 @@ def with_medicine_link(page: str) -> str:
     tabs = _TABS_NAV.findall(page)
     if len(tabs) == 1:
         return page.replace(tabs[0], tabs[0] + _help(MEDICINE_PART), 1)
-    if page.count('<div id="withdrawn">') == 1 and page.count(_SHORT_END) == 1:
-        return page.replace(_SHORT_END, _help(MEDICINE_PART) + _SHORT_END, 1)
+    # R2-MEDICINE: the short page's one action row (Print, Share, New search) now follows its withdrawal lines.
+    for end in (_SHORT_END, '</div><div class="page-actions top-actions">'):
+        if page.count('<div id="withdrawn">') == 1 and page.count(end) == 1:
+            return page.replace(end, _help(MEDICINE_PART) + end, 1)
     return page
 
 

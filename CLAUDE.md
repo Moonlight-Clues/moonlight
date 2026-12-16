@@ -160,14 +160,20 @@ Where things really live today (the six steps above are the idea; this is the co
   buttons, section intros and notes on disease, medicine and protein pages, never the header or the red boxed
   warning; the shared "Show {k} more" list, 10 rows at a time, the new rows joining the same list, nested <details>
   so it works with scripts off; word L2 "Show {k} more", Pending V2.0; Print, Share and New search once, under the
-  summary; a disease page's trial boxes and Recruiting now keep 20 and "Show all {n}" while web/index.html is frozen),
+  summary; a disease page's trial boxes and Recruiting now keep 20 and "Show all {n}" while web/index.html is frozen;
+  ticket R2-MEDICINE: medicine_page.py to the REFRESH2 medicine boards, its own R2_MEDICINE_CSS after r2_style's:
+  the tiles are the tabs (Approved, In trials, New clues, each with its count), the drawing 88 px beside the name with
+  its credit as one line under the summary, the boxed warning under the summary above the action row, no record
+  count on approval cards (L7), the withdrawal note once on the card it is about, "Each clue below goes through
+  {symbol}." (L4) when every clue goes through one protein, Chemical codes a closed fold under Proteins it acts on,
+  "Sources" (L5), and a withdrawn-only page in the same frame;
   protein_page.py on the REFRESH2 canvas (ticket R2-PROTEIN, behind PROTEIN_PAGES_ENABLED): the tiles are
   the tabs (?tab= with scripts off), the page opens on the first tab with content, a zero tile stays muted, an
   empty tab is P2 or P7 as one grey line; "About {symbol}" (L1) below the tabs with the shape, the UniProt id and
   words, then SCI1c's closed "For scientists" box (science_box.html with protein_science.row_for_slug(slug), its CSS
   before r2_style.CSS; switch off or no row, nothing drawn); the Wide groups and L3 folds have the triangle;
   "Approved for:" as plain text, no line for a medicine that lists none; New clues: the closed fold "The medicines
-  in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0,
+  in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0),
   page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,
   /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; the
   address as api._visitor reads it; other paths and Googlebot, bingbot and DuckDuckBot are never limited or counted;
@@ -207,6 +213,13 @@ Where things really live today (the six steps above are the idea; this is the co
   when the protein has a page and no row; same switch; off, the tool's answer is byte for byte as before.
   The two lines are words.json rows under this module, Pending V2.0, log L14, the same text as SCI1c.
   The tool's schema text is unchanged, so server.json is not bumped.
+  Ticket SCI1g (app/panels/science.py, uri ui://moonlight/app/science-1.html, words/science.json empty, no words.json
+  row): moonlight_get_protein with section "science" gets an MCP app panel, only while MCP_APP_ENABLED and
+  SCIENTIST_VIEW_ENABLED are both on (frame.Panel.gate, read by hook.attach); title and line, then three closed folds
+  (Ids and size, Structures measured in a lab, Binding sites) and the two L14 source lines, every word imported
+  from science_box, protein_page.P10 and protein_science_mcp; csp {}, links only to science_box.ALLOWED_HOSTS through
+  the frame's open-link; a null "science" (HTT) or any other call gets no panel; either switch off, byte for byte as
+  before; server version stays 1.3.0.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).

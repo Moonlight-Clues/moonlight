@@ -4,7 +4,7 @@ const fs = require('fs');
 const { chromium } = require('playwright');
 
 const cfg = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const TAPS = '.ea-chip, .ea-nct, .ea-crumb, .ea-clear, .ea-box input, .t-band a, .ea-band a';
+const TAPS = '.ea-chip, .ea-nct, .ea-crumb, .ea-clear, .ea-box input, .t-band a, .ea-band a, .ea-row a, .ea-more > summary, .ea-sec-head, .ea-top';  // EA7b: every row link, folds
 const LABELS = '.ea-chip, .ea-nct, .ea-crumb, .ea-clear, .ea-label, .ea-sec-head h2, .ea-cnt, .ea-paused h3, '
   + '.ea-sky h1, .ea-number, .ea-number-line, .ea-not h2, .ea-band p, .ea-band a, .t-band a, .ea-med, .ea-dis, .ea-who, .ea-date';
 
@@ -48,6 +48,8 @@ function measure(args) {
       const page = await ctx.newPage();
       await page.goto('file://' + cfg.page);
       await page.addStyleTag({ content: `*{font-family:"${font}" !important}` });
+      // EA7b: each department is a closed fold; open them all, as a reader can, and measure every row
+      await page.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));
       const m = await page.evaluate(measure, [TAPS, LABELS]);
       // the filter: a word no row holds shows the no-match line and hides every row
       await page.fill('.ea-box input', 'zzzzqqq');
@@ -65,6 +67,7 @@ function measure(args) {
     await off.route(/^https?:/, r => r.abort());
     const p = await off.newPage();
     await p.goto('file://' + cfg.page);
+    await p.evaluate(() => document.querySelectorAll('details').forEach(d => { d.open = true; }));  // opened by hand
     const offReport = await p.evaluate(measure, [TAPS, LABELS]);
     offReport.filterShown = await p.evaluate(() => { const f = document.querySelector('#ea-filter'); return !!f && f.getBoundingClientRect().height > 0; });
     await off.close();

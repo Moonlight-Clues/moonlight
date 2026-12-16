@@ -42,7 +42,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
 from moonlight import chem_block, disease_index, disease_page, drawings, medicine_names, r2_style
-from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, SITE, STAR,
+from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, HOW_GLYPH, SITE,
                                     TAB_NAMES, TAP_OPEN, TAP_CLOSE, W206, W207, esc, listed, num)
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -90,6 +90,9 @@ W77 = ("Diseases whose own page lists {name} as a new clue. Connections worth re
        "treatments.")  # UNSIGNED
 W160 = "through {proteins}"  # UNSIGNED
 W161 = "Read this clue on its page →"  # UNSIGNED
+# Ticket R2-MEDICINE, word L4 in MAIN's word log (words.json "Pending V2.0"): once above the New clues list when every
+# clue goes through one protein; the rows then drop their own "through X" line.
+CLUES_ONE_PROTEIN = "Each clue below goes through {symbol}."
 M10 = "No disease page lists {name} as a new clue."  # UNSIGNED
 W44 = "Proteins it acts on"  # UNSIGNED
 W68 = "Medicines work by acting on proteins. Source: Open Targets."  # UNSIGNED
@@ -107,7 +110,7 @@ NAME1_DATABASE_NAME = "Database name: {name}"  # UNSIGNED (ticket NAME1: under a
 W162 = "Withdrawn: {where}, {year}, according to the database."  # UNSIGNED
 # UNSIGNED, and not in MP1: W162 with the year left out, for a withdrawal the database gives no year for.
 W162_NO_YEAR = "Withdrawn: {where}, according to the database."
-W163 = "Sources:"  # UNSIGNED
+W163 = "Sources"  # word L5 in MAIN's word log (R2-MEDICINE, was "Sources:"): words.json "Pending V2.0"
 W131 = "Moonlight has no page for this medicine."  # UNSIGNED
 # UNSIGNED (ticket OT2, MAIN 9): a medicine that had a page and has none in this release keeps its address.
 W_OT2_GONE = "The {release} data lists no approval for this medicine."  # UNSIGNED
@@ -343,6 +346,68 @@ details.show-rest[open]>.trows,details.show-rest[open]>.mrows,details.show-rest[
 @media print{.ix-skip{display:none!important}}
 """
 
+# Ticket R2-MEDICINE (the REFRESH2 canvas, medicine boards). Medicine pages only, loaded just before r2_style.CSS. Only the
+# variables the live page has, day and night. It never names the header, the safety band or the red boxed warning.
+_SCOPE_CSS = 'body[data-kind="medicine"] #found'
+R2_MEDICINE_CSS = f"""
+/* ---- Ticket R2-MEDICINE: the medicine page to the REFRESH2 boards. ---- */
+/* The name with the drawing beside it; the summary under them, full width, ending with the drawing's credit. */
+{_SCOPE_CSS} .med-head{{align-items:flex-start;gap:12px}}
+{_SCOPE_CSS} .med-sum .under-name{{margin:6px 0 0}}
+{_SCOPE_CSS} .med-sum .database-name{{font-size:12px;margin:4px 0 0;color:var(--muted)}}
+{_SCOPE_CSS} .med-sum .forms{{font-size:13px;margin:6px 0 0}}
+{_SCOPE_CSS} .med-sum .first-year{{font-size:13px}}
+{_SCOPE_CSS} .drawing-credit{{margin:5px 0 0;font-size:12px;line-height:1.4;color:var(--muted)}}
+/* The drawing: 88 px, in its own box, the zoom mark on its bottom-right corner. The tap is the whole 88 px box
+   (the zoom button covers it), so the mark can stay small and leave the molecule in sight. */
+{_SCOPE_CSS} .med-drawing:not(.protein){{flex:none;width:88px;max-width:none}}
+{_SCOPE_CSS} .med-drawing .mol{{width:88px;margin:0}}
+{_SCOPE_CSS} .med-drawing .mol-pic{{position:relative;box-sizing:border-box;width:88px;height:88px;margin:0;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:14px;background:var(--paper)}}
+{_SCOPE_CSS} .med-drawing .mol-pic svg.mol-svg{{width:78%;height:78%;max-width:none}}
+{_SCOPE_CSS} .med-drawing .mol-open{{inset:0;min-height:44px;padding:0;align-items:flex-end;justify-content:flex-end;border-radius:14px}}
+{_SCOPE_CSS} .med-drawing .mol-open svg{{box-sizing:border-box;width:28px;height:28px;padding:5px;border-radius:10px 0 13px 0;background:var(--mist);color:var(--teal-text)}}
+/* The tiles are the tabs: three tiles, the open one marked by its teal edge. A 0 stays, dashed and muted. */
+{_SCOPE_CSS} nav#tabs{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}}
+{_SCOPE_CSS} nav#tabs a.tab.tile{{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;box-sizing:border-box;min-width:0;min-height:68px;margin:0;padding:9px 10px 8px;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--navy);text-align:left;white-space:normal;letter-spacing:0;font-weight:400;text-decoration:none}}
+{_SCOPE_CSS} nav#tabs a.tab.tile::before{{content:none}}
+{_SCOPE_CSS} nav#tabs a.tab.tile .tab-count{{font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;line-height:1.05;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--navy)}}
+{_SCOPE_CSS} nav#tabs a.tab.tile .tab-name{{display:block;font-size:12.5px;line-height:1.25;font-weight:400;color:var(--muted);white-space:normal;overflow-wrap:anywhere}}
+{_SCOPE_CSS} nav#tabs a.tab.tile.on{{background:var(--paper);border-color:var(--teal);box-shadow:inset 0 -3px 0 var(--teal);color:var(--navy)}}
+{_SCOPE_CSS} nav#tabs a.tab.tile.on .tab-name{{color:var(--navy);font-weight:600}}
+{_SCOPE_CSS} nav#tabs a.tab.tile.zero{{border-style:dashed}}
+{_SCOPE_CSS} nav#tabs a.tab.tile.zero .tab-count{{color:var(--muted)}}
+@media(hover:hover){{{_SCOPE_CSS} nav#tabs a.tab.tile:not(.on):hover{{background:var(--mist);border-color:var(--teal)}}}}
+@media(min-width:768px){{{_SCOPE_CSS} nav#tabs a.tab.tile .tab-count{{font-size:30px}}{_SCOPE_CSS} nav#tabs a.tab.tile .tab-name{{font-size:14px}}}}
+{_SCOPE_CSS} .panel{{margin-top:12px}}
+/* Approved (second round): flat rows in one box, as the boards draw them. The disease name on the left, Source
+   record on the right, any note under the name in muted words. In the folds the rows are flat with no box. */
+{_SCOPE_CSS} #panel-approved .cards{{display:block;margin:12px 0 0;padding:0 14px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:none}}
+{_SCOPE_CSS} #panel-approved .cards:empty{{display:none}}
+{_SCOPE_CSS} #panel-approved details.wider-box .cards{{margin:0;padding:0;background:none;border:0;border-radius:0}}
+{_SCOPE_CSS} #panel-approved .cards>.card{{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:center;margin:0;padding:6px 0 10px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}}
+{_SCOPE_CSS} #panel-approved .cards>.card:last-child{{border-bottom:0}}
+{_SCOPE_CSS} #panel-approved .card>*{{grid-column:1/-1;min-width:0}}
+{_SCOPE_CSS} #panel-approved .card>.card-top{{grid-column:1;grid-row:1}}
+{_SCOPE_CSS} #panel-approved .card>.card-foot{{grid-column:2;grid-row:1;margin:0;justify-content:flex-end;font-size:13px}}
+{_SCOPE_CSS} #panel-approved .card>.card-foot a{{white-space:nowrap}}
+{_SCOPE_CSS} #panel-approved .card h3[data-slot="disease-name"]{{margin:0;font-size:15.5px;font-weight:500}}
+{_SCOPE_CSS} #panel-approved .card .proof-note{{margin:2px 0 0;padding:0;font-size:13px;line-height:1.45;color:var(--muted);background:none;border:0;border-radius:0}}
+{_SCOPE_CSS} #panel-approved .card .wrong-warning{{margin:6px 0 4px}}
+{_SCOPE_CSS} #panel-approved details.r2-more>.cards.r2-more-rows{{margin-top:0;border-top:0}}
+{_SCOPE_CSS} #panel-approved details.r2-more>.cards.r2-more-rows>.card:first-child{{border-top:1px solid var(--line)}}
+/* New clues through one protein: said once above the list, with its direction. */
+{_SCOPE_CSS} #panel-clues .state-box h3{{overflow-wrap:anywhere}}
+{_SCOPE_CSS} .clue-one{{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:13.5px;line-height:1.45;color:var(--navy)}}
+/* Chemical codes: a closed fold under Proteins it acts on; the codes inside are plain, no box of their own. */
+{_SCOPE_CSS} #chem-fold .chem{{margin:0;padding:0 0 4px;border:0;border-radius:0;background:none}}
+{_SCOPE_CSS} #chem-fold .chem dl{{margin:0}}
+/* A withdrawn-only page: its sources as a list of rows, under their heading. */
+{_SCOPE_CSS} #sources ul{{list-style:none;margin:0;padding:0 14px;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius)}}
+{_SCOPE_CSS} #sources li{{border-top:1px solid var(--line)}}
+{_SCOPE_CSS} #sources li:first-child{{border-top:0}}
+{_SCOPE_CSS} #sources li a{{display:flex;align-items:center;min-height:48px;font-size:15.5px;font-weight:500;color:var(--teal-text);overflow-wrap:anywhere}}
+@media print{{{_SCOPE_CSS} #chem-fold>summary [data-part="tap"]{{display:none}}}}
+"""
 
 # ------------------------------------------------------------------ the file
 
@@ -655,7 +720,8 @@ def _disease_anchor(entry: dict, inner: str) -> str:
 
 def disease_card(entry: dict) -> str:
     """One Approved card: the disease page's own card for this medicine and disease, with the
-    disease's name where the medicine's was. Every line is the card's own, in the disease page's order."""
+    disease's name where the medicine's was. Every line is the card's own, in the disease page's order,
+    except the record count, which a medicine page does not show (R2-MEDICINE, L7)."""
     card = entry["card"]
     lines = ""
     for key, slot in (("proof_note", "proof-note"), ("limit_note", "limit-note"),
@@ -669,7 +735,7 @@ def disease_card(entry: dict) -> str:
     foot = disease_page._source(card, []) or ("" if card.get("source") else
                                               f'<span class="fine muted" data-part="no-source">'
                                               f'{disease_page.NO_SOURCE}</span>')
-    foot += disease_page._records(card)
+    # Ticket R2-MEDICINE (word L7): no "{n} records in the database" on a medicine page's card; Source record stays.
     name = (f'<h3 data-slot="disease-name">{DISEASE_GLYPH}'
             f'{_disease_anchor(entry, esc(_disease_shown(entry)))}</h3>')
     return (f'<article class="card" data-slot="card" data-disease="{esc(entry["disease_id"])}">'
@@ -874,7 +940,16 @@ def _drawing_figure(row: dict) -> str:
     kind = row["extra"].get("drug_type")
     if kind in PROTEIN_KINDS or not row["extra"].get("has_smiles"):
         return ""
-    return drawings.drawing_html(row["id"], row["name"])
+    # Ticket R2-MEDICINE: the credit is one line under the summary (drawing_credit), not the figure's caption.
+    return re.sub(r'<figcaption class="mol-credit">.*?</figcaption>', "", drawings.drawing_html(row["id"], row["name"]),
+                  count=1, flags=re.S)
+
+
+def drawing_credit(row: dict) -> str:
+    """Ticket R2-MEDICINE. DR1's credit, as one quiet line under the summary, only where the drawing is shown."""
+    if not _drawing_figure(row):
+        return ""
+    return f'<p class="drawing-credit" id="drawing-credit">{esc(drawings.WORDS["credit"]["text"])}</p>'
 
 
 def drawing_spot(row: dict) -> str:
@@ -891,10 +966,20 @@ def drawing_spot(row: dict) -> str:
     return ""
 
 
-def chem_spot(row: dict) -> str:
-    """Ticket CHEM1 (UNSIGNED words). The block of chemical codes under the drawing: only where the page
-    draws the molecule, so a large biologic, a skipped molecule and a medicine with no SMILES show nothing."""
-    return chem_block.block_html(row["id"]) if _drawing_figure(row) else ""
+def chem_fold(row: dict) -> str:
+    """Ticket CHEM1 (UNSIGNED words), moved by R2-MEDICINE: the chemical codes as a closed fold under Proteins it
+    acts on, titled with CHEM1's own "Chemical codes". Only where the page draws the molecule, so a large biologic,
+    a skipped molecule and a medicine with no SMILES show nothing."""
+    found = chem_block.codes(row["id"]) if _drawing_figure(row) else None
+    if not found:
+        return ""
+    smiles, key = found
+    words = chem_block.WORDS
+    return (f'<details class="wider-box" id="chem-fold"><summary>{disease_page.TRIANGLE_SVG}{esc(words["title"]["text"])} '
+            f'<span data-part="tap">{TAP_OPEN}</span></summary>'
+            f'<div class="chem" id="chem" data-slot="chem"><dl><dt>{esc(words["smiles"]["text"])}</dt>'
+            f'<dd><code>{esc(smiles)}</code></dd><dt>{esc(words["inchikey"]["text"])}</dt><dd><code>{esc(key)}</code>'
+            f'</dd></dl><p class="chem-credit">{esc(words["credit"]["text"])}</p></div></details>')
 
 
 def _how_we_know(row: dict, record: dict, with_trials: bool) -> str:
@@ -912,13 +997,24 @@ def _how_we_know(row: dict, record: dict, with_trials: bool) -> str:
             f'<a href="/corrections">Corrections</a></p></div></div>')
 
 
-def _tiles(numbers: Dict[str, int]) -> str:
-    tiles = (("?tab=approved#tabs", ' data-tab-link="approved"', numbers["approved"], M1, W52),
-             ("?tab=trials#tabs", ' data-tab-link="trials"', numbers["trials"], M2, W53),
-             ("#proteins", "", numbers["proteins"], M3, W54))
-    out = "".join(f'<a class="tile{" zero" if n == 0 else ""}"{attr} href="{href}"><span class="num">{num(n)}</span>'
-                  f'<span class="lab">{one if n == 1 else many}</span></a>' for href, attr, n, one, many in tiles)
-    return f'<div class="tiles" id="tiles">{out}</div>'
+def clue_count(row: dict) -> int:
+    """The New clues tile's number: the rows /api/medicine-clues gives (clues_answer). Never a clue itself."""
+    return sum(1 for c in row.get("clues") or [] if c.get("disease_slug"))
+
+
+def tab_tiles(numbers: Dict[str, int], clues: int, tab: str) -> str:
+    """Ticket R2-MEDICINE. The tiles are the tabs: Approved, In trials and New clues, each with its count, the
+    tab's own name under it. A tile is a link (?tab=...), so the tabs work with scripts off; a 0 stays, muted."""
+    out = []
+    for one, n in (("approved", numbers["approved"]), ("trials", numbers["trials"]), ("clues", clues)):
+        on = one == tab
+        cls = "tab tile" + (" clue" if one == "clues" else "") + (" zero" if n == 0 else "") + (" on" if on else "")
+        current = ' aria-current="true"' if on else ""
+        out.append(f'<a class="{cls}" id="tab-{one}" data-tab="{one}" href="{tab_href(one)}"{current}>'
+                   f'<span class="tab-count" data-part="count">{num(n)}</span> <span class="tab-name">{TAB_NAMES[one]}</span></a>')
+    # The nav's opening tag is the one it always had: expanded_access_box and guide_page find the tabs by it.
+    return (f'<nav class="tabs" data-slot="tabs" id="tabs" aria-labelledby="medicine-title">'
+            f'{"".join(out)}</nav>')
 
 
 def _crumbs(name: str) -> str:
@@ -1040,7 +1136,7 @@ def page_script(row: dict) -> str:
     drawn from /api/medicine-clues. No clue is in this script or anywhere in the HTML."""
     parts = disease_page.live_parts()
     words = {"id": row["id"], "w77": W77.format(name=row["name"]), "m10": M10.format(name=row["name"]),
-             "doctor": DOCTOR_LINE, "through": W160, "read": W161, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
+             "doctor": DOCTOR_LINE, "through": W160, "oneProtein": CLUES_ONE_PROTEIN, "read": W161, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
              "step": r2_style.STEP,
              "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
@@ -1061,35 +1157,32 @@ function select(name,push){
   if(push){try{history.replaceState(null,"","?tab="+name)}catch(e){}}
   if(name==="clues")clues();
 }
-function onTab(ev){var name=this.getAttribute("data-tab")||this.getAttribute("data-tab-link");
-  if(!name||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;ev.preventDefault();select(name,true);
-  if(this.getAttribute("data-tab-link"))byId("tabs").scrollIntoView()}
+function onTab(ev){var name=this.getAttribute("data-tab");
+  if(!name||ev.metaKey||ev.ctrlKey||ev.shiftKey)return;ev.preventDefault();select(name,true)}
 for(var i=0;i<tabs.length;i++)tabs[i].addEventListener("click",onTab);
-var tiles=document.querySelectorAll("[data-tab-link]");
-for(var j=0;j<tiles.length;j++)tiles[j].addEventListener("click",onTab);
-["wider-box","no-regulator-box"].forEach(function(id){var box=byId(id);
+["wider-box","no-regulator-box","chem-fold"].forEach(function(id){var box=byId(id);
   if(box)box.addEventListener("toggle",function(){box.querySelector('[data-part="tap"]').textContent=box.open?W.tapClose:W.tapOpen})});
 var prints=document.querySelectorAll("#print-page,#print-page-top");
 function printPage(){window.print()}
 for(var pb=0;pb<prints.length;pb++){prints[pb].hidden=false;prints[pb].addEventListener("click",printPage)}
 // Ticket R2-STYLE: "Show {k} more" adds the next rows to the same list and moves focus to the first of them.
-function stepButton(list,rows,shown){
+function stepButton(list,rows,shown,one){
   var button=make("button","r2-more-btn");button.type="button";button.id="clues-rest";
   function label(){button.textContent=W.showMore.replace("{k}",String(Math.min(W.step,rows.length-shown)))}
   label();
   button.addEventListener("click",function(){
-    var first=null;rows.slice(shown,shown+W.step).forEach(function(r){var li=clueRow(r);if(!first)first=li;list.appendChild(li)});
+    var first=null;rows.slice(shown,shown+W.step).forEach(function(r){var li=clueRow(r,one);if(!first)first=li;list.appendChild(li)});
     shown+=W.step;if(shown>=rows.length)button.remove();else label();
     if(first){var link=first.querySelector("a[href]");if(link)link.focus();else{first.tabIndex=-1;first.focus()}}});
   return button}
-function clueRow(row){
+function clueRow(row,one){
   var li=make("li","trow crow"),name=make("span","cname");
   name.innerHTML=W.glyph;name.appendChild(make("span","",row.disease));li.appendChild(name);
-  var meta=make("span","tmeta");
+  if(!one){var meta=make("span","tmeta");
   meta.appendChild(document.createTextNode(W.through.replace("{proteins}","").replace(/\s+$/,"")));
   row.proteins.forEach(function(p){meta.appendChild(make("b","",p.symbol));
     var badge=make("span");badge.innerHTML=W.badges[p.direction]||W.badges.unknown;meta.appendChild(badge.firstChild)});
-  li.appendChild(meta);
+  li.appendChild(meta)}
   if(row.slug){var link=make("a","",W.read);link.href="/disease/"+encodeURIComponent(row.slug);li.appendChild(link)}
   else{li.appendChild(make("span","",W.read))}
   return li}
@@ -1097,9 +1190,15 @@ function drawClues(data){
   var panel=byId("panel-clues");panel.textContent="";
   panel.appendChild(make("p","tab-words",W.w77));panel.appendChild(make("p","doctor-line",W.doctor));
   if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.m10));panel.appendChild(none);return}
+  // Ticket R2-MEDICINE (L4): every clue through one protein: said once above the list, with its direction.
+  var one=data.one_protein||null;
+  if(one){var line=make("p","clue-one");line.id="clue-one";
+    line.appendChild(document.createTextNode(W.oneProtein.replace("{symbol}",one.symbol)+" "));
+    var badge=make("span");badge.innerHTML=W.badges[one.direction]||W.badges.unknown;line.appendChild(badge.firstChild);
+    panel.appendChild(line)}
   var list=make("ul","trows");list.id="clue-rows";panel.appendChild(list);
-  data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r))});
-  if(data.rows.length>W.cap)panel.appendChild(stepButton(list,data.rows,W.cap));
+  data.rows.slice(0,W.cap).forEach(function(r){list.appendChild(clueRow(r,one))});
+  if(data.rows.length>W.cap)panel.appendChild(stepButton(list,data.rows,W.cap,one));
   panel.appendChild(make("p","ending",data.ending));
 }
 function clues(){
@@ -1122,6 +1221,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
         css += disease_page.SHARE_CSS
     if first_line:
         css += FIRST_LINE_CSS
+    css += R2_MEDICINE_CSS  # ticket R2-MEDICINE: the medicine boards' own parts (no rule of r2_style's is redone)
     css += r2_style.CSS  # ticket R2-STYLE: last, so the shared style holds
     # SEO2's share-card tags go on every medicine head. `share` here is only the Share button's CSS.
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
@@ -1146,6 +1246,16 @@ def tab_href(tab: str) -> str:
     return f"?tab={tab}#tabs"
 
 
+def withdrawal_on_a_card(row: dict) -> bool:
+    """Ticket R2-MEDICINE. True when an Approved-tab card on this page (its main list or either folded box) carries
+    the withdrawal note. That note is about this medicine: engine.withdrawal_notes puts it on a disease page's card
+    for this medicine's own family (a WITHDRAWAL report on that disease's list, or a withdrawn medicine that came
+    back on regulator evidence), and medicines.sqlite's database_withdrawal is the same family's withdrawn flag.
+    Then the note shows once, on the card, and the page's own line is not drawn."""
+    main, wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
+    return any(e["card"].get("withdrawal_note") for e in main + wide + no_regulator_rows(row["diseases"]))
+
+
 def boxed_warning_html(row: dict) -> str:
     """The red boxed-warning note, or "" when the medicine has no boxed-warning source."""
     link = row["extra"].get("boxed_warning_source")
@@ -1156,12 +1266,15 @@ def boxed_warning_html(row: dict) -> str:
 
 
 def _top(row: dict, with_drawing: bool) -> str:
-    # Ticket PMFIX1 (R04): the boxed-warning note sits directly under the name and summary, above Chemical codes.
-    return (f'{_crumbs(row["name"])}<div class="med-head"><div class="med-title">{_kind_label()}'
-            f'<h1 id="medicine-title">{esc(row["name"])}</h1>{first_line_html(row) if with_drawing else ""}'
-            f'{database_name_line(row)}{forms_line(row)}'
-            f'{first_year_line(row) if with_drawing else ""}</div>{drawing_spot(row) if with_drawing else ""}</div>'
-            f'{boxed_warning_html(row) if with_drawing else ""}{chem_spot(row) if with_drawing else ""}')
+    """Ticket R2-MEDICINE (the REFRESH2 boards). The kind and the name, with the drawing (88 px) beside them; then
+    the summary under them, full width, ending with the drawing's credit line; then the red boxed warning, which
+    keeps its live style (PMFIX1 R04: directly under the name and summary)."""
+    return (f'{_crumbs(row["name"])}<div class="med-head" id="medicine-head"><div class="med-title">{_kind_label()}'
+            f'<h1 id="medicine-title">{esc(row["name"])}</h1></div>{drawing_spot(row) if with_drawing else ""}</div>'
+            f'<div class="med-sum" id="medicine-summary">{first_line_html(row) if with_drawing else ""}'
+            f'{database_name_line(row)}{forms_line(row)}{first_year_line(row) if with_drawing else ""}'
+            f'{drawing_credit(row) if with_drawing else ""}</div>'
+            f'{boxed_warning_html(row) if with_drawing else ""}')
 
 
 def render(row: dict, record: dict, *, tab: str = "", fingerprint: str = "", paper_url: str = "",
@@ -1203,33 +1316,20 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
         tab = FIRST_TAB if on_approved else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)
-    tabs = []
-    for one in TABS:
-        on = one == tab
-        count = {"approved": numbers["approved"], "trials": numbers["trials"]}.get(one)  # New clues: never a number
-        number = f"({num(count)})" if count is not None else ""
-        kind = " clue" if one == "clues" else ""
-        tabs.append(f'<a class="tab{kind}{" on" if on else ""}" id="tab-{one}" data-tab="{one}" '
-                    f'href="{tab_href(one)}"{" aria-current=" + chr(34) + "true" + chr(34) if on else ""}>'
-                    f'<span class="tab-name">{STAR if one == "clues" else ""}{TAB_NAMES[one]}</span> '
-                    f'<span class="tab-count" data-part="count">{number}</span></a>')
-    extra = row["extra"]
     lines = ""
-    if extra.get("database_withdrawal"):
+    if row["extra"].get("database_withdrawal") and not withdrawal_on_a_card(row):
         lines += f'<p class="proof-note" id="withdrawal-line" data-slot="withdrawal-note">{WITHDRAWAL_LINE}</p>'
     main = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, True)}
       {lines}
       {disease_page.top_actions(True)}
-      {_tiles(numbers)}
-      <nav class="tabs" data-slot="tabs" id="tabs" aria-labelledby="medicine-title">
-        {"".join(tabs)}
-      </nav>
+      {tab_tiles(numbers, clue_count(row), tab)}
       {approved_panel(row, tab == "approved")}
       {trials_panel(row, tab == "trials")}
       <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet{_hidden(tab != "clues")}><noscript><div class="state-box empty-box"><p>{W206}</p></div></noscript></section>
       {proteins_section(row)}
+      {chem_fold(row)}
       {_how_we_know(row, record, numbers["trials"] >= 1)}
     </div>
   </section>"""
@@ -1272,20 +1372,28 @@ def short_page(row: dict, record: dict, *, fingerprint: str = "", paper_url: str
     if not lines:
         lines = f'<p class="proof-note" data-slot="withdrawal-note">{WITHDRAWAL_LINE}</p>'
     links = ""
-    if sources:
+    if sources:  # R2-MEDICINE: a section with its heading (L5), as a full page's sections are
         items = "".join(f'<li><a class="source-link" href="{esc(link)}">{esc(_host(link))}</a></li>'
                         for link in sources)
-        links = f'<p class="short-label">{W163}</p><ul class="short-sources" id="short-sources">{items}</ul>'
+        links = (f'<section class="section" id="sources" aria-labelledby="sources-title"><h2 id="sources-title">{W163}'
+                 f'</h2><ul class="short-sources" id="short-sources">{items}</ul></section>')
     from moonlight import what_changed
+    # Ticket R2-MEDICINE (rofecoxib boards): the standard frame. The head as a full page draws it, the withdrawal
+    # lines as its summary, then the one action row (Print, Share, New search), then the sources.
     main = (f'<section id="results" class="results"><div id="found">{_top(row, False)}'
-            f'<div id="withdrawn">{lines}</div>{links}</div>'
-            f'<div class="page-actions"><a class="ghost-btn new-search" href="/">{disease_page.NEW_SEARCH}</a>'
-            f'</div></section>')
+            f'<div id="withdrawn">{lines}</div>{disease_page.top_actions(True)}{links}</div></section>')
     feed_href, box = _change_box(row, family_ids)
     main = what_changed.place_box(main, box)
-    head = _head(f"{row['name']} | {BRAND}", None, f"{SITE}/medicine/{row['slug']}", "noindex", feed_href=feed_href)
+    head = _head(f"{row['name']} | {BRAND}", None, f"{SITE}/medicine/{row['slug']}", "noindex", share=True,
+                 feed_href=feed_href)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
-                  disease_page._umami_only())
+                  "<script>\n" + _PRINT_SCRIPT + "</script>\n" + disease_page.share_script()
+                  + disease_page._umami_only())
+
+
+# Ticket R2-MEDICINE: a withdrawn-only page's Print button (hidden until this runs, as on a full page).
+_PRINT_SCRIPT = ('(function(){"use strict";var b=document.getElementById("print-page-top");if(!b)return;'
+                 'b.hidden=false;b.addEventListener("click",function(){window.print()})})();\n')
 
 
 def not_found_page(fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
@@ -1321,7 +1429,17 @@ def clues_answer(row: dict) -> dict:
              "proteins": [{"symbol": p.get("symbol"), "direction": p.get("direction")} for p in c["proteins"]]}
             for c in row.get("clues") or [] if c.get("disease_slug")]
     many = len(rows) > 1 or any(len(r["proteins"]) > 1 for r in rows)
-    return {"rows": rows, "ending": explain.ENDING_MANY if many else explain.ENDING}
+    return {"rows": rows, "ending": explain.ENDING_MANY if many else explain.ENDING, "one_protein": one_protein(rows)}
+
+
+def one_protein(rows: Sequence[dict]) -> Optional[dict]:
+    """Ticket R2-MEDICINE (L4). {"symbol", "direction"} when every clue row goes through the same one protein, with
+    one direction; then the tab says it once above the list. None otherwise (each row keeps its "through X")."""
+    found = {(p.get("symbol"), p.get("direction")) for r in rows for p in r["proteins"]}
+    if not rows or len(found) != 1 or any(len(r["proteins"]) != 1 for r in rows):
+        return None
+    symbol, direction = next(iter(found))
+    return {"symbol": symbol, "direction": direction} if symbol else None
 
 
 def row_for_tests(**given) -> dict:

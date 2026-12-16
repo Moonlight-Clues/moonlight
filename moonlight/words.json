@@ -2444,6 +2444,14 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "medicine_page.CLUES_ONE_PROTEIN",
+  "file": "moonlight/medicine_page.py",
+  "text": "Each clue below goes through {symbol}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L4"
+ },
+ {
   "key": "medicine_page.M10",
   "file": "moonlight/medicine_page.py",
   "text": "No disease page lists {name} as a new clue.",
@@ -2537,9 +2545,10 @@
  {
   "key": "medicine_page.W163",
   "file": "moonlight/medicine_page.py",
-  "text": "Sources:",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "Sources",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L5"
  },
  {
   "key": "medicine_page.W131",

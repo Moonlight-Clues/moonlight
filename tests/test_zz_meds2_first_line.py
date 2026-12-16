@@ -109,7 +109,9 @@ def test_a_short_page_has_no_first_line():
 
 def test_the_line_sits_right_under_the_name_in_the_lede_class_and_only_once():
     page = mp.render(row(approved=2, trials=1), RECORD)
-    wanted = ('<h1 id="medicine-title">Testol</h1><p class="muted under-name" id="first-line" data-slot="first-line">'
+    # R2-MEDICINE: the summary is under the name's row (the name, and the drawing beside it), its first line first.
+    wanted = ('<h1 id="medicine-title">Testol</h1></div></div><div class="med-sum" id="medicine-summary">'
+              '<p class="muted under-name" id="first-line" data-slot="first-line">'
               'Listed as approved for 2 diseases, and in trials for 1 disease.</p>')
     assert page.count(wanted) == 1 and page.count('id="first-line"') == 1
 
@@ -130,7 +132,7 @@ def test_the_b1_line_does_not_name_the_medicine_and_does_not_contradict_the_zero
     page = mp.render(row(name="Zzzol", no_regulator=2, trials=1), RECORD)
     line = re.search(r'id="first-line"[^>]*>(.*?)</p>', page).group(1)
     assert "Zzzol" not in line and line.startswith("Not counted as approved here:")
-    assert re.search(r'data-tab="approved".*?\(0\)', page, re.S)  # the Approved tab says 0 beside it
+    assert re.search(r'data-tab="approved"[^>]*><span class="tab-count" data-part="count">0</span>', page)  # its tile says 0
 
 
 @pytest.mark.parametrize("given", [dict(approved=1), dict(no_regulator=1), dict(wide=1), dict(trials=1), dict()])
