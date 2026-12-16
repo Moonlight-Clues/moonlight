@@ -164,7 +164,8 @@ Where things really live today (the six steps above are the idea; this is the co
   protein_page.py on the REFRESH2 canvas (ticket R2-PROTEIN, behind PROTEIN_PAGES_ENABLED): the tiles are
   the tabs (?tab= with scripts off), the page opens on the first tab with content, a zero tile stays muted, an
   empty tab is P2 or P7 as one grey line; "About {symbol}" (L1) below the tabs with the shape, the UniProt id and
-  words, and a slot that calls science_box.html(row) only with SCIENTIST_VIEW_ENABLED and once that exists;
+  words, then SCI1c's closed "For scientists" box (science_box.html with protein_science.row_for_slug(slug), its CSS
+  before r2_style.CSS; switch off or no row, nothing drawn); the Wide groups and L3 folds have the triangle;
   "Approved for:" as plain text, no line for a medicine that lists none; New clues: the closed fold "The medicines
   in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0,
   page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,

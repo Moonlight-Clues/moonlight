@@ -3,8 +3,8 @@
 1. The tiles are the tabs: Medicines that act on it, Diseases linked to it, New clues. The page opens on the first
    tab with content (HTT opens on Diseases). A zero tile stays, muted; an empty tab is one grey line (P2 / P7).
 2. Print, Share and New search stay where R2-STYLE put them.
-3. Below the tabs, on every tab: "About {symbol}" (L1) with the shape, the UniProt id and UniProt's words, and one
-   empty slot for the science box (drawn only with SCIENTIST_VIEW_ENABLED and science_box.html).
+3. Below the tabs, on every tab: "About {symbol}" (L1) with the shape, the UniProt id and UniProt's words, then
+   SCI1c's closed "For scientists" box (only with SCIENTIST_VIEW_ENABLED and a row for the page's slug).
 4. Medicine rows: the direction at the right of the name line, "Approved for:" as plain text, and no "Approved for"
    line when the medicine lists no disease (ERBB2's Masoprocol and Pyrotinib, L8).
 5. New clues: one closed fold "The medicines in these clues ({n})" (L3), then plain disease rows, the whole row the
@@ -24,7 +24,7 @@ import subprocess
 
 import pytest
 
-from moonlight import disease_page, medicine_page, protein_page, protein_science
+from moonlight import disease_page, medicine_page, protein_page, protein_science, science_box
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORDS = ROOT / "moonlight" / "words.json"
@@ -221,21 +221,25 @@ def test_about_holds_the_smaller_shape_with_its_zoom_and_3d_button(monkeypatch):
     assert protein_page.R2_PROTEIN_SHAPE_CSS in page
 
 
-def test_the_science_slot_is_empty_until_sci1c(monkeypatch):
+def test_the_science_box_sits_in_about_after_uniprots_words_only_with_the_switch_and_a_row(monkeypatch):
+    """SCI1c's closed "For scientists" box (science_box.py), for the page's own slug. ERBB2 has a row in the committed
+    protein_science.json.gz; HTT has none."""
     monkeypatch.delenv(protein_science.SETTING, raising=False)
-    assert protein_page.science_slot(_row()) == ""
+    page = erbb2_page()
+    assert 'id="for-scientists"' not in page and science_box.CSS not in page  # switch off: no box
     monkeypatch.setenv(protein_science.SETTING, "1")
-    assert protein_page.science_slot(_row()) == ""  # science_box does not exist yet
-    import sys
-    import types
-    box = types.ModuleType("moonlight.science_box")
-    box.html = lambda row: f'<div id="science-box">{row["symbol"]}</div>'
-    monkeypatch.setitem(sys.modules, "moonlight.science_box", box)
-    assert protein_page.science_slot(_row()) == '<div id="science-box">ERBB2</div>'
-    about = _element(erbb2_page(), "about")
-    assert about.index('id="uniprot"') < about.index('id="science-box"')
-    monkeypatch.delenv(protein_science.SETTING)
-    assert 'id="science-box"' not in erbb2_page()
+    assert protein_science.row_for_slug("erbb2") and protein_science.row_for_slug("htt") is None
+    page = erbb2_page()
+    about = _element(page, "about")
+    box = _element(about, "for-scientists")
+    assert box.startswith('<details class="') and " open" not in box.split(">", 1)[0]  # closed
+    assert science_box.TITLE in box
+    assert about.index('id="uniprot"') < about.index('id="for-scientists"')
+    assert page.count('id="for-scientists"') == 1
+    style = page[page.index("<style>"):page.index("</style>")]
+    assert style.index(science_box.CSS) < style.index(protein_page.r2_style.CSS)  # before the shared style
+    htt = htt_page()
+    assert 'id="for-scientists"' not in htt and science_box.CSS not in htt  # switch on, no row: no box
 
 
 def test_the_words_l1_and_l3_are_pending_v2_with_their_log_numbers():
@@ -294,6 +298,15 @@ def test_new_clue_rows_are_whole_row_links_with_no_read_line_and_no_unknown():
         "function medicineFold", 1)[1].split("function drawClues", 1)[0]
 
 
+def test_the_wide_groups_fold_has_the_same_triangle_as_the_l3_fold():
+    wide = [{"id": "EFO_0003818", "slug": "lung-disorder", "name": "Lung disorder", "rank": 1}]
+    section = protein_page.diseases_section(_row(), [], wide, pages=None)
+    assert f'<summary>{disease_page.TRIANGLE_SVG}{protein_page.P4} <span data-part="tap">' in section
+    script = protein_page.page_script(_row())
+    words = json.loads(re.search(r"var W=(\{.*?\});\n", script).group(1))
+    assert words["tri"] == disease_page.TRIANGLE_SVG and "sum.innerHTML=W.tri" in script  # the L3 fold's
+
+
 # ------------------------------------------------------------------ 6. no count on screen
 
 DIGIT = re.compile(r"\d")
@@ -348,7 +361,7 @@ const pages = JSON.parse(fs.readFileSync(process.argv[1], "utf-8"));
     const seen = { name: one.name, width, scheme, font, errors, tabs: [] };
     for (const name of ["medicines", "diseases", "clues"]) {
       await tab.click("#tab-" + name);
-      if (name === "clues" && one.name === "erbb2") await tab.waitForSelector("#clue-rows li");
+      if (name === "clues" && one.name.startsWith("erbb2")) await tab.waitForSelector("#clue-rows li");
       await tab.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true }));
       seen.tabs.push(await tab.evaluate((name) => {
         const doc = document.documentElement;
@@ -378,7 +391,11 @@ def test_320_and_1280_light_and_night_inter_and_dejavu_no_sideways_scroll_taps_4
                                      {"name": "Afatinib", "slug": "afatinib", "direction": "down"}]}
                       for n in range(14)], "ending": "But there is a catch."}
     files = []
-    for name, page in (("erbb2", erbb2_page(clue_count=14)), ("htt", htt_page())):
+    monkeypatch.setenv(protein_science.SETTING, "1")  # ERBB2 with its "For scientists" box (SCI1c)
+    science = erbb2_page(clue_count=14)
+    assert 'id="for-scientists"' in science
+    monkeypatch.delenv(protein_science.SETTING)
+    for name, page in (("erbb2", erbb2_page(clue_count=14)), ("htt", htt_page()), ("erbb2-science", science)):
         file = tmp_path / f"{name}.html"
         file.write_text(page, encoding="utf-8")
         files.append({"name": name, "file": str(file), "clues": json.dumps(clues)})

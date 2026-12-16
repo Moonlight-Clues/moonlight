@@ -54,7 +54,7 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, shape3d
+from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, science_box, shape3d
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH
@@ -561,7 +561,8 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict],
             out += r2_style.more_steps("disease-rows", [_disease_row(e, pages) for e in rest], "ul", "trows",
                                        rest_id="diseases-rest")
     if wide:
-        out += (f'<details class="wider-box" id="wide-box"><summary>{P4} <span data-part="tap">{TAP_OPEN}</span>'
+        out += (f'<details class="wider-box" id="wide-box"><summary>{disease_page.TRIANGLE_SVG}{P4} '
+                f'<span data-part="tap">{TAP_OPEN}</span>'
                 f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e, pages) for e in wide)}</ul></details>')
     return _panel("diseases", open_tab, out)
 
@@ -598,23 +599,19 @@ def first_tab(numbers: Dict[str, int], asked: str = "") -> str:
 
 
 def science_slot(row: dict) -> str:
-    """One empty slot for the science box (ticket SCI1c). Drawn only when SCIENTIST_VIEW_ENABLED is on and
-    science_box.html exists; until then, nothing."""
+    """Ticket SCI1c's "For scientists" box (science_box.py) for this page's protein: its row is
+    protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: ""."""
     from moonlight import protein_science
     if not protein_science.enabled():
         return ""
-    try:
-        from moonlight import science_box  # type: ignore[attr-defined]
-    except ImportError:
-        return ""
-    draw = getattr(science_box, "html", None)
-    return draw(row) if callable(draw) else ""
+    found = protein_science.row_for_slug(row["slug"])
+    return science_box.html(found, row["symbol"]) if found else ""
 
 
-def about_section(row: dict, figure: str) -> str:
+def about_section(row: dict, figure: str, science: str = "") -> str:
     """Ticket R2-PROTEIN: below the tabs, on every tab. "About {symbol}" (L1), the smaller shape with its zoom
-    on the picture corner and the 3D button, the UniProt id and UniProt's words, then the science box's slot."""
-    inside = figure + _uniprot(row) + science_slot(row)
+    on the picture corner and the 3D button, the UniProt id and UniProt's words, then the science box (SCI1c)."""
+    inside = figure + _uniprot(row) + science
     if not inside:
         return ""
     return (f'<section class="section about" id="about" aria-labelledby="about-title">'
@@ -841,6 +838,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     # Ticket R2-PROTEIN: the tiles are the tabs; the page opens on the first tab with content (PMFIX1, R06).
     numbers = {"medicines": medicine_count, "diseases": disease_count, "clues": max(0, int(clue_count or 0))}
     open_tab = first_tab(numbers, tab)
+    science = science_slot(row)
     body = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, lede)}
@@ -849,7 +847,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
       {medicines_section(row, entries, medicine_links, pages, open_tab)}
       {diseases_section(row, main, wide, pages, open_tab)}
       {clues_section(row, numbers["clues"], open_tab)}
-      {about_section(row, figure)}
+      {about_section(row, figure, science)}
       {_how_we_know(how_record)}
     </div>
   </section>"""
@@ -859,6 +857,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               extra_css=medicine_page.MED_CSS + medicine_page.PMFIX1_CSS + PROTEIN_CSS
                               + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS
                               + R2_PROTEIN_CSS + (R2_PROTEIN_SHAPE_CSS if figure else "")
+                              + (science_box.CSS if science else "")  # SCI1c, before r2_style.CSS
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
