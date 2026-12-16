@@ -95,6 +95,8 @@ class Panel:
     data        the tool's answer -> the panel's data (put in the result's _meta), or None for no panel
     css         the panel's own CSS (after the frame's)
     libraries   () -> ((notice_html, classic_script), ...): pinned files the panel needs, read when the HTML is built
+    gate        () -> bool: ticket SCI1g, a panel that needs a switch besides MCP_APP_ENABLED; hook.attach leaves the
+                panel (and its tool's tools/list entry) out while this is false. Always true unless a panel says so.
     """
     tool: str
     uri: str
@@ -106,6 +108,7 @@ class Panel:
     data: Callable[[dict], Optional[dict]]
     css: str = ""
     libraries: Callable[[], Sequence[Tuple[str, str]]] = lambda: ()
+    gate: Callable[[], bool] = lambda: True
 
 
 def _vars(palette: dict) -> str:

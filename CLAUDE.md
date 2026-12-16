@@ -205,6 +205,13 @@ Where things really live today (the six steps above are the idea; this is the co
   when the protein has a page and no row; same switch; off, the tool's answer is byte for byte as before.
   The two lines are words.json rows under this module, Pending V2.0, log L14, the same text as SCI1c.
   The tool's schema text is unchanged, so server.json is not bumped.
+  Ticket SCI1g (app/panels/science.py, uri ui://moonlight/app/science-1.html, words/science.json empty, no words.json
+  row): moonlight_get_protein with section "science" gets an MCP app panel, only while MCP_APP_ENABLED and
+  SCIENTIST_VIEW_ENABLED are both on (frame.Panel.gate, read by hook.attach); title and line, then three closed folds
+  (Ids and size, Structures measured in a lab, Binding sites) and the two L14 source lines, every word imported
+  from science_box, protein_page.P10 and protein_science_mcp; csp {}, links only to science_box.ALLOWED_HOSTS through
+  the frame's open-link; a null "science" (HTT) or any other call gets no panel; either switch off, byte for byte as
+  before; server version stays 1.3.0.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
