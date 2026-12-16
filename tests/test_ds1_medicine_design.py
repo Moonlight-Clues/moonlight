@@ -201,7 +201,8 @@ def _each(probe, name=None, widths=WIDTHS, mode=None):
 
 
 def test_1_on_a_phone_the_drawing_sits_beside_the_title_at_its_own_size(probe):
-    for name, wanted in (("small112", 112), ("small140", 140), ("long", 112)):
+    # R2-MEDICINE: 88 px at every width (it was 112 or 140 px on a phone, by DR1's bonds).
+    for name, wanted in (("small112", 88), ("small140", 88), ("long", 88)):
         for p in _each(probe, name, (360, 390)):
             d, t = p["drawing"], p["title"]
             assert round(d["w"]) == wanted, (name, p["width"], d["w"])
@@ -211,9 +212,10 @@ def test_1_on_a_phone_the_drawing_sits_beside_the_title_at_its_own_size(probe):
 
 
 def test_5_at_768_and_up_the_drawing_is_200_px(probe):
+    # R2-MEDICINE: 88 px beside the name at every width (it was 200 px from 768).
     for name in ("small112", "small140", "long"):
         for p in _each(probe, name, (768, 1280)):
-            assert round(p["drawing"]["w"]) == 200, (name, p["width"])
+            assert round(p["drawing"]["w"]) == 88, (name, p["width"])
             assert p["drawing"]["l"] >= p["title"]["r"]
 
 
@@ -229,9 +231,12 @@ def test_6_the_credit_line_is_12_px_line_height_1_4_and_one_line_from_768(probe)
 def test_3_approved_cards_are_tighter(probe):
     for p in _each(probe):
         c = p["card"]
-        assert c["h3"] == "17px", (p["name"], p["width"])
-        assert (c["padTop"], c["padRight"], c["padBottom"], c["padLeft"]) == ("12px", "16px", "12px", "16px"), p["width"]
-        assert c["footMargin"] == "6px", p["width"]
+        # R2-MEDICINE, second round: the Approved cards are flat rows in one box, as the medicine boards draw them
+        # (the name 15.5 px, the row 6 px over and 10 px under, Source record on the name's line). It was DS1's
+        # tighter card: 17 px, 12 px and 16 px padding, the foot 6 px under the name.
+        assert c["h3"] == "15.5px", (p["name"], p["width"])
+        assert (c["padTop"], c["padRight"], c["padBottom"], c["padLeft"]) == ("6px", "0px", "10px", "0px"), p["width"]
+        assert c["footMargin"] == "0px", p["width"]
 
 
 def test_4_from_1024_a_page_with_no_rail_shares_one_left_edge_and_width_centred(probe):
@@ -278,7 +283,8 @@ def test_7_night_large_view_dots_mix_50_with_cream_and_letters_are_navy(probe):
 
 def test_8_tap_targets_are_44_px_and_the_text_keeps_its_size(probe):
     for p in _each(probe):
-        assert p["card"]["link"]["h"] >= 44 and p["card"]["link"]["textSize"] == "17px", (p["name"], p["width"])
+        # R2-MEDICINE, second round: the row's name is 15.5 px, as the boards draw it (it was 17 px); 44 px tap stays.
+        assert p["card"]["link"]["h"] >= 44 and p["card"]["link"]["textSize"] == "15.5px", (p["name"], p["width"])
         if p["name"] != "protein":
             assert p["yearLink"]["h"] >= 44 and p["yearLink"]["textSize"] == "12px", (p["name"], p["width"])
     for p in _each(probe, "home", (360, 390, 1280)):

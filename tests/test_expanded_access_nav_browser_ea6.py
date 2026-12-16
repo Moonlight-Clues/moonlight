@@ -2,8 +2,7 @@
 
 At 320, 390, 768 and 1280 px wide, light and dark, in Inter and in a wide font (DejaVu Sans):
 each department heading has "↑ Top" on its right (the signed word "Top"); a chip tap lands the heading fully
-visible below the sticky safety band; on phones and tablets a round Top button (44 px or more, bottom right) appears
-once the chips have scrolled off and takes the reader back to them with focus; at 1280 it is not there.
+visible below the sticky safety band. Ticket EA7b (MAIN 14) removed the round Top button: there is none at any width.
 tests/ea6/probe.js measures it. Skipped where node with playwright is not installed (CI installs both).
 """
 import json
@@ -76,37 +75,10 @@ def test_a_chip_tap_lands_the_heading_fully_visible_below_the_safety_band(result
             assert land["headBottom"] <= land["vh"], land
 
 
-def test_the_round_button_is_hidden_at_the_top_and_shown_below_on_phones_and_tablets(result):
+def test_there_is_no_round_button_at_any_width(result):
+    """EA7b (MAIN 14, AUDIT-EA1 fault 9): the floating Top button is gone; each department bar keeps its "↑ Top"."""
     for v in _views(result):
-        assert v["fabAtTop"] is False, v
-        if v["width"] in SMALL:
-            fab = v["fab"]
-            assert fab["shown"] and fab["tag"] == "BUTTON" and fab["text"].endswith("Top"), fab
-            assert fab["w"] >= 44 and fab["h"] >= 44, fab
-            assert 0 <= fab["rightGap"] <= 24 and 0 <= fab["bottomGap"] <= 24, fab   # bottom right
-            assert fab["round"] in ("50%", "26px"), fab
-        else:
-            assert v["fab"]["shown"] is False, v["fab"]
-
-
-def test_the_round_button_differs_between_light_and_night_and_stays_readable(result):
-    colours = {}
-    for v in _views(result):
-        if v["width"] in SMALL:
-            colours.setdefault(v["scheme"], set()).add((v["fab"]["bg"], v["fab"]["color"]))
-    if colours:
-        assert colours["light"] == {("rgb(16, 31, 49)", "rgb(255, 255, 255)")}
-        assert colours["dark"] == {("rgb(233, 180, 91)", "rgb(16, 31, 49)")}
-
-
-def test_the_round_button_takes_the_reader_to_the_chips_and_moves_focus_there(result):
-    for v in _views(result):
-        if v["width"] not in SMALL:
-            continue
-        after = v["afterFab"]
-        assert after["focusOnChips"] and after["fabHidden"], (v["width"], v["font"], after)
-        # the chips block can be taller than a phone screen (17 chips): its top, with the label, is what must be in view
-        assert after["band"] - 0.5 <= after["top"] < after["vh"], after
+        assert v["fabAtTop"] is False and v["fab"] is None, (v["width"], v["fab"])
 
 
 def test_with_scripts_off_the_top_links_stay_and_there_is_no_dead_button(result):

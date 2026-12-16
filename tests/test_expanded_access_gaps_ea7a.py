@@ -52,7 +52,8 @@ def test_the_word_is_the_signed_who_none():
 def test_list_page_row_says_not_given_in_the_muted_style():
     html = eap.row(_entry(OLPASIRAN), _site())
     cell = re.search(r'<div class="ea-dis">(.*?)</div>', html).group(1)
-    assert cell == '<span class="ea-gap">Not given in the record</span>'
+    # EA7b (MAIN 14): the value sits under its "Disease" caption on phones
+    assert cell == '<span class="ea-cap">Disease</span><span class="ea-gap">Not given in the record</span>'
     assert ".ea-gap{" in eap.CSS
     gap = re.search(r"\.ea-gap\{([^}]*)\}", eap.CSS).group(1)
     assert "color:var(--muted)" in gap and "font-size:12.5px" in gap
@@ -66,7 +67,9 @@ def test_no_list_page_row_has_an_empty_disease_cell():
 
 def test_a_record_with_a_condition_is_drawn_as_before():
     html = eap.row(_with_condition(_entry(OLPASIRAN)), _site())
-    assert '<div class="ea-dis">Lipoprotein(a)</div>' in html
+    # EA7b (MAIN 14): under its caption, and muted as a disease with no page
+    assert ('<div class="ea-dis"><span class="ea-cap">Disease</span><span class="ea-nolink">Lipoprotein(a)</span>'
+            '</div>') in html
     assert "ea-gap" not in html
 
 

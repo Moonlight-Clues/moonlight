@@ -83,8 +83,7 @@ def test_alprenolol_from_hypertensive_disorder_shows_the_disease():
     assert '<a href="/disease/hypertensive-disorder">Hypertensive disorder</a>' in card
     assert NO_REGULATOR_LINE in text_of(card)  # the card's own grey line, as on the disease page
     # Not counted: the tab and the tile say 0, and the main list is empty.
-    assert text_of(element(page, "tab-approved")) == "Approved (0)"
-    assert text_of(element(page, "tiles")).startswith("0 diseases it is approved for")
+    assert text_of(element(page, "tab-approved")) == "0 Approved"  # R2-MEDICINE: the tile is the tab
     assert not cards_in(element(page, "approved-cards"))
 
 
@@ -95,7 +94,7 @@ def test_the_box_sits_under_the_approved_list_and_is_not_counted():
                                 RECORD)
     panel = element(page, "panel-approved")
     assert panel.index('id="approved-cards"') < panel.index('id="no-regulator-box"')
-    assert text_of(element(page, "tab-approved")) == "Approved (1)"
+    assert text_of(element(page, "tab-approved")) == "1 Approved"  # R2-MEDICINE: the tile is the tab
     assert text_of(element(page, "no-regulator-count")) == "(2)"
     assert len(cards_in(element(page, "no-regulator-box"))) == 2
     assert "two" not in element(page, "approved-cards")
@@ -117,7 +116,7 @@ def test_every_no_regulator_card_is_the_same_card_in_its_disease_page_s_box(site
     """The hard rule (DW1), both ways, for the new box: a disease is in a medicine page's
     no-regulator box exactly when that medicine is in the disease page's, with the same card."""
     def slots(card):
-        return med3.slots_of(card)
+        return med3.without_count(med3.slots_of(card))  # R2-MEDICINE (L7): no record count on a medicine page
 
     disease_side = set()
     for _disease_id, slug in helper.proof_slugs():

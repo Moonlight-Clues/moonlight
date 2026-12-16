@@ -160,14 +160,20 @@ Where things really live today (the six steps above are the idea; this is the co
   buttons, section intros and notes on disease, medicine and protein pages, never the header or the red boxed
   warning; the shared "Show {k} more" list, 10 rows at a time, the new rows joining the same list, nested <details>
   so it works with scripts off; word L2 "Show {k} more", Pending V2.0; Print, Share and New search once, under the
-  summary; a disease page's trial boxes and Recruiting now keep 20 and "Show all {n}" while web/index.html is frozen),
+  summary; a disease page's trial boxes and Recruiting now keep 20 and "Show all {n}" while web/index.html is frozen;
+  ticket R2-MEDICINE: medicine_page.py to the REFRESH2 medicine boards, its own R2_MEDICINE_CSS after r2_style's:
+  the tiles are the tabs (Approved, In trials, New clues, each with its count), the drawing 88 px beside the name with
+  its credit as one line under the summary, the boxed warning under the summary above the action row, no record
+  count on approval cards (L7), the withdrawal note once on the card it is about, "Each clue below goes through
+  {symbol}." (L4) when every clue goes through one protein, Chemical codes a closed fold under Proteins it acts on,
+  "Sources" (L5), and a withdrawn-only page in the same frame;
   protein_page.py on the REFRESH2 canvas (ticket R2-PROTEIN, behind PROTEIN_PAGES_ENABLED): the tiles are
   the tabs (?tab= with scripts off), the page opens on the first tab with content, a zero tile stays muted, an
   empty tab is P2 or P7 as one grey line; "About {symbol}" (L1) below the tabs with the shape, the UniProt id and
   words, then SCI1c's closed "For scientists" box (science_box.html with protein_science.row_for_slug(slug), its CSS
   before r2_style.CSS; switch off or no row, nothing drawn); the Wide groups and L3 folds have the triangle;
   "Approved for:" as plain text, no line for a medicine that lists none; New clues: the closed fold "The medicines
-  in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0,
+  in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0),
   page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,
   /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; the
   address as api._visitor reads it; other paths and Googlebot, bingbot and DuckDuckBot are never limited or counted;
