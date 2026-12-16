@@ -169,7 +169,7 @@ from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, claim_check, corrections_page, data_json, description_credits, disease_page,
                        expanded_access_mcp, mcp_counts, mcp_shape_image, mcp_shape_view, medicine_page, one_search, ot_copy,
-                       protein_page, protein_shape, trials, trials_page, version)
+                       protein_page, protein_science_mcp, protein_shape, trials, trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -544,8 +544,28 @@ def medicine_answer(name: str, section: str = "", detail: str = "", cursor: str 
 def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str = "",
                    limit: Any = DEFAULT_ROWS) -> dict:
     """AG1's answer carries the protein page's New clues box itself (tabs.new_clues: one row per disease,
-    A to Z, the medicines inside A to Z, each with whether it turns the protein up or down)."""
+    A to Z, the medicines inside A to Z, each with whether it turns the protein up or down).
+
+    Ticket SCI1f. section "science", only when asked for by name and only while SCIENTIST_VIEW_ENABLED is
+    on: the protein's science row and the two L14 source lines, or "science": null when the page has no row.
+    Off, or any other section, this is the page answer, byte for byte."""
+    if section == protein_science_mcp.SECTION and protein_science_mcp.enabled():
+        return _science_section_answer(symbol, detail, cursor, limit)
     return _page_answer("protein", symbol, section, detail, cursor, limit)[0]
+
+
+def _science_section_answer(symbol: str, detail: str = "", cursor: str = "",
+                            limit: Any = DEFAULT_ROWS) -> dict:
+    """The page's head as _page_answer gives it (its errors, as before), then the science section.
+    _page_answer itself is unchanged."""
+    head, slug = _page_answer("protein", symbol, "", "", "", limit)
+    if slug is None:
+        return head
+    if (detail or "") not in ("", data_json.FULL):
+        return _error("bad_argument", words=data_json.BAD_DETAIL, tool="moonlight_get_protein")
+    if cursor and not str(cursor).isdigit():
+        return _error("bad_argument", words=data_json.BAD_CURSOR, tool="moonlight_get_protein")
+    return protein_science_mcp.answer(head, slug)
 
 
 def _sized(answer: dict) -> dict:
