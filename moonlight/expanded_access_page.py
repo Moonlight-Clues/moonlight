@@ -280,7 +280,7 @@ def _section(slug: str, name: str, entries: Sequence["expanded_access.Entry"], s
 # ---------------------------------------------------------------- the page
 
 CSS = """
-/* Ticket EA1: the expanded access list page (EXP1 canvas, List page). Ticket EA7b: departments as folds. */
+/* Ticket EA1: the expanded access list page (EXP1 canvas, List page). Ticket EA7b: each department a fold. */
 .ea-page{display:flex;flex-direction:column;gap:18px;min-width:0;--ea-amber:#7A5208;--ea-amber-bg:#FBF1DC;--ea-below-band:96px}
 .ea-page [hidden]{display:none!important}
 .ea-sky{background:var(--night-band,#101F31);box-shadow:0 0 0 100vmax var(--night-band,#101F31);clip-path:inset(0 -100vmax);margin-top:-28px;padding:16px 0 26px;display:flex;flex-direction:column;gap:14px;color:#F5F0E8;min-width:0}
