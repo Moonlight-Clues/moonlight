@@ -137,12 +137,9 @@ def test_the_top_row_pair_looks_the_same(laid_out, kind, width, mode):
 
 @pytest.mark.parametrize("kind,width,mode", [c for c in CASES if c[0] != "protein"])
 def test_the_pair_at_the_foot_looks_the_same_too(laid_out, kind, width, mode):
-    pair = _case(laid_out, kind, width, mode)["foot"]
-    button, link = pair["print"], pair["search"]
-    for field in LOOK:
-        assert button[field] == link[field], (field, button[field], link[field])
-    assert button["boxH"] == link["boxH"] and button["boxW"] == link["boxW"]  # stacked on a phone: the same box
-    assert button["textLeft"] == link["textLeft"]
+    # Ticket R2-STYLE (MAIN 14): Print, Share and New search appear once, under the summary. There is no pair
+    # at the foot any more, so there is nothing at the foot to look different (the top row is checked above).
+    assert _case(laid_out, kind, width, mode)["foot"] is None
 
 
 @pytest.mark.parametrize("kind,width,mode", CASES)

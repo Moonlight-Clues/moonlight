@@ -1,5 +1,6 @@
-"""Ticket UI3, fix 2: a protein page has the foot row (Print this page, Share, New search), with its own ids,
-and the top row is unchanged. Share works in the foot. Saved pages, no network."""
+"""Ticket UI3, fix 2 gave a protein page a foot row (Print this page, Share, New search). Ticket R2-STYLE (MAIN 14):
+Print, Share and New search appear once, under the summary, so the foot row is gone and the top row keeps its ids.
+Share works in that row. Saved pages, no network."""
 
 import re
 import shutil
@@ -17,26 +18,27 @@ def _row(page: str, row_id: str) -> str:
 
 
 def test_the_foot_row_is_there_with_its_own_ids_and_the_top_row_stays(site):
+    # R2-STYLE (MAIN 14): the foot row is gone; the one row is the top row, with its ids, under the title.
     page = site.get("/protein/nr3c1").text
-    top, foot = _row(page, "page-actions"), _row(page, "page-actions-foot")
+    top = _row(page, "page-actions")
     assert 'id="print-page"' in top and 'id="share-page"' in top and "page-actions top" in top
-    assert page.count('id="page-actions"') == 1 and page.count('id="page-actions-foot"') == 1
-    assert 'class="page-actions" id="page-actions-foot"' in foot  # no "top" class: the top row's styles skip it
-    for part in (f'id="print-page-foot" hidden>{protein_page.PRINT}</button>',
-                 f'id="share-page-foot" hidden>{disease_page.SHARE}</button>',
+    assert page.count('id="page-actions"') == 1 and 'id="page-actions-foot"' not in page
+    for part in (f'id="print-page" hidden>{protein_page.PRINT}</button>',
+                 f'id="share-page" hidden>{disease_page.SHARE}</button>',
                  f'<a class="ghost-btn new-search" href="/">{protein_page.NEW_SEARCH}</a>'):
-        assert part in foot
-    assert foot.index("print-page-foot") < foot.index("share-page-foot") < foot.index("new-search")
-    # Under the page's content, after the clue box, like the disease page's foot.
-    assert page.index('id="clue-box"') < page.index('id="page-actions-foot"') < page.index("<footer")
+        assert part in top
+    assert top.index("print-page") < top.index("share-page") < top.index("new-search")
+    assert page.count('class="ghost-btn new-search"') == 1
+    assert page.index('id="protein-title"') < page.index('id="page-actions"') < page.index('id="clue-box"')
     ids = re.findall(r'\bid="([^"]+)"', page)
     assert len(ids) == len(set(ids)), "ids are never repeated"
 
 
 def test_share_and_print_scripts_reach_the_foot_buttons(site):
+    # R2-STYLE (MAIN 14): no foot buttons; the scripts reach the one row's buttons.
     page = site.get("/protein/nr3c1").text
     assert '#share-page,#share-page-top,#share-page-foot' in page
-    assert '#print-page,#print-page-foot' in page
+    assert 'querySelectorAll("#print-page")' in page
 
 
 def test_share_works_in_the_foot_in_a_real_browser(site, tmp_path):
@@ -56,7 +58,7 @@ await c.route("**/*",r=>{const u=r.request().url();
 const p=await c.newPage();await p.goto("http://moonlight.test/page");
 const out=await p.evaluate(async()=>{
  window.__shared=null;navigator.share=function(d){window.__shared=d;return Promise.resolve()};
- const s=document.querySelector("#share-page-foot"),n=document.querySelector("#share-page-foot ~ .new-search"),pr=document.querySelector("#print-page-foot");
+ const s=document.querySelector("#share-page"),n=document.querySelector("#share-page ~ .new-search"),pr=document.querySelector("#print-page");
  const st=getComputedStyle(s),r=s.getBoundingClientRect();
  const res={shown:!s.hidden,printShown:!pr.hidden,justify:st.justifyContent,w:r.width,h:r.height,
    left:r.left,printLeft:pr.getBoundingClientRect().left};

@@ -156,6 +156,11 @@ Where things really live today (the six steps above are the idea; this is the co
   K6 as its red line; K7 and K6 signed by Kashish, and the count, no-record, left-out and section-argument words
   by Shreshth, 2026-12-15, all in words.json; server version 1.3.0),
   version.py (which build is live),
+  r2_style.py (ticket R2-STYLE, MAIN 14: one shared style, loaded last, for disease rows, direction labels, fold
+  buttons, section intros and notes on disease, medicine and protein pages, never the header or the red boxed
+  warning; the shared "Show {k} more" list, 10 rows at a time, the new rows joining the same list, nested <details>
+  so it works with scripts off; word L2 "Show {k} more", Pending V2.0; Print, Share and New search once, under the
+  summary; a disease page's trial boxes and Recruiting now keep 20 and "Show all {n}" while web/index.html is frozen),
   page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,
   /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; the
   address as api._visitor reads it; other paths and Googlebot, bingbot and DuckDuckBot are never limited or counted;
@@ -176,6 +181,14 @@ Where things really live today (the six steps above are the idea; this is the co
   builds proteins.sqlite in the image from pages.sqlite and medicines.sqlite
   just built, so a protein page can never disagree with them. Its addresses
   are pinned in moonlight/protein_addresses.json.
+- Protein science (tickets SCI1a and SCI1b, MAIN 14, behind SCIENTIST_VIEW_ENABLED): scripts/build_protein_science.py
+  builds each listed protein's UniProt facts (ids, length, mass, at most 5 PDB structures, binding and active sites)
+  from UniProt's human reviewed file, release 2026_04 (CC BY 4.0), pinned in protein_science_pin.json; it was run
+  once and its result committed as moonlight/protein_science.json.gz (`build`, then `export`), whose sha256 and size
+  are the pin's "committed" entry. Nothing downloads UniProt at image build. protein_science.py reads that file,
+  refusing one that is not the pinned bytes, and /api/protein-science/<slug> (the protein page's slug, from
+  protein_addresses.json) answers the protein's row as JSON; no outside call, no words, no page reads it yet;
+  switch off, the plain 404; on, an unknown slug or a protein with no row is the plain 404 too.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).

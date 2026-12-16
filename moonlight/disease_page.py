@@ -46,7 +46,7 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import description_credits, medicine_names, not_diseases, site_chrome, what_changed
+from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -75,8 +75,12 @@ def serves_noindex(row: dict) -> bool:
     return row.get("level") != LISTED
 
 
-TOP_PROTEINS = 6  # shown before "Show more proteins" (D-1 row 19)
-MORE_SHOWN = 20  # cards shown in a trial box before "Show all" (tickets 2.T14, T14b, T8)
+# Ticket R2-STYLE: the proteins list shows r2_style.STEP rows, then the shared "Show {k} more" (it replaces
+# "Show more proteins", D-1 row 19).
+TOP_PROTEINS = r2_style.STEP
+# The trial boxes are drawn again by web/index.html, a frozen file (GUARD1): they keep 20 and "Show all {n}"
+# until it is unfrozen (tickets 2.T14, T14b, T8).
+MORE_SHOWN = 20
 RECRUITING_US = "United States"
 
 # ---------------------------------------------------------------- words
@@ -156,7 +160,6 @@ W109 = "proteins linked to it"
 W107_ONE = "medicine approved for it"
 W108_ONE = "medicine in trials for it"
 W109_ONE = "protein linked to it"
-W111 = "Show more proteins"
 W121 = "approved for a wider group"
 W137 = "{name}: approved medicines and clinical trials"
 W138 = ("{n} medicines approved for {name} and {t} in trials, according to Open Targets and ClinicalTrials.gov. "
@@ -225,7 +228,8 @@ def share_button(button_id: str) -> str:
 
 
 def top_actions(print_hidden: bool = False) -> str:
-    """UI2: Print this page and New search, directly under the title block. The pair at the foot stays.
+    """UI2: Print this page and New search, directly under the title block. Ticket R2-STYLE: the only row (the
+    foot row is gone), the same bordered buttons at every width (r2_style.CSS).
     Its Print button has its own id (ids are never repeated); the page's one print handler serves both.
     Ticket SHARE1: Share sits in that row, beside Print."""
     hide = " hidden" if print_hidden else ""
@@ -1717,12 +1721,11 @@ def _proteins(row: dict) -> str:
         return f'<div class="prow"><p class="pname">{PROTEIN_GLYPH}<b>{protein_symbol(p)}</b>{full}</p>{line}</div>'
 
     first, rest = proteins[:TOP_PROTEINS], proteins[TOP_PROTEINS:]
-    more = (f'<details class="more-proteins"><summary>{W111}</summary><div class="plist">'
-            f'{"".join(one(p) for p in rest)}</div></details>' if rest else "")
+    more = r2_style.more_steps("protein-rows", [one(p) for p in rest], "div", "plist")  # R2-STYLE
     return (f'<section class="section" id="proteins" aria-labelledby="proteins-title">'
             f'<h2 id="proteins-title">{W105}</h2><p class="section-desc">'
             f'{W96.format(k=len(first), n=num(row["proteins_total"]))}</p>'
-            f'<div class="plist">{"".join(one(p) for p in first)}</div>{more}</section>')
+            f'<div class="plist" id="protein-rows">{"".join(one(p) for p in first)}</div>{more}</section>')
 
 
 # The parts of today's page the page's script looks up by id but that a
@@ -1842,21 +1845,22 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
         </div>
       </section>
     </div>
-    <div class="page-actions" id="page-actions"><p class="print-line"><button class="ghost-btn" type="button" id="print-page">{PRINT}</button></p>{share_button("share-page")}<a class="ghost-btn new-search" href="/">{NEW_SEARCH}</a></div>{_trials_checked(trials_checked_line(facts))}
+{_trials_checked(trials_checked_line(facts))}
   </section>"""
     feed_href = f"/disease/{row['slug']}/changes.xml"  # ticket CHG1
     main = what_changed.place_box(
         main, what_changed.box_html(what_changed.lines_for_disease(row["id"]), feed_href, TRIANGLE_SVG))
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
-                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS,
+                 extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS
+                 + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True, feed_href=feed_href)
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
     return _shell(head, main, footer, attrs,
                   _clue_parts() + _script_opening_on(live_parts()["tail"], opening)
-                  + (link_script() if linked else "") + share_script() + DA2_SCRIPT)
+                  + (link_script() if linked else "") + share_script() + DA2_SCRIPT + r2_style.script())
 
 
 def _letter_href(name: str) -> str:

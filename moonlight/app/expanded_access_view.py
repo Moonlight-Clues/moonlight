@@ -54,6 +54,8 @@ CSS = (
     ".eav-mu{flex:none;color:var(--muted);font-weight:400;white-space:nowrap}"
     ".eav-t{font-size:15px;line-height:20px;font-weight:650}"
     ".eav-d{font-size:14px;line-height:19px}"
+    # Ticket EA7a: no condition in the register: "Not given in the record", muted like the meta line
+    ".eav-d.eav-gap{font-size:12.5px;color:var(--muted)}"
     # The meta line: confirmed, the amber note, paused. The register record sits at the treatment line's right end,
     # its 44px tap made by its own box, reaching into the row's own space only (5px above, the disease line below)
     # Each part whole and on one line; the line wraps between parts where they do not fit (320px, a wide font)
@@ -91,7 +93,7 @@ function line(cls,name,n){const p=el("p","eav-line "+cls),s=el("span","eav-name"
 function row(r){const li=el("li","eav-row");
   const top=line("eav-t",str(r.treatment),r.treatment_more);li.appendChild(top);
   if(kit.ok(r.url,REG)){const a=el("a","eav-nct",str(r.nct));if(kit.link(a,r.url))top.appendChild(a)}
-  li.appendChild(line("eav-d",str(r.disease),r.disease_more));
+  li.appendChild(line(r.disease_none===true?"eav-d eav-gap":"eav-d",str(r.disease),r.disease_more));
   const w=el("div","eav-w");w.appendChild(el("span","",str(r.confirmed)));
   if(r.amber===true)w.appendChild(el("span","eav-am",EW.old));
   if(r.paused===true)w.appendChild(el("span","","· "+EW.paused));
