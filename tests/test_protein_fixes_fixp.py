@@ -105,7 +105,8 @@ def test_6_the_wide_groups_heading_prints_with_its_count_and_its_rows_stay_hidde
     page = wide_page()
     box = r2._element(page, "wide-box")
     summary = box.split("<summary>", 1)[1].split("</summary>", 1)[0]
-    assert '<span class="wide-count-print">(1)</span>' in summary
+    assert summary.endswith(f'{protein_page.P4} <span data-part="tap">{disease_page.TAP_OPEN}</span>'
+                            '<span class="wide-count-print">(1)</span>')
     css = protein_page.PROTEIN_CSS
     assert ".wide-count-print{display:none}" in css and "#wide-box .wide-count-print{display:inline" in css
     assert "@media print{.az-screen,#clue-medicines{display:none!important}" in css      # the box prints now

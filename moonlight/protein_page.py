@@ -580,8 +580,8 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict],
                                        rest_id="diseases-rest")
     if wide:
         out += (f'<details class="wider-box" id="wide-box"><summary>{disease_page.TRIANGLE_SVG}{P4} '
-                f'<span class="wide-count-print">({num(len(wide))})</span> '  # FIXP (V1): print-only
                 f'<span data-part="tap">{TAP_OPEN}</span>'
+                f'<span class="wide-count-print">({num(len(wide))})</span>'  # FIXP (V1): print-only, after the tap words'
                 f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e, pages) for e in wide)}</ul></details>')
     return _panel("diseases", open_tab, out)
 

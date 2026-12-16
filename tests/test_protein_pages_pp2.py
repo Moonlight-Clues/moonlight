@@ -198,7 +198,8 @@ def test_nr3c1_the_head_of_the_page(site, built):
     assert "For learning and research exploration, not medical advice." in page
     how = text_of(element(page, "how-we-know"))
     day = disease_page.short_day(disease_page.Pages.open(built["pages"]).record["copy_built"])
-    assert day and how == f"How we know: from the Open Targets Platform 26.09, read {day}. Each fact below names its source."
+    # Ticket FIXP (V15, MAIN): the protein page's last sentence is L23 ("Each fact names its source.").
+    assert day and how == f"How we know: from the Open Targets Platform 26.09, read {day}. Each fact names its source."
 
 
 def test_print_and_new_search_sit_under_the_title(site):
