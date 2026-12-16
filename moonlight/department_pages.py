@@ -318,6 +318,22 @@ def clean_slugs() -> Tuple[str, ...]:
     return doctor_view.department_slugs()
 
 
+def and_spellings() -> Dict[str, str]:
+    """Ticket ADDR1. A department name written with "-and-" in the address, mapped to its real slug.
+
+    Read from departments.json only. "Obstetrics and gynaecology" is written
+    obstetrics-and-gynaecology and belongs at obstetrics-gynaecology. "Ear, nose and throat"
+    is written ear-nose-and-throat. A name with no separate "and" adds nothing.
+    """
+    from moonlight import departments as dep
+    found: Dict[str, str] = {}
+    for dept in dep.departments():
+        written = re.sub(r"[^a-z0-9]+", "-", dept.name.casefold().replace(",", " ")).strip("-")
+        if written != dept.slug and "-and-" in written:
+            found[written] = dept.slug
+    return found
+
+
 def canonical(slug: str = "") -> str:
     return disease_page.SITE + href(slug)
 
