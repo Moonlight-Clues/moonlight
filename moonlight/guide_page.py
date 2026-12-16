@@ -196,8 +196,8 @@ DESCRIPTION_SOURCES = (
 # stay as they were. Words Pending V2.0, logs L18 (UniProt) and L19 (Protein Data Bank).
 SCIENTIST_SETTING = "SCIENTIST_VIEW_ENABLED"
 SCIENTIST_SOURCES = (
-    ("UniProt", "Reviewed human file, release 2026_04", "CC BY 4.0."),  # L18
-    ("Protein Data Bank", "As listed by UniProt", "CC0 1.0."),  # L19
+    ("UniProt", "Protein ids, sizes and binding sites", "CC BY 4.0."),  # L18
+    ("Protein Data Bank", "Lab-measured protein structures", "CC0 1.0."),  # L19
 )
 
 

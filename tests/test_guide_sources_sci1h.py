@@ -1,8 +1,8 @@
 """Ticket SCI1h. The guide's Sources list gains two rows, drawn only while SCIENTIST_VIEW_ENABLED is on.
 
 EXAMPLE (each line below is a test; no network):
-- On: Sources shows "UniProt  Reviewed human file, release 2026_04  CC BY 4.0." and
-  "Protein Data Bank  As listed by UniProt  CC0 1.0.", right after UniProt's own row.
+- On: Sources shows "UniProt  Protein ids, sizes and binding sites  CC BY 4.0." and
+  "Protein Data Bank  Lab-measured protein structures  CC0 1.0.", right after UniProt's own row.
 - Off (unset, empty or 0): /guide is byte for byte as before: the two rows are the only difference.
 - SOURCES itself (read by /add, llms.txt and the MCP) does not change.
 - Words: each new row's words are in words.json, signed "Pending V2.0", logs L18 and L19.
@@ -15,9 +15,9 @@ import pytest
 from moonlight import guide_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-UNIPROT_ROW = ('<li><b>UniProt</b> <span class="gp-what">Reviewed human file, release 2026_04</span>'
+UNIPROT_ROW = ('<li><b>UniProt</b> <span class="gp-what">Protein ids, sizes and binding sites</span>'
                '<small>CC BY 4.0.</small></li>')
-PDB_ROW = ('<li><b>Protein Data Bank</b> <span class="gp-what">As listed by UniProt</span>'
+PDB_ROW = ('<li><b>Protein Data Bank</b> <span class="gp-what">Lab-measured protein structures</span>'
            '<small>CC0 1.0.</small></li>')
 KEPT_UNIPROT = guide_page.source_row(*guide_page.SOURCES[3], "gp-what")
 
@@ -56,15 +56,15 @@ def test_sources_and_llms_do_not_change(monkeypatch):
     monkeypatch.setenv("SCIENTIST_VIEW_ENABLED", "1")
     assert len(guide_page.SOURCES) == 9
     assert "Protein Data Bank" not in guide_page.llms_sources_block()
-    assert "2026_04" not in guide_page.llms_sources_block()
+    assert "binding sites" not in guide_page.llms_sources_block()
 
 
 def test_the_words_are_pending_v2_with_logs_l18_and_l19():
     rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
     want = {"guide_page.SCIENTIST_SOURCES/0/0": ("UniProt", "L18"),
-            "guide_page.SCIENTIST_SOURCES/0/1": ("Reviewed human file, release 2026_04", "L18"),
+            "guide_page.SCIENTIST_SOURCES/0/1": ("Protein ids, sizes and binding sites", "L18"),
             "guide_page.SCIENTIST_SOURCES/1/0": ("Protein Data Bank", "L19"),
-            "guide_page.SCIENTIST_SOURCES/1/1": ("As listed by UniProt", "L19")}
+            "guide_page.SCIENTIST_SOURCES/1/1": ("Lab-measured protein structures", "L19")}
     for key, (text, log) in want.items():
         r = rows[key]
         assert (r["text"], r["signed_by"], r["log"], r["file"]) == (text, "Pending V2.0", log, "moonlight/guide_page.py")
