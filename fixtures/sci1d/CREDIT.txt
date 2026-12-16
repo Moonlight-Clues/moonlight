@@ -4,6 +4,8 @@ AF-P04626-CA-v6.cif  ERBB2's (P04626) AlphaFold backbone as a small .cif: one CA
                      AlphaFold's own coordinates and confidence (pLDDT, as the B factor). AlphaFold DB's own file
                      could not be saved from the agent session (the host is refused there), so this is made from
                      Moonlight's pinned copy of it (NB-1's file, from AF-P04626-F1-model_v6). Residue names are UNK.
+                     Each amino acid also has one O atom placed by the script, 1.24 A off its CA, only so 3Dmol.js
+                     can draw the cartoon (it draws none from CA atoms alone); that position is not AlphaFold's.
                      tests/test_science_shape_sci1d.py hands it to the browser in place of the network.
 
 Licence (AlphaFold DB): "Data is available for academic and commercial use, under a CC-BY-4.0 licence."
