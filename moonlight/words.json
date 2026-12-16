@@ -8852,5 +8852,21 @@
   "signed_by": "Pending V2.0",
   "signed_on": "2026-12-16",
   "log": "L14"
+ },
+ {
+  "key": "medicine_page.NO_TRIALS",
+  "file": "moonlight/medicine_page.py",
+  "text": "No trials are listed for {name}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L24"
+ },
+ {
+  "key": "trials_page.STARTS",
+  "file": "moonlight/trials_page.py",
+  "text": "Starts {year}",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L26"
  }
 ]

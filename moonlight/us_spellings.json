@@ -1,0 +1,17 @@
+{
+ "ticket": "FIXR (V27)",
+ "note": "moonlight_check_claim: when a disease name finds no page, it is tried once more with these parts of a word changed from the British to the US spelling, in this order. Never a guess beyond this list. A change to the list is a ticket.",
+ "pairs": [
+  ["aemia", "emia"],
+  ["haem", "hem"],
+  ["oedema", "edema"],
+  ["oesophag", "esophag"],
+  ["tumour", "tumor"],
+  ["paediatric", "pediatric"],
+  ["diarrhoea", "diarrhea"],
+  ["coeliac", "celiac"],
+  ["foetal", "fetal"],
+  ["anaesth", "anesth"],
+  ["gynaecolog", "gynecolog"]
+ ]
+}

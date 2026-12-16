@@ -38,7 +38,9 @@ Where things really live today (the six steps above are the idea; this is the co
   approval_years.py (first-approved year), claim_check.py (ticket CHECK1: moonlight_check_claim, one medicine
   and one disease, read from the same built page answer as moonlight_get_disease, with the row's sources and
   every hand-list row for the pair; reports, never judges; off unless MCP_CLAIM_CHECK_ENABLED is set, and it
-  answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED),
+  answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED; ticket FIXR:
+  a disease name that finds no page is tried once more with the US spellings of us_spellings.json, eleven fixed
+  British -> US word parts, never a guess beyond them),
   departments.py (ticket DOCTOR1a: Doctor View's 16 hospital departments as data only, no page reads it yet;
   departments.json holds each department's Open Targets 26.12 area ids and its name, UNSIGNED;
   department_hand_list.json is PREP2's 519 rows for listed diseases in no department, plus DOCTOR1c's
@@ -220,6 +222,7 @@ Where things really live today (the six steps above are the idea; this is the co
   when the protein has a page and no row; same switch; off, the tool's answer is byte for byte as before.
   The two lines are words.json rows under this module, Pending V2.0, log L14, the same text as SCI1c.
   The tool's schema text is unchanged, so server.json is not bumped.
+  The switch SCIENTIST_VIEW_ENABLED is on, since 16 Dec 2026, on both services (moonlight and moonlight-mcp; ticket SWREC1).
   Ticket SCI1g (app/panels/science.py, uri ui://moonlight/app/science-1.html, words/science.json empty, no words.json
   row): moonlight_get_protein with section "science" gets an MCP app panel, only while MCP_APP_ENABLED and
   SCIENTIST_VIEW_ENABLED are both on (frame.Panel.gate, read by hook.attach); title and line, then three closed folds
