@@ -8562,6 +8562,198 @@
   "signed_on": "2026-12-15"
  },
  {
+  "key": "science_box.TITLE",
+  "file": "moonlight/science_box.py",
+  "text": "For scientists",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L10"
+ },
+ {
+  "key": "science_box.LINE",
+  "file": "moonlight/science_box.py",
+  "text": "Ids, lab-measured structures and binding sites.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L10"
+ },
+ {
+  "key": "science_box.IDS_HEADING",
+  "file": "moonlight/science_box.py",
+  "text": "Ids and size",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.ENSEMBL_ID",
+  "file": "moonlight/science_box.py",
+  "text": "Ensembl id:",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.HGNC_ID",
+  "file": "moonlight/science_box.py",
+  "text": "HGNC id:",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.ALPHAFOLD_ID",
+  "file": "moonlight/science_box.py",
+  "text": "AlphaFold id:",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.LENGTH",
+  "file": "moonlight/science_box.py",
+  "text": "Length: {n} amino acids",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.MASS",
+  "file": "moonlight/science_box.py",
+  "text": "Mass: {n} daltons",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.NONE_LISTED",
+  "file": "moonlight/science_box.py",
+  "text": "None listed",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L11"
+ },
+ {
+  "key": "science_box.STRUCTURES_HEADING",
+  "file": "moonlight/science_box.py",
+  "text": "Structures measured in a lab",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L12"
+ },
+ {
+  "key": "science_box.STRUCTURES_LINE",
+  "file": "moonlight/science_box.py",
+  "text": "{n} entries in the Protein Data Bank, according to UniProt. Sharpest first, by resolution.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L12"
+ },
+ {
+  "key": "science_box.METHOD_WORDS/X-ray",
+  "file": "moonlight/science_box.py",
+  "text": "X-ray",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L12"
+ },
+ {
+  "key": "science_box.METHOD_WORDS/EM",
+  "file": "moonlight/science_box.py",
+  "text": "Electron microscope",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L12"
+ },
+ {
+  "key": "science_box.CHAIN",
+  "file": "moonlight/science_box.py",
+  "text": "Chain {c} · amino acids {a} to {b}",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L12"
+ },
+ {
+  "key": "science_box.ALL_ON_UNIPROT",
+  "file": "moonlight/science_box.py",
+  "text": "All {n} on UniProt",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L12"
+ },
+ {
+  "key": "science_box.SITES_HEADING",
+  "file": "moonlight/science_box.py",
+  "text": "Binding sites",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L13"
+ },
+ {
+  "key": "science_box.SITES_LINE",
+  "file": "moonlight/science_box.py",
+  "text": "The amino acids that hold another molecule or do the chemical step, according to UniProt.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L13"
+ },
+ {
+  "key": "science_box.AMINO_ACID",
+  "file": "moonlight/science_box.py",
+  "text": "Amino acid {n}",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L13"
+ },
+ {
+  "key": "science_box.AMINO_ACIDS",
+  "file": "moonlight/science_box.py",
+  "text": "Amino acids {list}",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L13"
+ },
+ {
+  "key": "science_box.ACTIVE",
+  "file": "moonlight/science_box.py",
+  "text": "does the chemical step",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L13"
+ },
+ {
+  "key": "science_box.SOURCE_UNIPROT",
+  "file": "moonlight/science_box.py",
+  "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L14"
+ },
+ {
+  "key": "science_box.SOURCE_PDB",
+  "file": "moonlight/science_box.py",
+  "text": "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L14"
+ },
+ {
+  "key": "science_box.NO_STRUCTURE",
+  "file": "moonlight/science_box.py",
+  "text": "UniProt lists no lab-measured structure for {symbol}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L15"
+ },
+ {
+  "key": "science_box.NO_SITE",
+  "file": "moonlight/science_box.py",
+  "text": "UniProt lists no binding site for {symbol}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L15"
+ },
+ {
   "key": "r2_style.SHOW_K_MORE",
   "file": "moonlight/r2_style.py",
   "text": "Show {k} more",

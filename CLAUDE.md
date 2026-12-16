@@ -189,6 +189,11 @@ Where things really live today (the six steps above are the idea; this is the co
   refusing one that is not the pinned bytes, and /api/protein-science/<slug> (the protein page's slug, from
   protein_addresses.json) answers the protein's row as JSON; no outside call, no words, no page reads it yet;
   switch off, the plain 404; on, an unknown slug or a protein with no row is the plain 404 too.
+  Ticket SCI1c: science_box.py draws the closed "For scientists" box (html(row, symbol) and CSS) from
+  protein_science.row_for_slug: ids and size, at most 5 lab structures linked to RCSB PDB and "All {n} on UniProt",
+  binding and active sites as a plain list, the source and empty lines; a plain <details>, works with scripts off;
+  links only to rcsb.org, uniprot.org and alphafold.ebi.ac.uk; words L10 to L15 "Pending V2.0" in words.json; no
+  page places it yet (R2-PROTEIN does); a protein with no row, or the switch off, draws nothing.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
