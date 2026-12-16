@@ -714,10 +714,14 @@ def _study_phase_words(tokens) -> str:
     return " / ".join(("Early " if early else "") + "Phase " + n for early, n in found)
 
 
-def _phase_and_started(tokens, year) -> str:
+def _phase_and_started(tokens, year, checked: Optional[str] = None, status: str = "") -> str:
+    """Ticket FIXR (V25): "Starts {year}" (trials_page.STARTS, L26) for a trial that has not started by the register's
+    read date (checked), or that is Not yet recruiting; "Started {year}" otherwise, as web/index.html says it."""
+    from moonlight import trials_page  # late: trials_page reads this module
     parts = [_study_phase_words(tokens)]
     if isinstance(year, int) and not isinstance(year, bool):
-        parts.append(f"Started {year}")
+        later = trials_page.starts_later(year, checked if isinstance(checked, str) else None, str(status or ""))
+        parts.append(trials_page.STARTS.format(year=year) if later else f"Started {year}")
     return " · ".join(p for p in parts if p)
 
 
@@ -725,10 +729,10 @@ def _shown_studies(card: dict) -> list:
     return card["studies"][:3] if isinstance(card.get("studies"), list) else []
 
 
-def _study_row(trial: dict) -> str:
+def _study_row(trial: dict, checked: Optional[str] = None) -> str:
     tag = "a" if trial.get("url") else "span"
     href = f' href="{esc(trial["url"])}"' if trial.get("url") else ""
-    phase = _phase_and_started(trial.get("phases"), trial.get("start_year"))
+    phase = _phase_and_started(trial.get("phases"), trial.get("start_year"), checked, trial.get("status") or "")
     stage = f'<span class="phase-t">{esc(phase)}</span>' if phase else ""
     line = " · ".join(str(trial[k]) for k in ("status", "end", "role") if trial.get(k))
     return (f'<li><{tag} class="study-row"{href}><span class="sr1"><span class="nct">{esc(trial.get("nct_id"))}'
@@ -744,7 +748,7 @@ def _studies_holder(card: dict, no_study_shown: bool) -> str:
             more = (f'<a class="all-studies" href="{esc(card["studies_url"])}">All {esc(card["study_total"])} '
                     f'trials on ClinicalTrials.gov</a>')
         return (f'<div data-slot="studies"><p class="card-subhead">{TRIAL_ROWS_HEAD}</p><ul class="studies">'
-                + "".join(_study_row(t) for t in rows) + f"</ul>{more}</div>")
+                + "".join(_study_row(t, card.get("trials_checked")) for t in rows) + f"</ul>{more}</div>")
     if no_study_shown or not isinstance(card.get("studies"), list):
         return ""
     return f'<div data-slot="studies"><p class="fine muted no-details">{NO_DETAILS}</p></div>'
@@ -1795,8 +1799,8 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     facts = row["facts"]
     name = facts["disease"]["name"]
     shown_name = display_name(facts["disease"]["id"], name)
-    # The crumb repeats the stored name, unless a display-name row replaces it.
-    crumb_name = name if shown_name == capital(name) else shown_name
+    # Ticket FIXR (V24): the crumb is the heading's own display name ("Asthma", not "asthma").
+    crumb_name = shown_name
     title, description = title_and_description(row, recruiting)
     listed_page = row["level"] == LISTED
     approved, numbers = approved_panel(facts, shown_name, order, tab == "approved")

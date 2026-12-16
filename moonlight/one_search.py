@@ -804,6 +804,15 @@ def page_title(stem: str, query: str) -> str:
     return max(fitting, key=len) if fitting else full
 
 
+def _a_to_z_words(kind: Kind) -> str:
+    """The A to Z link's words for a kind. Proteins (ticket FIXR, V23): protein_page.PX1 while protein pages are on,
+    otherwise none, so no empty link is drawn."""
+    if kind is not PROTEIN:
+        return kind.a_to_z_words
+    from moonlight import protein_page, protein_shape  # late, as only a no-result page needs them
+    return protein_page.PX1 if protein_shape.enabled() else ""
+
+
 def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Found] = None,
                 fingerprint: str = "", paper_url: str = "", release: str = "") -> str:
     """/search?q=...: noindex, never in a sitemap. all_of names the one group shown whole."""
@@ -836,7 +845,8 @@ def answer_page(names: Names, query: str, all_of: str = "", found: Optional[Foun
         else:
             body += _did_you_mean_spot(query)
             tail = _SCRIPT
-        ways = "".join(f'<li><a href="{kind.a_to_z}">{kind.a_to_z_words}</a></li>' for kind in kinds_here)
+        ways = "".join(f'<li><a href="{kind.a_to_z}">{_a_to_z_words(kind)}</a></li>' for kind in kinds_here
+                       if _a_to_z_words(kind))
         body += f'<div id="list" tabindex="-1"><ul class="os-ways">{ways}</ul></div>'
         body += f'<p class="guide-line">{GUIDE_LINE}</p>'
     else:

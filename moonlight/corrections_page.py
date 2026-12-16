@@ -336,6 +336,8 @@ th:nth-child(3),td.disease{width:16%;overflow-wrap:break-word;word-break:normal}
 th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal}
 th:nth-child(5),td.shows{overflow-wrap:break-word}
 td.source{white-space:nowrap;overflow-wrap:normal}
+/* Ticket FIXR (V22): a row with no C-number shows a muted dash, drawn, not written (screen readers skip it). */
+td.ident:empty::before{content:"\\2013"/"";color:var(--muted)}
 }
 @media(max-width:1000px){
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -347,8 +349,18 @@ td.source{white-space:nowrap;overflow-wrap:normal}
   td.ident::before{content:none}
   td.ident{padding-top:8px}
   td.ident:empty{display:none}
+  /* Ticket FIXR (V26): Source record on a card is a 44 px tap. */
+  td.source a{display:inline-flex;align-items:center;min-height:44px}
 }
 """
+
+
+# Ticket FIXR (V26). This page carries the footer's own CSS only (site_chrome's footer_css), not web/index.html's rule
+# that makes every other page's footer links 44 px tall, so here they were 14 to 17 px. Each link's tap area grows 16 px
+# up and down as padding, and the same negative margin takes the room back: the footer keeps its look, every word where
+# it was. Screen only, as the footer's own link rules are.
+FOOTER_TAP_CSS = ("\n@media screen{.site-footer .wrap a{padding-top:16px;padding-bottom:16px;"
+                  "margin-top:-16px;margin-bottom:-16px}}")
 
 
 DESCRIPTION = "Every change Moonlight has made by hand to its data, each with its reason and source."  # CX1: cleared under the sprint rule, unsigned
@@ -405,7 +417,7 @@ def page_html(fingerprint: str = "", paper_url: str = "", release: str = "") -> 
 <title>Moonlight</title>
 <meta name="description" content="{e(DESCRIPTION)}">
 <style>{_STYLE}{chrome["header_css"]}
-{chrome["footer_css"]}</style>
+{chrome["footer_css"]}{FOOTER_TAP_CSS}</style>
 {_live(r"(<!-- night:start -->.*?<!-- night:end -->)")}
 </head>
 <body>

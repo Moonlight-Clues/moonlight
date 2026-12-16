@@ -83,6 +83,7 @@ M5 = "A to Z. Showing {k} of {n}."  # UNSIGNED
 M6_NOT_DRAWN = "Approved in: {regions}"  # UNSIGNED, and not drawn: see the top of this file
 M7 = "Being tested for these diseases."  # UNSIGNED
 M8 = "Highest phase first, then most trials."  # UNSIGNED
+NO_TRIALS = "No trials are listed for {name}."  # word L24 in MAIN's word log (FIXR, V14): words.json "Pending V2.0"
 M9 = "Highest phase first, then most trials. Showing {k} of {n}."  # UNSIGNED
 W66 = "{n} trials"  # UNSIGNED
 W113 = "{n} trial"  # UNSIGNED
@@ -407,6 +408,20 @@ R2_MEDICINE_CSS = f"""
 {_SCOPE_CSS} #sources li:first-child{{border-top:0}}
 {_SCOPE_CSS} #sources li a{{display:flex;align-items:center;min-height:48px;font-size:15.5px;font-weight:500;color:var(--teal-text);overflow-wrap:anywhere}}
 @media print{{{_SCOPE_CSS} #chem-fold>summary [data-part="tap"]{{display:none}}}}
+"""
+
+# Ticket FIXR (AUDIT-V2). Medicine pages only, after R2_MEDICINE_CSS and before r2_style.CSS; never in MED_CSS, which
+# the guide and the protein page share.
+FIXR_MEDICINE_CSS = f"""
+/* V21: a protein link inside an open group is a 44 px tap across too (a plain row's link already is, PP-3). */
+{_SCOPE_CSS} #proteins .pgroup li>b a{{min-width:44px;box-sizing:border-box}}
+/* V11: on paper every tab prints, as on a protein page: the tiles hide, each panel prints under its tab's name
+   (its own heading, kept for screen readers on the screen). New clues prints its rows once they were loaded, and
+   otherwise its heading only. */
+@media print{{{_SCOPE_CSS} .panel[hidden]{{display:block!important}}
+{_SCOPE_CSS} .panel>h2.sr-only{{position:static;width:auto;height:auto;overflow:visible;clip:auto;white-space:normal;
+margin:18px 0 8px;font-size:18px;line-height:1.3;color:#000;break-after:avoid;page-break-after:avoid}}
+{_SCOPE_CSS} nav#tabs{{display:none!important}}}}
 """
 
 # ------------------------------------------------------------------ the file
@@ -754,12 +769,14 @@ def approved_panel(row: dict, shown: bool) -> str:
     main, wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
     first, rest = main[:APPROVED_SHOWN], main[APPROVED_SHOWN:]
     order = ""
+    # Ticket FIXR (V8): an empty main list has no intro sentence; the folds follow directly (the tile stays 0).
+    intro = f'<p class="tab-words">{W56}</p>' if main else ""
     if main:
         order = showing_words(M5.format(k=len(first), n=num(len(main)))) if rest else M4
         order = f'<p class="order-note" id="approved-order">{order}</p>'
     parts = [f'<section class="panel" data-slot="approved" id="panel-approved" aria-labelledby="tab-approved"'
              f'{_hidden(not shown)}><h2 class="sr-only">{TAB_NAMES["approved"]}</h2>'
-             f'<p class="tab-words">{W56}</p><p class="doctor-line">{DOCTOR_LINE}</p>{order}'
+             f'{intro}<p class="doctor-line">{DOCTOR_LINE}</p>{order}'
              f'<div class="cards" id="approved-cards">{"".join(disease_card(e) for e in first)}</div>']
     if rest:  # R2-STYLE: the shared "Show {k} more" steps
         parts.append(r2_style.more_steps("approved-cards", [disease_card(e) for e in rest], "div", "cards",
@@ -798,12 +815,15 @@ def trials_panel(row: dict, shown: bool) -> str:
     rows = trial_rows(row["diseases"], main)
     first, rest = rows[:TRIALS_SHOWN], rows[TRIALS_SHOWN:]
     order = ""
+    intro = f"{M7} {TRIALS_LIVE_LINE}" if rows else esc(NO_TRIALS.format(name=row["name"]))
     if rows:
         order = showing_words(M9.format(k=len(first), n=num(len(rows)))) if rest else M8
         order = f'<p class="order-note" id="trials-order">{order}</p>'
     out = (f'<section class="panel" data-slot="studied" id="panel-trials" aria-labelledby="tab-trials"'
            f'{_hidden(not shown)}><h2 class="sr-only">{TAB_NAMES["trials"]}</h2>'
-           f'<p class="tab-words">{M7} {TRIALS_LIVE_LINE}</p><p class="doctor-line">{DOCTOR_LINE}</p>{order}')
+           # Ticket FIXR (V14): no rows, L24 in place of the intro sentences.
+           f'<p class="tab-words">{intro}</p>'
+           f'<p class="doctor-line">{DOCTOR_LINE}</p>{order}')
     if rows:
         out += f'<ul class="trows" id="trials-rows">{"".join(_trial_row(e) for e in first)}</ul>'
     else:
@@ -827,7 +847,7 @@ def _protein_row(pieces: List[dict], names: Dict[str, str]) -> str:
     A group: its heading, then its direction when every protein in it has the same one, then the button.
     Open, one line per protein: the symbol and the full name, with the protein's own direction under the
     name only when the group's directions differ. The button's words switch with CSS, so scripts can be off."""
-    if len(pieces) == 1 and not pieces[0].get("piece_of_machine"):
+    if len(pieces) == 1:  # ticket FIXR (V9): a group of one protein is that protein's plain row
         p = pieces[0]
         full = _full_name(p, names)
         full = f'<span class="full">{full}</span>' if full else ""
@@ -1139,7 +1159,7 @@ def page_script(row: dict) -> str:
     parts = disease_page.live_parts()
     words = {"id": row["id"], "w77": W77.format(name=row["name"]), "m10": M10.format(name=row["name"]),
              "doctor": DOCTOR_LINE, "through": W160, "oneProtein": CLUES_ONE_PROTEIN, "read": W161, "showMore": r2_style.SHOW_K_MORE, "cap": CLUES_SHOWN,
-             "step": r2_style.STEP,
+             "step": r2_style.STEP, "cluesName": TAB_NAMES["clues"],
              "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
              "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
@@ -1150,8 +1170,18 @@ def page_script(row: dict) -> str:
 _SCRIPT = r"""
 function byId(id){return document.getElementById(id)}
 function make(tag,cls,text){var el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
-var tabs=document.querySelectorAll("a.tab"),asked=false;
+var tabs=document.querySelectorAll("a.tab"),asked=false,drawn=false;
+// Ticket FIXR (V20): New clues keeps the height of the panel it replaces until its rows are drawn.
+function keepHeight(name){
+  var panel=byId("panel-clues");if(name!=="clues"||drawn||!panel.hidden)return;
+  for(var k=0;k<tabs.length;k++){var was=byId("panel-"+tabs[k].getAttribute("data-tab"));
+    if(was&&!was.hidden){var h=was.getBoundingClientRect().height;
+      if(h>0){panel.style.minHeight=h+"px";panel.setAttribute("aria-busy","true")}return}}
+}
+function settle(panel){panel.style.minHeight="";panel.removeAttribute("aria-busy")}
+function heading(panel){panel.appendChild(make("h2","sr-only",W.cluesName))}
 function select(name,push){
+  keepHeight(name);
   for(var i=0;i<tabs.length;i++){var on=tabs[i].getAttribute("data-tab")===name;
     tabs[i].className=tabs[i].className.replace(/ on\b/,"")+(on?" on":"");
     if(on)tabs[i].setAttribute("aria-current","true");else tabs[i].removeAttribute("aria-current");
@@ -1189,7 +1219,7 @@ function clueRow(row,one){
   else{li.appendChild(make("span","",W.read))}
   return li}
 function drawClues(data){
-  var panel=byId("panel-clues");panel.textContent="";
+  var panel=byId("panel-clues");panel.textContent="";drawn=true;settle(panel);heading(panel);
   panel.appendChild(make("p","tab-words",W.w77));panel.appendChild(make("p","doctor-line",W.doctor));
   if(!data.rows.length){var none=make("div","state-box empty-box");none.appendChild(make("h3","",W.m10));panel.appendChild(none);return}
   // Ticket R2-MEDICINE (L4): every clue through one protein: said once above the list, with its direction.
@@ -1206,7 +1236,7 @@ function drawClues(data){
 function clues(){
   if(asked)return;asked=true;
   fetch("/api/medicine-clues?id="+encodeURIComponent(W.id)).then(function(r){if(!r.ok)throw new Error();return r.json()})
-   .then(drawClues).catch(function(){asked=false;var panel=byId("panel-clues");panel.textContent="";
+   .then(drawClues).catch(function(){asked=false;var panel=byId("panel-clues");panel.textContent="";settle(panel);heading(panel);
      var boxEl=make("div","state-box empty-box");boxEl.setAttribute("role","alert");
      boxEl.appendChild(make("h3","",W.problem));boxEl.appendChild(make("p","",W.problemText));panel.appendChild(boxEl)});
 }
@@ -1224,6 +1254,7 @@ def _head(title: str, description: Optional[str], canonical: Optional[str], robo
     if first_line:
         css += FIRST_LINE_CSS
     css += R2_MEDICINE_CSS  # ticket R2-MEDICINE: the medicine boards' own parts (no rule of r2_style's is redone)
+    css += FIXR_MEDICINE_CSS  # ticket FIXR: V11's paper, V21's tap
     css += r2_style.CSS  # ticket R2-STYLE: last, so the shared style holds
     # SEO2's share-card tags go on every medicine head. `share` here is only the Share button's CSS.
     return disease_page._head(title, description, canonical, robots, extra_css=css, structured=structured,
@@ -1329,7 +1360,7 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
       {tab_tiles(numbers, clue_count(row), tab)}
       {approved_panel(row, tab == "approved")}
       {trials_panel(row, tab == "trials")}
-      <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet{_hidden(tab != "clues")}><noscript><div class="state-box empty-box"><p>{W206}</p></div></noscript></section>
+      <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet{_hidden(tab != "clues")}><h2 class="sr-only">{TAB_NAMES["clues"]}</h2><noscript><div class="state-box empty-box"><p>{W206}</p></div></noscript></section>
       {proteins_section(row)}
       {chem_fold(row)}
       {_how_we_know(row, record, numbers["trials"] >= 1)}

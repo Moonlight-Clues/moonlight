@@ -99,6 +99,7 @@ WHERE = "Recruiting in {places}"
 WHERE_INVITED = "Listed in {places}"
 NO_PHASE = "Phase not given"
 STARTED = "Started {year}"
+STARTS = "Starts {year}"  # word L26 in MAIN's word log (FIXR, V25): words.json "Pending V2.0"
 DISEASE_TAG, MEDICINE_TAG = "Disease", "Medicine"
 CONTACTS = "Sites and contacts on ClinicalTrials.gov"
 ROW_CHECKED = "Checked on {date}"
@@ -250,12 +251,23 @@ def phase_words(tokens: Sequence[str]) -> str:
     return " / ".join(("Early " if early else "") + "Phase " + number for early, number in found)
 
 
-def phase_and_year(row: Row) -> str:
+def starts_later(year: Optional[int], checked: Optional[str], status: str = "") -> bool:
+    """Ticket FIXR (V25): True when a trial has not started by the register's read date: its start year is after the
+    year the register was read (checked, "2026-12-14"), or its status is Not yet recruiting. With no read date only
+    the status says. Then its card says "Starts {year}" (L26) in place of "Started {year}"."""
+    if status in ("Not yet recruiting", "NOT_YET_RECRUITING"):
+        return True
+    read = re.match(r"(\d{4})-\d{2}-\d{2}$", checked or "")
+    return bool(read) and isinstance(year, int) and year > int(read.group(1))
+
+
+def phase_and_year(row: Row, checked: str = "") -> str:
     """"Phase 3 · Started 2026"; "Phase not given" when the register gives none. The year is the register's start
-    date and nothing else: no date, no year."""
+    date and nothing else: no date, no year. "Starts 2027" when 2027 is after the year the register was read
+    (checked, ticket FIXR)."""
     parts = [phase_words(row.phases) or NO_PHASE]
     if row.year is not None:
-        parts.append(STARTED.format(year=row.year))
+        parts.append((STARTS if starts_later(row.year, checked) else STARTED).format(year=row.year))
     return " · ".join(parts)
 
 
@@ -698,7 +710,7 @@ def _row(row: Row, site: Site, index: Index, country: str, disease: str, page: i
         chips += f'<span class="t-more">and {len(linked) - 3} more</span>'
     where = where_words(row, country)
     return (f'<li class="t-row"><div class="t-top"><span class="t-nct">{esc(row.nct)}</span>'
-            f'<span class="t-phase">{esc(phase_and_year(row))}</span></div>'
+            f'<span class="t-phase">{esc(phase_and_year(row, index.checked))}</span></div>'
             f'<div class="t-title">{esc(row.title)}</div>'
             + (f'<div class="t-invite">{INVITE_ROW}</div>' if row.invited else "")
             + (f'<div class="t-where">{esc(where)}</div>' if where else "")
