@@ -328,7 +328,7 @@ th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px sol
 th{font-size:12px;color:var(--muted);font-weight:700}
 td.date{white-space:nowrap}
 .site-footer{border-top:1px solid var(--line);padding:24px 0 36px;font-size:12px;color:var(--muted)}
-@media(min-width:701px){
+@media(min-width:901px){
 th:first-child,td.ident{overflow-wrap:normal;word-break:normal}
 td.ident .cid{white-space:nowrap}
 td.date{white-space:nowrap}
@@ -337,7 +337,7 @@ th:nth-child(4),td.medicine{width:16%;overflow-wrap:break-word;word-break:normal
 th:nth-child(5),td.shows{overflow-wrap:break-word}
 td.source{white-space:nowrap;overflow-wrap:normal}
 }
-@media(max-width:700px){
+@media(max-width:900px){
   thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   table,tbody,tr,td{display:block;width:100%}
   table{background:none;border:0}

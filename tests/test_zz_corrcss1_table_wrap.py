@@ -1,7 +1,7 @@
 """Ticket CORRCSS1. /corrections table: Correction and Source columns must not break inside a word.
 
 At 1440 and 390 px wide, every Correction cell is at most two lines tall, every Source cell is
-one line, and the page has no sideways scroll. Desktop-only column widths (min-width 701px).
+one line, and the page has no sideways scroll. Desktop-only column widths (min-width 901px).
 At 390 px, cell sizes match main's phone layout. CSS only in corrections_page.py. No network.
 """
 
@@ -19,13 +19,13 @@ _STYLE = corrections_page._STYLE  # pinned layout rules, not the page words
 
 def _main_style():
     """The live sheet with CORRCSS1's desktop block removed (main's table CSS only)."""
-    start = _STYLE.index("@media(min-width:701px)")
-    end = _STYLE.index("@media(max-width:700px)")
+    start = _STYLE.index("@media(min-width:901px)")
+    end = _STYLE.index("@media(max-width:900px)")
     return _STYLE[:start] + _STYLE[end:]
 
 
 def test_the_correction_and_source_columns_are_not_anywhere():
-    desk = re.search(r"@media\(min-width:701px\)\{(.*)\}\n@media\(max-width:700px\)", _STYLE, re.S).group(1)
+    desk = re.search(r"@media\(min-width:901px\)\{(.*)\}\n@media\(max-width:900px\)", _STYLE, re.S).group(1)
     assert "overflow-wrap:anywhere" not in desk.split("td.ident")[0].split("td.source")[0]
     assert re.search(r"td\.ident\{[^}]*overflow-wrap:normal", desk)
     assert re.search(r"td\.source\{[^}]*white-space:nowrap", desk)

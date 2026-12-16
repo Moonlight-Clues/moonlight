@@ -109,8 +109,8 @@ def disease_cell(entry: "expanded_access.Entry", here: Here) -> str:
     names = []
     own = [p for p in zip(entry.disease_ids, entry.disease_names) if here.kind == "disease" and p[0] in here.page_ids]
     others = [p for p in zip(entry.disease_ids, entry.disease_names) if p not in own]
-    for disease_id, name in own:
-        names.append(esc(here.name or expanded_access.clean_name(name)))
+    for disease_id, name in own:  # ticket EA7b: muted, so the page's own disease reads as where you are
+        names.append(f'<span class="eab-own">{esc(here.name or expanded_access.clean_name(name))}</span>')
     for disease_id, name in others:
         listed = here.diseases.get(disease_id)
         names.append(f'<a href="/disease/{esc(listed[0])}">{esc(listed[1])}</a>' if listed
@@ -132,7 +132,8 @@ def row(entry: "expanded_access.Entry", here: Here) -> str:
 
 
 def _rows(entries: Sequence["expanded_access.Entry"], here: Here, part: str) -> str:
-    """Three rows, then the rest in a second fold that opens with scripts off."""
+    """Three rows, then the rest in a second fold that opens with scripts off. "Showing {k} of {n}." only while
+    rows are hidden (ticket EA7b)."""
     heads = "".join(f"<span>{esc(h)}</span>" for h in eap.HEADS)
     first = "".join(row(e, here) for e in entries[:SHOWN_FIRST])
     out = f'<div class="eab-head" aria-hidden="true">{heads}</div><ul class="eab-list">{first}</ul>'
@@ -142,8 +143,7 @@ def _rows(entries: Sequence["expanded_access.Entry"], here: Here, part: str) -> 
         out += (f'<details class="eab-all" id="{BOX_ID}-{part}-all"><summary class="eab-more">'
                 f'<span class="eab-count">{esc(SHOWING.format(k=num(SHOWN_FIRST), n=n))}</span>'
                 f'<span class="eab-show">{esc(SHOW_ALL.format(n=n))}</span></summary>'
-                f'<ul class="eab-list eab-rest">{"".join(row(e, here) for e in rest)}</ul>'
-                f'<p class="eab-count eab-done">{esc(SHOWING.format(k=n, n=n))}</p></details>')
+                f'<ul class="eab-list eab-rest">{"".join(row(e, here) for e in rest)}</ul></details>')
     return out
 
 
@@ -241,6 +241,7 @@ CSS = """
 .eab-who{margin-top:4px}
 .eab-roll{display:block;color:var(--navy);font-weight:650;margin-top:1px}
 .eab-mu{color:var(--muted)}
+.eab-own{color:var(--muted)}
 .eab-am{color:var(--eab-amber);background:var(--eab-amber-bg);border-radius:4px;padding:0 4px;font-weight:650;white-space:nowrap}
 .eab-nct{display:inline-flex;align-items:center;gap:4px;min-height:44px;font-weight:650;font-size:14px;white-space:nowrap}
 .eab-all>summary{list-style:none}.eab-all>summary::-webkit-details-marker{display:none}
@@ -248,7 +249,6 @@ CSS = """
 .eab-count{font-size:13px;color:var(--muted);margin:6px 0 0}
 .eab-show{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--teal-text);border-radius:999px;color:var(--teal-text);font-weight:650;font-size:14px;white-space:nowrap}
 .eab-all[open]>summary{display:none}
-.eab-done{display:none}.eab-all[open] .eab-done{display:block}
 .eab-temp{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 .eab-temp-h{display:block;font-weight:700;font-size:14px;margin:0 0 8px}
 .eab-temp .eab-list:not(.eab-rest)>.eab-row:first-child{border-top:0}
