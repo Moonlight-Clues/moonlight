@@ -31,7 +31,7 @@ from fastapi.testclient import TestClient
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "med3"))
 import helper  # noqa: E402  (tests/med3/helper.py)
 
-from moonlight import api, disease_page, fetch, medicine_page, ot_copy, protein_page, protein_shape, trials, version  # noqa: E402
+from moonlight import api, disease_page, fetch, medicine_page, ot_copy, protein_page, protein_shape, r2_style, trials, version  # noqa: E402
 FACTS_26_09 = pathlib.Path(__file__).resolve().parent / "fixtures" / "medicine_facts_26_09.json"  # OT2: the facts of the 26.09 proof cut
 
 pytestmark = helper.MARKS
@@ -208,7 +208,7 @@ def test_print_and_new_search_sit_under_the_title(site):
     block = element(page, "page-actions")
     assert f'id="print-page" hidden>{protein_page.PRINT}</button>' in block  # shown by the script
     assert f'<a class="ghost-btn new-search" href="/">{protein_page.NEW_SEARCH}</a>' in block
-    assert page.count('class="ghost-btn new-search"') == 2  # UI3: one in the top row, one in the foot row
+    assert page.count('class="ghost-btn new-search"') == 1  # R2-STYLE (MAIN 14): once, under the summary; no foot row
 
 
 def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back(site, built):
@@ -219,11 +219,11 @@ def test_every_medicine_is_a_full_medicine_page_that_names_this_protein_and_back
     indexable = medicine_page.Medicines.open(built["medicines"]).indexable_links()
     assert len(expected) == 41
     assert sorted(on_page) == sorted(expected)
-    # A to Z by name, the first 20 shown, the rest behind "Show more" with no number
+    # A to Z by name, the first 10 shown, the rest behind "Show {k} more" (R2-STYLE, MAIN 14: was 20 and "Show more")
     names = [expected[i]["name"] for i in on_page]
     assert names == sorted(names, key=str.casefold)
-    assert len(re.findall(r'class="mrow"', element(section, "medicine-rows", "ul"))) == 20
-    assert f"<summary>{protein_page.SHOW_MORE}</summary>" in element(section, "medicines-rest", "details")
+    assert len(re.findall(r'class="mrow"', element(section, "medicine-rows", "ul"))) == 10
+    assert '<summary class="r2-more-btn">Show 10 more' in element(section, "medicines-rest", "details")
     badges = disease_page.live_parts()
     for medicine_id, row in expected.items():
         item = re.search(rf'<li class="mrow" data-medicine="{medicine_id}">.*?</li>', section, re.S).group(0)
@@ -283,6 +283,8 @@ def test_no_rank_points_or_count_is_printed(site, built):
         part = element(screen, section_id)
         part = re.sub(r"(?s)<a\b[^>]*>.*?</a>", " ", part)
         part = re.sub(r'(?s)<p class="forms"[^>]*>.*?</p>', " ", part)
+        # R2-STYLE (MAIN 14): the shared "Show {k} more" step says how many rows it adds; that is its one number.
+        part = re.sub(r'(?s)<summary class="r2-more-btn">Show \d+ more</summary>', " ", part)
         words = text_of(part).replace("NR3C1", "")
         assert not re.search(r"\d", words), (section_id, words)
 
@@ -328,11 +330,11 @@ def test_clue_api_for_an_unknown_id_is_404(site):
     assert site.get("/api/protein-clues?id=nr3c1").status_code == 404
 
 
-def test_the_page_s_script_shows_the_first_10_then_show_all(site):
+def test_the_page_s_script_shows_the_first_10_then_show_10_more(site):  # R2-STYLE: was "Show all {n}"
     page = site.get("/protein/nr3c1").text
     blob = json.loads(re.search(r"var W=(\{.*?\});\n", page).group(1))
     assert blob["cap"] == 10
-    assert blob["showAll"] == medicine_page.SHOW_ALL == "Show all {n}"
+    assert blob["showMore"] == r2_style.SHOW_K_MORE == "Show {k} more" and blob["step"] == 10
     assert blob["id"] == NR3C1
 
 

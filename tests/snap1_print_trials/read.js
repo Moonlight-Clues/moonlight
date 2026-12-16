@@ -125,7 +125,7 @@ function readRegister() {
       await page.waitForTimeout(300);
       await page.click("#tab-trials");
       const screen = await page.evaluate(readScreen);
-      await page.click("#print-page");
+      await page.click("#print-page, #print-page-top");  // R2-STYLE (MAIN 14): one Print button, under the summary
       await page.waitForTimeout(300);
       result[one.key] = { screen, register: await page.evaluate(readRegister), errors };
       await context.close();

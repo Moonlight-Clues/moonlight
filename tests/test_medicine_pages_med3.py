@@ -617,25 +617,26 @@ def _row(approved=(), trials=(), wide=(), proteins=(), forms=("Testamab",), page
 RECORD = {"release": "26.09", "copy_built": "2026-11-20T00:00:00Z", "trials_checked": "2026-12-03"}
 
 
-def test_the_approved_tab_shows_20_then_show_all_with_every_card_in_the_html():
+def test_the_approved_tab_shows_10_then_show_10_more_with_every_card_in_the_html():
+    # Ticket R2-STYLE (MAIN 14): 10 rows at a time, "Show {k} more" in place of "Show all {n}".
     approved = [_entry(f"MONDO_{n}", f"d{n:03d}", f"disease {n:03d}") for n in range(75)]
     page = medicine_page.render(_row(approved=approved), RECORD)
     first, rest = element(page, "approved-cards"), element(page, "approved-rest")
-    assert len(cards_in(first)) == 20 and len(cards_in(rest)) == 55
-    assert text_of(re.search(r"(?s)<summary[^>]*>(.*?)</summary>", rest).group(1)) == "Show all 75"
+    assert len(cards_in(first)) == 10 and len(cards_in(rest)) == 65
+    assert text_of(re.search(r"(?s)<summary[^>]*>(.*?)</summary>", rest).group(1)) == "Show 10 more"
     assert rest.startswith("<details") and "<script" not in rest  # it opens with scripts off
-    assert "A to Z. Showing 20 of 75." in text_of(element(page, "panel-approved"))
+    assert "A to Z. Showing 10 of 75." in text_of(element(page, "panel-approved"))
     names = [text_of(h) for h in re.findall(r'(?s)<h3 data-slot="disease-name">(.*?)</h3>', page)]
     assert names == sorted(names) and len(names) == 75
     assert text_of(element(page, "panel-approved")).count(DOCTOR) == 1
-    # 20 or fewer: no button, and the short order line
-    short = medicine_page.render(_row(approved=approved[:20]), RECORD)
+    # 10 or fewer: no button, and the short order line
+    short = medicine_page.render(_row(approved=approved[:10]), RECORD)
     short = strip_inert(short)  # the page's script holds the words for the New clues tab's own button
-    assert 'id="approved-rest"' not in short and "Show all" not in short
+    assert 'id="approved-rest"' not in short and "Show all" not in short and 'class="r2-more"' not in short
     assert "A to Z." in text_of(element(short, "panel-approved")) and "Showing" not in short
 
 
-def test_in_trials_rows_highest_phase_then_most_trials_then_a_to_z_capped_at_20():
+def test_in_trials_rows_highest_phase_then_most_trials_then_a_to_z_capped_at_10():  # R2-STYLE: was 20
     def trial(n, phase, total):
         return _entry(f"MONDO_{n}", f"t{n:03d}", f"trial disease {n:03d}", trial_phase=phase, study_total=total)
 
@@ -645,10 +646,10 @@ def test_in_trials_rows_highest_phase_then_most_trials_then_a_to_z_capped_at_20(
     panel = element(page, "panel-trials")
     order = trials_on_medicine_page(page)
     assert order[:4] == ["t050", "t051", "t021", "t020"] and order[-1] == "t052" and len(order) == 24
-    assert len(re.findall(r'<li class="trow"', element(page, "trials-rows"))) == 20
-    assert "Show all 24" in text_of(element(page, "trials-rest"))
+    assert len(re.findall(r'<li class="trow"', element(page, "trials-rows"))) == 10
+    assert text_of(element(page, "trials-rest")).startswith("Show 10 more")
     words = text_of(panel)
-    assert "Highest phase first, then most trials. Showing 20 of 24." in words
+    assert "Highest phase first, then most trials. Showing 10 of 24." in words
     assert "Being tested for these diseases." in words
     assert "A separate research category, not a prediction of effectiveness. Not every trial is listed." in words
     assert words.count(DOCTOR) == 1
@@ -689,7 +690,7 @@ def test_tiles_count_in_the_singular_and_the_plural():
                                                "1 protein it acts on")
 
 
-def test_proteins_show_10_then_show_all_and_a_machine_counts_once():
+def test_proteins_show_10_then_show_2_more_and_a_machine_counts_once():  # R2-STYLE: was "Show all 12"
     proteins = [{"id": f"E{n}", "symbol": f"P{n:02d}", "direction": "down", "machine": n, "piece_of_machine": False}
                 for n in range(1, 12)]
     proteins += [{"id": f"M{n}", "symbol": f"MACH{n}", "direction": "up", "machine": 12, "piece_of_machine": True}
@@ -699,7 +700,7 @@ def test_proteins_show_10_then_show_all_and_a_machine_counts_once():
     assert "Proteins it acts on" in text_of(section)
     assert "Medicines work by acting on proteins. Source: Open Targets." in text_of(section)
     assert len(re.findall(r'<div class="prow"', element(page, "protein-rows"))) == 10
-    assert "Show all 12" in text_of(element(page, "proteins-rest"))
+    assert text_of(element(page, "proteins-rest")).startswith("Show 2 more")
     assert "3 proteins that work as one" in text_of(section)  # GROUP1: words signed by Shreshth 2026-12-15
     assert "Show the 3 proteins" in text_of(section)
     assert "protein one" in text_of(section) and "Turns it down" in text_of(section) and "Turns it up" in text_of(section)

@@ -47,10 +47,10 @@ def test_share_sits_in_the_row_hidden_until_a_script_runs():
     top = disease_page.top_actions()
     assert top.index('id="print-page-top"') < top.index('id="share-page-top" hidden') < top.index("new-search")
     assert "ghost-btn" in top and disease_page.SHARE in top
-    # A medicine page: the same button on the top row and at the foot, both hidden in the HTML.
+    # A medicine page: the button on the top row, hidden in the HTML. R2-STYLE (MAIN 14): the foot row is gone.
     page = medicine_page.render(_row(), RECORD)
     rows = _rows(page)
-    assert len(rows) == 2
+    assert len(rows) == 1
     for row in rows:
         assert "ghost-btn" in row and f">{disease_page.SHARE}</button>" in row
         assert " hidden>" in row.split(disease_page.SHARE)[0]
