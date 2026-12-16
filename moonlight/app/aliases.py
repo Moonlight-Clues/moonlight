@@ -23,6 +23,7 @@ EVER: Dict[str, Tuple[str, ...]] = {
                                      APP + "protein-3.html"),
     "moonlight_check_claim": (APP + "claim.html", APP + "claim-2.html", APP + "claim-3.html"),
     "moonlight_find_trials": (APP + "trials.html", APP + "trials-2.html", APP + "trials-3.html"),
+    "moonlight_get_protein": (APP + "science-1.html",),  # ticket SCI1g
 }
 
 

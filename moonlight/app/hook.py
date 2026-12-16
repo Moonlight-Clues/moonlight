@@ -13,6 +13,8 @@ Ticket EA3: while EXPANDED_ACCESS_ENABLED is on too, the disease and medicine pa
 the expanded access view added (expanded_access_view.py); off, they are as they were.
 Ticket ALIAS1: every earlier address of an attached panel (aliases.EVER) answers resources/read with the panel's
 current body; only the current address is listed.
+Ticket SCI1g: a panel may carry a gate (frame.Panel.gate); while it is false the panel is not attached at all, so its
+tool's tools/list entry has no _meta.ui (the science panel, while SCIENTIST_VIEW_ENABLED is off).
 With the switch off, nothing happens.
 """
 
@@ -80,6 +82,8 @@ def attach(made) -> None:
     manager = made._tool_manager
     served = {}
     for panel in panels.all_panels():
+        if not panel.gate():  # ticket SCI1g: a panel with a second switch (the science panel) is left out while it is off
+            continue
         if expanded_access_view.applies(panel):  # ticket EA3: a new address with the expanded access view; off, as was
             try:
                 panel = expanded_access_view.wrap(panel)
