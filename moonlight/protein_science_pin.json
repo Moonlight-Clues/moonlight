@@ -9,5 +9,11 @@
  "bytes": 119015991,
  "entries": 20429,
  "licence": "CC BY 4.0",
- "open_targets_release": "26.12"
+ "open_targets_release": "26.12",
+ "committed": {
+  "ticket": "SCI1b",
+  "path": "moonlight/protein_science.json.gz",
+  "sha256": "7c9afe961dbdcc7037c7071f0864a1d35089059109c769c80fa532d9add5cb2f",
+  "bytes": 150247
+ }
 }

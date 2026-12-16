@@ -210,6 +210,7 @@ from moonlight import department_pages, departments, doctor_view  # tickets DOCT
 from moonlight import alerts  # ticket DOCTOR3
 from moonlight import expanded_access, expanded_access_page  # ticket EA1
 from moonlight import directory as directory_png  # ticket HOST2
+from moonlight import protein_science  # ticket SCI1b
 from moonlight import expanded_access_box  # ticket EA2
 from moonlight.fetch import COPY, page as one_page  # ticket P3
 from moonlight.engine import (CTGOV_ONLY_LINE, CTGOV_ONLY_NOTE, CTGOV_ONLY_SENT,
@@ -3308,6 +3309,20 @@ def build() -> dict:
     return {"fingerprint": version.FINGERPRINT, "revision": version.REVISION,
             "paper_url": version.PAPER_URL, "data_url": version.DATA_URL,  # data_url: ticket FTR2
             "release": ot_copy.release() or remembered_version()}
+
+
+# Ticket SCI1b. One listed protein's science row (UniProt 2026_04, SCI1a's build) from the committed file
+# moonlight/protein_science.json.gz, read by protein_science.py. No outside call. OFF unless SCIENTIST_VIEW_ENABLED
+# is 1, true, on or yes: off, the plain 404 of an address the site never had. On, an unknown slug or a protein with
+# no row is the same plain 404.
+@app.get(protein_science.PATH_PREFIX + "{slug}")
+def protein_science_row(slug: str) -> JSONResponse:
+    if not protein_science.enabled():
+        raise HTTPException(status_code=404, detail="Not Found")
+    row = protein_science.row_for_slug(slug)
+    if row is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return JSONResponse(row, headers={"X-Robots-Tag": "noindex"})
 
 
 @app.get("/api/forwarded")
