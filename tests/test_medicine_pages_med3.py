@@ -145,6 +145,11 @@ def slots_of(card):
     return found
 
 
+def without_count(slots):
+    """A disease page card's slots as its medicine page shows them: R2-MEDICINE (L7) drops the record count."""
+    return {k: v for k, v in slots.items() if k != "reports"}
+
+
 def medicine_rows(built):
     lite = sqlite3.connect(built["medicines"])
     lite.row_factory = sqlite3.Row
@@ -216,7 +221,8 @@ def test_every_card_on_a_medicine_page_is_the_same_card_on_its_disease_page(site
         for disease_slug, slots in approved_on_medicine_page(page).items():
             if disease_slug not in diseases:
                 diseases[disease_slug] = site.get(f"/disease/{disease_slug}").text
-            there = [s for m, s in approved_on_disease_page(diseases[disease_slug]) if m == slug]
+            # R2-MEDICINE (L7): the medicine page's card has no record count; every other line is the same.
+            there = [without_count(s) for m, s in approved_on_disease_page(diseases[disease_slug]) if m == slug]
             # A noindex medicine page is not linked from the disease page (ticket LINK1).
             assert there == ([slots] if indexable else []), (slug, disease_slug)
             checked_cards += 1
@@ -251,7 +257,7 @@ def test_every_card_on_a_disease_page_is_on_its_medicines_page(site, built):
                 continue  # no page, or a noindex page (ticket LINK1)
             assert medicine_page.is_listed(opened.by_slug(medicine_slug))
             got = medicine(medicine_slug)[0].get(disease_slug)
-            assert got is None if disease_off else got == slots, (disease_slug, medicine_slug)
+            assert got is None if disease_off else got == without_count(slots), (disease_slug, medicine_slug)
             approved_here.add(medicine_slug)
             checked_cards += 1
         for medicine_slug in trials_on_disease_page(site.get(f"/disease/{disease_slug}?tab=trials").text):
@@ -513,9 +519,10 @@ def test_a_listed_page_has_its_title_description_and_no_noindex(site, built):
     assert description.casefold() == (
         f"Sildenafil is approved for {first}{middle}, and in trials for {trial_rows}, according to Open Targets. "
         f"Not medical advice.").casefold()
-    assert text_of(element(page, "tab-approved")) == f"Approved ({len(main)})"
-    assert text_of(element(page, "tab-trials")) == f"In trials ({trial_rows})"
-    assert text_of(element(page, "tab-clues")) == "New clues"  # never a number
+    # R2-MEDICINE: the tiles are the tabs, the number first; New clues shows its count too (no clue in the HTML).
+    assert text_of(element(page, "tab-approved")) == f"{len(main)} Approved"
+    assert text_of(element(page, "tab-trials")) == f"{trial_rows} In trials"
+    assert re.fullmatch(r"[\d,]+ New clues", text_of(element(page, "tab-clues")))
 
 
 def test_the_description_when_approved_for_one_disease():
@@ -664,30 +671,31 @@ def test_a_disease_already_under_approved_is_not_counted_again_under_in_trials()
     both = _entry("MONDO_1", "one", "asthma")
     page = medicine_page.render(_row(approved=[both], trials=[both, _entry("MONDO_2", "two", "gout")]), RECORD)
     assert trials_on_medicine_page(page) == ["two"]
-    assert text_of(element(page, "tab-trials")) == "In trials (1)"
+    assert text_of(element(page, "tab-trials")) == "1 In trials"  # R2-MEDICINE: the tile is the tab
 
 
 def test_a_wide_group_goes_in_its_own_folded_box_and_is_not_counted():
     wide = _entry("MONDO_0004995", "cardiovascular-disorder", "cardiovascular disorder")
     page = medicine_page.render(_row(approved=[wide, _entry("MONDO_1", "one", "asthma")],
                                      wide=["MONDO_0004995"]), RECORD)
-    assert text_of(element(page, "tab-approved")) == "Approved (1)"
+    assert text_of(element(page, "tab-approved")) == "1 Approved"  # R2-MEDICINE: the tile is the tab
     box = element(page, "wider-box")
     assert box.startswith("<details") and " open" not in opening_tag(page, "wider-box")
     assert "Approved for a wider group (1) Tap to open" in text_of(box)
     assert "Not listed as approved for one exact disease." in text_of(box)
     assert len(cards_in(box)) == 1 and "cardiovascular-disorder" in box
     assert "cardiovascular-disorder" not in element(page, "approved-cards")
-    tiles = text_of(element(page, "tiles"))
-    assert tiles.startswith("1 disease it is approved for")
+    assert text_of(element(page, "tabs")).startswith("1 Approved")  # R2-MEDICINE: the tiles are the tabs
 
 
 def test_tiles_count_in_the_singular_and_the_plural():
+    # R2-MEDICINE: one row of three tiles, the tabs' own names under the numbers (it was a tiles row of its own,
+    # with "2 diseases it is approved for ... 1 protein it acts on"; the protein count is no tile now).
     proteins = [{"id": "E1", "symbol": "AAA", "direction": "down", "machine": 1, "piece_of_machine": False}]
     page = medicine_page.render(_row(approved=[_entry("MONDO_1", "one", "asthma"), _entry("MONDO_3", "c", "croup")],
                                      trials=[_entry("MONDO_2", "two", "gout")], proteins=proteins), RECORD)
-    assert text_of(element(page, "tiles")) == ("2 diseases it is approved for 1 disease it is in trials for "
-                                               "1 protein it acts on")
+    assert 'id="tiles"' not in page
+    assert text_of(element(page, "tabs")) == "2 Approved 1 In trials 0 New clues"
 
 
 def test_proteins_show_10_then_show_2_more_and_a_machine_counts_once():  # R2-STYLE: was "Show all 12"
@@ -704,7 +712,6 @@ def test_proteins_show_10_then_show_2_more_and_a_machine_counts_once():  # R2-ST
     assert "3 proteins that work as one" in text_of(section)  # GROUP1: words signed by Shreshth 2026-12-15
     assert "Show the 3 proteins" in text_of(section)
     assert "protein one" in text_of(section) and "Turns it down" in text_of(section) and "Turns it up" in text_of(section)
-    assert "12 proteins it acts on" in text_of(element(page, "tiles"))
     none = medicine_page.render(_row(), RECORD)
     assert "The database names no protein for this medicine." in text_of(element(none, "proteins"))
 
@@ -726,7 +733,7 @@ def test_the_card_carries_the_disease_page_card_s_own_lines():
     card = cards_in(element(page, "approved-cards"))[0]
     assert slots_of(card) == {"proof-note": "grey one", "limit-note": "grey two", "withdrawal-note": "grey three",
                               "wider-label-note": "grey four", "warning": "red words",
-                              "source": "https://example.org/one", "reports": "2 records in the database"}
+                              "source": "https://example.org/one"}  # R2-MEDICINE (L7): no record count
     assert '<p class="wrong-warning" data-slot="warning">' in card
     assert '<h3 data-slot="disease-name">' in card and '<a href="/disease/one">Asthma</a>' in card
     assert card.count("<a ") == 2  # the name and the Source record: no second link (K4 A)
@@ -830,7 +837,7 @@ def test_a_withdrawn_medicine_gets_the_short_page_kept_but_unlisted():
     assert "Withdrawn: Worldwide, 2010, according to the database." in words
     assert words.count("Withdrawn: Worldwide, 2010") == 1  # the same place and year is said once
     assert "Withdrawn: Germany and France, according to the database." in words  # no year known: none written
-    assert "Sources:" in words
+    assert "Sources" in words and "Sources:" not in words  # R2-MEDICINE (L5)
     assert re.findall(r'href="(https://a\.example/\d)"', page) == ["https://a.example/1", "https://a.example/2"]
     assert '<meta name="robots" content="noindex">' in page and '<meta name="description"' not in page
     for part in ('id="tiles"', 'id="tabs"', 'id="drawing"', 'id="proteins"', 'id="panel-approved"'):

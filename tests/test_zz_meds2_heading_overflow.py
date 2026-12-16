@@ -53,9 +53,9 @@ def _node():
     return node
 
 
-def _page():
+def _page(name=NAME):
     row = mp.row_for_tests(
-        id="CHEMBL3707389", slug="amino-diphenylhydantoin-valeric-acid", name=NAME, forms=[NAME],
+        id="CHEMBL3707389", slug="amino-diphenylhydantoin-valeric-acid", name=name, forms=[name],
         diseases={"approved": [{"disease_id": "MONDO_1", "disease_slug": "d1", "disease_name": "d1", "card": {}}]},
         extra={"drug_type": "Small molecule", "has_smiles": True})
     return mp.render(row, RECORD)
@@ -87,8 +87,12 @@ def test_the_heading_text_stays_left_of_the_drawing_at_1440_and_390_day_and_nigh
 
 
 def test_without_the_rule_the_name_runs_under_the_drawing_at_1440(tmp_path):
-    """The check can see the bug: with the rule taken out, 1440 overflows (390 never did, its media rule)."""
-    found = {(m["w"], m["scheme"]): m for m in _measure(tmp_path, _page().replace(meds2_restore.HEADING_RULE, ""))}
+    """The check can see the bug: with the rule taken out, 1440 overflows (390 never did, its media rule).
+    R2-MEDICINE: the heading now has the name's whole row beside an 88 px drawing, so the real name fits there even
+    without the rule; a first word twice as long shows the check still sees a name running under the drawing."""
+    longer = "AMINO(DIPHENYLHYDANTOIN)AMINO(DIPHENYLHYDANTOIN) VALERIC ACID"
+    found = {(m["w"], m["scheme"]): m
+             for m in _measure(tmp_path, _page(longer).replace(meds2_restore.HEADING_RULE, ""))}
     for scheme in ("light", "dark"):
         m = found[(1440, scheme)]
         assert m["text_right"] > m["drawing_left"], m

@@ -46,7 +46,8 @@ def _text(fragment):
 
 
 def _block(page):
-    found = re.search(r'(?s)<section class="chem" id="chem".*?</section>', page)
+    # R2-MEDICINE: the codes are a closed fold, "Chemical codes", under Proteins it acts on.
+    found = re.search(r'(?s)<details class="wider-box" id="chem-fold">.*?</details>', page)
     return found.group(0) if found else ""
 
 
@@ -115,16 +116,19 @@ def test_the_block_for_aspirin():
     assert text.endswith(CREDIT)
 
 
-def test_the_block_sits_below_the_drawing_and_the_head_and_above_the_tabs():
+def test_the_block_sits_below_the_tabs_under_proteins_it_acts_on_as_a_closed_fold():
+    # R2-MEDICINE moved it: it was under the drawing and the head, above the tabs.
     page = _page(ASPIRIN, "Aspirin")
     assert page.count('id="chem"') == 1
-    figure, head_end, block, tabs = (page.index('<figure class="mol"'), page.index("</figure>"), page.index('id="chem"'),
-                                     page.index('id="tabs"'))
-    assert figure < head_end < block < tabs
-    assert page.index('<div class="med-head">') < figure
+    figure, head_end, tabs, proteins, block, how = (
+        page.index('<figure class="mol"'), page.index("</figure>"), page.index('id="tabs"'), page.index('id="proteins"'),
+        page.index('id="chem"'), page.index('id="how-we-know"'))
+    assert figure < head_end < tabs < proteins < block < how
+    assert " open" not in re.search(r'<details class="wider-box" id="chem-fold"[^>]*>', page).group(0)
+    assert page.index('<div class="med-head" id="medicine-head">') < figure
     # not inside the drawing's own spot (DR2's spot is unchanged), and not inside the head
     assert 'id="chem"' not in med3.element(page, "drawing")
-    head = re.search(r'(?s)<div class="med-head">.*?</div></div>', page).group(0)
+    head = re.search(r'(?s)<div class="med-head" id="medicine-head">.*?</div></div>', page).group(0)
     assert 'id="chem"' not in head and 'class="chem"' not in head
 
 
@@ -161,7 +165,7 @@ def test_a_medicine_with_no_smiles_shows_nothing():
 def test_the_block_changes_nothing_else_on_the_page(monkeypatch):
     """The page with the block taken out is the page without it: its style is the one other piece (tested below)."""
     page = _page(ASPIRIN, "Aspirin")
-    monkeypatch.setattr(chem_block, "block_html", lambda chembl_id: "")
+    monkeypatch.setattr(chem_block, "codes", lambda chembl_id: None)  # R2-MEDICINE: the fold reads the codes
     plain = _page(ASPIRIN, "Aspirin")
     block = _block(page)
     assert block and page.replace(block, "", 1) == plain

@@ -201,7 +201,8 @@ def _each(probe, name=None, widths=WIDTHS, mode=None):
 
 
 def test_1_on_a_phone_the_drawing_sits_beside_the_title_at_its_own_size(probe):
-    for name, wanted in (("small112", 112), ("small140", 140), ("long", 112)):
+    # R2-MEDICINE: 88 px at every width (it was 112 or 140 px on a phone, by DR1's bonds).
+    for name, wanted in (("small112", 88), ("small140", 88), ("long", 88)):
         for p in _each(probe, name, (360, 390)):
             d, t = p["drawing"], p["title"]
             assert round(d["w"]) == wanted, (name, p["width"], d["w"])
@@ -211,9 +212,10 @@ def test_1_on_a_phone_the_drawing_sits_beside_the_title_at_its_own_size(probe):
 
 
 def test_5_at_768_and_up_the_drawing_is_200_px(probe):
+    # R2-MEDICINE: 88 px beside the name at every width (it was 200 px from 768).
     for name in ("small112", "small140", "long"):
         for p in _each(probe, name, (768, 1280)):
-            assert round(p["drawing"]["w"]) == 200, (name, p["width"])
+            assert round(p["drawing"]["w"]) == 88, (name, p["width"])
             assert p["drawing"]["l"] >= p["title"]["r"]
 
 

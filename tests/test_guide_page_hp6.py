@@ -407,10 +407,12 @@ def test_short_medicine_page_has_h21(site, built, monkeypatch):
 
 def test_the_short_page_on_a_drawn_short_page():
     """Not dependent on the small site: the short page's own markup gets the link once."""
-    page = ('<section id="results" class="results"><div id="found"><div id="withdrawn"><p>x</p></div></div>'
-            '<div class="page-actions"><a class="ghost-btn new-search" href="/">New search</a></div></section>')
+    # R2-MEDICINE: the short page's one action row (Print, Share, New search) follows its withdrawal lines.
+    page = ('<section id="results" class="results"><div id="found"><div id="withdrawn"><p>x</p></div>'
+            '<div class="page-actions top-actions"><a class="ghost-btn new-search" href="/">New search</a></div>'
+            '</div></section>')
     out = guide_page.with_medicine_link(page)
-    assert out.count(H21) == 1 and out.index(H21) < out.index('class="page-actions"')
+    assert out.count(H21) == 1 and out.index('<p>x</p>') < out.index(H21) < out.index('class="page-actions')
 
 
 def test_the_protein_link_for_protein_pages_lands_on_its_part():

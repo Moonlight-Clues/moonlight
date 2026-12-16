@@ -455,7 +455,7 @@ def with_disease_link(page: str) -> str:
 
 
 _TABS_NAV = re.compile(r'(<nav class="tabs" data-slot="tabs" id="tabs"[^>]*>.*?</nav>)', re.S)
-_SHORT_END = '</div><div class="page-actions"><a class="ghost-btn new-search"'
+_SHORT_END = '</div><div class="page-actions top-actions">'  # R2-MEDICINE: the short page's one action row
 
 
 def with_medicine_link(page: str) -> str:
