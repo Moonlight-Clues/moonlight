@@ -35,9 +35,9 @@ def install(made, served: Dict[str, str]) -> None:
     """served: each attached panel's tool -> its current address. resources/read of an old address reads the
     current one; a real resource at that address, or any other address, is read as before."""
     table = {old: current for tool, current in served.items() for old in old_addresses(tool, current)}
-    if not table:
+    inner = getattr(made, "read_resource", None)
+    if not table or inner is None:  # nothing to alias, or a server that reads no resource
         return
-    inner = made.read_resource
 
     async def read_resource(uri, context=None):
         try:
