@@ -115,6 +115,9 @@ spec:
         # Ticket EA5: EXPANDED_ACCESS_ENABLED turned on live by Sidha, 15 Dec 2026.
         - name: EXPANDED_ACCESS_ENABLED
           value: "1"
+        # Ticket SWREC1: SCIENTIST_VIEW_ENABLED turned on live by Sidha, 16 Dec 2026.
+        - name: SCIENTIST_VIEW_ENABLED
+          value: "1"
         resources:
           limits:
             cpu: "1"
