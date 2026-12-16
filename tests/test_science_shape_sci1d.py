@@ -28,7 +28,7 @@ import pytest
 
 import test_r2protein_protein_page as r2
 
-from moonlight import protein_page, protein_science, protein_shape, science_box, shape3d
+from moonlight import home_v3, protein_page, protein_science, protein_shape, science_box, shape3d
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORDS = ROOT / "moonlight" / "words.json"
@@ -38,6 +38,7 @@ ERBB2_ACC = "P04626"
 
 # Today's bytes (f915277, before SCI1d): the view script "View in 3D" loads, 3D1's pieces, and the box with no button.
 VIEW_NAME_TODAY = "view-f0d90a96859c.js"
+HOME_VIEW_TODAY = "view-5166ba14600b.js"   # home_v3 builds its script from parts of shape3d/view.js (HOME3)
 VIEW_JS_TODAY = "f0d90a96859c84947212f5a9279b2fdc5e05a88c177b820a68df76b2a5206d76"
 BLOCK_TODAY = "4a1cfa6c747637561d5765413c14a290795ed8ae24192b2618267eb2405990d7"   # block_html("P04626", "ERBB2")
 JS_TODAY = "b525cd773c37407736366470401fa0772b41c488dd97eb3df87ba22529d783ed"
@@ -86,6 +87,7 @@ def test_view_in_3d_keeps_today_s_view_script_and_pieces():
     assert _sha(shape3d.VIEW_JS) == VIEW_JS_TODAY
     assert _sha(shape3d.block_html(ERBB2_ACC, "ERBB2")) == BLOCK_TODAY
     assert _sha(shape3d.JS) == JS_TODAY and _sha(shape3d.CSS) == CSS_TODAY
+    assert home_v3.VIEW_NAME == HOME_VIEW_TODAY and "GOLD" not in home_v3.VIEW_JS   # the home card's view too
 
 
 def test_the_box_with_no_button_keeps_today_s_bytes(monkeypatch):
