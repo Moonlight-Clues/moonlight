@@ -530,7 +530,7 @@ def test_names_and_the_breadcrumb_stay_plain_text(site):
     # D-1 note a: "Diseases" was plain text until a list page existed. Ticket IX1 builds it,
     # so it is now a link to the disease's letter page. The name itself stays plain text.
     assert '<a href="/diseases/p">Diseases</a>' in crumbs
-    assert '<span aria-current="page">pulmonary arterial hypertension</span>' in crumbs
+    assert '<span aria-current="page">Pulmonary arterial hypertension</span>' in crumbs
 
 
 def test_one_h1_and_no_id_used_twice(site):
@@ -658,6 +658,20 @@ def compared(built):
     return json.loads(run.stdout)
 
 
+def _fixr_starts(text, checked):
+    """Today's words with ticket FIXR's L26 rule applied: "Started {year}" becomes "Starts {year}" when the
+    status after it is Not yet recruiting or the year is after the trials checked year."""
+    if not isinstance(text, str):
+        return text
+    found = re.findall(r"\b(20\d\d)\b", checked or "")
+    read_year = int(found[-1]) if found else None
+
+    def one(m):
+        later = m.group(2) is not None or (read_year is not None and int(m.group(1)) > read_year)
+        return ("Starts " if later else "Started ") + m.group(1) + (m.group(2) or "")
+    return re.sub(r"Started (\d{4})( Not yet recruiting)?", one, text)
+
+
 @pytest.mark.parametrize("disease_id", list(SLUGS))
 @pytest.mark.parametrize("tab", ["approved", "trials"])
 def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, disease_id, tab):
@@ -667,7 +681,9 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
     for key in ("names", "text", "boxes", "recruiting", "title", "release", "trialsChecked", "leftOut"):
         # GROUP1 (signed Shreshth 2026-12-15): since pass EXP1c today's page (web/index.html) says the same
         # "Turns it down", "Turns it up" and "... work as one." as the server page, so they compare as they are.
-        assert server[key] == today[key], key
+        # Ticket FIXR (V25, L26): the server page says "Starts {year}" for a trial not yet recruiting or starting
+        # after the register read year; today's page (web/index.html, frozen) still says "Started".
+        assert server[key] == _fixr_starts(today[key], today["trialsChecked"]), key
         assert hydrated[key] == today[key], key
     assert server["counts"]["approved"] == today["counts"]["approved"]
     assert server["counts"]["trials"] == today["counts"]["trials"]
@@ -1271,7 +1287,7 @@ def test_d2b_with_no_script_the_description_shows_whole_and_print_is_not_drawn(l
 @pytest.mark.parametrize("width", D2B_PHONES)
 def test_d2b_on_a_phone_the_last_crumb_is_kept_for_screen_readers_only(laid_out, width):
     crumb = laid_out[f"pah@{width}"]["first"]["crumb"]
-    assert crumb["w"] <= 1 and crumb["text"] == "pulmonary arterial hypertension"
+    assert crumb["w"] <= 1 and crumb["text"] == "Pulmonary arterial hypertension"
     assert laid_out["pah@1280"]["first"]["crumb"]["w"] > 1
 
 

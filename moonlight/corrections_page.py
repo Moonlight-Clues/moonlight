@@ -350,7 +350,9 @@ td.ident:empty::before{content:"\\2013"/"";color:var(--muted)}
   td.ident{padding-top:8px}
   td.ident:empty{display:none}
   /* Ticket FIXR (V26): Source record on a card is a 44 px tap. */
-  td.source a{display:inline-flex;align-items:center;min-height:44px}
+  /* Its area is drawn around it and takes no room: the link and its line keep their height (CORRCSS1). */
+  td.source a{position:relative}
+  td.source a::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 22px);bottom:calc(50% - 22px)}
 }
 """
 

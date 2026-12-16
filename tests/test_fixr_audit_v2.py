@@ -335,8 +335,12 @@ def test_v26_source_record_on_the_corrections_cards_is_a_44_px_tap(tmp_path, mon
       const out = {};
       for (const width of [320, 390]) {
         const { tab } = await open(width, 'corrections', {});
-        out[width] = await tab.evaluate(() => [...document.querySelectorAll('td.source a')].slice(0, 20)
-          .map(a => { const r = a.getBoundingClientRect(); return [r.width, r.height]; }));
+        // The tap area: how far up and down from the link's middle a tap still lands on the link, and its width.
+        out[width] = await tab.evaluate(() => [...document.querySelectorAll('td.source a')].slice(0, 20).map(a => {
+          a.scrollIntoView({ block: 'center' }); const r = a.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+          const reach = dir => { let d = 0; while (d < 40) { const hit = document.elementFromPoint(x, y + dir * (d + 1));
+            if (!hit || !a.contains(hit)) break; d += 1; } return d; };
+          return [r.width, reach(-1) + reach(1) + 1]; }));
       }
       return out;
     """)

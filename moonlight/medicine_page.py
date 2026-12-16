@@ -415,6 +415,8 @@ R2_MEDICINE_CSS = f"""
 FIXR_MEDICINE_CSS = f"""
 /* V21: a protein link inside an open group is a 44 px tap across too (a plain row's link already is, PP-3). */
 {_SCOPE_CSS} #proteins .pgroup li>b a{{min-width:44px;box-sizing:border-box}}
+/* V14: L24 names the medicine, and a long name with no space breaks inside the line, never off the page. */
+{_SCOPE_CSS} #panel-trials .tab-words{{overflow-wrap:anywhere}}
 /* V11: on paper every tab prints, as on a protein page: the tiles hide, each panel prints under its tab's name
    (its own heading, kept for screen readers on the screen). New clues prints its rows once they were loaded, and
    otherwise its heading only. */
