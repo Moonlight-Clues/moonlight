@@ -547,7 +547,7 @@ def protein_answer(symbol: str, section: str = "", detail: str = "", cursor: str
     A to Z, the medicines inside A to Z, each with whether it turns the protein up or down).
 
     Ticket SCI1f. section "science", only when asked for by name and only while SCIENTIST_VIEW_ENABLED is
-    on: the protein's science row and the two L14 source lines, or an empty section with the L15 line.
+    on: the protein's science row and the two L14 source lines, or "science": null when the page has no row.
     Off, or any other section, this is the page answer, byte for byte."""
     if section == protein_science_mcp.SECTION and protein_science_mcp.enabled():
         return _science_section_answer(symbol, detail, cursor, limit)

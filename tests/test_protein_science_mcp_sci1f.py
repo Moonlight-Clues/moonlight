@@ -1,10 +1,10 @@
-"""Ticket SCI1f (MAIN 14). moonlight_get_protein takes section "science", only when asked for by name.
+"""Ticket SCI1f (MAIN 15). moonlight_get_protein takes section "science", only when asked for by name.
 
 Behind SCIENTIST_VIEW_ENABLED (off). On, the section is the protein's science row
 (protein_science.row_for_slug) plus the two L14 source lines, with links. A protein with a page and
-no row (TP53) answers an empty science section with the L15 line. Off, and with no section, the tool
-answers byte for byte as it does today. No new words: L14 and L15 are the rows already in words.json.
-No network.
+no row (TP53) answers "science": null, with no words. Off, and with no section, the tool answers
+byte for byte as it does today. The two lines are this module's words.json rows, Pending V2.0,
+log L14, the same text as SCI1c. No network.
 """
 
 import json
@@ -80,15 +80,25 @@ def pages(tmp_path, monkeypatch):
     protein_science._ids_by_slug.cache_clear()
 
 
-def test_words_are_the_existing_l14_and_l15_rows():
-    """Nothing new: two L14 rows (each a source line with a link) and one L15 row, already in words.json."""
+def test_the_two_l14_rows_match_sci1c_and_carry_their_links():
+    """MAIN 15. Two rows under this module, Pending V2.0, log L14, SCI1c's exact text. No L15 row."""
     from moonlight import protein_science_mcp
-    lines, empty = protein_science_mcp.source_lines(), protein_science_mcp.empty_line()
-    assert len(lines) == 2
+    rows = [row for row in json.loads(WORDS.read_text(encoding="utf-8"))
+            if row["key"].startswith("protein_science_mcp.")]
+    assert [(row["key"], row["text"], row["log"]) for row in rows] == [
+        ("protein_science_mcp.SOURCE_UNIPROT",
+         "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.", "L14"),
+        ("protein_science_mcp.SOURCE_PDB",
+         "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.", "L14")]
+    for row in rows:
+        assert row["signed_by"] == "Pending V2.0" and row["signed_on"] == "2026-12-16"
+        assert row["file"] == "moonlight/protein_science_mcp.py"
+        assert set(row) == {"key", "file", "text", "signed_by", "signed_on", "log"}
+    lines = protein_science_mcp.source_lines("P68871")
+    assert [line["line"] for line in lines] == [row["text"] for row in rows]
     assert [line["log"] for line in lines] == ["L14", "L14"]
-    for line in lines:
-        assert line["line"] and line["url"].startswith("http")
-    assert empty["log"] == "L15" and empty["line"]
+    assert lines[0]["url"] == "https://www.uniprot.org/uniprotkb/P68871"
+    assert lines[1]["url"] == "https://www.rcsb.org/"
 
 
 # ---------------------------------------------------------------- off: byte for byte as now
@@ -141,7 +151,8 @@ def test_hbb_science_is_its_row_plus_the_two_l14_lines(pages, monkeypatch):
     assert section["row"] == protein_science.row_for_slug("hbb")
     assert section["row"]["uniprot_id"] == "P68871" and section["row"]["length"] == 147
     assert section["sources"] == [
-        {"line": line["line"], "url": line["url"]} for line in protein_science_mcp.source_lines()]
+        {"line": line["line"], "url": line["url"]}
+        for line in protein_science_mcp.source_lines(section["row"]["uniprot_id"])]
     assert "line" not in section
     same = call("hbb", section="science")
     assert same["science"] == got["science"]
@@ -149,15 +160,15 @@ def test_hbb_science_is_its_row_plus_the_two_l14_lines(pages, monkeypatch):
     assert by_id["science"]["row"] == section["row"]
 
 
-def test_tp53_science_is_empty_with_the_l15_line(pages, monkeypatch):
-    from moonlight import protein_science_mcp
+def test_tp53_science_is_null(pages, monkeypatch):
+    """MAIN 15. A page with no science row answers "science": null. No L15 line: UniProt does have data."""
     monkeypatch.setenv(protein_science.SETTING, "1")
     got = call("TP53", section="science")
     assert got["id"] == TP53 and got["name"] == "TP53" and got["url"].endswith("/protein/tp53")
-    assert got["science"] == {"line": protein_science_mcp.empty_line()["line"]}
+    assert got["science"] is None
     assert protein_science.row_for_slug("tp53") is None
     dumped = json.dumps(got)
-    assert "P04637" not in dumped and "structures" not in dumped
+    assert "P04637" not in dumped and "structures" not in dumped and "Source:" not in dumped
 
 
 def test_an_unknown_symbol_is_still_no_match(pages, monkeypatch):
