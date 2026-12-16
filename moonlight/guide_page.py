@@ -191,6 +191,21 @@ DESCRIPTION_SOURCES = (
     ("NCI Thesaurus", "Disease descriptions", description_credits.NCIT_LINE),  # UNSIGNED
 )
 
+# Ticket SCI1h. Two rows for the scientist view, drawn on /guide only, right after UniProt's own row, and only
+# while SCIENTIST_VIEW_ENABLED is on. Not in SOURCES: /add, llms.txt and every MCP answer read that tuple and
+# stay as they were. Words Pending V2.0, logs L18 (UniProt) and L19 (Protein Data Bank).
+SCIENTIST_SETTING = "SCIENTIST_VIEW_ENABLED"
+SCIENTIST_SOURCES = (
+    ("UniProt", "Reviewed human file, release 2026_04", "CC BY 4.0."),  # L18
+    ("Protein Data Bank", "As listed by UniProt", "CC0 1.0."),  # L19
+)
+
+
+def scientist_view_enabled() -> bool:
+    """The switch. Unset, empty, or anything but 1/true/on/yes: off."""
+    return os.environ.get(SCIENTIST_SETTING, "").strip().lower() in ("1", "true", "on", "yes")
+
+
 # AF3 F, G. Sources is the one LIST of sources. The rows of "Where the facts come from" that named one
 # (Facts, Trials, Protein descriptions) are gone, and "Recruiting now" is not moved anywhere: what it said is on
 # the tab. Words, Visits and Reports are a part of their own. UNSIGNED: the part's heading and the Words row.
@@ -397,6 +412,8 @@ def _sources(proteins_on: bool) -> str:
             items.append((name, what, credit))
         if name == "Open Targets" and description_credits.enabled():
             items.extend(DESCRIPTION_SOURCES)
+        if name == "UniProt" and scientist_view_enabled():
+            items.extend(SCIENTIST_SOURCES)
     rows = "".join(source_row(name, what, credit, "gp-what") for name, what, credit in items)
     return _part("sources", SOURCES_TITLE, f'<ul class="gp-sources">{rows}</ul>')
 

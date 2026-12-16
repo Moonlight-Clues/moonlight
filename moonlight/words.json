@@ -3746,6 +3746,38 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "guide_page.SCIENTIST_SOURCES/0/0",
+  "file": "moonlight/guide_page.py",
+  "text": "UniProt",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L18"
+ },
+ {
+  "key": "guide_page.SCIENTIST_SOURCES/0/1",
+  "file": "moonlight/guide_page.py",
+  "text": "Reviewed human file, release 2026_04",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L18"
+ },
+ {
+  "key": "guide_page.SCIENTIST_SOURCES/1/0",
+  "file": "moonlight/guide_page.py",
+  "text": "Protein Data Bank",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L19"
+ },
+ {
+  "key": "guide_page.SCIENTIST_SOURCES/1/1",
+  "file": "moonlight/guide_page.py",
+  "text": "As listed by UniProt",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L19"
+ },
+ {
   "key": "guide_page.TYPED_TITLE",
   "file": "moonlight/guide_page.py",
   "text": "What Moonlight does with what you type",
