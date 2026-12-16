@@ -84,16 +84,16 @@ def test_no_label_is_cut(result):
         assert view["cut"] == [], (view["width"], view["scheme"], view["font"], view["cut"])
 
 
-def test_all_163_records_are_on_the_page_and_the_filter_hides_them_for_a_word_none_holds(result):
+def test_all_161_records_are_on_the_page_and_the_filter_hides_them_for_a_word_none_holds(result):
     for view in _views(result):
-        assert view["records"] == 163
+        assert view["records"] == 161
         assert view["filtered"]["rows"] == 0 and view["filtered"]["noneShown"], view["filtered"]
         assert "zzzzqqq" in view["filtered"]["message"]
 
 
 def test_with_scripts_off_every_record_is_readable_and_the_filter_box_stays_hidden(result):
     off = result["scriptsOff"]
-    assert off["records"] == 163
+    assert off["records"] == 161
     assert off["scrollWidth"] <= off["clientWidth"]
     assert off["small"] == [] and off["cut"] == []
     assert off["filterShown"] is False

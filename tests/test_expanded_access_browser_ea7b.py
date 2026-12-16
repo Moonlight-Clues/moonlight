@@ -198,7 +198,7 @@ def test_no_sideways_scroll_and_no_cut_label_with_every_fold_open(result):
 
 def test_with_scripts_off_the_folds_start_closed_and_each_opens_by_hand(result):
     off = result["scriptsOff"]
-    assert off["closed"] == 0 and off["opened"] == off["folds"] > 0 and off["records"] == 163
+    assert off["closed"] == 0 and off["opened"] == off["folds"] > 0 and off["records"] == 161
 
 
 def test_corrections_cards_up_to_1000_and_no_sideways_scroll(result):
@@ -212,7 +212,7 @@ def test_corrections_cards_up_to_1000_and_no_sideways_scroll(result):
             continue   # not installed here: the browser fell back to the default
         assert got["overflow"] <= 0, (key, got)
         assert got["table"] == ("block" if int(width) <= 1000 else "table"), (key, got)
-        assert got["ea"] == 17
+        assert got["ea"] == 19
 
 
 def test_the_table_at_1001_px_in_dejavu_sans_does_not_scroll_sideways(result):

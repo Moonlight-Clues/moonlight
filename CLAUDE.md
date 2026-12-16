@@ -135,7 +135,7 @@ Where things really live today (the six steps above are the idea; this is the co
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
   unsigned), expanded_access.py, expanded_access_page.py and expanded_access_pins.py (ticket EA1: expanded access
   records, pinned by scripts/build_trials.py --expanded-access-out in expanded_access.json with no sponsor, contact,
-  person or location name; expanded_access_decisions.csv (v6) decides each record, its "Pages to show" names
+  person or location name; expanded_access_decisions.csv (v7) decides each record, its "Pages to show" names
   pinned to Open Targets 26.12 ids in expanded_access_pages.json, an unmatched name getting no page; /expanded-access,
   one line on /trials, and each Reject on /corrections with one of the five reasons signed by Shreshth 2026-12-15
   in words.json; ticket EAW1: the page's words signed by Shreshth 2026-12-15 in words.json, and its four "What

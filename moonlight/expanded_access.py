@@ -11,7 +11,7 @@ moonlight/expanded_access.json            every expanded access record in the Cl
                                           who it covers, status, last confirmed month, linked trials; no
                                           title, sponsor, contact, person or location name). Its read_date
                                           is the pin date.
-moonlight/expanded_access_decisions.csv   the decisions file (Sidha, Kashish and Shreshth, v5, 15 Dec
+moonlight/expanded_access_decisions.csv   the decisions file (Sidha, Kashish and Shreshth, v7, 16 Dec
                                           2026). It decides everything:
     Final decision  "Include"            shown
                     "Include with flag"  shown, with no page: on the list page only
@@ -25,12 +25,12 @@ moonlight/expanded_access_decisions.csv   the decisions file (Sidha, Kashish and
 moonlight/expanded_access_pages.json      each "Pages to show" name with its Open Targets 26.12 id,
                                           pinned by python -m moonlight.expanded_access_pins. A name the
                                           tool cannot match to exactly one id is listed under "unmatched"
-                                          and gets no page (v5: Disease: Monkeypox); a decided page name in
+                                          and gets no page (v7: Disease: Monkeypox); a decided page name in
                                           neither list stops the app: nothing is guessed.
 
 A shown record is one the file includes whose status is AVAILABLE or TEMPORARILY_NOT_AVAILABLE and
 whose last confirmed month is at most 24 months before the pin date's month. One confirmed more than 12
-months before carries the amber note (19 of the 163 on 15 Dec 2026, with decisions file v5).
+months before carries the amber note (17 of the 161 on 16 Dec 2026, with decisions file v7).
 
 Names (treatments and conditions, the register's and the file's): the first letter made a capital, a
 trailing full stop dropped, and quote marks dropped.
