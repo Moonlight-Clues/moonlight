@@ -155,7 +155,7 @@ def test_words_l23_and_l25_are_pending_v2_and_no_others():
         assert rows[key] == {"key": key, "file": "moonlight/protein_page.py", "text": text,
                              "signed_by": "Pending V2.0", "signed_on": "2026-12-16", "log": log}
         assert getattr(protein_page, key.split(".")[1]) == text
-    assert not [k for k, r in rows.items() if r.get("log") in ("L24", "L26")]
+    assert not [k for k, r in rows.items() if re.fullmatch(r"L(\d+)", r.get("log") or "") and int(r["log"][1:]) >= 23 and r["log"] not in ("L23", "L25") and r["file"] in ("moonlight/protein_page.py", "moonlight/science_box.py") + tuple(f"moonlight/{p.relative_to(ROOT / 'moonlight')}" for p in (ROOT / "moonlight").glob("shape3d*"))]
 
 
 # ------------------------------------------------------------------ in a real browser
