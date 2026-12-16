@@ -134,14 +134,16 @@ function rowChecks() {
     scriptsOff.records = await p.evaluate(() => new Set([...document.querySelectorAll('.ea-row')]
       .filter(r => r.checkVisibility()).map(r => r.dataset.eaNct)).size);
     await off.close();
-    // /corrections at 768 and either side of the new 900 px line: no sideways scroll, cards up to 900
+    // /corrections at 768 and either side of the 1000 px line, in the page's own fonts and in DejaVu Sans (the
+    // widest measured): no sideways scroll, cards up to 1000 px, the table from 1001
     const corrections = {};
-    for (const width of [768, 900, 901, 1280]) for (const scheme of cfg.schemes) {
+    for (const width of [768, 1000, 1001, 1280]) for (const scheme of cfg.schemes) for (const font of ['', 'DejaVu Sans']) {
       const c = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: scheme });
       await c.route(/^https?:/, r => r.abort());
       const cp = await c.newPage();
       await cp.goto('file://' + cfg.corrections);
-      corrections[`${width}-${scheme}`] = await cp.evaluate(() => ({
+      if (font) await cp.addStyleTag({ content: `*{font-family:"${font}" !important}` });
+      corrections[`${width}-${scheme}-${font || 'page'}`] = await cp.evaluate(() => ({
         overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         table: getComputedStyle(document.querySelector('table')).display,
         ea: [...document.querySelectorAll('tr.row')].filter(r => r.textContent.includes('Expanded access record')).length,

@@ -11,7 +11,7 @@ At 320, 390, 768 and 1280 px wide, light and night, in Inter and in a wide font 
 - every link in a row, every fold bar, "and {n} more" and "↑ Top" is 44 px tall or more; no floating button;
 - no "who the record covers" line holds a semicolon; a disease with no page is muted;
 - no sideways scroll and no cut label, folds closed or open;
-- /corrections: no sideways scroll at 768, cards up to 900 px and the table from 901.
+- /corrections: no sideways scroll at 768, cards up to 1000 px and the table from 1001, also in DejaVu Sans.
 The page height at 390 with every fold closed is printed (pytest -s) for the report.
 tests/ea7b/probe.js measures it. Skipped where node with playwright is not installed (CI installs both).
 """
@@ -81,9 +81,18 @@ def _where(v):
     return v["width"], v["scheme"], v["font"]
 
 
-def test_every_combination_was_measured_and_both_fonts_load(result):
+def test_every_combination_was_measured(result):
     assert {_where(v) for v in result["report"]} == {(w, s, f) for w in WIDTHS for s in SCHEMES for f in FONTS}
-    assert len(list(_views(result))) == len(result["report"]), "a font is not installed here"
+
+
+def test_both_fonts_really_load(result):
+    """As EA1's own check: where a font is not installed (CI has only one of the two), its views are left out of
+    the other checks, and this says so."""
+    widths = result["fontWidths"]
+    missing = [f for f in FONTS if abs(widths[f] - widths["monospace"]) < 0.5]
+    if missing:
+        pytest.skip(f"font not installed here: {missing}")
+    assert len(list(_views(result))) == len(result["report"])
 
 
 def test_every_fold_is_closed_at_first_and_the_page_is_short(result, drawn):
@@ -192,9 +201,23 @@ def test_with_scripts_off_the_folds_start_closed_and_each_opens_by_hand(result):
     assert off["closed"] == 0 and off["opened"] == off["folds"] > 0 and off["records"] == 163
 
 
-def test_corrections_cards_up_to_900_and_no_sideways_scroll_at_768(result):
+def test_corrections_cards_up_to_1000_and_no_sideways_scroll(result):
+    """MAIN 14, PR 551 round 2: at 901 px the table scrolled sideways in a wide font (44 px in DejaVu Sans), so the
+    stacked cards stay up to 1000 px and the table starts at 1001."""
+    widths = result["fontWidths"]
+    dejavu = abs(widths["DejaVu Sans"] - widths["monospace"]) >= 0.5
     for key, got in result["corrections"].items():
-        width = int(key.split("-")[0])
+        width, scheme, font = key.split("-", 2)
+        if font == "DejaVu Sans" and not dejavu:
+            continue   # not installed here: the browser fell back to the default
         assert got["overflow"] <= 0, (key, got)
-        assert got["table"] == ("block" if width <= 900 else "table"), (key, got)
+        assert got["table"] == ("block" if int(width) <= 1000 else "table"), (key, got)
         assert got["ea"] == 17
+
+
+def test_the_table_at_1001_px_in_dejavu_sans_does_not_scroll_sideways(result):
+    if abs(result["fontWidths"]["DejaVu Sans"] - result["fontWidths"]["monospace"]) < 0.5:
+        pytest.skip("DejaVu Sans is not installed here")
+    for scheme in SCHEMES:
+        got = result["corrections"][f"1001-{scheme}-DejaVu Sans"]
+        assert got["table"] == "table" and got["overflow"] <= 0, (scheme, got)

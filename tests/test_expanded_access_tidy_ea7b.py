@@ -14,7 +14,7 @@ tests/test_expanded_access_browser_ea7b.py):
 9. A disease with no page is muted.
 10. In a box, "Showing {k} of {n}." only when rows are hidden.
 11. In a box, the page's own disease in each row is muted.
-12. /corrections keeps its stacked cards up to 900 px.
+12. /corrections keeps its stacked cards up to 1000 px (MAIN 14, PR 551 round 2; was 900).
 """
 import dataclasses
 import re
@@ -189,7 +189,8 @@ def test_in_a_box_the_page_own_disease_is_muted():
 
 # ---------------------------------------------------------------- 12. /corrections
 
-def test_corrections_keeps_its_stacked_cards_up_to_900px():
+def test_corrections_keeps_its_stacked_cards_up_to_1000px():
     style = corrections_page._STYLE
-    assert "@media(max-width:900px){" in style and "@media(min-width:901px){" in style
+    assert "@media(max-width:1000px){" in style and "@media(min-width:1001px){" in style
+    assert "900px" not in style and "901px" not in style
     assert "700px" not in style and "701px" not in style
