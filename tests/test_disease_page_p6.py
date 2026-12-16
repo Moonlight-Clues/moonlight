@@ -1159,9 +1159,10 @@ def laid_out(built, tmp_path_factory):
 
 
 @pytest.mark.parametrize("width", D2B_PHONES)
-def test_d2b_on_pah_the_tiles_start_above_560_px_and_the_whole_tab_bar_is_on_the_first_screen(laid_out, width):
+def test_d2b_on_pah_the_tiles_start_above_564_px_and_the_whole_tab_bar_is_on_the_first_screen(laid_out, width):
     blocks = laid_out[f"pah@{width}"]["first"]["blocks"]
-    assert blocks["tiles"]["top"] < 560, blocks["tiles"]
+    # R2-STYLE (MAIN 15): the action row sits above the tiles; the tab bar check below is what keeps the tabs on the first screen. Approved by Kashish.
+    assert blocks["tiles"]["top"] < 564, blocks["tiles"]
     assert blocks["tabs"]["bottom"] <= 780, blocks["tabs"]  # 360 x 780 and 390 x 780 screens
 
 
