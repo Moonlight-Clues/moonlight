@@ -2558,7 +2558,7 @@ def proteins_letter(letter: str):
 
 
 @app.get("/protein/{slug}", response_class=HTMLResponse)
-def protein_page_route(slug: str):
+def protein_page_route(slug: str, tab: str = ""):
     """One protein's page. Its Open Targets id, or its slug in other capitals, goes to the page for
     good; the bare symbol two proteins share lists both; anything else is not found (P8)."""
     proteins = _proteins_or_404()
@@ -2585,8 +2585,12 @@ def protein_page_route(slug: str):
                                                           extras.get("fingerprint", ""), extras.get("paper_url", "")),
                                    noindex=True)
         return _no_protein_page()
+    links = _page_medicine_links()
+    # Ticket R2-PROTEIN: the New clues tile counts the rows /api/protein-clues answers; the clues stay in the browser.
+    clue_count = (len(protein_page.clues_answer(row, proteins, _protein_medicines, _pages, medicine_links=links)["rows"])
+                  if row.get("has_clues") else 0)
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
-                               medicine_links=_page_medicine_links(), **_index_extras())
+                               medicine_links=links, clue_count=clue_count, tab=tab, **_index_extras())
     return _disease_answer(body, noindex=not protein_page.is_listed(row))
 
 

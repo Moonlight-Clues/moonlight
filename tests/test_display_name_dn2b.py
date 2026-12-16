@@ -139,14 +139,15 @@ def test_the_protein_page_lists_the_display_name_and_keeps_the_address(tmp_path)
            "diseases": [(DISEASE_ID, 1, False), (MS_ID, 2, False)],
            "medicines": [(TAFAMIDIS, "down")], "has_clues": True}
     page = protein_page.render(row, RECORD, medicines=medicines, pages=pages)
-    diseases = page.split('id="diseases"', 1)[1].split('id="clue-box"', 1)[0]
+    diseases = page.split('id="diseases"', 1)[1].split('id="clues"', 1)[0]
     # The linked-disease row wraps the name: <a href="/disease/<slug>"><svg><span>name</span></a>
     assert f'href="/disease/{SLUG}"' in diseases and f"<span>{DISPLAY_NAME}</span>" in diseases
     assert f'href="/disease/{MS_SLUG}"' in diseases and f"<span>{MS_SHOWN}</span>" in diseases
     assert OLD_CAPITAL not in diseases and DATABASE_NAME not in diseases
     medicines_block = page.split('id="medicines"', 1)[1].split('id="diseases"', 1)[0]
-    assert _link(SLUG, DISPLAY_NAME) in medicines_block
-    assert _link(MS_SLUG, MS_SHOWN) in medicines_block
+    # Ticket R2-PROTEIN: a medicine's "Approved for" names are plain text, not links.
+    assert DISPLAY_NAME in medicines_block and _link(SLUG, DISPLAY_NAME) not in medicines_block
+    assert MS_SHOWN in medicines_block and _link(MS_SLUG, MS_SHOWN) not in medicines_block
     assert OLD_CAPITAL not in medicines_block and DATABASE_NAME not in medicines_block
 
     class _Clues:

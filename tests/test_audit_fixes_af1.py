@@ -120,13 +120,14 @@ def seen(switches, monkeypatch, with_disease_pages, medicines_file, tmp_path):
 
 
 def test_the_approved_for_links_have_a_44_px_tap_area_even_when_they_wrap(seen):
+    # Ticket R2-PROTEIN (REFRESH2 canvas): a medicine's "Approved for:" diseases are plain text, so the line holds
+    # no link to size. Any link that ever comes back must keep AF1's 44 px tap area.
     for where, pages in seen.items():
         links = pages["protein"]["links"]
-        assert links, where
+        assert links == [], where
         for link in links:
             assert all(h >= 44 for h in link["rects"]), (where, link)
             assert link["width"] >= 44, (where, link)
-    assert any(len(l["rects"]) > 1 for l in seen["light-320"]["protein"]["links"]), "no link wrapped at 320"
 
 
 def test_see_the_shape_larger_has_a_3_to_1_fill_and_border_at_night(seen):
