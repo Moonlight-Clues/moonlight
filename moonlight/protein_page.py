@@ -366,9 +366,14 @@ def diseases_named(pages: Optional[disease_page.Pages], ids: Sequence[str]) -> D
     for start in range(0, len(wanted), 500):
         part = wanted[start:start + 500]
         marks = ",".join("?" * len(part))
-        for r in pages._all(f"select id, slug, name, level from page where slug is not null and id in ({marks})", part):
-            if symptom_terms.shown(r["id"], r["level"]):
-                found[r["id"]] = (r["slug"], r["name"])
+        for r in pages._all(f"select id, slug, name from page where slug is not null and id in ({marks})", part):
+            found[r["id"]] = (r["slug"], r["name"])
+    terms = [i for i in found if i.startswith(symptom_terms.PREFIX)]
+    if terms:
+        listed = pages.listed_ids(terms)
+        for disease_id in terms:
+            if not symptom_terms.shown(disease_id, symptom_terms.LISTED if disease_id in listed else None):
+                del found[disease_id]
     return found
 
 

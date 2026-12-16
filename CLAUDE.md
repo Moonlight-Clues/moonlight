@@ -183,7 +183,7 @@ Where things really live today (the six steps above are the idea; this is the co
   Targets lines are written at image build by scripts/build_changes.py from the pages
   just built and the gzipped 26.09 row file. The pin checks that file's checksum, and
   a mismatch fails the build).
-- Symptom terms (ticket PF3, Harper 16 Dec 2026, no switch, no words): symptom_terms.shown is the one rule; an HP_
+- Symptom terms (ticket PF3, Harper 16 Dec 2026, no switch, no words): symptom_terms.py's shown() is the one rule; an HP_
   disease is left out of a protein page's "Diseases linked to it" (main and Wide groups), its New clues and a
   medicine page's New clues unless its page is listed or a signed row of symptom_terms_keep.json (34 rows, Harper)
   keeps it; read by medicine_page.Medicines and protein_page.diseases_named, so pages, .json, MCP and counts
