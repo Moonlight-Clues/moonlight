@@ -5,6 +5,13 @@
                                                      [--uniprot-ids moonlight/protein_uniprot.json]
                                                      [--file uniprot_sprot_human.dat.gz] [--pin F]
                                                      [--out moonlight/protein_science.sqlite]
+    python scripts/build_protein_science.py export   [--sqlite moonlight/protein_science.sqlite]
+                                                     [--out moonlight/protein_science.json.gz] [--pin F]
+
+Ticket SCI1b: `export` writes the built sqlite file as moonlight/protein_science.json.gz, the file the site
+reads and git keeps, and writes its sha256 and bytes into the pin's "committed" entry. The same sqlite file
+always gives the same JSON inside (sorted keys). The gzip bytes around it, and so the sha256, can differ between
+zlib builds, so a check of the export compares the unpacked JSON, never the gzip bytes. It reads no network.
 
 The source is UniProt's human reviewed file (UniProtKB/Swiss-Prot, Homo sapiens, flat-file format, CC BY 4.0),
 pinned in moonlight/protein_science_pin.json by release, address, size and sha256. The build reads the file only
@@ -44,7 +51,15 @@ UniProt writes it, start and end when that side is a plain residue number on the
 "<1", "?", or a site on another isoform such as "Q9H1K1-2:70"), and the qualifiers ligand, ligand_id,
 ligand_label, ligand_note, ligand_part, ligand_part_id, ligand_part_note, note and evidence, as UniProt writes them.
 
-No site code reads this file, no switch, no words.
+SCI1a: no site code reads the sqlite file, no switch, no words. SCI1b: the site reads the exported
+moonlight/protein_science.json.gz through moonlight/protein_science.py:
+
+    {"build": {the build table, key -> value},
+     "proteins": {protein_id: {protein_id, uniprot_id, hgnc_id, alphafold_id, length, mass, structures_total,
+                               "structures": [{rank, pdb_id, method, resolution, chains}, ...] by rank,
+                               "sites": [{n, kind, location, start, end, ligand, ..., evidence}, ...] by n}}}
+
+chains is the JSON list itself, not its text.
 """
 
 import argparse
@@ -66,6 +81,7 @@ DEFAULT_PROTEINS = ROOT / "moonlight" / "proteins.sqlite"
 DEFAULT_UNIPROT_IDS = ROOT / "moonlight" / "protein_uniprot.json"
 DEFAULT_FILE = ROOT / "uniprot_sprot_human.dat.gz"
 DEFAULT_OUT = ROOT / "moonlight" / "protein_science.sqlite"
+DEFAULT_JSON = ROOT / "moonlight" / "protein_science.json.gz"
 
 LISTED = "listed"
 KEEP_STRUCTURES = 5  # SCI0
@@ -403,11 +419,61 @@ def build(proteins: pathlib.Path, uniprot_ids: pathlib.Path, uniprot_file: pathl
     return record
 
 
+# ------------------------------------------------------------------ ticket SCI1b: the committed file
+
+def read_sqlite(path: pathlib.Path) -> dict:
+    """The built sqlite file as the committed file's document."""
+    con = sqlite3.connect(f"{pathlib.Path(path).resolve().as_uri()}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    try:
+        proteins: Dict[str, dict] = {}
+        for r in con.execute("select * from protein order by protein_id"):
+            proteins[r["protein_id"]] = {**dict(r), "structures": [], "sites": []}
+        for r in con.execute("select * from structure order by protein_id, rank"):
+            row = dict(r)
+            row["chains"] = json.loads(row["chains"])
+            proteins[row.pop("protein_id")]["structures"].append(row)
+        for r in con.execute("select * from site order by protein_id, n"):
+            row = dict(r)
+            proteins[row.pop("protein_id")]["sites"].append(row)
+        record = dict(con.execute("select key, value from build"))
+    finally:
+        con.close()
+    return {"build": record, "proteins": proteins}
+
+
+def json_bytes(document: dict) -> bytes:
+    """The same document always gives the same JSON (sorted keys), packed with gzip with no file name and
+    mtime 0. The gzip bytes can differ between zlib builds: compare the unpacked JSON, not these bytes."""
+    text = json.dumps(document, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return gzip.compress(text, compresslevel=9, mtime=0)
+
+
+def export(sqlite_path: pathlib.Path, out: pathlib.Path, pin_path: pathlib.Path) -> dict:
+    """Write the sqlite file's document to out as gzipped JSON and its sha256 and bytes into the pin's
+    "committed" entry. The same sqlite file always gives the same unpacked JSON; the gzip bytes, and so the
+    sha256, can differ between zlib builds, so compare the unpacked JSON, not the gzip bytes."""
+    data = json_bytes(read_sqlite(sqlite_path))
+    out = pathlib.Path(out)
+    temporary = out.with_name(out.name + ".part")
+    temporary.write_bytes(data)
+    os.replace(temporary, out)
+    pin = json.loads(pathlib.Path(pin_path).read_text(encoding="utf-8"))
+    pin["committed"] = {"ticket": "SCI1b", "path": f"moonlight/{out.name}",
+                        "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
+    pathlib.Path(pin_path).write_text(json.dumps(pin, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    return pin["committed"]
+
+
 # ------------------------------------------------------------------ main
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
+    exporting = sub.add_parser("export")
+    exporting.add_argument("--sqlite", type=pathlib.Path, default=DEFAULT_OUT)
+    exporting.add_argument("--out", type=pathlib.Path, default=DEFAULT_JSON)
+    exporting.add_argument("--pin", type=pathlib.Path, default=DEFAULT_PIN)
     for name in ("download", "build"):
         p = sub.add_parser(name)
         p.add_argument("--file", type=pathlib.Path, default=DEFAULT_FILE)
@@ -417,6 +483,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--uniprot-ids", type=pathlib.Path, default=DEFAULT_UNIPROT_IDS)
             p.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
+    if args.command == "export":
+        print(json.dumps(export(args.sqlite, args.out, args.pin), indent=1))
+        return 0
     pin = json.loads(args.pin.read_text(encoding="utf-8"))
     try:
         if args.command == "download":

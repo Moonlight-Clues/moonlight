@@ -176,6 +176,14 @@ Where things really live today (the six steps above are the idea; this is the co
   builds proteins.sqlite in the image from pages.sqlite and medicines.sqlite
   just built, so a protein page can never disagree with them. Its addresses
   are pinned in moonlight/protein_addresses.json.
+- Protein science (tickets SCI1a and SCI1b, MAIN 14, behind SCIENTIST_VIEW_ENABLED): scripts/build_protein_science.py
+  builds each listed protein's UniProt facts (ids, length, mass, at most 5 PDB structures, binding and active sites)
+  from UniProt's human reviewed file, release 2026_04 (CC BY 4.0), pinned in protein_science_pin.json; it was run
+  once and its result committed as moonlight/protein_science.json.gz (`build`, then `export`), whose sha256 and size
+  are the pin's "committed" entry. Nothing downloads UniProt at image build. protein_science.py reads that file,
+  refusing one that is not the pinned bytes, and /api/protein-science/<slug> (the protein page's slug, from
+  protein_addresses.json) answers the protein's row as JSON; no outside call, no words, no page reads it yet;
+  switch off, the plain 404; on, an unknown slug or a protein with no row is the plain 404 too.
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
