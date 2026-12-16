@@ -156,7 +156,8 @@ def departments_of(entry: "expanded_access.Entry", site: Site) -> Tuple[str, ...
 
 
 def sections(data: "expanded_access.Data", site: Site) -> List[Tuple[str, str, List["expanded_access.Entry"]]]:
-    """(slug, name, entries) for each department with a record, in the file's order, then Other."""
+    """(slug, name, entries) for each department with a record, A to Z by name, then Other (ticket EA7b: the
+    folds and the chips in one order)."""
     by_slug: Dict[str, List] = {slug: [] for slug, _ in site.departments}
     other = []
     for entry in data.entries:
@@ -165,7 +166,8 @@ def sections(data: "expanded_access.Data", site: Site) -> List[Tuple[str, str, L
             by_slug[slug].append(entry)
         if not slugs:
             other.append(entry)
-    out = [(slug, name, by_slug[slug]) for slug, name in site.departments if by_slug[slug]]
+    out = sorted(((slug, name, by_slug[slug]) for slug, name in site.departments if by_slug[slug]),
+                 key=lambda g: g[1].casefold())
     if other:
         out.append((OTHER_SLUG, OTHER, other))
     return out
@@ -309,7 +311,7 @@ CSS = """
 .ea-not ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}
 .ea-note{font-size:12.5px;line-height:1.5;color:var(--muted);margin:0}
 .ea-q>.ea-sec{order:1}
-.ea-q>.ea-not,.ea-q>.ea-note{order:2}
+.ea-q>.ea-note{order:2}
 .ea-q>.ea-zero,.ea-q>.ea-small,.ea-q>.ea-band{order:3}
 .ea-sec{position:relative;min-width:0;scroll-margin-top:var(--ea-below-band)}
 .ea-sec+.ea-sec{margin-top:-8px}
@@ -381,7 +383,7 @@ CSS = """
 # Ticket EA7b: a chip tap, or an address ending #<department> (where /expanded-access/<department> lands), opens that
 # department's fold. While the filter has text: the big number, the chips' and the folds' counts are the matches only;
 # chips, folds and parts with no match hide; the matching folds open (and a row's "and {n} more" when a hidden name
-# matches); the results sit directly under the filter (the ea-q class). Clear puts every count and fold back.
+# matches); the results lift to sit directly under "What this does not mean", which never moves (the ea-q class). Clear puts every count and fold back.
 SCRIPT = """<script>(function(){
 var page=document.getElementById("expanded-access");if(!page)return;
 var $=function(s,el){return [].slice.call((el||document).querySelectorAll(s))};
@@ -424,10 +426,9 @@ def body(data: "expanded_access.Data", site: Site) -> str:
     available = sum(1 for e in data.entries if e.available)
     paused = len(data.entries) - available
     date = day_words(data.pin_date)
-    # Ticket EA7b: the chips A to Z, Other last (the folds keep departments.json's order).
-    in_order = sorted(groups, key=lambda g: (g[0] == OTHER_SLUG, g[1].casefold()))
+    # Ticket EA7b: the chips in the folds' order, A to Z with Other last (sections()).
     chips = "".join(f'<li data-ea-chip="{esc(slug)}"><a class="ea-chip" href="#{esc(slug)}"><b>{esc(name)}</b> '
-                    f'<span>{num(len(entries))}</span></a></li>' for slug, name, entries in in_order)
+                    f'<span>{num(len(entries))}</span></a></li>' for slug, name, entries in groups)
     temporary = (f'<p class="ea-number-fact" data-ea-temp data-words="{esc(TEMPORARY_LINE)}">'
                  f'{esc(TEMPORARY_LINE.format(n=num(paused)))}</p>' if paused else "")
     not_lines = "".join(f"<li>{esc(line)}</li>" for line in NOT_LINES)

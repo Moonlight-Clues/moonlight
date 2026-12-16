@@ -25,13 +25,12 @@ function state() {
       rows: [...s.querySelectorAll('.ea-row')].filter(seen).length })),
     chips: chips.map(c => ({ id: c.dataset.eaChip, shown: seen(c), count: c.querySelector('span').textContent,
       name: c.querySelector('b').textContent })),
-    // what comes straight after the dark band with the filter, in the order drawn
+    // what comes after the dark band with the filter, in the order drawn (the first two)
     afterSky: (() => {
       const sky = document.querySelector('.ea-sky').getBoundingClientRect().bottom;
-      const next = [...document.querySelector('.ea-page').children].filter(seen)
+      return [...document.querySelector('.ea-page').children].filter(seen)
         .map(el => ({ cls: el.className, top: el.getBoundingClientRect().top })).filter(e => e.top >= sky - 1)
-        .sort((a, b) => a.top - b.top)[0];
-      return next ? next.cls : '';
+        .sort((a, b) => a.top - b.top).slice(0, 2).map(e => e.cls);
     })(),
   };
 }

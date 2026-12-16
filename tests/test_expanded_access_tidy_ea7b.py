@@ -77,9 +77,11 @@ def test_the_filter_counts_matches_hides_empty_chips_and_sections_opens_folds_an
     assert 'data-ea-big' in page and 'data-one="' in page
 
 
-def test_while_filtering_the_results_sit_directly_under_the_filter():
+def test_while_filtering_the_results_sit_directly_under_what_this_does_not_mean():
+    """MAIN 14, PR 551 round: "What this does not mean" never moves below the results; they lift to sit under it."""
     assert re.search(r"\.ea-q>\.ea-sec\{order:1\}", eap.CSS)
-    assert re.search(r"\.ea-q>\.ea-not,\.ea-q>\.ea-note\{order:2\}", eap.CSS)
+    assert re.search(r"\.ea-q>\.ea-note\{order:2\}", eap.CSS)
+    assert not re.search(r"\.ea-q>\.ea-not[,{]", eap.CSS)   # it keeps its place, straight after the filter's band
 
 
 # ---------------------------------------------------------------- 3. captions
@@ -118,6 +120,14 @@ def test_chips_go_a_to_z_with_other_last():
     assert named == sorted(named, key=str.casefold) and len(names) == len(eap.sections(data, site))
     if eap.OTHER in names:
         assert names[-1] == eap.OTHER
+
+
+def test_the_folds_follow_the_chips_a_to_z_with_other_last():
+    """MAIN 14, PR 551 round: the folds in the chips' order."""
+    data, site, page = _page()
+    chips = re.findall(r'<a class="ea-chip" href="#([^"]+)">', page)
+    folds = re.findall(r'<section class="ea-sec" id="([^"]+)"', page)
+    assert folds == chips == [slug for slug, _, _ in eap.sections(data, site)]
 
 
 # ---------------------------------------------------------------- 7. and n more

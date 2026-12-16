@@ -133,10 +133,12 @@ def test_while_filtering_every_number_is_the_matches_only(result, drawn):
                 assert c["count"] == str(per[c["id"]])
 
 
-def test_while_filtering_the_results_sit_directly_under_the_filter(result):
+def test_while_filtering_the_results_sit_directly_under_what_this_does_not_mean(result):
+    """MAIN 14, PR 551 round: "What this does not mean" keeps its place; the results lift to sit under it."""
     for v in _views(result):
         f = v["filtered"]
-        assert f["afterSky"] == "ea-sec", (_where(v), f["afterSky"])
+        assert f["afterSky"] == ["ea-not", "ea-sec"], (_where(v), f["afterSky"])
+        assert v["closed"]["afterSky"] == ["ea-not", "ea-note"], (_where(v), v["closed"]["afterSky"])
         assert f["firstRowTop"] is not None and f["firstRowTop"] > f["filterBottom"]
         assert f["overflow"] <= 0
 
@@ -152,6 +154,8 @@ def test_chips_read_a_to_z_with_other_last(result):
         named = [n for n in names if n != eap.OTHER]
         assert named == sorted(named, key=str.casefold), names
         assert eap.OTHER not in names or names[-1] == eap.OTHER
+        # MAIN 14, PR 551 round: the folds follow the chips
+        assert [s["id"] for s in v["closed"]["secs"]] == [c["id"] for c in v["closed"]["chips"]]
 
 
 def test_captions_below_768_and_column_headings_from_768(result):
