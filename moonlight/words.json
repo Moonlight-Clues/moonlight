@@ -8765,6 +8765,30 @@
   "log": "L15"
  },
  {
+  "key": "science_box.SHOW_ON_SHAPE",
+  "file": "moonlight/science_box.py",
+  "text": "Show on the shape",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L20"
+ },
+ {
+  "key": "science_box.SHOWN_IN_GOLD",
+  "file": "moonlight/science_box.py",
+  "text": "Shown in gold",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L21"
+ },
+ {
+  "key": "science_box.PLACE_IN_GOLD",
+  "file": "moonlight/science_box.py",
+  "text": "{place} in gold.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L22"
+ },
+ {
   "key": "r2_style.SHOW_K_MORE",
   "file": "moonlight/r2_style.py",
   "text": "Show {k} more",

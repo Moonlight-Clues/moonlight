@@ -20,12 +20,19 @@ The AlphaFold version and address are pinned in shape3d/pin.json and checked at 
 proteins (scripts/check_alphafold.py): if AlphaFold DB moves past the pinned version, the build fails.
 
 Words: shape3d_words.json, all UNSIGNED. Behind PROTEIN_PAGES_ENABLED, as the whole protein page is.
+
+Ticket SCI1d: "Show on the shape". shape3d/view.js is made into two scripts. VIEW_JS, today's view, leaves out every
+/*+gold*/ part, so it is byte for byte what it was and keeps its name. VIEW_GOLD_JS keeps them: the same view, which
+can also draw one binding or active site's amino acids in gold sticks (GOLD, day and night) with a caption. A page loads
+the gold one only when its "For scientists" box shows the site buttons (science_box.can_show); there "View in 3D"
+loads it too, and opens with no gold. Same two hosts: Moonlight's /shape3d/ and alphafold.ebi.ac.uk.
 """
 
 import hashlib
 import html
 import json
 import pathlib
+import re
 from typing import Optional
 
 from moonlight import protein_shape
@@ -99,16 +106,31 @@ def _js_value(value) -> str:
     return json.dumps(value, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
 
 
-def view_js() -> str:
+GOLD = "#E9B45B"   # SCI1d: a site's amino acids, as the board draws them, day and night
+
+# SCI1d: the caption under the title, "{place} in gold.", with a gold swatch. Only in the gold view.
+GOLD_CSS = (
+    ".s3d-gold{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:14px;font-weight:650;overflow-wrap:anywhere}"
+    ".s3d-gold .s3d-sw{background:" + GOLD + "}"
+    "dialog.s3d-view[open] .s3d-gold{flex:none}"
+)
+
+_GOLD_PART = re.compile(r"/\*\+gold\*/.*?/\*-gold\*/", re.S)
+_GOLD_MARK = re.compile(r"/\*[+-]gold\*/")
+
+
+def view_js(gold: bool = False) -> str:
     """The script the tap loads: shape3d/view.js with the words, the library's address, the bands and
-    the view's CSS put in."""
+    the view's CSS put in. gold (SCI1d): keep the /*+gold*/ parts (marks taken out); otherwise leave them out."""
+    template = VIEW_TEMPLATE.read_text(encoding="utf-8")
+    text = _GOLD_MARK.sub("", template) if gold else _GOLD_PART.sub("", template)
+    assert not _GOLD_MARK.search(text)
     words = {k: w["text"] for k, w in WORDS.items() if k not in ("button", "note")}
     words["credit"] = protein_shape.WORDS["credit"]["text"]   # as on the drawing
     words["close"] = protein_shape.WORDS["close"]["text"]
-    text = VIEW_TEMPLATE.read_text(encoding="utf-8")
     for name, value in (("__WORDS__", words), ("__LIB__", ROUTE + LIBRARY["file"]),
                         ("__BANDS__", [{"key": b["key"], "above": b["above"], "colour": b["colour"]} for b in BANDS]),
-                        ("__CSS__", VIEW_CSS)):
+                        ("__CSS__", VIEW_CSS + (GOLD_CSS if gold else ""))):
         assert text.count(name) == 1, name
         text = text.replace(name, _js_value(value))
     return text
@@ -116,12 +138,16 @@ def view_js() -> str:
 
 VIEW_JS = view_js()
 VIEW_NAME = f"view-{hashlib.sha256(VIEW_JS.encode('utf-8')).hexdigest()[:12]}.js"
+VIEW_GOLD_JS = view_js(gold=True)   # SCI1d
+VIEW_GOLD_NAME = f"view-{hashlib.sha256(VIEW_GOLD_JS.encode('utf-8')).hexdigest()[:12]}.js"
 
 
 def asset(name: str) -> Optional[tuple]:
     """(bytes, media type) for a file served under /shape3d/, or None. Only these names, nothing else."""
     if name == VIEW_NAME:
         return VIEW_JS.encode("utf-8"), "text/javascript; charset=utf-8"
+    if name == VIEW_GOLD_NAME:
+        return VIEW_GOLD_JS.encode("utf-8"), "text/javascript; charset=utf-8"
     if name == LIBRARY["file"]:
         return LIBRARY_FILE.read_bytes(), "text/javascript; charset=utf-8"
     if name in LIBRARY["licence_files"]:
@@ -137,15 +163,16 @@ _ROTATE = ('<svg class="s3d-ico" width="16" height="16" viewBox="0 0 24 24" fill
            '<path d="M21 12a9 9 0 1 1-3-6.7M21 3v6h-6"/></svg>')
 
 
-def block_html(acc, symbol) -> str:
-    """The button, its line and an empty status line, under PV-1's drawing; or "" for no accession."""
+def block_html(acc, symbol, gold: bool = False) -> str:
+    """The button, its line and an empty status line, under PV-1's drawing; or "" for no accession.
+    gold (SCI1d): the button loads the gold view, for a page whose science box shows "Show on the shape"."""
     if not isinstance(acc, str) or not _ACC.fullmatch(acc):
         return ""
     esc = html.escape
     return (f'<div class="s3d" id="shape-3d" data-nosnippet>'
             f'<button type="button" class="s3d-open" id="shape-3d-open" aria-haspopup="dialog" '
             f'aria-describedby="shape-3d-note" data-model="{esc(model_base(acc))}" data-symbol="{esc(symbol)}" '
-            f'data-view="{ROUTE}{VIEW_NAME}" data-error="{esc(WORDS["error"]["text"])}" '
+            f'data-view="{ROUTE}{VIEW_GOLD_NAME if gold else VIEW_NAME}" data-error="{esc(WORDS["error"]["text"])}" '
             f'data-loading="{esc(WORDS["loading"]["text"])}">'
             f'<span class="s3d-face"><span class="s3d-spin" aria-hidden="true"></span>{_ROTATE}'
             f'{esc(WORDS["button"]["text"])}</span></button>'
