@@ -138,8 +138,9 @@ def test_the_file_is_sci1a_build_of_the_pinned_uniprot_release():
 
 
 def test_the_file_bytes_are_what_export_writes():
-    """The same document always gives the same bytes, so the committed file can be made again exactly."""
-    assert _builder().json_bytes(_file_document()) == DATA.read_bytes()
+    """The same document always gives the same JSON, so the committed file's contents can be made again exactly.
+    The unpacked JSON is compared, not the gzip bytes: those can differ between zlib builds."""
+    assert gzip.decompress(_builder().json_bytes(_file_document())) == gzip.decompress(DATA.read_bytes())
 
 
 def test_a_file_that_is_not_the_pinned_one_is_refused(tmp_path):

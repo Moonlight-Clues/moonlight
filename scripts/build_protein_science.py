@@ -10,7 +10,8 @@
 
 Ticket SCI1b: `export` writes the built sqlite file as moonlight/protein_science.json.gz, the file the site
 reads and git keeps, and writes its sha256 and bytes into the pin's "committed" entry. The same sqlite file
-always gives the same bytes (sorted keys, gzip with no name and no time). It reads no network.
+always gives the same JSON inside (sorted keys). The gzip bytes around it, and so the sha256, can differ between
+zlib builds, so a check of the export compares the unpacked JSON, never the gzip bytes. It reads no network.
 
 The source is UniProt's human reviewed file (UniProtKB/Swiss-Prot, Homo sapiens, flat-file format, CC BY 4.0),
 pinned in moonlight/protein_science_pin.json by release, address, size and sha256. The build reads the file only
@@ -442,12 +443,16 @@ def read_sqlite(path: pathlib.Path) -> dict:
 
 
 def json_bytes(document: dict) -> bytes:
-    """The same document always gives the same bytes: sorted keys, gzip with no file name and mtime 0."""
+    """The same document always gives the same JSON (sorted keys), packed with gzip with no file name and
+    mtime 0. The gzip bytes can differ between zlib builds: compare the unpacked JSON, not these bytes."""
     text = json.dumps(document, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return gzip.compress(text, compresslevel=9, mtime=0)
 
 
 def export(sqlite_path: pathlib.Path, out: pathlib.Path, pin_path: pathlib.Path) -> dict:
+    """Write the sqlite file's document to out as gzipped JSON and its sha256 and bytes into the pin's
+    "committed" entry. The same sqlite file always gives the same unpacked JSON; the gzip bytes, and so the
+    sha256, can differ between zlib builds, so compare the unpacked JSON, not the gzip bytes."""
     data = json_bytes(read_sqlite(sqlite_path))
     out = pathlib.Path(out)
     temporary = out.with_name(out.name + ".part")
