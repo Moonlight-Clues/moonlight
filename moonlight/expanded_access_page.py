@@ -383,7 +383,7 @@ CSS = """
 # Ticket EA7b: a chip tap, or an address ending #<department> (where /expanded-access/<department> lands), opens that
 # department's fold. While the filter has text: the big number, the chips' and the folds' counts are the matches only;
 # chips, folds and parts with no match hide; the matching folds open (and a row's "and {n} more" when a hidden name
-# matches); the results lift to sit directly under "What this does not mean", which never moves (the ea-q class). Clear puts every count and fold back.
+# matches); ticket FIXR (V19): "By department" and its chips hide when no chip is left; the results lift to sit directly under "What this does not mean", which never moves (the ea-q class). Clear puts every count and fold back.
 SCRIPT = """<script>(function(){
 var page=document.getElementById("expanded-access");if(!page)return;
 var $=function(s,el){return [].slice.call((el||document).querySelectorAll(s))};
@@ -395,7 +395,7 @@ window.addEventListener("hashchange",fromHash);fromHash();
 $(".ea-chip").forEach(function(a){a.addEventListener("click",function(){openFrom(a.getAttribute("href").slice(1))})});
 var f=document.getElementById("ea-filter");if(!f)return;f.hidden=false;
 var q=document.getElementById("ea-q"),c=document.getElementById("ea-clear"),none=document.getElementById("ea-none"),
-rows=$("[data-ea]"),parts=$("[data-ea-part]"),chips=$("[data-ea-chip]"),
+rows=$("[data-ea]"),parts=$("[data-ea-part]"),chips=$("[data-ea-chip]"),by=document.getElementById("ea-chips"),
 big=page.querySelector("[data-ea-big]"),line=page.querySelector("[data-ea-line]"),temp=page.querySelector("[data-ea-temp]"),
 folds=$("details",page),saved=null;
 function word(el,n){if(el)el.textContent=el.getAttribute(n===1?"data-one":"data-many")}
@@ -411,6 +411,7 @@ secs.forEach(function(s){var n=$("[data-ea]:not([hidden])",s).length;counts[s.id
 var b=s.querySelector("[data-ea-n]");b.textContent=n;word(b.nextElementSibling,n);
 if(v&&n)s.querySelector("[data-ea-fold]").open=true});
 chips.forEach(function(li){var n=counts[li.getAttribute("data-ea-chip")]||0;li.hidden=!n;li.querySelector("span").textContent=n});
+by.hidden=!chips.some(function(li){return !li.hidden});
 var a=Object.keys(ok).length,t=Object.keys(paused).length;
 if(big)big.textContent=a;word(line,a);
 if(temp){temp.textContent=temp.getAttribute("data-words").replace("{n}",t);temp.hidden=!t}

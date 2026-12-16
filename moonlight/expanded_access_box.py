@@ -271,6 +271,7 @@ CSS = """
 @media screen and (prefers-color-scheme:dark){html:not([data-mode="light"]) .eab{--eab-amber:#E9B45B;--eab-amber-bg:#3A3320}}
 @media screen{html[data-mode="dark"] .eab{--eab-amber:#E9B45B;--eab-amber-bg:#3A3320}}
 @media print{.eab{break-inside:avoid}}
+@media print{.eab-tap{display:none!important}}  /* ticket FIXR (V18): "Tap to open" never prints */
 """
 
 # Only help. With scripts off the box and both folds open by hand and every row is in the page. With scripts on:

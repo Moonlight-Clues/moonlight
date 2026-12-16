@@ -63,6 +63,7 @@ EXTRA_CSS = """
 #terms{scroll-margin-top:96px}
 .pv-contents{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:0 .45em;margin:0 0 6px}
 .pv-contents a{display:inline-flex;align-items:center;min-height:44px}
+.pv-contents a{padding:0 6px;margin:0 -6px}
 .pv-date{margin:0 0 24px}
 """
 

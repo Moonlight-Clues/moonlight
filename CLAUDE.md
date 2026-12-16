@@ -38,7 +38,9 @@ Where things really live today (the six steps above are the idea; this is the co
   approval_years.py (first-approved year), claim_check.py (ticket CHECK1: moonlight_check_claim, one medicine
   and one disease, read from the same built page answer as moonlight_get_disease, with the row's sources and
   every hand-list row for the pair; reports, never judges; off unless MCP_CLAIM_CHECK_ENABLED is set, and it
-  answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED),
+  answers only while DATA_JSON, MEDICINE_PAGES and ONE_SEARCH are on; words in mcp_words.json, UNSIGNED; ticket FIXR:
+  a disease name that finds no page is tried once more with the US spellings of us_spellings.json, eleven fixed
+  British -> US word parts, never a guess beyond them),
   departments.py (ticket DOCTOR1a: Doctor View's 16 hospital departments as data only, no page reads it yet;
   departments.json holds each department's Open Targets 26.12 area ids and its name, UNSIGNED;
   department_hand_list.json is PREP2's 519 rows for listed diseases in no department, plus DOCTOR1c's

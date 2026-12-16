@@ -300,9 +300,35 @@ def _medicine(text: str, page: dict, disease_id: str):
     return None, None, mcp_server._error("no_match", kind="medicine", typed=text, tool=TOOL)
 
 
+def us_spellings() -> List[List[str]]:
+    """Ticket FIXR (V27): the fixed list of British -> US word parts, us_spellings.json, in its order."""
+    return [list(pair) for pair in _read("us_spellings")["pairs"]]
+
+
+def us_spelling(text: str) -> str:
+    """text with every part on the list changed to its US spelling, case kept for a capital first letter
+    ("Oesophageal" -> "Esophageal"). Nothing else changes."""
+    for uk, us in us_spellings():
+        text = re.sub(re.escape(uk), lambda hit, us=us: us.capitalize() if hit.group(0)[0].isupper() else us,
+                      text, flags=re.IGNORECASE)
+    return text
+
+
 def _disease(text: str):
     """(the disease row, moved_from or None, None) or (None, None, an error answer). Found the way
-    moonlight_get_disease finds it."""
+    moonlight_get_disease finds it. Ticket FIXR (V27): on a miss, the same once more with the US spellings of
+    us_spellings.json; still a miss, the first answer stands."""
+    row, moved_from, refused = _disease_as_typed(text)
+    if row is None:
+        us = us_spelling(text)
+        if us != text:
+            again = _disease_as_typed(us)
+            if again[0] is not None:
+                return again
+    return row, moved_from, refused
+
+
+def _disease_as_typed(text: str):
     from moonlight import mcp_server
     moved = mcp_server._moved_disease(text)
     slug = moved[1] if moved is not None else mcp_server._disease_slug(text)
