@@ -23,9 +23,16 @@ Words: shape3d_words.json, all UNSIGNED. Behind PROTEIN_PAGES_ENABLED, as the wh
 
 Ticket SCI1d: "Show on the shape". shape3d/view.js is made into two scripts. VIEW_JS, today's view, leaves out every
 /*+gold*/ part, so it is byte for byte what it was and keeps its name. VIEW_GOLD_JS keeps them: the same view, which
-can also draw one binding or active site's amino acids in gold sticks (GOLD, day and night) with a caption. A page loads
+can also draw one binding or active site's amino acids in gold (GOLD, day and night) with a caption. A page loads
 the gold one only when its "For scientists" box shows the site buttons (science_box.can_show); there "View in 3D"
 loads it too, and opens with no gold. Same two hosts: Moonlight's /shape3d/ and alphafold.ebi.ac.uk.
+
+Ticket FIXP (AUDIT-V2: V2, V4, V5). With a site shown, the gold view draws the rest of the shape in one soft grey, a little
+see-through (GREY, SEE), with no confidence colours, so the site shows even from behind; the site's ribbon is gold and
+its atoms are gold spheres; the view zooms so the site fills about a third of the stage (SHARE), the rest round it; and
+the confidence key is hidden until "View in 3D". Both views fit the whole shape inside the stage, across as well as
+down (view.js's fit(); 3Dmol.js's zoomTo fits the height only, which cut long shapes off on a phone). fit() is in
+neither of the parts home_v3 copies from view.js, so the home page's 3D script is byte for byte as before.
 """
 
 import hashlib

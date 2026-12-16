@@ -107,6 +107,9 @@ P8 = "Moonlight has no page for this protein."  # UNSIGNED (W131's pattern)
 # Ticket R2-PROTEIN (REFRESH2 canvas, protein boards). MAIN's word log: signed_by "Pending V2.0" in words.json.
 L1_ABOUT = "About {symbol}"  # L1: the heading below the tabs, on every tab
 L3_CLUE_MEDICINES = "The medicines in these clues ({n})"  # L3: the closed fold at the top of New clues
+# Ticket FIXP (AUDIT-V2), MAIN's word log, "Pending V2.0", 2026-12-16.
+L23_HOW_WE_KNOW = "Each fact names its source."  # L23: the "How we know" line's last sentence (V15)
+L25_NO_DISEASES = "No disease page lists {symbol} among its most linked proteins."  # L25: a Diseases tab with no row (V13)
 
 # Live words, used as they are.
 UNIPROT_CREDIT = "Written by UniProt, read through Open Targets. CC BY 4.0."  # web/index.html, sources list
@@ -178,10 +181,14 @@ PROTEIN_CSS = """
 @media print{.showing-print[hidden]{display:block!important}
 #diseases-rest,#wide-rows,#clues-rest{display:none!important}
 [data-part="tap"]{display:none!important}}
+/* Ticket FIXP (V1). On paper the Wide groups box prints its heading with its count ("Wide groups of diseases linked to
+   it (n)"), closed: its rows stay hidden. The count is print-only, as "Showing k of n." is. */
+.wide-count-print{display:none}
+@media print{#wide-box .wide-count-print{display:inline}#wide-box>summary svg{display:none}}
 /* Ticket PRT3d. Honest partial lists on paper. "A to Z." does not print here. A heading whose box prints no
-   rows does not print ("Wide groups of diseases linked to it" while it is closed). The New clues intro box
+   rows does not print (FIXP, V1: the Wide groups heading now prints, with its count). The New clues intro box
    is whole, and its heading stays with it. The footer is whole on one page, its contact line with it. */
-@media print{.az-screen,#wide-box,#clue-medicines{display:none!important}
+@media print{.az-screen,#clue-medicines{display:none!important}
 .clue-intro{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}
 .site-footer,.site-footer .wrap,.site-footer .footer-row{break-inside:avoid;page-break-inside:avoid}
 .site-footer .footer-row{break-after:avoid;page-break-after:avoid}}
@@ -560,6 +567,9 @@ def _disease_row(entry: dict, pages: Optional[disease_page.Pages]) -> str:
 
 def diseases_section(row: dict, main: List[dict], wide: List[dict],
                      pages: Optional[disease_page.Pages] = None, open_tab: str = "diseases") -> str:
+    if not main and not wide:  # FIXP (V13): L25 as one grey line, not the intro sentence
+        return _panel("diseases", open_tab,
+                      f'<p class="section-desc" id="no-diseases">{esc(L25_NO_DISEASES.format(symbol=row["symbol"]))}</p>')
     out = f'<p class="section-desc">{esc(P3.format(symbol=row["symbol"]))}</p>'
     if main:
         first, rest = main[:DISEASES_SHOWN], main[DISEASES_SHOWN:]
@@ -570,6 +580,7 @@ def diseases_section(row: dict, main: List[dict], wide: List[dict],
                                        rest_id="diseases-rest")
     if wide:
         out += (f'<details class="wider-box" id="wide-box"><summary>{disease_page.TRIANGLE_SVG}{P4} '
+                f'<span class="wide-count-print">({num(len(wide))})</span> '  # FIXP (V1): print-only
                 f'<span data-part="tap">{TAP_OPEN}</span>'
                 f'</summary><ul class="trows" id="wide-rows">{"".join(_disease_row(e, pages) for e in wide)}</ul></details>')
     return _panel("diseases", open_tab, out)
@@ -652,8 +663,10 @@ def shape_figure(row: dict, gold: bool = False) -> str:
 
 def _how_we_know(record: dict) -> str:
     """W208, with the copy's release and the day it was read: pages.sqlite's record (proteins.sqlite
-    keeps no day of its own), so it says what the disease pages say."""
+    keeps no day of its own), so it says what the disease pages say. FIXP (V15): its last sentence is L23 here."""
     start, rest = disease_page.W208
+    rest = rest.replace("Each fact below names its source.", L23_HOW_WE_KNOW)
+    assert rest.endswith(L23_HOW_WE_KNOW)
     words = rest.format(release=esc(record.get("release", "")),
                         read=disease_page.short_day(record.get("copy_built", "")))
     return f'<div class="how" id="how-we-know">{disease_page.HOW_GLYPH}<div><p><b>{start}</b>{words}</p></div></div>'
@@ -757,7 +770,7 @@ def page_script(row: dict) -> str:
              "step": r2_style.STEP,
              "p9": P9, "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH, "tri": disease_page.TRIANGLE_SVG,
-             "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed")}}
+             "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}  # FIXP (V7)
     blob = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
     return "<script>\n(function(){\n\"use strict\";\nvar W=" + blob + ";\n" + _SCRIPT + "})();\n</script>\n"
 
@@ -797,7 +810,8 @@ function clueRow(row){
   link.href="/disease/"+encodeURIComponent(row.slug)+"?tab=clues";
   link.innerHTML=W.glyph;link.appendChild(make("span","cn",row.disease));
   li.appendChild(link);return li}
-// L3: one closed fold, every medicine of these clues once, A to Z, with its direction; "Unknown" is not shown.
+// L3: one closed fold, every medicine of these clues once, A to Z, with its direction. FIXP (V7): a medicine with no known
+// direction shows "Unknown", as on the Medicines tab (every result shows a direction).
 function medicineFold(rows){
   var seen={},list=[];
   rows.forEach(function(r){r.medicines.forEach(function(m){if(!seen[m.name]){seen[m.name]=1;list.push(m)}})});
@@ -807,7 +821,7 @@ function medicineFold(rows){
   sum.appendChild(make("span","",W.tapOpen)).setAttribute("data-part","tap");box.appendChild(sum);
   var chips=make("ul","mchips");
   list.forEach(function(m){var chip=make("li","mchip");chip.appendChild(make("span","",m.name));
-    var badge=W.badges[m.direction];if(badge){var hold=make("span");hold.innerHTML=badge;chip.appendChild(hold.firstChild)}
+    var badge=W.badges[m.direction]||W.badges.unknown;if(badge){var hold=make("span");hold.innerHTML=badge;chip.appendChild(hold.firstChild)}
     chips.appendChild(chip)});
   box.appendChild(chips);tapWords(box);return box}
 function drawClues(data){

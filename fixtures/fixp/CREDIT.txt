@@ -1,0 +1,10 @@
+Ticket FIXP. Given by MAIN on 16 December 2026 (the agent session cannot reach alphafold.ebi.ac.uk).
+
+AF-P68871-F1-model_v6.cif  AlphaFold DB's model file for haemoglobin subunit beta (HBB, P68871), all atoms, as given:
+                           https://alphafold.ebi.ac.uk/files/AF-P68871-F1-model_v6.cif
+                           sha256 0c1603478734a034d38f807a57badc41c2e2086daaa98334d218a9c70ace1f4e
+                           tests/test_protein_fixes_fixp.py hands it to the browser in place of the network.
+
+Licence (AlphaFold DB): "Data is available for academic and commercial use, under a CC-BY-4.0 licence."
+https://creativecommons.org/licenses/by/4.0/
+"AlphaFold Data provided by Google DeepMind: AlphaFold Data Copyright (2022) DeepMind Technologies Limited."

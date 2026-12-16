@@ -8,7 +8,8 @@
 4. Medicine rows: the direction at the right of the name line, "Approved for:" as plain text, and no "Approved for"
    line when the medicine lists no disease (ERBB2's Masoprocol and Pyrotinib, L8).
 5. New clues: one closed fold "The medicines in these clues ({n})" (L3), then plain disease rows, the whole row the
-   link (L6), no "Read this clue on its page", and no "Unknown".
+   link (L6), and no "Read this clue on its page". Ticket FIXP (V7, MAIN): the fold shows "Unknown" for a medicine
+   with no known direction, as on the Medicines tab (it had no "Unknown" before).
 6. No count on screen outside the tiles, the tab names, L3 and "Show {k} more"; "Showing {k} of {n}." is print-only.
 
 No network: made-up rows shaped as live ERBB2 and HTT (read through Moonlight's MCP on 16 Dec 2026), drawn by the
@@ -287,13 +288,13 @@ def test_the_direction_sits_at_the_right_of_the_name_line_and_unknown_is_plain_g
 
 # ------------------------------------------------------------------ 5. New clues
 
-def test_new_clue_rows_are_whole_row_links_with_no_read_line_and_no_unknown():
+def test_new_clue_rows_are_whole_row_links_with_no_read_line():
     script = protein_page.page_script(_row())
     assert "Read this clue on its page" not in script and '"read"' not in script
     assert 'make("a","whole")' in script and '"?tab=clues"' in script
     assert '"l3": "The medicines in these clues ({n})"' in script
     words = json.loads(re.search(r"var W=(\{.*?\});\n", script).group(1))
-    assert set(words["badges"]) == {"up", "down", "mixed"}  # no "unknown" badge in clues
+    assert set(words["badges"]) == {"up", "down", "mixed", "unknown"}  # FIXP (V7): "Unknown" is shown in the fold
     assert 'make("details","wider-box");box.id="clue-medicines"' in script and "box.open" not in script.split(
         "function medicineFold", 1)[1].split("function drawClues", 1)[0]
 
