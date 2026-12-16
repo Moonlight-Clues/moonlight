@@ -3,7 +3,7 @@
 EXAMPLE (the ticket's checks, each a test below; no network):
 - With EXPANDED_ACCESS_ENABLED off, every page and answer is byte for byte today's: /expanded-access is the plain
   404, /trials and /corrections have nothing new, the MCP corrections answer is untouched.
-- With it on: 163 records (decisions file v5); no Reject or Look closer id on any page, in any count or in any answer; each Reject on
+- With it on: 161 records (decisions file v7); no Reject or Look closer id on any page, in any count or in any answer; each Reject on
   /corrections with its reason and 15 Dec 2026, and no names (ticket EAW1); a record not in the decisions file is
   waiting; no sponsor or contact name in the data.
 - With it on, the app does not start while moonlight/expanded_access_words.json holds any row (Kashish, 15 Dec 2026):
@@ -71,19 +71,20 @@ def _listed_site(data):
 
 # ---------------------------------------------------------------- the decisions file decides
 
-def test_the_decisions_file_is_the_v5_file_with_its_180_rows():
-    """Expanded_access_decisions_v5.csv, byte for byte (Kashish, 15 Dec 2026: v5 replaces v4)."""
+def test_the_decisions_file_is_the_v7_file_with_its_180_rows():
+    """Expanded_access_decisions_v5.csv, byte for byte (Kashish, 15 Dec 2026: v5 replaces v4), with ticket EADATA1's
+    five rows (v7, Harper 16 Dec 2026, Kashish and Sidha's yes on record)."""
     assert hashlib.sha256(ea.DECISIONS_FILE.read_bytes()).hexdigest() == (
-        "804951c318ff4054b2e4218a80563f75f19977fd28f52c0d481e0ff815638e85")
+        "a5550a1ac44bd50d1381d1fec7a2e9360cb991cc32b0cfc6bb6b57aa410f0ac0")
     assert len(ROWS) == 180
     assert {k: len(v) for k, v in BY_DECISION.items()} == {
-        "Include": 146, "Include with flag": 17, "Look closer": 0, "Reject": 17}
+        "Include": 144, "Include with flag": 17, "Look closer": 0, "Reject": 19}
     assert len({r["Record"] for r in ROWS}) == 180
 
 
-def test_163_records_are_shown_and_they_are_exactly_the_included_ones():
+def test_161_records_are_shown_and_they_are_exactly_the_included_ones():
     data = ea.current()
-    assert len(data.entries) == 163
+    assert len(data.entries) == 161
     assert data.shown_ids() == BY_DECISION[ea.INCLUDE] | BY_DECISION[ea.FLAG]
     assert not data.shown_ids() & NOT_SHOWN
 
@@ -96,16 +97,16 @@ def test_every_shown_record_is_available_or_paused_and_confirmed_within_24_month
         assert 0 <= entry.months <= 24
 
 
-def test_19_rows_get_the_amber_note_those_confirmed_more_than_12_months_ago():
+def test_17_rows_get_the_amber_note_those_confirmed_more_than_12_months_ago():
     data = ea.current()
-    assert sum(e.amber for e in data.entries) == 19
+    assert sum(e.amber for e in data.entries) == 17
     assert all(e.amber == (e.months > 12) for e in data.entries)
 
 
-def test_the_shown_records_name_159_disease_pages_and_62_medicine_pages():
+def test_the_shown_records_name_157_disease_pages_and_61_medicine_pages():
     data = ea.current()
-    assert len({d for e in data.entries for d in e.disease_ids}) == 159
-    assert len({m for e in data.entries for m in e.medicine_ids}) == 62
+    assert len({d for e in data.entries for d in e.disease_ids}) == 157
+    assert len({m for e in data.entries for m in e.medicine_ids}) == 61
 
 
 def test_include_with_flag_has_no_page():
@@ -149,7 +150,7 @@ def test_the_real_current_records_the_file_does_not_name_are_waiting():
     assert undecided <= set(data.waiting)
     assert BY_DECISION[ea.LOOK_CLOSER] <= set(data.waiting)
     assert set(data.waiting) == undecided  # v5: no decided record waits; only the 24 the file does not name
-    assert len(data.left_out) == 17
+    assert len(data.left_out) == 19
     assert all(ea.state_of(n, data) == "left out" for n in BY_DECISION[ea.REJECT])
 
 
@@ -214,7 +215,7 @@ def test_every_page_name_in_the_decisions_file_is_pinned_once_or_listed_unmatche
     # v5: Open Targets 26.12 has no disease named Monkeypox (nor mpox, in any synonym): reported, nothing guessed
     assert unmatched == {"Disease: Monkeypox": "no id"}
     assert set(pinned) | set(unmatched) == named and not set(pinned) & set(unmatched)
-    assert len(named) == 226 and len(pinned) == 225
+    assert len(named) == 223 and len(pinned) == 222
     for key, ident in pinned.items():
         if key.startswith("Disease: "):
             assert re.fullmatch(r"[A-Za-z]+_[0-9A-Za-z]+", ident), key
@@ -384,7 +385,7 @@ def test_the_page_draws_every_shown_record_and_no_other(on):
     data = ea.current()
     page = eap.page(data, _listed_site(data))
     found = set(re.findall(r'href="https://clinicaltrials.gov/study/(NCT\d{8})"', page))
-    assert found == data.shown_ids() and len(found) == 163
+    assert found == data.shown_ids() and len(found) == 161
     for nct in NOT_SHOWN | set(data.waiting):
         assert nct not in page, nct
 
@@ -392,11 +393,11 @@ def test_the_page_draws_every_shown_record_and_no_other(on):
 def test_counts_are_the_shown_records_only(on):
     data = ea.current()
     page = eap.page(data, _site(data))
-    assert '<div class="ea-number" data-ea-big>163</div>' in page  # EA7b: the filter counts it
+    assert '<div class="ea-number" data-ea-big>161</div>' in page  # EA7b: the filter counts it
     assert "records shown here, each listed as available." in page
-    # with no department known, every record is under Other: one section of 163
+    # with no department known, every record is under Other: one section of 161
     # EA7b (MAIN 14): the count sits in the fold's bar
-    assert re.search(r'<h2 id="other-h">Other</h2><span class="ea-cnt"><b data-ea-n>163</b>', page)
+    assert re.search(r'<h2 id="other-h">Other</h2><span class="ea-cnt"><b data-ea-n>161</b>', page)
 
 
 def test_sections_chips_and_counts_agree(on):
@@ -433,7 +434,7 @@ def test_a_row_has_its_five_parts_and_the_rollover_and_amber_lines(on):
 def test_every_row_is_in_the_page_with_scripts_off_and_the_filter_is_not_drawn_without_them(on):
     data = ea.current()
     page = eap.page(data, _site(data))
-    assert page.count('class="ea-row"') == 163
+    assert page.count('class="ea-row"') == 161
     assert '<div class="ea-filter" id="ea-filter" hidden role="search">' in page
     assert 'f.hidden=false' in eap.SCRIPT
 
@@ -462,14 +463,14 @@ def test_each_reject_is_on_corrections_with_its_reason_and_the_date_and_no_names
         assert nct not in page
 
 
-def test_off_corrections_is_byte_for_byte_and_on_adds_only_the_17_rows(monkeypatch):
+def test_off_corrections_is_byte_for_byte_and_on_adds_only_the_19_rows(monkeypatch):
     monkeypatch.delenv(ea.SETTING, raising=False)
     off = corrections_page.page_html()
     assert "xpanded access" not in off
     monkeypatch.setenv(ea.SETTING, "1")
     on_page = corrections_page.page_html()
     rows = re.findall(r'<tr class="row">(?:(?!</tr>).)*Expanded access record.*?</tr>\n', on_page, re.S)
-    assert len(rows) == 17
+    assert len(rows) == 19
     stripped = on_page
     for row in rows:
         stripped = stripped.replace(row, "", 1)
@@ -610,7 +611,7 @@ def test_on_the_route_draws_the_page_and_no_hidden_id(site, monkeypatch):
     monkeypatch.setattr(eap, "unsigned_rows", lambda: [])  # as once Shreshth has signed
     answer = site.get("/expanded-access")
     assert answer.status_code == 200 and "X-Robots-Tag" not in answer.headers  # ticket EA5
-    assert answer.text.count('class="ea-row"') == 163
+    assert answer.text.count('class="ea-row"') == 161
     for nct in NOT_SHOWN | set(ea.current().waiting):
         assert nct not in answer.text
     assert '<a href="/trials">' in answer.text  # the gold band, since /trials is live here

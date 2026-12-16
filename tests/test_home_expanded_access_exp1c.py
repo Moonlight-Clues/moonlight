@@ -4,7 +4,7 @@ EXPANDED_ACCESS_ENABLED; and GROUP1's words in the home page's own search result
 EXAMPLE (each line below is a test; saved files only, no network):
 - The card's two lines are "Expanded access" and "{n} records", signed by Shreshth 2026-12-15 in words.json (ticket
   EA4); the holding file moonlight/expanded_access_words.json is empty. {n} is the count of records /expanded-access
-  shows, read from EA1's data (163 today).
+  shows, read from EA1's data (161 today).
 - Switch on (with HOME_V3_ENABLED): six cards, Expanded access last, linking to /expanded-access. The five other
   cards' words and links are unchanged, and nothing else on the page changes but the card and its grid rules.
 - Switch off: the home page changes nothing but GROUP1's words, with HOME3 on or off.
@@ -41,7 +41,7 @@ ROOT = home3.ROOT
 HERE = ROOT / "tests" / "exp1c"
 
 TILE, TILE_LINE = "Expanded access", "{n} records"
-SHOWN = 163  # EA1's data today: the records /expanded-access shows
+SHOWN = 161  # EA1's data today: the records /expanded-access shows
 FIVE = [("/diseases", "Diseases"), ("/medicines", "Medicines"), ("/proteins", "Proteins"),
         ("/departments", "Departments"), ("/trials", "Clinical trials")]
 CSS_TODAY = "eb48d6375d58ee0103ad8c6e1cd92e7d4123a9193a06a168b2f011f7a9876c16"  # home_v3.CSS before this pass
@@ -105,7 +105,7 @@ def test_the_count_is_ea1_s_shown_records():
 
 
 def test_cards_put_expanded_access_last_with_its_count():
-    assert home_v3.cards(trials=27104, expanded_access=SHOWN)[-1] == home_v3.Card(TILE, "163 records",
+    assert home_v3.cards(trials=27104, expanded_access=SHOWN)[-1] == home_v3.Card(TILE, "161 records",
                                                                                    "/expanded-access")
     assert home_v3.cards(expanded_access=1234)[0].line == "1,234 records"
     assert all(card.name != TILE for card in home_v3.cards(diseases=3, trials=4))
