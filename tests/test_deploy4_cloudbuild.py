@@ -51,6 +51,7 @@ WEBSITE_ON = {
     "DESCRIPTION_CREDITS_ENABLED": "1", "NARROWER_HAND_LIST_ENABLED": "1", "TRIALS_FAMILY_FIX_ENABLED": "1",
     "MCP_CLAIM_CHECK_ENABLED": "1", "MCP_SHAPE_VIEW_ENABLED": "1", "MCP_SHAPE_IMAGE_ENABLED": "1",
     "EXPANDED_ACCESS_ENABLED": "1",  # ticket EA5
+    "SCIENTIST_VIEW_ENABLED": "1",  # ticket SWREC1
 }
 MCP_ON = {
     "DATA_JSON_ENABLED": "1", "MEDICINE_PAGES_ENABLED": "1", "ONE_SEARCH_ENABLED": "1",
@@ -61,6 +62,7 @@ MCP_ON = {
     "MCP_CLAIM_CHECK_ENABLED": "1", "MCP_SHAPE_VIEW_ENABLED": "1", "MCP_SHAPE_IMAGE_ENABLED": "1",
     "MCP_APP_ENABLED": "1",  # ticket APP8
     "EXPANDED_ACCESS_ENABLED": "1",  # ticket EA5
+    "SCIENTIST_VIEW_ENABLED": "1",  # ticket SWREC1
 }
 
 
@@ -232,16 +234,16 @@ def _pairs(line):
     return dict(item.split("=", 1) for item in line.split(","))
 
 
-def test_website_file_gives_its_22_switches():
+def test_website_file_gives_its_23_switches():
     line = efd.switches_line(MAIN_YAML.read_text(encoding="utf-8"))
     assert _pairs(line) == WEBSITE_ON
-    assert len(line.split(",")) == 22
+    assert len(line.split(",")) == 23
 
 
-def test_mcp_file_gives_its_17_switches():  # ticket EA5 added EXPANDED_ACCESS_ENABLED (was 16)
+def test_mcp_file_gives_its_18_switches():  # ticket SWREC1 added SCIENTIST_VIEW_ENABLED (was 17)
     line = efd.switches_line(MCP_YAML.read_text(encoding="utf-8"))
     assert _pairs(line) == MCP_ON
-    assert len(line.split(",")) == 17
+    assert len(line.split(",")) == 18
 
 
 def test_only_enabled_names_are_printed():

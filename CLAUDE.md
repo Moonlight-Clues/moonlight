@@ -220,6 +220,7 @@ Where things really live today (the six steps above are the idea; this is the co
   when the protein has a page and no row; same switch; off, the tool's answer is byte for byte as before.
   The two lines are words.json rows under this module, Pending V2.0, log L14, the same text as SCI1c.
   The tool's schema text is unchanged, so server.json is not bumped.
+  The switch SCIENTIST_VIEW_ENABLED is on, since 16 Dec 2026, on both services (moonlight and moonlight-mcp; ticket SWREC1).
   Ticket SCI1g (app/panels/science.py, uri ui://moonlight/app/science-1.html, words/science.json empty, no words.json
   row): moonlight_get_protein with section "science" gets an MCP app panel, only while MCP_APP_ENABLED and
   SCIENTIST_VIEW_ENABLED are both on (frame.Panel.gate, read by hook.attach); title and line, then three closed folds
