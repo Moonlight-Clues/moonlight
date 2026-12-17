@@ -342,9 +342,11 @@ def test_title_description_canonical_and_robots_of_a_listed_page(site):
     r, page = get(site, "/disease/pulmonary-arterial-hypertension?tab=trials&order=az")
     # TITLE1: the old title was 74 characters. The name and ": approved medicines" stay.
     assert "<title>Pulmonary arterial hypertension: approved medicines</title>" in page
+    # TITLE5: a page with trials recruiting now gives its own numbers (L29, L31, L32, L33). The title still
+    # stays: no TITLE5 candidate fits in 60 characters for this name.
     assert _meta(page, "description") == (
-        "Explore medicines approved for pulmonary arterial hypertension, medicines in clinical trials, "
-        "and trials recruiting now.")
+        "34 trials recruiting now for pulmonary arterial hypertension. Approved medicines: 11. "
+        "Medicines in trials: 79. From Open Targets and ClinicalTrials.gov.")
     assert '<link rel="canonical" href="https://moonlightclues.com/disease/pulmonary-arterial-hypertension">' in page
     assert _meta(page, "robots") == "index"
     assert "x-robots-tag" not in r.headers
@@ -354,10 +356,11 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
     _, page = get(site, "/disease/heritable-pulmonary-arterial-hypertension")
     # TITLE1: the old title was 74 characters. The name and the site suffix stay.
     assert "<title>Heritable pulmonary arterial hypertension | Moonlight</title>" in page
-    # SEO2b: this sentence is over 155 characters, so the wider-group clause is left out.
+    # TITLE5: trials recruiting now, so the description gives the page's own numbers (L30, L32, L33). The
+    # title stays: no TITLE5 candidate fits in 60 characters for this name.
     assert _meta(page, "description") == (
-        "Explore medicines in clinical trials for heritable pulmonary arterial hypertension, "
-        "and trials recruiting now.")
+        "1 trial recruiting now for heritable pulmonary arterial hypertension. Medicines in trials: 1. "
+        "From Open Targets and ClinicalTrials.gov.")
     assert '<meta property="og:url" content="https://moonlightclues.com/disease/heritable-pulmonary-arterial-hypertension">' in page
     assert '<meta property="og:type" content="website">' in page
     assert '<meta property="og:site_name" content="Moonlight">' in page
@@ -366,14 +369,16 @@ def test_a_page_with_no_main_approval_says_so_from_its_own_facts(site):
 
 def test_c3g_and_ra_descriptions(site):
     _, c3g = get(site, "/disease/complement-3-glomerulopathy")
+    # TITLE5: both pages have trials recruiting now, so each description gives the page's own numbers.
     assert _meta(c3g, "description") == (
-        "Explore medicines approved for complement 3 glomerulopathy, medicines in clinical trials, "
-        "and trials recruiting now.")
+        "6 trials recruiting now for complement 3 glomerulopathy. Approved medicines: 2. "
+        "Medicines in trials: 7. From Open Targets and ClinicalTrials.gov.")
     _, ra = get(site, "/disease/rheumatoid-arthritis")
     # FOLD1 (MAIN 8): 51 -> 48 approved and 310 -> 308 in trials, salt and ester cards folded
+    # TITLE5: its own numbers, as above (the 48 and 308 are FOLD1's)
     assert _meta(ra, "description") == (
-        "Explore medicines approved for rheumatoid arthritis, medicines in clinical trials, "
-        "and trials recruiting now.")
+        "80 trials recruiting now for rheumatoid arthritis. Approved medicines: 48. "
+        "Medicines in trials: 308. From Open Targets and ClinicalTrials.gov.")
 
 
 def test_a_kept_but_unlisted_page_is_noindex_with_no_description(site):

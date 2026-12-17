@@ -133,7 +133,7 @@ Where things really live today (the six steps above are the idea; this is the co
   Targets copy and fetching it), protein.py (UniProt's sentence), site_chrome.py
   (every page's one header and footer, ticket HP-1), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
-  register file and fetching it), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
+  register file and fetching it; ticket TRIALS-AUTO: refreshed and pinned by itself every 14 days, docs/TRIALS_REFRESH.md), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
   unsigned), expanded_access.py, expanded_access_page.py and expanded_access_pins.py (ticket EA1: expanded access
   records, pinned by scripts/build_trials.py --expanded-access-out in expanded_access.json with no sponsor, contact,
@@ -252,6 +252,7 @@ Where things really live today (the six steps above are the idea; this is the co
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.
+- scripts/build_zenodo_export.py (ticket ZEN2: Zenodo dataset version 2, a folder outside the repo: the version 1 files plus expanded_access.jsonl.gz, departments.json, protein_science.jsonl.gz and symptom_terms_keep.json; signer names are left out; no page changes).
 - Three pages are drawn on the server (disease pages, the disease index,
   /corrections); the home page is the one static page, web/index.html.
 

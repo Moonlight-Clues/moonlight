@@ -238,6 +238,13 @@ CSS = """
 .eab-row{padding:8px 0 0;border-top:1px solid var(--line);min-width:0}
 .eab-list:not(.eab-rest)>.eab-row:first-child{border-top:0}
 .eab-med{font-weight:650;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere}
+/* Ticket FIX2 (V21, V26): a treatment name's link is a 44 px tap, as /corrections "Source record": the area is drawn
+   around it and takes no room, so the text, its line and the row keep their height. Only 8 px above the link (inside
+   the row's own top space), the rest below it, so it reaches no link in the row before; a disease link under it in the
+   same row sits above the area and keeps its own tap. */
+.eab-med a{position:relative}
+.eab-med a::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px;min-height:44px}
+.eab-dis a{position:relative}
 .eab-dis{font-size:14px;line-height:1.4;overflow-wrap:anywhere;margin-top:2px}
 .eab-who,.eab-date,.eab-gap{font-size:12.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
 .eab-who{margin-top:4px}

@@ -1,4 +1,4 @@
-"""Ticket ZEN1. The Zenodo archive "Moonlight pages as data, built on Open Targets 26.12" (26.12 only).
+"""Ticket ZEN1, then ZEN2 version 2. The Zenodo archive "Moonlight pages as data, built on Open Targets 26.12".
 
 Run from a checkout of main after the Dockerfile's data steps (trials_fetch, ot_fetch, build_pages,
 build_medicines, build_proteins), so moonlight/ holds the pinned trials.sqlite and moonlight_ot.sqlite
@@ -10,14 +10,19 @@ The release is variant B, and B is the default, so that command needs no variant
 After this pull request is merged, check out that merge commit on main and run the
 same command. pages_commit and script_commit are then that merge commit.
 
-Writes one folder, outside the repo's tracked files:
+Writes one folder, outside the repo's tracked files. Version 1's files stay:
     diseases.jsonl.gz    one JSON object per listed disease page, as the page shows it
     medicines.jsonl.gz   one per listed medicine page
     proteins.jsonl.gz    one per listed protein page
-    trials.jsonl.gz      one per study in the pinned trials file (run date 2026-12-07), readable JSON
+    trials.jsonl.gz      one per study in the pinned trials file (run date from trials_pin.json)
     corrections.json, confirmed.json, trials_hidden.json   hand lists without note or evidence_file
     corrections_page.json  the rows of the public Corrections page, as shown
-    release.json         build basis: pages_commit, script_commit, release, pins, counts
+    release.json         build basis: pages_commit, script_commit, release, pins, counts, switches
+Version 2 adds:
+    expanded_access.jsonl.gz   one object per shown expanded access record, with Pages to show ids
+    departments.json           the 16 departments and their listed disease ids
+    protein_science.jsonl.gz   one object per listed protein with a For scientists row
+    symptom_terms_keep.json    the kept ids and reasons
 README.md, LICENSE and zenodo_metadata.json are written in the same run.
 pages_commit and script_commit are both HEAD of a clean checkout. A checkout with
 uncommitted tracked changes is refused. Untracked files are not part of that check.
@@ -25,8 +30,11 @@ MANIFEST.sha256 is written last, over every file in the folder.
 A list of quoted text fragments (the link before the fragment was removed) is written beside the
 folder, not inside it.
 
+Rules such as PF3 come through the pages' own answers. This script does not copy them.
 Never in the archive: label text, TTD links, AlphaFold files (ids and links only), brand_names.json,
-medicine_words.json, batch-run output, the preview address, keys, agent ids. No network is used:
+medicine_words.json, batch-run output, the preview address, keys, agent ids, signer names,
+a waiting or rejected expanded access record, a sponsor, contact, person or location name,
+medicines that are not approved. No network is used:
 fetch's door to live Open Targets is closed (build_pages.start_app), as in the page build.
 """
 
@@ -48,11 +56,24 @@ sys.path.insert(0, str(ROOT))
 os.chdir(ROOT)
 
 # The live site's switches for the pages, so a row is drawn as the live page draws it.
-for name in ("MEDICINE_PAGES_ENABLED", "PROTEIN_PAGES_ENABLED", "DATA_JSON_ENABLED", "GUIDE_PAGE_ENABLED",
-             "ONE_SEARCH_ENABLED", "STRUCTURED_DATA_ENABLED"):
+# ZEN2 adds the three switches the build has on today. PF3 has no switch: the pages apply it.
+SWITCHES = (
+    "MEDICINE_PAGES_ENABLED", "PROTEIN_PAGES_ENABLED", "DATA_JSON_ENABLED", "GUIDE_PAGE_ENABLED",
+    "ONE_SEARCH_ENABLED", "STRUCTURED_DATA_ENABLED",
+    "SCIENTIST_VIEW_ENABLED", "EXPANDED_ACCESS_ENABLED", "DOCTOR_VIEW_ENABLED",
+)
+for name in SWITCHES:
     os.environ[name] = "1"
 os.environ["MOONLIGHT_FIRESTORE_CACHE"] = "0"
 os.environ.setdefault("MOONLIGHT_CACHE_DIR", "/tmp/zen1-cache")
+
+VERSION = "2"
+AFFILIATION = "The SMAKS Project"
+CREATORS = (
+    "Kashish Dugar, The SMAKS Project",
+    "Shreshth Dugar, The SMAKS Project",
+)
+SIGNER_KEYS = ("signed_by", "signed_on")
 
 RELEASE = "26.12"
 TITLE = "Moonlight pages as data, built on Open Targets 26.12"
@@ -75,7 +96,6 @@ CITE_LINE = "To cite Moonlight, use the citation details kept with the open-sour
 CITE_PAGE = ("Name the page you read, the date you read it and the Open Targets release shown above.")
 CONTACT_LINE = "Found something wrong or have any feedback? Contact hello@moonlightclues.com"
 RELATED_DOI = "10.5281/zenodo.24549100"
-TRIALS_RUN_DATE = "2026-12-07"
 # One hand display name (moonlight/display_names.json). The database name is pages.sqlite's.
 DISPLAY_NAMES = (
     "One hand display name is in this archive: MONDO_0007100 is shown as Hereditary ATTR amyloidosis, "
@@ -83,7 +103,7 @@ DISPLAY_NAMES = (
 )
 DISPLAY_REST = "Other display names start with a capital letter and are otherwise unchanged."
 ALPHAFOLD_ENTRY = "https://alphafold.ebi.ac.uk/entry/{}"
-DROP_HAND_FIELDS = ("note", "evidence_file")
+DROP_HAND_FIELDS = ("note", "evidence_file", "signed_by", "signed_on")
 # Hosts stripped like TTD. The readable names go in the archive; these spellings do not,
 # because the scan test rejects the hosts themselves.
 LINK_KINDS = (
@@ -172,6 +192,8 @@ SOURCE_LINES = (
     "UniProt accession ids: Creative Commons Attribution 4.0 International (CC BY 4.0).",
     "The licence page is https://www.uniprot.org/help/license, read 2026-12-07.",
     "The ids were read through Open Targets.",
+    "UniProt release 2026_04, the For scientists facts: Creative Commons Attribution 4.0 International (CC BY 4.0).",
+    "Protein Data Bank structures, as listed by UniProt: CC0 1.0.",
     "ClinicalTrials.gov: ClinicalTrials.gov terms and conditions "
     "(https://clinicaltrials.gov/about-site/terms-conditions, read 2026-12-07).",
     "ChEMBL data is available under Creative Commons Attribution-ShareAlike 3.0 Unported "
@@ -203,6 +225,32 @@ LINK_WORDS = (
     ("usan", "AMA USAN links"),
     ("text_fragment", "Quoted text fragments on label and regulator links"),
 )
+WHAT_IS_NEW = (
+    "Four files join the version 1 set.",
+    "expanded_access.jsonl.gz holds one object for each expanded access record the list page shows, with the Pages to show ids.",
+    "departments.json holds the 16 departments and the listed disease ids in each.",
+    "protein_science.jsonl.gz holds one object for each listed protein that has a For scientists row.",
+    "The row uses UniProt release 2026_04 and the two source lines.",
+    "symptom_terms_keep.json holds the kept ids and their names.",
+)
+VERSION_LEFT_OUT = (
+    "A waiting expanded access record is not in the archive.",
+    "A rejected expanded access record is not in the archive.",
+    "A sponsor name, a contact name, a person name and a location name are not in expanded_access.jsonl.gz.",
+    "Signer names are not in any file.",
+    "A reason and a date of change stay.",
+    "Medicines that are not approved are not in protein_science.jsonl.gz.",
+    "Label text, AlphaFold model files, brand_names.json and medicine_words.json are not in this archive.",
+)
+
+
+def trials_run_date() -> str:
+    """The trials file's run date, read from trials_pin.json. There is no fixed date in this script."""
+    pin = json.loads((ROOT / "moonlight" / "trials_pin.json").read_text(encoding="utf-8"))
+    date = pin.get("run_date")
+    if not isinstance(date, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+        raise SystemExit("trials_pin.json has no run_date")
+    return date
 
 
 def _load_build_pages():
@@ -230,8 +278,7 @@ def check_pins() -> dict:
         out[file_name] = {k: pin[k] for k in ("sha256", "bytes", "release", "run_date") if k in pin}
     if json.loads((ROOT / "moonlight" / "ot_pin.json").read_text()).get("release") != RELEASE:
         raise SystemExit(f"ot_pin.json is not release {RELEASE}")
-    if json.loads((ROOT / "moonlight" / "trials_pin.json").read_text()).get("run_date") != TRIALS_RUN_DATE:
-        raise SystemExit(f"trials_pin.json is not run {TRIALS_RUN_DATE}")
+    trials_run_date()
     return out
 
 
@@ -320,6 +367,8 @@ class Cleaner:
         if isinstance(value, dict):
             out = {}
             for key, item in value.items():
+                if key in SIGNER_KEYS:
+                    continue
                 cleaned = self.clean_value(item, file_name, record_id, self._path(path, str(key)))
                 out[key] = None if cleaned is _DROP else cleaned
             return out
@@ -581,7 +630,7 @@ def trials(out, cleaner) -> dict:
     run_date, release, api_version, data_ts, countries_read = db.execute(
         "select run_date, ot_release, ctgov_api_version, ctgov_data_timestamp, countries_read_date from meta").fetchone()
     zdict = db.execute("select zdict from meta").fetchone()[0]
-    if run_date != TRIALS_RUN_DATE or release != RELEASE:
+    if run_date != trials_run_date() or release != RELEASE:
         raise SystemExit(f"trials.sqlite is run {run_date} / release {release}")
     linked = {}
     for disease_id, nct_id in db.execute("select disease_id, nct_id from study_diseases order by nct_id, disease_id"):
@@ -726,6 +775,7 @@ def _left_lines(record: dict) -> list:
                 if bits:
                     lines.append(f"  {tab}: {bits}.")
         lines.extend(_marked_counts(record))
+        lines.extend(_version_left_out())
         return lines
     if mode == "C":
         lines = [
@@ -752,7 +802,12 @@ def _left_lines(record: dict) -> list:
         lines.append("A row whose source links mix those kinds stays, and the marker joins the kinds with a comma.")
         lines.append("The marker value is atc_ddd, usan, or a comma-joined list such as ttd,atc_ddd.")
         lines.extend(_marked_counts(record))
+    lines.extend(_version_left_out())
     return lines
+
+
+def _version_left_out() -> list:
+    return ["", "## What is left out", *VERSION_LEFT_OUT]
 
 
 def _archive_line(mode: str) -> str:
@@ -788,10 +843,15 @@ def readme_text(record: dict) -> str:
     parts = [
         f"# {TITLE}",
         "",
-        "Kashish Dugar, The SMAKS Project, Kochi, India",
-        "Shreshth Dugar, The SMAKS Project, Kochi, India",
+        *CREATORS,
         "",
         WHAT_LINE,
+        "",
+        "Version 2.",
+        "",
+        "## What is new in version 2",
+        "",
+        *WHAT_IS_NEW,
         "",
         _archive_line(mode),
         "",
@@ -799,7 +859,7 @@ def readme_text(record: dict) -> str:
         "",
         f"Built from commit {record['pages_commit']}. The fingerprint of that commit is {record['fingerprint']}.",
         "script_commit names that commit.",
-        f"Open Targets release {RELEASE}. The trials file run date is {TRIALS_RUN_DATE}.",
+        f"Open Targets release {RELEASE}. The trials file run date is {trials_run_date()}.",
         "",
         CITE_LINE,
         CITE_PAGE,
@@ -815,7 +875,11 @@ def readme_text(record: dict) -> str:
         (f"Records in it may have changed since {record['trials']['ctgov_data_timestamp'][:10]}."),
         "corrections.json, confirmed.json and trials_hidden.json are the hand lists, with note and evidence_file left out.",
         "corrections_page.json holds the rows of the public Corrections page, as shown.",
-        "release.json holds the build basis: pages_commit, script_commit, release, pins and counts.",
+        "expanded_access.jsonl.gz holds one object per shown expanded access record, with its Pages to show ids.",
+        "departments.json holds the 16 departments and the listed disease ids in each.",
+        "protein_science.jsonl.gz holds one object per listed protein with a For scientists row.",
+        "symptom_terms_keep.json holds the kept ids and their names.",
+        "release.json holds the build basis: pages_commit, script_commit, release, pins, counts and switches.",
         "MANIFEST.sha256 names the sha256 of every other file in this folder.",
         "",
         link_sentence,
@@ -894,8 +958,7 @@ def license_text(record: dict = None) -> str:
     parts = [
         TITLE,
         "",
-        "Kashish Dugar, The SMAKS Project, Kochi, India",
-        "Shreshth Dugar, The SMAKS Project, Kochi, India",
+        *CREATORS,
         "",
         LICENCE,
         "",
@@ -929,6 +992,11 @@ def metadata_obj(record: dict) -> dict:
         f"<p>{WHAT_LINE}</p>",
         f"<p>{_archive_line(mode)}</p>",
         f"<p>{CLUE_LINE}</p>",
+        "<p>Version 2.</p>",
+        "<p>What is new in version 2</p>",
+        "<ul>" + "".join(f"<li>{line}</li>" for line in WHAT_IS_NEW) + "</ul>",
+        "<p>What is left out</p>",
+        "<ul>" + "".join(f"<li>{line}</li>" for line in VERSION_LEFT_OUT) + "</ul>",
         (f"<p>Built from commit {record['pages_commit']}. "
          f"The fingerprint of that commit is {record['fingerprint']}. "
          "script_commit names that commit.</p>"),
@@ -953,11 +1021,12 @@ def metadata_obj(record: dict) -> dict:
     ])
     return {
         "title": TITLE,
+        "version": VERSION,
         "upload_type": "dataset",
         "description": description,
         "creators": [
-            {"name": "Kashish Dugar", "affiliation": "The SMAKS Project, Kochi, India"},
-            {"name": "Shreshth Dugar", "affiliation": "The SMAKS Project, Kochi, India"},
+            {"name": "Kashish Dugar", "affiliation": AFFILIATION},
+            {"name": "Shreshth Dugar", "affiliation": AFFILIATION},
         ],
         "license": "cc-by-sa-3.0",
         "related_identifiers": [
@@ -1070,7 +1139,136 @@ def build_record(script_commit: str, pages_commit: str, fingerprint: str, pins: 
         },
         "gsso": cleaner.gsso,
         "licence": LICENCE,
+        "version": VERSION,
+        "switches": list(SWITCHES),
     }
+
+
+# Science row 5 is medicines that are not approved. The For scientists box does not show them.
+_SCIENCE_ROW_5 = ("medicines", "medicines_not_approved", "not_approved", "unapproved", "unapproved_medicines")
+
+
+def expanded_access_object(entry) -> dict:
+    """The fields the expanded access list page shows, plus the record's Pages to show ids."""
+    from moonlight import expanded_access_mcp
+    obj = expanded_access_mcp.row(entry)
+    obj["pages_to_show"] = {
+        "disease_ids": list(entry.disease_ids),
+        "medicine_ids": list(entry.medicine_ids),
+    }
+    return obj
+
+
+def write_expanded_access(out, cleaner, data=None) -> int:
+    """Shown records only. A waiting record and a rejected record are not written."""
+    from moonlight import expanded_access
+    data = expanded_access.current() if data is None else data
+    lines = GzLines(out / "expanded_access.jsonl.gz")
+    for entry in data.entries:
+        obj = expanded_access_object(entry)
+        for disease_id in obj["pages_to_show"]["disease_ids"]:
+            cleaner.note_gsso(disease_id, "expanded_access.jsonl.gz", "pages_to_show")
+        lines.write(cleaner.clean_value(obj, "expanded_access.jsonl.gz", entry.nct))
+    lines.close()
+    return lines.n
+
+
+def departments_archive(view) -> dict:
+    """The 16 departments in file order, each with the disease ids its page lists, A to Z."""
+    found = []
+    for slug, name, _counts in view.index.departments:
+        page = view.page(slug)
+        found.append({
+            "slug": slug,
+            "name": name,
+            "disease_ids": [disease.id for disease in page.diseases],
+        })
+    return {"departments": found}
+
+
+def write_departments(out, cleaner) -> int:
+    """Doctor View's own list. The placement rule stays in departments.py."""
+    from moonlight import api, doctor_view, ot_copy
+    view = doctor_view.current(api._pages, ot_copy.current(), None)
+    if view is None:
+        raise SystemExit("departments: Doctor View returned nothing")
+    obj = departments_archive(view)
+    for dept in obj["departments"]:
+        for disease_id in dept["disease_ids"]:
+            cleaner.note_gsso(disease_id, "departments.json", "disease_ids")
+    write_json(out / "departments.json", cleaner.clean_value(obj, "departments.json", "departments"))
+    return len(obj["departments"])
+
+
+def _uniprot_release() -> str:
+    pin = json.loads((ROOT / "moonlight" / "protein_science_pin.json").read_text(encoding="utf-8"))
+    release = pin.get("release")
+    if release != "2026_04":
+        raise SystemExit(f"protein_science_pin.json release is {release}, not 2026_04")
+    return release
+
+
+def science_object(row: dict, symbol: str, slug: str) -> dict:
+    """One protein as the For scientists box shows it. Row 5, medicines that are not approved, is left out."""
+    from moonlight import data_json
+    from moonlight.app.panels import science as science_panel
+    kept = {key: value for key, value in row.items() if key not in _SCIENCE_ROW_5}
+    shown = science_panel.data({
+        "name": symbol,
+        "url": data_json.SITE + "/protein/" + slug,
+        "science": {"row": kept},
+    })
+    if not shown:
+        raise SystemExit(f"protein science: {symbol} has no For scientists box")
+    for key in _SCIENCE_ROW_5:
+        shown.pop(key, None)
+    return {
+        "protein_id": row.get("protein_id"),
+        "symbol": symbol,
+        "slug": slug,
+        "uniprot_release": _uniprot_release(),
+        "for_scientists": shown,
+    }
+
+
+def write_protein_science(out, api, protein_page, cleaner) -> int:
+    """One object per listed protein that has a science row. The box's own shaping is used."""
+    from moonlight import protein_science
+    lines = GzLines(out / "protein_science.jsonl.gz")
+    for slug in _slugs("proteins.sqlite",
+                       "select slug from protein where slug is not null and slug != '' order by slug"):
+        row = api._proteins.by_slug(slug)
+        if row is None or not protein_page.is_listed(row):
+            continue
+        science = protein_science.row_for_slug(slug)
+        if not science:
+            continue
+        obj = science_object(science, row.get("symbol") or "", slug)
+        lines.write(cleaner.clean_value(obj, "protein_science.jsonl.gz", row["id"]))
+    lines.close()
+    return lines.n
+
+
+def symptom_terms_keep_rows(rows=None) -> list:
+    """Signed keep-list rows, without signer names. An unsigned row keeps nothing, as the page does."""
+    from moonlight import symptom_terms
+    source = symptom_terms.read_keep() if rows is None else rows
+    kept = []
+    for row in source:
+        if not symptom_terms.signed(row):
+            continue
+        kept.append({key: value for key, value in row.items() if key not in SIGNER_KEYS})
+    return kept
+
+
+def write_symptom_terms_keep(out, cleaner) -> int:
+    rows = []
+    for row in symptom_terms_keep_rows():
+        cleaned = cleaner.clean_value(row, "symptom_terms_keep.json", str(row.get("id") or ""))
+        cleaner.note_gsso(row.get("id"), "symptom_terms_keep.json", "ids")
+        rows.append(cleaned)
+    write_json(out / "symptom_terms_keep.json", rows)
+    return len(rows)
 
 
 def main(argv=None) -> int:
@@ -1106,6 +1304,10 @@ def main(argv=None) -> int:
     counts["proteins_listed"] = alphafold["listed"]
     trials_record = trials(out, cleaner)
     counts.update(hand_lists(out, corrections_page, cleaner))
+    counts["expanded_access"] = write_expanded_access(out, cleaner)
+    counts["departments"] = write_departments(out, cleaner)
+    counts["protein_science"] = write_protein_science(out, api, protein_page, cleaner)
+    counts["symptom_terms_keep"] = write_symptom_terms_keep(out, cleaner)
     # copy_built is the Open Targets copy's own meta date. The page file's clock is not copied.
     pages_record = {
         "release": api._pages.record.get("release"),
