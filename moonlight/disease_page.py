@@ -193,6 +193,15 @@ SEO4_T_R = "Explore medicines in clinical trials for {name}, and trials recruiti
 SEO4_T = "Explore medicines in clinical trials for {name}."
 SEO4_R = "Explore trials recruiting now for {name}."
 SEO4_NONE = "Explore research leads for {name}, from public data."
+# Ticket TITLE5 (Pending V2.0, log L27 to L33). A listed page with trials recruiting now says so in its title,
+# and its search description gives the page's own numbers.
+L27_TITLE = "{name}: approved medicines, trials recruiting now"
+L28_TITLE = "{name}: clinical trials recruiting now"
+L29_SOME = "{r} trials recruiting now for {name}."
+L30_ONE = "1 trial recruiting now for {name}."
+L31_APPROVED = "Approved medicines: {n}."
+L32_TRIALS = "Medicines in trials: {t}."
+L33_SOURCES = "From Open Targets and ClinicalTrials.gov."
 # Ticket FIRST1. The line above the tabs on a page that opens on In trials. UNSIGNED: goes into the next
 # blog post. The ticket's words, word for word.
 W_FIRST1 = ("No medicine is listed as approved for this exact name in Open Targets. "
@@ -1521,6 +1530,35 @@ def override_words(row: dict, shown: str, recruiting: Optional[dict] = None) -> 
     return title, description
 
 
+def recruiting_words(row: dict, shown: str, recruiting: Optional[dict]) -> Optional[Tuple[Optional[str], str]]:
+    """Ticket TITLE5. For a LISTED page with R (recruiting["total"] >= 1; by invitation never counts):
+    (title, description). title is the first of L27 and L28, with and without the site suffix, that fits in
+    TITLE_LIMIT (L27 only when approved_main >= 1), or None when none fits (today's title stands). The
+    description is L29 or L30, then L31, L32 and L33 as they apply; too long drops L33, then L32, then L31;
+    if even the first sentence is too long, today's SEO4 sentence. None when the page is not an R page."""
+    if row["level"] != LISTED or not _recruiting_now(recruiting):
+        return None
+    total = recruiting["total"]
+    forms = ([L27_TITLE] if row["approved_main"] >= 1 else []) + [L28_TITLE]
+    title = next((one for form in forms for one in (form.format(name=shown) + _SITE_SUFFIX, form.format(name=shown))
+                  if len(one) <= TITLE_LIMIT), None)
+    name = _mid_sentence(shown, row["name"])
+    first = (L30_ONE if total == 1 else L29_SOME).format(r=num(total), name=name)
+    rest = []
+    if row["approved_main"] >= 1:
+        rest.append(L31_APPROVED.format(n=num(row["approved_main"])))
+    if row["trials_tab"] >= 1:
+        rest.append(L32_TRIALS.format(t=num(row["trials_tab"])))
+    rest.append(L33_SOURCES)
+    description = None
+    for keep in (rest, rest[:-1], [one for one in rest if one.startswith("Approved")], []):
+        one = " ".join([first] + keep)
+        if len(one) < SEARCH_DESCRIPTION_LIMIT:
+            description = one
+            break
+    return title, description or search_description(row, recruiting, label=shown)
+
+
 def title_and_description(row: dict, recruiting: Optional[dict] = None) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue.
     Ticket SEO4: listed meta descriptions are one SEO4 sentence from A/T/R; recruiting comes from the
@@ -1532,6 +1570,13 @@ def title_and_description(row: dict, recruiting: Optional[dict] = None) -> Tuple
     main = row["approved_main"]
     if row["level"] != LISTED:
         return shorten_title(f"{shown} | {BRAND}", shown), None
+    found = recruiting_words(row, shown, recruiting)  # ticket TITLE5: wins over an override when R is true
+    if found is not None:
+        title5, description5 = found
+        if title5 is None:
+            title5 = (override_words(row, shown, recruiting) or (
+                shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown),))[0]
+        return title5, description5
     words = override_words(row, shown, recruiting)  # ticket TITLE3/TITLE4: only the pages with an entry
     if words is not None:
         return words
