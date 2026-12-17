@@ -8,7 +8,7 @@
    site's amino acids in gold and the L22 caption, the row in gold saying "Shown in gold"; a second site moves the
    gold; Close clears it. "View in 3D" opens with no gold. Scripts off and print: no buttons. At 320, 390 and 1280:
    no sideways scroll, every tap at least 44 px.
-4. The words: L20, L21 and L22, Pending V2.0, 2026-12-16.
+4. The words: L20, L21 and L22, signed Shreshth 2026-12-17 (SIGN1).
 5. The tapped row in the board's colours (MAIN, SCI1d round): day row #FBF1DC with the button's border and text
    #7A5208, night row #3A3320 with #E9B45B; "Shown in gold" at least 4.5:1 on its row, day and night, as drawn.
 
@@ -194,8 +194,8 @@ def test_the_three_words_are_pending_v2_with_their_log_numbers():
     for key, text, log in (("science_box.SHOW_ON_SHAPE", "Show on the shape", "L20"),
                            ("science_box.SHOWN_IN_GOLD", "Shown in gold", "L21"),
                            ("science_box.PLACE_IN_GOLD", "{place} in gold.", "L22")):
-        assert rows[key] == {"key": key, "file": "moonlight/science_box.py", "text": text, "signed_by": "Pending V2.0",
-                             "signed_on": "2026-12-16", "log": log}
+        assert rows[key] == {"key": key, "file": "moonlight/science_box.py", "text": text, "signed_by": "Shreshth",
+                             "signed_on": "2026-12-17", "log": log}  # SIGN1
         assert getattr(science_box, key.split(".")[1]) == text
 
 

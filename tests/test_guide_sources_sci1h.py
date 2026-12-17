@@ -5,7 +5,7 @@ EXAMPLE (each line below is a test; no network):
   "Protein Data Bank  Lab-measured protein structures  CC0 1.0.", right after UniProt's own row.
 - Off (unset, empty or 0): /guide is byte for byte as before: the two rows are the only difference.
 - SOURCES itself (read by /add, llms.txt and the MCP) does not change.
-- Words: each new row's words are in words.json, signed "Pending V2.0", logs L18 and L19.
+- Words: each new row's words are in words.json, signed by Shreshth (SIGN1, 2026-12-17), logs L18 and L19.
 """
 import json
 import pathlib
@@ -67,5 +67,5 @@ def test_the_words_are_pending_v2_with_logs_l18_and_l19():
             "guide_page.SCIENTIST_SOURCES/1/1": ("Lab-measured protein structures", "L19")}
     for key, (text, log) in want.items():
         r = rows[key]
-        assert (r["text"], r["signed_by"], r["log"], r["file"]) == (text, "Pending V2.0", log, "moonlight/guide_page.py")
+        assert (r["text"], r["signed_by"], r["log"], r["file"]) == (text, "Shreshth", log, "moonlight/guide_page.py")
     assert not any(k.startswith("guide_page.SCIENTIST_SOURCES") and k not in want for k in rows)

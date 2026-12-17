@@ -1,7 +1,7 @@
 # Ticket R7a. Build a fresh trials file every week, check it, and publish it
 # to the Cloud Storage bucket with a small manifest (trials/latest.json).
 #
-# - Mondays (scheduled runs publish, every 14 days: ticket TRIALS-AUTO) and by hand (workflow_dispatch), where
+# - Mondays (scheduled runs publish, every 7 days: tickets TRIALS-AUTO and SIGN1) and by hand (workflow_dispatch), where
 #   dry_run defaults to true: build and check, upload nothing.
 # - The file is built in a temp folder, never into moonlight/. Nothing the
 #   site serves changes.
@@ -23,9 +23,9 @@
 #   trials-pin-<run_date>) and starts tests.yml on it, because a pull request
 #   opened with GITHUB_TOKEN does not start other workflows.
 #
-# Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026). The file refreshes itself every 14 days
-# (docs/TRIALS_REFRESH.md).
-# - Job due runs first: on a scheduled Monday it lets the run go on only when 14 days or more have
+# Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026). The file refreshes itself every 7 days, every week
+# (ticket SIGN1, Shreshth, 17 Dec 2026; docs/TRIALS_REFRESH.md).
+# - Job due runs first: on a scheduled Monday it lets the run go on only when 7 days or more have
 #   passed since moonlight/trials_pin.json's run_date; otherwise the run ends green, building and
 #   publishing nothing. A run by hand ignores the rule.
 # - Every run builds from the Open Targets release moonlight/ot_pin.json pins (26.12 today; the
@@ -87,7 +87,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Run only every 14 days (a run by hand always runs)
+      - name: Run only every 7 days (a run by hand always runs)
         id: due
         run: |
           python3 scripts/trials_pin_pr.py due \

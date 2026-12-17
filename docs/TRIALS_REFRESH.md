@@ -1,6 +1,6 @@
-# The trials file refreshes itself every 14 days (ticket TRIALS-AUTO)
+# The trials file refreshes itself every 7 days (tickets TRIALS-AUTO and SIGN1)
 
-Authority: Shreshth, 17 Dec 2026. Workflow: `.github/workflows/refresh-trials.yml`.
+Authority: Shreshth, 17 Dec 2026 (the 7-day rule: ticket SIGN1, the same day). Workflow: `.github/workflows/refresh-trials.yml`.
 Script: `scripts/trials_pin_pr.py` (standard library only). Tests:
 `tests/test_trials_auto_fortnight.py`, `tests/test_trials_pin_pr_r7c.py`.
 
@@ -9,11 +9,11 @@ Script: `scripts/trials_pin_pr.py` (standard library only). Tests:
 The workflow is scheduled every Monday at 03:17 UTC. It has three jobs.
 
 1. **due** runs first. It reads `moonlight/trials_pin.json` on the default branch.
-   If fewer than 14 days have passed since its `run_date`, it says so in the
+   If fewer than 7 days have passed since its `run_date`, it says so in the
    summary and the run ends green. Nothing is built or published. On a run by
    hand (`workflow_dispatch`) this rule does not apply: the run always goes on.
-   With the pin of 2026-12-14, Monday 21 Dec is skipped, and the next real run
-   is **Monday 28 Dec 2026**. After that it runs every second Monday.
+   With the pin of 2026-12-14, the next real run is **Monday 21 Dec 2026**.
+   After that it runs every week, on Mondays.
 2. **refresh** builds the trials file from the Open Targets release
    `moonlight/ot_pin.json` pins (26.12 today). Its release guard stops a
    scheduled run if those two ever differ. Then it checks every gate,
@@ -99,7 +99,7 @@ Actions > **refresh trials** > **Run workflow**:
 - `dry_run` true (the default): build and check only. Nothing is uploaded and
   no pull request is opened.
 - `dry_run` false: a real run. It publishes, opens the pin pull request and
-  merges it if (a) to (d) hold. The 14-day rule does not apply.
+  merges it if (a) to (d) hold. The 7-day rule does not apply.
 - `release`: leave empty to use `ot_pin.json`'s release.
 - `expected_studies` and `expected_recruiting`: only for an announced jump. Such
   a run never merges itself.
@@ -128,6 +128,6 @@ Actions > **refresh trials** > **Run workflow**:
   Build deploy for that commit.
 
 Note: the site hides the Recruiting now block when the trials file was checked
-more than 14 days ago (`api.RECRUITING_USE_BY_DAYS`). With a 14-day refresh, a
-run that fails, or a pin pull request left open, means that block goes away from
-the 15th day until a new pin is live.
+more than 14 days ago (`api.RECRUITING_USE_BY_DAYS`). With a refresh every 7 days,
+one failed run, or a pin pull request left open for a week, still leaves the block
+up; it goes away from the 15th day after the last pin until a new pin is live.

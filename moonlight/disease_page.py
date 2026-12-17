@@ -192,7 +192,7 @@ SEO4_T_R = "Explore medicines in clinical trials for {name}, and trials recruiti
 SEO4_T = "Explore medicines in clinical trials for {name}."
 SEO4_R = "Explore trials recruiting now for {name}."
 SEO4_NONE = "Explore research leads for {name}, from public data."
-# Ticket TITLE5 (Pending V2.0, log L27 to L33). A listed page with trials recruiting now says so in its title,
+# Ticket TITLE5 (signed Shreshth 2026-12-17, log L27 to L33). A listed page with trials recruiting now says so in its title,
 # and its search description gives the page's own numbers.
 L27_TITLE = "{name}: approved medicines, trials recruiting now"
 L28_TITLE = "{name}: clinical trials recruiting now"

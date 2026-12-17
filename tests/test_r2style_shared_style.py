@@ -3,7 +3,7 @@
 1. One style each for disease rows, direction labels, fold buttons, section intros and notes, on all three pages
    (moonlight/r2_style.py's CSS, loaded last). What each page lists does not change.
 2. One shared "Show {k} more" list: 10 rows at a time, the new rows joining the same list. It works with scripts
-   off (nested <details>). It replaces "Show more" and "Show all {n}" on the lists. Word L2: "Pending V2.0".
+   off (nested <details>). It replaces "Show more" and "Show all {n}" on the lists. Word L2: signed Shreshth 2026-12-17 (SIGN1).
 3. Print, Share and New search appear once, under the summary.
 4. The live header and the red boxed-warning style stay exactly as they are.
 
@@ -53,7 +53,7 @@ def test_the_word_is_show_k_more_pending_v2_with_log_l2():
     assert r2_style.STEP == 10
     rows = {r["key"]: r for r in json.loads(WORDS.read_text(encoding="utf-8"))}
     row = rows["r2_style.SHOW_K_MORE"]
-    assert row["text"] == "Show {k} more" and row["signed_by"] == "Pending V2.0" and row["log"] == "L2"
+    assert row["text"] == "Show {k} more" and row["signed_by"] == "Shreshth" and row["log"] == "L2"
     assert row["file"] == "moonlight/r2_style.py" and row["signed_on"] >= "2026-12-15"
     # The two words it replaces on the lists are gone from them.
     assert "disease_page.W111" not in rows  # "Show more proteins"

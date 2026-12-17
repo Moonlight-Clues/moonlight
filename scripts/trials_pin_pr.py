@@ -26,11 +26,11 @@ a note.
 The network is used through moonlight.trials_fetch.http_download only, so
 tests replace that one function.
 
-Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026): the file refreshes itself every 14 days. Three more
+Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026): the file refreshes itself every 7 days (ticket SIGN1). Three more
 commands, still standard library only (docs/TRIALS_REFRESH.md):
 
     trials_pin_pr.py due --pin moonlight/trials_pin.json --today D --event NAME [--github-output F]
-        "run=true" when 14 days or more have passed since the pin's run_date, or the run was
+        "run=true" when 7 days or more have passed since the pin's run_date, or the run was
         started by hand (workflow_dispatch); else "run=false", and the run publishes nothing.
 
     trials_pin_pr.py merge --repo O/R --pr N --base main --gates G --facts F [--wait S] ...
@@ -84,7 +84,7 @@ COUNT_NAMES = (("studies", "Studies"), ("recruiting", "Recruiting"),
                ("by_invitation", "By invitation"))
 
 # Ticket TRIALS-AUTO.
-DUE_DAYS = 14
+DUE_DAYS = 7  # ticket SIGN1 (Shreshth, 17 Dec 2026): every week, was 14
 BY_HAND = "workflow_dispatch"
 RECRUITING_LIMIT = publish_trials.RECRUITING_LIMIT  # the refresh's own jump limit, not a new one
 PIN_NAME = "moonlight/trials_pin.json"
@@ -165,7 +165,7 @@ def previous_counts(pin_path: pathlib.Path) -> Optional[dict]:
 
 def body_text(pin: dict, new_counts: dict, old_pin: Optional[dict],
               old_counts: Optional[dict]) -> str:
-    lines = [f"The trials refresh (every 14 days) published `gs://{pin['bucket']}/{pin['path']}` "
+    lines = [f"The trials refresh (every 7 days) published `gs://{pin['bucket']}/{pin['path']}` "
              f"({pin['bytes']} bytes, run {pin['run_date']}).",
              "This changes `moonlight/trials_pin.json` to that file.", ""]
     if old_pin is not None and old_counts is not None:
@@ -236,12 +236,12 @@ def run(pin: dict, pin_path: pathlib.Path, body_out: Optional[pathlib.Path],
     return True
 
 
-# ---------------------------------------------------------------- ticket TRIALS-AUTO: every 14 days
+# ---------------------------------------------------------------- tickets TRIALS-AUTO and SIGN1: every 7 days
 
 def due(pin_path: pathlib.Path, today: datetime.date, event: str) -> Tuple[bool, str]:
-    """(run?, why). A run by hand always runs; otherwise 14 days or more since the pin's run_date."""
+    """(run?, why). A run by hand always runs; otherwise 7 days or more since the pin's run_date."""
     if event == BY_HAND:
-        return True, "started by hand: the 14-day rule does not apply"
+        return True, "started by hand: the 7-day rule does not apply"
     run_date = datetime.date.fromisoformat(trials_fetch.read_pin(pin_path)["run_date"])
     days = (today - run_date).days
     if days >= DUE_DAYS:

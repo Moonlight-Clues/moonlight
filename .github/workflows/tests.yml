@@ -163,6 +163,8 @@ jobs:
           HTTPS_PROXY: http://127.0.0.1:9
           HTTP_PROXY: http://127.0.0.1:9
           NO_PROXY: localhost,127.0.0.1
+          # Ticket SIGN1: the V2.0 freeze is on, so tests/test_words_words2_freeze.py runs on every PR.
+          V2_FREEZE: "1"
         run: python3 -m pytest $(cat half.txt) -q -rfEs --durations=10 --timeout=300
 
       - name: Build fingerprint

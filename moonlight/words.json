@@ -31,8 +31,8 @@
   "key": "department_pages.INDEX_H1",
   "file": "moonlight/department_pages.py",
   "text": "Diseases, by department",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-15",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L17"
  },
  {
@@ -2447,8 +2447,8 @@
   "key": "medicine_page.CLUES_ONE_PROTEIN",
   "file": "moonlight/medicine_page.py",
   "text": "Each clue below goes through {symbol}.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L4"
  },
  {
@@ -2546,8 +2546,8 @@
   "key": "medicine_page.W163",
   "file": "moonlight/medicine_page.py",
   "text": "Sources",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L5"
  },
  {
@@ -2743,7 +2743,7 @@
   "key": "medicine_page.MEDS2_B1",
   "file": "moonlight/medicine_page.py",
   "text": "The database lists it as approved for {n} {diseases}, but gives no regulator record",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L36"
  },
@@ -2772,7 +2772,7 @@
   "key": "medicine_page.MEDS2_B1_DESCRIPTION",
   "file": "moonlight/medicine_page.py",
   "text": "{name}: the database lists it as approved, but gives no regulator record. Source: Open Targets. Not medical advice.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L37"
  },
@@ -3732,32 +3732,32 @@
   "key": "guide_page.SCIENTIST_SOURCES/0/0",
   "file": "moonlight/guide_page.py",
   "text": "UniProt",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L18"
  },
  {
   "key": "guide_page.SCIENTIST_SOURCES/0/1",
   "file": "moonlight/guide_page.py",
   "text": "Protein ids, sizes and binding sites",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L18"
  },
  {
   "key": "guide_page.SCIENTIST_SOURCES/1/0",
   "file": "moonlight/guide_page.py",
   "text": "Protein Data Bank",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L19"
  },
  {
   "key": "guide_page.SCIENTIST_SOURCES/1/1",
   "file": "moonlight/guide_page.py",
   "text": "Lab-measured protein structures",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L19"
  },
  {
@@ -5339,7 +5339,7 @@
   "key": "data_json.MEDICINE_COUNTS/approved_tab",
   "file": "moonlight/data_json.py",
   "text": "Every row on the Approved tab, according to the database: approved, wider groups and no regulator record. The page's Approved tile shows this number.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L35"
  },
@@ -8595,295 +8595,295 @@
   "key": "science_box.TITLE",
   "file": "moonlight/science_box.py",
   "text": "For scientists",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L10"
  },
  {
   "key": "science_box.LINE",
   "file": "moonlight/science_box.py",
   "text": "Ids, lab-measured structures and binding sites.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L10"
  },
  {
   "key": "science_box.IDS_HEADING",
   "file": "moonlight/science_box.py",
   "text": "Ids and size",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.ENSEMBL_ID",
   "file": "moonlight/science_box.py",
   "text": "Ensembl id:",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.HGNC_ID",
   "file": "moonlight/science_box.py",
   "text": "HGNC id:",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.ALPHAFOLD_ID",
   "file": "moonlight/science_box.py",
   "text": "AlphaFold id:",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.LENGTH",
   "file": "moonlight/science_box.py",
   "text": "Length: {n} amino acids",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.MASS",
   "file": "moonlight/science_box.py",
   "text": "Mass: {n} daltons",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.NONE_LISTED",
   "file": "moonlight/science_box.py",
   "text": "None listed",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L11"
  },
  {
   "key": "science_box.STRUCTURES_HEADING",
   "file": "moonlight/science_box.py",
   "text": "Structures measured in a lab",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L12"
  },
  {
   "key": "science_box.STRUCTURES_LINE",
   "file": "moonlight/science_box.py",
   "text": "{n} entries in the Protein Data Bank, according to UniProt. Sharpest first, by resolution.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L12"
  },
  {
   "key": "science_box.METHOD_WORDS/X-ray",
   "file": "moonlight/science_box.py",
   "text": "X-ray",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L12"
  },
  {
   "key": "science_box.METHOD_WORDS/EM",
   "file": "moonlight/science_box.py",
   "text": "Electron microscope",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L12"
  },
  {
   "key": "science_box.CHAIN",
   "file": "moonlight/science_box.py",
   "text": "Chain {c} · amino acids {a} to {b}",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L12"
  },
  {
   "key": "science_box.ALL_ON_UNIPROT",
   "file": "moonlight/science_box.py",
   "text": "All {n} on UniProt",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L12"
  },
  {
   "key": "science_box.SITES_HEADING",
   "file": "moonlight/science_box.py",
   "text": "Binding sites",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L13"
  },
  {
   "key": "science_box.SITES_LINE",
   "file": "moonlight/science_box.py",
   "text": "The amino acids that hold another molecule or do the chemical step, according to UniProt.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L13"
  },
  {
   "key": "science_box.AMINO_ACID",
   "file": "moonlight/science_box.py",
   "text": "Amino acid {n}",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L13"
  },
  {
   "key": "science_box.AMINO_ACIDS",
   "file": "moonlight/science_box.py",
   "text": "Amino acids {list}",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L13"
  },
  {
   "key": "science_box.ACTIVE",
   "file": "moonlight/science_box.py",
   "text": "does the chemical step",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L13"
  },
  {
   "key": "science_box.SOURCE_UNIPROT",
   "file": "moonlight/science_box.py",
   "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L14"
  },
  {
   "key": "science_box.SOURCE_PDB",
   "file": "moonlight/science_box.py",
   "text": "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L14"
  },
  {
   "key": "science_box.NO_STRUCTURE",
   "file": "moonlight/science_box.py",
   "text": "UniProt lists no lab-measured structure for {symbol}.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L15"
  },
  {
   "key": "science_box.NO_SITE",
   "file": "moonlight/science_box.py",
   "text": "UniProt lists no binding site for {symbol}.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L15"
  },
  {
   "key": "science_box.SHOW_ON_SHAPE",
   "file": "moonlight/science_box.py",
   "text": "Show on the shape",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L20"
  },
  {
   "key": "science_box.SHOWN_IN_GOLD",
   "file": "moonlight/science_box.py",
   "text": "Shown in gold",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L21"
  },
  {
   "key": "science_box.PLACE_IN_GOLD",
   "file": "moonlight/science_box.py",
   "text": "{place} in gold.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L22"
  },
  {
   "key": "r2_style.SHOW_K_MORE",
   "file": "moonlight/r2_style.py",
   "text": "Show {k} more",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-15",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L2"
  },
  {
   "key": "protein_page.L1_ABOUT",
   "file": "moonlight/protein_page.py",
   "text": "About {symbol}",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L1"
  },
  {
   "key": "protein_page.L3_CLUE_MEDICINES",
   "file": "moonlight/protein_page.py",
   "text": "The medicines in these clues ({n})",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L3"
  },
  {
   "key": "protein_page.L23_HOW_WE_KNOW",
   "file": "moonlight/protein_page.py",
   "text": "Each fact names its source.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L23"
  },
  {
   "key": "protein_page.L25_NO_DISEASES",
   "file": "moonlight/protein_page.py",
   "text": "No disease page lists {symbol} among its most linked proteins.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L25"
  },
  {
   "key": "protein_science_mcp.SOURCE_UNIPROT",
   "file": "moonlight/protein_science_mcp.py",
   "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L14"
  },
  {
   "key": "protein_science_mcp.SOURCE_PDB",
   "file": "moonlight/protein_science_mcp.py",
   "text": "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L14"
  },
  {
   "key": "medicine_page.NO_TRIALS",
   "file": "moonlight/medicine_page.py",
   "text": "No trials are listed for {name}.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L24"
  },
  {
   "key": "trials_page.STARTS",
   "file": "moonlight/trials_page.py",
   "text": "Starts {year}",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-16",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
   "log": "L26"
  },
  {
   "key": "disease_page.L27_TITLE",
   "file": "moonlight/disease_page.py",
   "text": "{name}: approved medicines, trials recruiting now",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L27"
  },
@@ -8891,7 +8891,7 @@
   "key": "disease_page.L28_TITLE",
   "file": "moonlight/disease_page.py",
   "text": "{name}: clinical trials recruiting now",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L28"
  },
@@ -8899,7 +8899,7 @@
   "key": "disease_page.L29_SOME",
   "file": "moonlight/disease_page.py",
   "text": "{r} trials recruiting now for {name}.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L29"
  },
@@ -8907,7 +8907,7 @@
   "key": "disease_page.L30_ONE",
   "file": "moonlight/disease_page.py",
   "text": "1 trial recruiting now for {name}.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L30"
  },
@@ -8915,7 +8915,7 @@
   "key": "disease_page.L31_APPROVED",
   "file": "moonlight/disease_page.py",
   "text": "Approved medicines: {n}.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L31"
  },
@@ -8923,7 +8923,7 @@
   "key": "disease_page.L32_TRIALS",
   "file": "moonlight/disease_page.py",
   "text": "Medicines in trials: {t}.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L32"
  },
@@ -8931,7 +8931,7 @@
   "key": "disease_page.L33_SOURCES",
   "file": "moonlight/disease_page.py",
   "text": "From Open Targets and ClinicalTrials.gov.",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L33"
  },
