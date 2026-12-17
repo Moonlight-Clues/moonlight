@@ -177,16 +177,18 @@ PROTEIN_CSS = """
    inside "Wide groups of diseases" (that box stays closed until a tap). "Showing k of n." stays,
    for that list only (it is hidden on the screen). The New clues section prints: its heading, its
    words and the rows the screen shows by default, not the "Show all" rest. The box used to be
-   hidden here, and its rows were drawn only when it was opened. Print only. */
+   hidden here, and its rows were drawn only when it was opened. Print only.
+   Ticket FIX2 (V1): the Wide groups box now prints its rows under its heading, open or closed on screen (MED_CSS
+   opens a closed fold on paper); only #wide-rows is no longer hidden here. */
 @media print{.showing-print[hidden]{display:block!important}
-#diseases-rest,#wide-rows,#clues-rest{display:none!important}
+#diseases-rest,#clues-rest{display:none!important}
 [data-part="tap"]{display:none!important}}
 /* Ticket FIXP (V1). On paper the Wide groups box prints its heading with its count ("Wide groups of diseases linked to
-   it (n)"), closed: its rows stay hidden. The count is print-only, as "Showing k of n." is. */
+   it (n)"); since FIX2 its rows print under it. The count is print-only, as "Showing k of n." is. */
 .wide-count-print{display:none}
 @media print{#wide-box .wide-count-print{display:inline}#wide-box>summary svg{display:none}}
 /* Ticket PRT3d. Honest partial lists on paper. "A to Z." does not print here. A heading whose box prints no
-   rows does not print (FIXP, V1: the Wide groups heading now prints, with its count). The New clues intro box
+   rows does not print (FIXP, V1: the Wide groups heading now prints, with its count; FIX2: and its rows). The New clues intro box
    is whole, and its heading stays with it. The footer is whole on one page, its contact line with it. */
 @media print{.az-screen,#clue-medicines{display:none!important}
 .clue-intro{break-inside:avoid;page-break-inside:avoid;break-after:avoid;page-break-after:avoid}

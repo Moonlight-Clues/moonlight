@@ -12,7 +12,7 @@ ERBB2 backbone file (CA atoms only, fixtures/sci1d/) where a check needs no side
     Pass mark (MAIN): a one-amino-acid site (HBB 64) shows at least 40 x 40 px of gold and at least 1.5% of the
     canvas, at 390 and 1280, day and night.
 PAGE
- 6. V1: on paper the Wide groups heading prints with its count; its rows stay hidden.
+ 6. V1: on paper the Wide groups heading prints with its count; since ticket FIX2 its rows print under it.
  7. V7: "The medicines in these clues" shows "Unknown" for a medicine with no known direction, as the Medicines tab.
  8. V13: a Diseases tab with no row shows L25, not the intro sentence.
  9. V15: L23 is the "How we know" line's last sentence.
@@ -101,7 +101,7 @@ def test_1_2_the_gold_view_draws_grey_see_through_and_gold_spheres():
 
 # ------------------------------------------------------------------ 6 to 11: the page
 
-def test_6_the_wide_groups_heading_prints_with_its_count_and_its_rows_stay_hidden():
+def test_6_the_wide_groups_heading_prints_with_its_count_and_its_rows_under_it():
     page = wide_page()
     box = r2._element(page, "wide-box")
     summary = box.split("<summary>", 1)[1].split("</summary>", 1)[0]
@@ -110,7 +110,8 @@ def test_6_the_wide_groups_heading_prints_with_its_count_and_its_rows_stay_hidde
     css = protein_page.PROTEIN_CSS
     assert ".wide-count-print{display:none}" in css and "#wide-box .wide-count-print{display:inline" in css
     assert "@media print{.az-screen,#clue-medicines{display:none!important}" in css      # the box prints now
-    assert "#diseases-rest,#wide-rows,#clues-rest{display:none!important}" in css       # its rows do not
+    assert "#diseases-rest,#clues-rest{display:none!important}" in css       # FIX2: its rows print too
+    assert "#wide-rows" not in css.split("@media print{.showing-print[hidden]", 1)[1].split("}}", 1)[0]
 
 
 def test_7_the_clue_medicines_fold_shows_unknown_as_the_medicines_tab_does():
@@ -255,7 +256,7 @@ def test_5_v4_the_whole_shape_fits_in_the_stage_in_both_views(seen):
 def test_6_and_11_on_paper(seen):
     p = seen["print"]
     assert p["wideHeading"] == f"{protein_page.P4} (1)", p
-    assert p["wideRows"] == 0
+    assert p["wideRows"] == 1   # FIX2: the one wide group prints under its heading
     assert p["tapWords"] == [], p["tapWords"]
 
 
