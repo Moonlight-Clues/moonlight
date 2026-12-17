@@ -177,7 +177,10 @@ Where things really live today (the six steps above are the idea; this is the co
   its credit as one line under the summary, the boxed warning under the summary above the action row, no record
   count on approval cards (L7), the withdrawal note once on the card it is about, "Each clue below goes through
   {symbol}." (L4) when every clue goes through one protein, Chemical codes a closed fold under Proteins it acts on,
-  "Sources" (L5), and a withdrawn-only page in the same frame;
+  "Sources" (L5), and a withdrawn-only page in the same frame; ticket COUNT1 (Harper, 17 Dec 2026): the Approved
+  tile counts every row of its tab (main list, wider group, no regulator record; numbers_of's approved_tab), the
+  same number as approved_tab in /medicine/<slug>.json and the MCP answer (L35, Pending V2.0); "approved" stays the
+  main list, and the MCP app's medicine panel is unchanged;
   protein_page.py on the REFRESH2 canvas (ticket R2-PROTEIN, behind PROTEIN_PAGES_ENABLED): the tiles are
   the tabs (?tab= with scripts off), the page opens on the first tab with content, a zero tile stays muted, an
   empty tab is P2 or P7 as one grey line; "About {symbol}" (L1) below the tabs with the shape, the UniProt id and

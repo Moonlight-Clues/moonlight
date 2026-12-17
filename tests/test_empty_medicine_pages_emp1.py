@@ -3,7 +3,7 @@
 1. A disease page that holds a medicine in its folded "no regulator record"
    box now shows on that medicine's page too: in a folded box under the
    Approved list, with the disease page's own signed title for that box. The
-   tab count and the tile do not count it.
+   main list's count does not count it; the tile does (ticket COUNT1, 17 Dec 2026).
 2. A medicine page that still has nothing at all gets no page: no disease page
    links to it (its name is plain text there) and its address answers 404.
 
@@ -82,19 +82,20 @@ def test_alprenolol_from_hypertensive_disorder_shows_the_disease():
     card = cards_in(box)[0]
     assert '<a href="/disease/hypertensive-disorder">Hypertensive disorder</a>' in card
     assert NO_REGULATOR_LINE in text_of(card)  # the card's own grey line, as on the disease page
-    # Not counted: the tab and the tile say 0, and the main list is empty.
-    assert text_of(element(page, "tab-approved")) == "0 Approved"  # R2-MEDICINE: the tile is the tab
+    # The main list is empty. Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts the box's row (was "0 Approved").
+    assert text_of(element(page, "tab-approved")) == "1 Approved"  # R2-MEDICINE: the tile is the tab
     assert not cards_in(element(page, "approved-cards"))
 
 
-def test_the_box_sits_under_the_approved_list_and_is_not_counted():
+def test_the_box_sits_under_the_approved_list_and_only_the_tile_counts_it():
     page = medicine_page.render(_row(approved=[_entry("MONDO_1", "one", "asthma")],
                                      no_regulator=[_entry("MONDO_2", "two", "gout", proof_note=NO_REGULATOR_LINE),
                                                    _entry("MONDO_3", "three", "croup", proof_note=NO_REGULATOR_LINE)]),
                                 RECORD)
     panel = element(page, "panel-approved")
     assert panel.index('id="approved-cards"') < panel.index('id="no-regulator-box"')
-    assert text_of(element(page, "tab-approved")) == "1 Approved"  # R2-MEDICINE: the tile is the tab
+    # Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts the box's 2 rows too (was "1 Approved").
+    assert text_of(element(page, "tab-approved")) == "3 Approved"  # R2-MEDICINE: the tile is the tab
     assert text_of(element(page, "no-regulator-count")) == "(2)"
     assert len(cards_in(element(page, "no-regulator-box"))) == 2
     assert "two" not in element(page, "approved-cards")

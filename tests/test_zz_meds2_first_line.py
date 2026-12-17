@@ -47,16 +47,16 @@ def row(name="Testol", approved=0, no_regulator=0, wide=0, trials=0, page=mp.FUL
     (dict(approved=2), "A", "Listed as approved for 2 diseases."),
     (dict(approved=1), "A", "Listed as approved for 1 disease."),
     (dict(no_regulator=2, trials=4), "B1",
-     "Not counted as approved here: the database lists it as approved for 2 diseases, but gives no regulator "
+     "The database lists it as approved for 2 diseases, but gives no regulator "
      "record. In trials for 4 diseases."),
     (dict(no_regulator=1, trials=1), "B1",
-     "Not counted as approved here: the database lists it as approved for 1 disease, but gives no regulator "
+     "The database lists it as approved for 1 disease, but gives no regulator "
      "record. In trials for 1 disease."),
     (dict(no_regulator=2), "B1",
-     "Not counted as approved here: the database lists it as approved for 2 diseases, but gives no regulator "
+     "The database lists it as approved for 2 diseases, but gives no regulator "
      "record."),
     (dict(no_regulator=1), "B1",
-     "Not counted as approved here: the database lists it as approved for 1 disease, but gives no regulator "
+     "The database lists it as approved for 1 disease, but gives no regulator "
      "record."),
     (dict(wide=1, trials=11), "B2", "Not listed as approved for one exact disease. In trials for 11 diseases."),
     (dict(wide=1, trials=1), "B2", "Not listed as approved for one exact disease. In trials for 1 disease."),
@@ -125,14 +125,15 @@ def test_the_line_comes_before_the_database_name_and_forms_lines():
 
 def test_the_words_are_html_escaped():
     page = mp.render(row(name="A<b>&Co", no_regulator=1), RECORD)
-    assert 'content="A&lt;b&gt;&amp;Co: not counted as approved' in page and "<b>&Co" not in page
+    assert 'content="A&lt;b&gt;&amp;Co: the database lists it as approved' in page and "<b>&Co" not in page
 
 
-def test_the_b1_line_does_not_name_the_medicine_and_does_not_contradict_the_zero_tile():
+def test_the_b1_line_does_not_name_the_medicine_and_its_tile_counts_the_box():
     page = mp.render(row(name="Zzzol", no_regulator=2, trials=1), RECORD)
     line = re.search(r'id="first-line"[^>]*>(.*?)</p>', page).group(1)
-    assert "Zzzol" not in line and line.startswith("Not counted as approved here:")
-    assert re.search(r'data-tab="approved"[^>]*><span class="tab-count" data-part="count">0</span>', page)  # its tile says 0
+    assert "Zzzol" not in line and line.startswith("The database lists it as approved for")
+    # Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts every row of the Approved tab, the box's 2 too (was 0).
+    assert re.search(r'data-tab="approved"[^>]*><span class="tab-count" data-part="count">2</span>', page)
 
 
 @pytest.mark.parametrize("given", [dict(approved=1), dict(no_regulator=1), dict(wide=1), dict(trials=1), dict()])
@@ -146,7 +147,7 @@ def test_every_full_page_draws_it_and_a_short_page_does_not(given):
 def test_b1_listed_page_gets_the_new_description():
     title, description = mp.title_and_description(row(no_regulator=2))
     assert title == "Testol | Moonlight"
-    assert description == ("Testol: not counted as approved on Moonlight; the database gives no regulator record. "
+    assert description == ("Testol: the database lists it as approved, but gives no regulator record. "
                            "Source: Open Targets. Not medical advice.")
     assert mp.title_and_description(row(no_regulator=1))[1] == description  # the number is not in it
     assert "trials" not in description
@@ -169,7 +170,7 @@ def test_a_b1_page_that_is_not_listed_gets_no_description():
     unlisted["diseases"]["no_regulator"] = [entry(1) | {"disease_id": WIDE}]  # a wide group never lists a page
     assert mp.group_of(unlisted) == "B1" and not mp.is_listed(unlisted)
     assert mp.title_and_description(unlisted)[1] is None
-    assert mp.first_line(unlisted).startswith("Not counted as approved here:")  # but the first line is drawn
+    assert mp.first_line(unlisted).startswith("The database lists it as approved for")  # but the first line is drawn
 
 
 def test_a_group_a_description_is_left_alone():

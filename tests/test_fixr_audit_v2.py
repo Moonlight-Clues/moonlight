@@ -1,7 +1,8 @@
 """Ticket FIXR: the rest of AUDIT-V2's fixes. One test per item (V8 to V28; V31 is reported, see below).
 
 Medicine page
- 1. V8  doxapram: an empty main Approved list draws no intro sentence; the folds follow; the tile stays 0.
+ 1. V8  doxapram: an empty main Approved list draws no intro sentence; the folds follow; the tile counts the folds'
+        rows (ticket COUNT1, 17 Dec 2026; it was 0).
  2. V9  imatinib: a group of one protein is that protein's plain row, never "1 proteins that work as one".
  3. V11 on paper all three tabs print: Approved and In trials their default rows, New clues its rows when they were
         loaded, otherwise its heading only.
@@ -121,7 +122,7 @@ def test_v8_an_empty_main_approved_list_draws_no_intro_and_the_folds_follow():
     # The folds follow directly: after the doctor line comes the empty main list and the first fold, nothing else.
     after = panel.split(f'<p class="doctor-line">{medicine_page.DOCTOR_LINE}</p>', 1)[1]
     assert re.match(r'<div class="cards" id="approved-cards"></div><details class="wider-box" id="wider-box">', after)
-    assert text_of(element(page, "tab-approved")) == "0 Approved"
+    assert text_of(element(page, "tab-approved")) == "1 Approved"  # COUNT1: the wider-group row (was "0 Approved")
     # A main list with a row keeps its intro.
     assert medicine_page.W56 in element(medicine_page.render(_medicine(), RECORD), "panel-approved")
 

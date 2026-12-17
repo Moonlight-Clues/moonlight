@@ -2742,9 +2742,10 @@
  {
   "key": "medicine_page.MEDS2_B1",
   "file": "moonlight/medicine_page.py",
-  "text": "Not counted as approved here: the database lists it as approved for {n} {diseases}, but gives no regulator record",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "The database lists it as approved for {n} {diseases}, but gives no regulator record",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L36"
  },
  {
   "key": "medicine_page.MEDS2_TRIALS",
@@ -2770,9 +2771,10 @@
  {
   "key": "medicine_page.MEDS2_B1_DESCRIPTION",
   "file": "moonlight/medicine_page.py",
-  "text": "{name}: not counted as approved on Moonlight; the database gives no regulator record. Source: Open Targets. Not medical advice.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "{name}: the database lists it as approved, but gives no regulator record. Source: Open Targets. Not medical advice.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L37"
  },
  {
   "key": "medicine_page.NO_REGULATOR_TITLE",
@@ -5332,6 +5334,14 @@
   "text": "Diseases it is approved for in at least one country, according to the database.",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
+ },
+ {
+  "key": "data_json.MEDICINE_COUNTS/approved_tab",
+  "file": "moonlight/data_json.py",
+  "text": "Every row on the Approved tab, according to the database: approved, wider groups and no regulator record. The page's Approved tile shows this number.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L35"
  },
  {
   "key": "data_json.MEDICINE_COUNTS/approved_wider_group",

@@ -98,10 +98,11 @@ def test_cilnidipine_is_listed_shows_hypertension_in_the_box_and_is_in_the_sitem
     assert text_of(box).startswith(f"{NO_REGULATOR_TITLE} (2) Tap to close")
     assert '<a href="/disease/hypertensive-disorder">Hypertensive disorder</a>' in box
     assert '<a href="/disease/cardiovascular-disorder">Cardiovascular disorder</a>' in box
-    # It opens on the Approved tab, and the tab and tile count the main list only.
+    # It opens on the Approved tab. Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts every row of the tab, the
+    # box's 2 too (was "0 Approved").
     assert "hidden" not in opening_tag(page, "panel-approved")
     assert "hidden" in opening_tag(page, "panel-trials")
-    assert text_of(element(page, "tab-approved")) == "0 Approved"  # R2-MEDICINE: the tile is the tab
+    assert text_of(element(page, "tab-approved")) == "2 Approved"  # R2-MEDICINE: the tile is the tab
     # In the sitemap, on /medicines and on its letter page.
     assert f"<loc>{medicine_page.SITE}/medicine/cilnidipine</loc>" in medicine_page.sitemap_text(medicines)
     assert "cilnidipine" in [x["slug"] for x in medicine_page.listed_rows(medicines)]
@@ -112,7 +113,7 @@ def test_cilnidipine_is_listed_shows_hypertension_in_the_box_and_is_in_the_sitem
 def test_cilnidipine_s_title_is_plain_and_its_description_is_meds2_s(medicines, client):
     # MEDS2 (Kashish, 10 Dec) changed this test: a listed page with only a no-regulator box now has a description.
     row = medicines.by_slug("cilnidipine")
-    words = ("Cilnidipine: not counted as approved on Moonlight; the database gives no regulator record. "
+    words = ("Cilnidipine: the database lists it as approved, but gives no regulator record. "
              "Source: Open Targets. Not medical advice.")
     assert medicine_page.title_and_description(row) == ("Cilnidipine | Moonlight", words)
     page = client.get("/medicine/cilnidipine").text
@@ -185,7 +186,7 @@ def test_the_listing_rule():
     assert not medicine_page.is_listed(short)
 
 
-B1_WORDS = ("Testamab: not counted as approved on Moonlight; the database gives no regulator record. "
+B1_WORDS = ("Testamab: the database lists it as approved, but gives no regulator record. "
             "Source: Open Targets. Not medical advice.")  # MEDS2 (Kashish, 10 Dec): the one row that gets a description
 
 

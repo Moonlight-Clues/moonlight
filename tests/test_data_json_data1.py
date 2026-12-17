@@ -400,7 +400,9 @@ def test_every_medicine_counts_match_its_page(site, built):
             continue
         n = {key: c["n"] for key, c in data["counts"].items()}
         assert set(n) == set(data_json.MEDICINE_COUNTS), slug
-        assert n["approved"] == tab_count(page, "approved"), slug
+        # Ticket COUNT1 (Harper, 17 Dec 2026): the tile is approved_tab, every row of the tab (was n["approved"]).
+        assert n["approved_tab"] == tab_count(page, "approved"), slug
+        assert n["approved"] == n["approved_tab"] - n["approved_wider_group"] - n["no_regulator_record"], slug
         assert n["in_trials"] == tab_count(page, "trials"), slug
         assert n["approved_wider_group"] == span_count(page, "wider-count"), slug
         assert n["no_regulator_record"] == span_count(page, "no-regulator-count"), slug

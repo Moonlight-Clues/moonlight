@@ -115,8 +115,9 @@ def test_every_route_is_what_it_was_before_but_for_lbl1s_words_and_the_token_cap
     import src2_restore  # ticket SRC2: draw with main's sources (the only thing SRC2 changed in a route)
     before = json.loads((pathlib.Path(__file__).parent / "fixtures" / "ag3e" / "json_routes_before_lbl1.json")
                         .read_text(encoding="utf-8"))
+    import count1_restore  # ticket COUNT1: draw without approved_tab (the only thing COUNT1 changed in a route)
     cut = []
-    with src2_restore.main_sources():  # SRC2's undo wraps the rest: LINK1's undo draws a route again
+    with src2_restore.main_sources(), count1_restore.before_count1():  # SRC2's undo wraps the rest: LINK1's undo draws a route again
         for path, (status, digest) in before.items():
             answer = site.get(path)
             assert answer.status_code == status, path
