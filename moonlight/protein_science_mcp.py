@@ -3,7 +3,7 @@
 Only when the call asks for section "science" by name. The section is the protein's science row
 (protein_science.row_for_slug) plus the two L14 source lines, each with its link. A protein page
 with no row answers "science": null, with no words. The lines are this module's own words, the same
-text and log as SCI1c, Pending V2.0 until the freeze signs them together. With the switch off, none
+text and log as SCI1c, signed Shreshth 2026-12-17 (ticket SIGN1). With the switch off, none
 of this is called.
 """
 
@@ -12,7 +12,7 @@ from moonlight import data_json, protein_science
 SECTION = "science"
 HEAD_KEYS = ("kind", "id", "name", "url", "listed", "release", "release_read_on", "build")
 
-# L14, the source lines. Pending V2.0. The same text as science_box.SOURCE_UNIPROT and SOURCE_PDB.
+# L14, the source lines. signed Shreshth 2026-12-17. The same text as science_box.SOURCE_UNIPROT and SOURCE_PDB.
 SOURCE_UNIPROT = "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets."
 SOURCE_PDB = "Source: Protein Data Bank, as listed by UniProt. CC0 1.0."
 UNIPROT_URL = "https://www.uniprot.org/uniprotkb/{uniprot_id}"

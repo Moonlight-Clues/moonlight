@@ -248,7 +248,7 @@ def test_the_words_l1_and_l3_are_pending_v2_with_their_log_numbers():
     for key, text, log in (("protein_page.L1_ABOUT", "About {symbol}", "L1"),
                            ("protein_page.L3_CLUE_MEDICINES", "The medicines in these clues ({n})", "L3")):
         assert getattr(protein_page, key.split(".")[1]) == text
-        assert rows[key]["text"] == text and rows[key]["signed_by"] == "Pending V2.0" and rows[key]["log"] == log
+        assert rows[key]["text"] == text and rows[key]["signed_by"] == "Shreshth" and rows[key]["log"] == log  # SIGN1
     # The words the board drops from this page are gone from it: the box heading and the clue rows' words.
     for gone in ("protein_page.W102", "protein_page.W161", "protein_page.P6"):
         assert gone not in rows

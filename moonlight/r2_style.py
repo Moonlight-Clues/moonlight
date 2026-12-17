@@ -18,7 +18,7 @@ No page lists anything new or different here: only how many rows show before a t
 from typing import Sequence
 
 STEP = 10  # rows a long list shows at a time
-# Word L2 in MAIN's word log. words.json: signed_by "Pending V2.0", log "L2". It replaces "Show more" and
+# Word L2 in MAIN's word log. words.json: signed Shreshth 2026-12-17, log "L2". It replaces "Show more" and
 # "Show all {n}" on the lists of the disease, medicine and protein pages.
 SHOW_K_MORE = "Show {k} more"
 

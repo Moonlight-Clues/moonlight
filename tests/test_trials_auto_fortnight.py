@@ -1,4 +1,5 @@
-"""Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026): the trials file refreshes itself every 14 days.
+"""Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026): the trials file refreshes itself every 7 days (ticket SIGN1,
+Shreshth, 17 Dec 2026; it was every 14 days).
 
 No network and no GitHub: the one GitHub function (trials_pin_pr.gh_api), the one web function
 (trials_pin_pr.http_get) and sleep are replaced; workflow steps are run for real in a throw-away git
@@ -37,39 +38,55 @@ def pin_file(tmp_path, run_date):
     return path
 
 
-# ------------------------------------------------------------------ 1. the 14-day rule
+# ------------------------------------------------------------------ 1. the 7-day rule (SIGN1)
 
 @pytest.mark.parametrize("today, event, runs", [
-    ("2026-12-27", "schedule", False),           # 13 days after 2026-12-14
-    ("2026-12-28", "schedule", True),            # 14 days
-    ("2026-12-21", "schedule", False),           # 7 days: the Monday in between
-    ("2027-01-04", "schedule", True),            # 21 days: a run was missed, so run
+    ("2026-12-20", "schedule", False),           # 6 days after 2026-12-14: no run
+    ("2026-12-21", "schedule", True),            # 7 days: run
+    ("2026-12-28", "schedule", True),            # 14 days: a run was missed, so run
+    ("2026-12-15", "schedule", False),           # 1 day
     ("2026-12-15", "workflow_dispatch", True),   # by hand: always
     ("2026-12-14", "workflow_dispatch", True),
 ])
-def test_the_14_day_rule(tmp_path, today, event, runs):
+def test_the_7_day_rule(tmp_path, today, event, runs):
     path = pin_file(tmp_path, "2026-12-14")
     found, why = trials_pin_pr.due(path, datetime.date.fromisoformat(today), event)
     assert found is runs
     assert why
 
 
-def test_due_writes_run_false_and_exits_cleanly_13_days_on(tmp_path):
+def test_due_writes_run_false_and_exits_cleanly_6_days_on(tmp_path):
     path = pin_file(tmp_path, "2026-12-14")
     out = tmp_path / "out"
-    code = trials_pin_pr.main(["due", "--pin", str(path), "--today", "2026-12-27",
+    code = trials_pin_pr.main(["due", "--pin", str(path), "--today", "2026-12-20",
                                "--event", "schedule", "--github-output", str(out)])
     assert code == 0
     assert out.read_text(encoding="utf-8") == "run=false\n"
-    code = trials_pin_pr.main(["due", "--pin", str(path), "--today", "2026-12-28",
+    code = trials_pin_pr.main(["due", "--pin", str(path), "--today", "2026-12-21",
                                "--event", "schedule", "--github-output", str(out)])
     assert code == 0
     assert out.read_text(encoding="utf-8").splitlines()[-1] == "run=true"
 
 
-def test_the_real_pin_runs_next_on_monday_28_december():
-    assert trials_pin_pr.due(REAL_PIN, datetime.date(2026, 12, 21), "schedule")[0] is False
-    assert trials_pin_pr.due(REAL_PIN, datetime.date(2026, 12, 28), "schedule")[0] is True
+def test_the_real_pin_runs_next_on_monday_21_december():
+    assert trials_pin_pr.due(REAL_PIN, datetime.date(2026, 12, 20), "schedule")[0] is False
+    assert trials_pin_pr.due(REAL_PIN, datetime.date(2026, 12, 21), "schedule")[0] is True
+
+
+def test_no_word_says_14_days_or_fortnight_for_the_refresh():
+    """SIGN1: the workflow, the script and the docs say 7 days / every week. The site's 14-day
+    freshness limit (api.RECRUITING_USE_BY_DAYS) is a different thing and keeps its words."""
+    import re
+    for path in (WORKFLOW, ROOT / "scripts" / "trials_pin_pr.py"):
+        text = path.read_text(encoding="utf-8")
+        assert not re.search(r"14[ -]day|fortnight|every second Monday", text, re.I), path
+        assert "7 days" in text, path
+    assert trials_pin_pr.DUE_DAYS == 7
+    docs = (ROOT / "docs" / "TRIALS_REFRESH.md").read_text(encoding="utf-8")
+    assert "every 14 days" not in docs and "14-day rule" not in docs and "every second Monday" not in docs
+    assert "every 7 days" in docs
+    claude = (ROOT / "CLAUDE.md").read_text(encoding="utf-8")
+    assert "refreshed and pinned by itself every 7 days, docs/TRIALS_REFRESH.md" in claude
 
 
 def job_text(name):
@@ -467,7 +484,7 @@ def test_the_script_still_needs_only_the_standard_library():
 
 def test_the_docs_page_and_the_claude_md_line():
     docs = (ROOT / "docs" / "TRIALS_REFRESH.md").read_text(encoding="utf-8")
-    for words in ("14 days", "Allow auto-merge", "Settings > Branches", "workflow_dispatch",
+    for words in ("7 days", "Allow auto-merge", "Settings > Branches", "workflow_dispatch",
                   "dry_run", "expanded access"):
         assert words in docs, words
     assert "docs/TRIALS_REFRESH.md" in (ROOT / "CLAUDE.md").read_text(encoding="utf-8")

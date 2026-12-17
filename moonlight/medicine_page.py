@@ -83,7 +83,7 @@ M5 = "A to Z. Showing {k} of {n}."  # UNSIGNED
 M6_NOT_DRAWN = "Approved in: {regions}"  # UNSIGNED, and not drawn: see the top of this file
 M7 = "Being tested for these diseases."  # UNSIGNED
 M8 = "Highest phase first, then most trials."  # UNSIGNED
-NO_TRIALS = "No trials are listed for {name}."  # word L24 in MAIN's word log (FIXR, V14): words.json "Pending V2.0"
+NO_TRIALS = "No trials are listed for {name}."  # word L24 in MAIN's word log (FIXR, V14): words.json signed Shreshth 2026-12-17
 M9 = "Highest phase first, then most trials. Showing {k} of {n}."  # UNSIGNED
 W66 = "{n} trials"  # UNSIGNED
 W113 = "{n} trial"  # UNSIGNED
@@ -91,7 +91,7 @@ W77 = ("Diseases whose own page lists {name} as a new clue. Connections worth re
        "treatments.")  # UNSIGNED
 W160 = "through {proteins}"  # UNSIGNED
 W161 = "Read this clue on its page →"  # UNSIGNED
-# Ticket R2-MEDICINE, word L4 in MAIN's word log (words.json "Pending V2.0"): once above the New clues list when every
+# Ticket R2-MEDICINE, word L4 in MAIN's word log (words.json signed Shreshth 2026-12-17): once above the New clues list when every
 # clue goes through one protein; the rows then drop their own "through X" line.
 CLUES_ONE_PROTEIN = "Each clue below goes through {symbol}."
 M10 = "No disease page lists {name} as a new clue."  # UNSIGNED
@@ -111,7 +111,7 @@ NAME1_DATABASE_NAME = "Database name: {name}"  # UNSIGNED (ticket NAME1: under a
 W162 = "Withdrawn: {where}, {year}, according to the database."  # UNSIGNED
 # UNSIGNED, and not in MP1: W162 with the year left out, for a withdrawal the database gives no year for.
 W162_NO_YEAR = "Withdrawn: {where}, according to the database."
-W163 = "Sources"  # word L5 in MAIN's word log (R2-MEDICINE, was "Sources:"): words.json "Pending V2.0"
+W163 = "Sources"  # word L5 in MAIN's word log (R2-MEDICINE, was "Sources:"): words.json signed Shreshth 2026-12-17
 W131 = "Moonlight has no page for this medicine."  # UNSIGNED
 # UNSIGNED (ticket OT2, MAIN 9): a medicine that had a page and has none in this release keeps its address.
 W_OT2_GONE = "The {release} data lists no approval for this medicine."  # UNSIGNED

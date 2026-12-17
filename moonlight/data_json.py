@@ -120,7 +120,7 @@ BOX_COUNT_WORDS = engine.OPPOSITE_BOX_LABEL
 
 MEDICINE_COUNTS = {
     "approved": "Diseases it is approved for in at least one country, according to the database.",
-    # Ticket COUNT1, word L35 (Pending V2.0): the medicine page's Approved tile, every row of its Approved tab.
+    # Ticket COUNT1, word L35 (signed Shreshth 2026-12-17): the medicine page's Approved tile, every row of its Approved tab.
     "approved_tab": ("Every row on the Approved tab, according to the database: approved, wider groups and no "
                      "regulator record. The page's Approved tile shows this number."),
     "approved_wider_group": ("Wider groups of diseases it is approved for, according to the database. Not counted "

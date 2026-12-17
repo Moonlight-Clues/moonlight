@@ -31,7 +31,7 @@ PROTEIN_PAGES_ENABLED), the page shows 3D1's "View in 3D" (the caller passes sha
 amino acids in the pinned backbone), and that number is the row's length, so the numbering matches. Otherwise the box
 is byte for byte SCI1c's. The buttons are made by the script, so with scripts off there are none; print hides them.
 
-Words: L10 to L15 of MAIN's word log, each a words.json row signed "Pending V2.0" on 2026-12-16 with its log number.
+Words: L10 to L15 of MAIN's word log, each a words.json row signed by Shreshth on 2026-12-17 with its log number.
 "Tap to open", "Tap to close" (disease_page) and "UniProt id:" (protein_page.P10) are live words reused, not new.
 """
 
@@ -47,11 +47,11 @@ RCSB_ENTRY = "https://www.rcsb.org/structure/{id}"
 ALPHAFOLD_ENTRY = "https://alphafold.ebi.ac.uk/entry/{id}"
 ALLOWED_HOSTS = ("www.rcsb.org", "www.uniprot.org", "alphafold.ebi.ac.uk")
 
-# L10, the box title and its line. Pending V2.0.
+# L10, the box title and its line. signed Shreshth 2026-12-17.
 TITLE = "For scientists"
 LINE = "Ids, lab-measured structures and binding sites."
 
-# L11, ids and size. Pending V2.0. "UniProt id:" is protein_page.P10.
+# L11, ids and size. signed Shreshth 2026-12-17. "UniProt id:" is protein_page.P10.
 IDS_HEADING = "Ids and size"
 ENSEMBL_ID = "Ensembl id:"
 HGNC_ID = "HGNC id:"
@@ -60,29 +60,29 @@ LENGTH = "Length: {n} amino acids"
 MASS = "Mass: {n} daltons"
 NONE_LISTED = "None listed"
 
-# L12, structures. Pending V2.0.
+# L12, structures. signed Shreshth 2026-12-17.
 STRUCTURES_HEADING = "Structures measured in a lab"
 STRUCTURES_LINE = "{n} entries in the Protein Data Bank, according to UniProt. Sharpest first, by resolution."
 METHOD_WORDS = {"X-ray": "X-ray", "NMR": "NMR", "EM": "Electron microscope"}
 CHAIN = "Chain {c} · amino acids {a} to {b}"
 ALL_ON_UNIPROT = "All {n} on UniProt"
 
-# L13, binding sites. Pending V2.0. ("Show on the shape" and "Shown in gold" are SCI1d's.)
+# L13, binding sites. signed Shreshth 2026-12-17. ("Show on the shape" and "Shown in gold" are SCI1d's.)
 SITES_HEADING = "Binding sites"
 SITES_LINE = "The amino acids that hold another molecule or do the chemical step, according to UniProt."
 AMINO_ACID = "Amino acid {n}"
 AMINO_ACIDS = "Amino acids {list}"
 ACTIVE = "does the chemical step"
 
-# L14, the source lines. Pending V2.0.
+# L14, the source lines. signed Shreshth 2026-12-17.
 SOURCE_UNIPROT = "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets."
 SOURCE_PDB = "Source: Protein Data Bank, as listed by UniProt. CC0 1.0."
 
-# L15, the empty lines. Pending V2.0.
+# L15, the empty lines. signed Shreshth 2026-12-17.
 NO_STRUCTURE = "UniProt lists no lab-measured structure for {symbol}."
 NO_SITE = "UniProt lists no binding site for {symbol}."
 
-# L20 to L22, SCI1d's button, its "on" word and the 3D view's caption. Pending V2.0. {place} is AMINO_ACID or AMINO_ACIDS.
+# L20 to L22, SCI1d's button, its "on" word and the 3D view's caption. signed Shreshth 2026-12-17. {place} is AMINO_ACID or AMINO_ACIDS.
 SHOW_ON_SHAPE = "Show on the shape"
 SHOWN_IN_GOLD = "Shown in gold"
 PLACE_IN_GOLD = "{place} in gold."
