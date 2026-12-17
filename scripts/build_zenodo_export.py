@@ -67,7 +67,7 @@ for name in SWITCHES:
 os.environ["MOONLIGHT_FIRESTORE_CACHE"] = "0"
 os.environ.setdefault("MOONLIGHT_CACHE_DIR", "/tmp/zen1-cache")
 
-VERSION = "2"
+VERSION = "2.0.0"
 AFFILIATION = "The SMAKS Project"
 CREATORS = (
     "Kashish Dugar, The SMAKS Project",
@@ -513,7 +513,9 @@ def _slugs(file_name: str, sql: str, args=()) -> list:
     return [r[0] for r in sqlite3.connect(f"file:{ROOT}/moonlight/{file_name}?mode=ro", uri=True).execute(sql, args)]
 
 
-def diseases(out, api, data_json, disease_page, ot_copy, cleaner) -> int:
+def diseases(out, api, data_json, disease_page, ot_copy, cleaner, boxes=None) -> int:
+    """Writes diseases.jsonl.gz. boxes, when given, counts the New clues tab's rows by box,
+    before any row is left out."""
     pages = api._pages
     links = api._medicines.links() if api._medicines is not None else None
     lines = GzLines(out / "diseases.jsonl.gz")
@@ -521,9 +523,54 @@ def diseases(out, api, data_json, disease_page, ot_copy, cleaner) -> int:
         row = pages.by_slug(slug)
         clues = api.clues(row["id"]) if ot_copy.holds(row["id"]) else None  # the page's /api/clues, offline
         answer = data_json.disease_answer(row, clues, links, pages.record.get("copy_built", ""))
+        if boxes is not None:
+            tab = (answer.get("tabs") or {}).get("new_clues") or {}
+            for clue_row in tab.get("rows") or []:
+                box = clue_row.get("box")
+                boxes[box] = boxes.get(box, 0) + 1
         lines.write(shape_archive(answer, data_json.RESEARCH_LINE, cleaner, "diseases.jsonl.gz", row["id"]))
     lines.close()
     return lines.n
+
+
+def new_clue_counts(boxes: dict, page_main: int, table_pairs: int) -> dict:
+    """ZEN2b. The README's New clues numbers, counted in this run, never typed.
+
+    boxes: the New clues tab's rows on the listed disease pages, by box.
+    page_main: the sum of the listed pages' own new_clues counts (pages.sqlite clues_main).
+    table_pairs: the clue table's disease and medicine pairs whose disease is a listed page.
+    Each README sentence these numbers sit in is checked here, and a build where one is false stops.
+    """
+    main = boxes.get("main", 0)
+    opposite = boxes.get("opposite_way", 0)
+    other = {box: n for box, n in boxes.items() if box not in ("main", "opposite_way")}
+    if other:
+        raise SystemExit(f"New clues rows with another box: {other}")
+    if page_main != main:
+        raise SystemExit(f"box main rows {main} differ from the pages' new_clues counts {page_main}")
+    if table_pairs > main:
+        raise SystemExit(f"clue table pairs {table_pairs} exceed the box main rows {main}")
+    return {
+        "rows": main + opposite,
+        "main": main,
+        "opposite_way": opposite,
+        "table_pairs": table_pairs,
+        "further_rows": (main - table_pairs) + opposite,
+        "main_not_in_table": main - table_pairs,
+    }
+
+
+def clue_sources(listed_level: str) -> tuple:
+    """The pages' own new_clues sum, and the clue table's pairs on a listed disease page."""
+    pages = sqlite3.connect(f"file:{ROOT}/moonlight/pages.sqlite?mode=ro", uri=True)
+    meds = sqlite3.connect(f"file:{ROOT}/moonlight/medicines.sqlite?mode=ro", uri=True)
+    page_main = pages.execute("select coalesce(sum(clues_main), 0) from page where level = ?",
+                              (listed_level,)).fetchone()[0]
+    listed = {i for (i,) in pages.execute("select id from page where level = ?", (listed_level,))}
+    table_pairs = sum(1 for (d,) in meds.execute("select disease_id from clue") if d in listed)
+    pages.close()
+    meds.close()
+    return page_main, table_pairs
 
 
 def _withdrawal_dict(row: dict) -> dict:
@@ -823,6 +870,7 @@ def readme_text(record: dict) -> str:
     alpha = record["alphafold"]
     trials = record["trials"]
     mode = record["left_out"].get("mode", "B")
+    clues = record["counts"]["new_clues"]
     if mode == "B":
         link_sentence = ("Some rows, including Approved rows, have had their source link removed, "
                          "and are marked source_link_removed.")
@@ -831,7 +879,7 @@ def readme_text(record: dict) -> str:
         counts_sentence = ("An object's counts are the page's counts. "
                            "No row is removed, so a tab's rows_total is the full tab.")
         clue_total = (f"The New clues tab on the {record['counts']['diseases_listed']} listed disease pages "
-                      "holds 155307 rows.")
+                      f"holds {clues['rows']} rows.")
         heading = "## Links removed"
     else:
         link_sentence = ("A row keeps a source link where the database gives one "
@@ -840,7 +888,7 @@ def readme_text(record: dict) -> str:
         counts_sentence = ("An object's counts are the page's counts; where rows are left out, a tab's rows_total "
                            "is smaller, and rows_left_out gives the difference.")
         clue_total = (f"The New clues tab on the {record['counts']['diseases_listed']} listed disease pages "
-                      "holds 155307 rows before any row is left out.")
+                      f"holds {clues['rows']} rows before any row is left out.")
         heading = "## What is left out"
     parts = [
         f"# {TITLE}",
@@ -849,7 +897,7 @@ def readme_text(record: dict) -> str:
         "",
         WHAT_LINE,
         "",
-        "Version 2.",
+        f"Version {VERSION}.",
         "",
         "## What is new in version 2",
         "",
@@ -908,10 +956,12 @@ def readme_text(record: dict) -> str:
         "and the record gives no source link.",
         "A short page is a withdrawn medicine that no disease page shows, and those pages are not in this archive.",
         clue_total,
-        "151235 of those rows have box main, and that is the sum of the pages' own new_clues counts.",
-        "4072 have box opposite_way, which the page count leaves out.",
-        "A clue table, one row per disease and medicine, holds 147962 pairs whose disease is one of those listed pages.",
-        "The tab holds 7345 further rows: 3273 with box main that are not in that table, and the 4072 opposite_way rows.",
+        f"{clues['main']} of those rows have box main, and that is the sum of the pages' own new_clues counts.",
+        f"{clues['opposite_way']} have box opposite_way, which the page count leaves out.",
+        (f"A clue table, one row per disease and medicine, holds {clues['table_pairs']} pairs "
+         "whose disease is one of those listed pages."),
+        (f"The tab holds {clues['further_rows']} further rows: {clues['main_not_in_table']} with box main "
+         f"that are not in that table, and the {clues['opposite_way']} opposite_way rows."),
         "The Zenodo licence field names CC BY-SA 3.0 for the record. The HPO lines below name HPO's own terms.",
         "",
         heading,
@@ -994,7 +1044,7 @@ def metadata_obj(record: dict) -> dict:
         f"<p>{WHAT_LINE}</p>",
         f"<p>{_archive_line(mode)}</p>",
         f"<p>{CLUE_LINE}</p>",
-        "<p>Version 2.</p>",
+        f"<p>Version {VERSION}.</p>",
         "<p>What is new in version 2</p>",
         "<ul>" + "".join(f"<li>{line}</li>" for line in WHAT_IS_NEW) + "</ul>",
         "<p>What is left out</p>",
@@ -1300,7 +1350,9 @@ def main(argv=None) -> int:
         raise SystemExit(f"copy release {ot_copy.release()}")
     mode = chosen_mode(args.variant, args.keep_link_only_rows)
     cleaner = Cleaner(mode=mode)
-    counts = {"diseases_listed": diseases(out, api, data_json, disease_page, ot_copy, cleaner)}
+    boxes = {}
+    counts = {"diseases_listed": diseases(out, api, data_json, disease_page, ot_copy, cleaner, boxes)}
+    counts["new_clues"] = new_clue_counts(boxes, *clue_sources(disease_page.LISTED))
     counts["medicines_listed"] = medicines(out, api, data_json, medicine_page, cleaner)
     alphafold = proteins(out, api, data_json, protein_page, cleaner)
     counts["proteins_listed"] = alphafold["listed"]
