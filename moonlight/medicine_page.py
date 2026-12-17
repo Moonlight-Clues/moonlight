@@ -151,15 +151,16 @@ WIDER_TITLE = disease_page.WIDER_TITLE
 # clues. A group's "trials" sentence is left out when {t} is 0. See first_line() and group_of().
 MEDS2_A = "Listed as approved for {n} {diseases}"
 MEDS2_A_TRIALS = ", and in trials for {t} {t_diseases}."
-MEDS2_B1 = ("Not counted as approved here: the database lists it as approved for {n} {diseases}, but gives no "
-            "regulator record")  # B1 (Kashish, MAIN 11): no name (the heading shows it); must not contradict the 0 tile
+# B1 (Kashish, MAIN 11): no name (the heading shows it). Word L36 (COUNT1, MAIN 15, 17 Dec): the Approved tile now
+# counts the no-regulator box, so the line no longer says those diseases are not counted.
+MEDS2_B1 = "The database lists it as approved for {n} {diseases}, but gives no regulator record"
 MEDS2_TRIALS = "In trials for {t} {t_diseases}."  # B1's and B2's second sentence, dropped when {t} is 0
 MEDS2_C = "Not listed as approved for any disease. In trials for {t} {t_diseases}."
 MEDS2_D = "Not listed as approved for any disease, and not in trials."
 # Shreshth's rule (Kashish, MAIN 11): no "according to Open Targets" in an on-page first line. A description
 # below keeps "Source: Open Targets" once.
-MEDS2_B1_DESCRIPTION = ("{name}: not counted as approved on Moonlight; the database gives no regulator record. "
-                        "Source: Open Targets. Not medical advice.")
+MEDS2_B1_DESCRIPTION = ("{name}: the database lists it as approved, but gives no regulator record. "
+                        "Source: Open Targets. Not medical advice.")  # word L37 (COUNT1, MAIN 15, 17 Dec)
 # Ticket MEDS2 (Kashish, MAIN 11): a long one-word name wraps instead of running under the molecule drawing. On every
 # medicine page (_head), not in MED_CSS: protein pages and the guide share MED_CSS and do not have this layout.
 HEADING_CSS = "\n.med-title h1{overflow-wrap:anywhere}"
