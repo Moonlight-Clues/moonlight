@@ -1,7 +1,7 @@
 # Ticket R7a. Build a fresh trials file every week, check it, and publish it
 # to the Cloud Storage bucket with a small manifest (trials/latest.json).
 #
-# - Mondays (scheduled runs publish) and by hand (workflow_dispatch), where
+# - Mondays (scheduled runs publish, every 14 days: ticket TRIALS-AUTO) and by hand (workflow_dispatch), where
 #   dry_run defaults to true: build and check, upload nothing.
 # - The file is built in a temp folder, never into moonlight/. Nothing the
 #   site serves changes.
@@ -21,8 +21,22 @@
 #   scripts/trials_pin_pr.py (standard library only) with those outputs, opens
 #   a pull request that changes moonlight/trials_pin.json (branch
 #   trials-pin-<run_date>) and starts tests.yml on it, because a pull request
-#   opened with GITHUB_TOKEN does not start other workflows. A human merges it;
-#   nothing here merges.
+#   opened with GITHUB_TOKEN does not start other workflows.
+#
+# Ticket TRIALS-AUTO (Shreshth, 17 Dec 2026). The file refreshes itself every 14 days
+# (docs/TRIALS_REFRESH.md).
+# - Job due runs first: on a scheduled Monday it lets the run go on only when 14 days or more have
+#   passed since moonlight/trials_pin.json's run_date; otherwise the run ends green, building and
+#   publishing nothing. A run by hand ignores the rule.
+# - Every run builds from the Open Targets release moonlight/ot_pin.json pins (26.12 today; the
+#   release guard checks it). A run by hand may name another.
+# - pin-pr then merges the pin pull request itself, only when (a) it changes trials_pin.json and
+#   nothing else, (b) the refresh gates passed, (c) main has required checks and every one is green
+#   on its head, with no red check there, and (d) the recruiting count is within the jump limit of
+#   the last pinned file's. Otherwise it stays open and the run fails. It never approves, never
+#   uses an admin path and never retries a refused merge.
+# - The pin step also fails the run if the pin would change what /expanded-access shows.
+# - After a merge, the summary says whether the live site shows the new trials date.
 
 name: refresh trials
 
@@ -47,10 +61,11 @@ on:
         type: string
         default: ""
       # Ticket OT2a (MAIN 9): the Open Targets release to build from, e.g. 26.12. Empty means
-      # build_trials' own 26.09, as every scheduled run. A release named here may differ from
-      # moonlight/ot_pin.json's: publishing a file changes nothing live; only a pin does.
+      # build_trials' default, the release moonlight/ot_pin.json pins, as every scheduled run. A
+      # release named here may differ from ot_pin.json's: publishing a file changes nothing live;
+      # only a pin does.
       release:
-        description: "Open Targets release, e.g. 26.12 (leave empty for 26.09, as scheduled runs)"
+        description: "Open Targets release, e.g. 26.12 (leave empty for ot_pin.json's release, as scheduled runs)"
         type: string
         default: ""
 
@@ -63,7 +78,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Ticket TRIALS-AUTO. The run's first step: is a refresh due? Reads the pin on the default branch.
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run only every 14 days (a run by hand always runs)
+        id: due
+        run: |
+          python3 scripts/trials_pin_pr.py due \
+            --pin moonlight/trials_pin.json \
+            --today "$(date -u +%F)" \
+            --event "$GITHUB_EVENT_NAME" \
+            --github-output "$GITHUB_OUTPUT"
+
   refresh:
+    needs: due
+    if: needs.due.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     # Set only by the step after the upload, so they are empty unless the
@@ -74,13 +109,15 @@ jobs:
       sha256: ${{ steps.published.outputs.sha256 }}
       bytes: ${{ steps.published.outputs.bytes }}
       run_date: ${{ steps.published.outputs.run_date }}
+      # Ticket TRIALS-AUTO: "passed" only once every gate passed with no announced jump.
+      gates: ${{ steps.gates.outputs.gates }}
     env:
       # A scheduled run publishes; a run by hand publishes only with dry_run false.
       PUBLISH: ${{ github.event_name == 'schedule' || inputs.dry_run == false }}
       TRIALS_BUCKET: ${{ vars.TRIALS_BUCKET }}
       # Ticket OT2a. Only a run by hand can name a release; a scheduled run passes none.
       # build_trials.py and publish_trials.py download read it when no --release is given
-      # (empty: 26.09), so the existing download and build lines are unchanged.
+      # (empty: the release ot_pin.json pins), so the existing download and build lines are unchanged.
       OT_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.release || '' }}
     steps:
       - uses: actions/checkout@v4
@@ -165,6 +202,20 @@ jobs:
             --expected-recruiting "$EXPECTED_RECRUITING" \
             --summary-out "$WORK/summary.txt"
 
+      # Ticket TRIALS-AUTO, condition (b). Reached only when the step above passed. A jump
+      # announced by hand passed the gates against its own numbers: it never merges itself.
+      - name: Record that every gate passed
+        id: gates
+        env:
+          EXPECTED_STUDIES: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_studies || '' }}
+          EXPECTED_RECRUITING: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_recruiting || '' }}
+        run: |
+          if [ -n "$EXPECTED_STUDIES$EXPECTED_RECRUITING" ]; then
+            echo "gates=announced" >> "$GITHUB_OUTPUT"
+          else
+            echo "gates=passed" >> "$GITHUB_OUTPUT"
+          fi
+
       # Only on a real run, and only once every gate passed (the step above
       # failing stops the job before this).
       - name: Sign in to Google Cloud (Workload Identity Federation)
@@ -191,7 +242,7 @@ jobs:
           code=$?
           set -e
           if [ "$code" = 0 ]; then
-            echo "::error::Branch $branch already exists. Nothing was uploaded. Look at that branch, then delete it or open the pull request by hand."
+            echo "::error::Branch $branch already exists. Nothing was uploaded. To clear it: open the pull request from that branch by hand, or delete the branch (git push origin --delete $branch, or Code > Branches on GitHub) and run this workflow again by hand. If GitHub refused to open the pull request, first turn on Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
             exit 1
           elif [ "$code" != 2 ]; then
             echo "::error::Could not check for branch $branch (git ls-remote exit $code)."
@@ -236,11 +287,12 @@ jobs:
 
   # Ticket R7c. Only after a real publish that succeeded. No Google sign-in,
   # no pip install: scripts/trials_pin_pr.py uses the standard library only.
+  # Ticket TRIALS-AUTO: then merges it itself when (a) to (d) hold, and checks the live date.
   pin-pr:
     needs: refresh
     if: needs.refresh.result == 'success' && (github.event_name == 'schedule' || inputs.dry_run == false)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 180
     permissions:
       contents: write
       pull-requests: write
@@ -269,9 +321,11 @@ jobs:
             --run-date "$RUN_DATE" \
             --pin moonlight/trials_pin.json \
             --body-out "$RUNNER_TEMP/pr_body.md" \
+            --facts-out "$RUNNER_TEMP/facts.json" \
             --github-output "$GITHUB_OUTPUT"
 
       - name: Open the pin pull request and start its tests
+        id: pr
         if: steps.pin.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -282,7 +336,7 @@ jobs:
           code=$?
           set -e
           if [ "$code" = 0 ]; then
-            echo "::error::Branch $branch already exists. The file is published, but nothing was overwritten and no pull request was opened. Look at that branch, then delete it or open the pull request by hand."
+            echo "::error::Branch $branch already exists. The file is published, but nothing was overwritten and no pull request was opened. To clear it: open the pull request from that branch by hand, or delete the branch (git push origin --delete $branch, or Code > Branches on GitHub) and run this workflow again by hand. If GitHub refused to open the pull request, first turn on Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests."
             exit 1
           elif [ "$code" != 2 ]; then
             echo "::error::Could not check for branch $branch (git ls-remote exit $code)."
@@ -294,10 +348,50 @@ jobs:
           git add moonlight/trials_pin.json
           git commit -m "Trials pin: $RUN_DATE"
           git push origin "$branch"
-          gh pr create \
+          set +e
+          url=$(gh pr create \
             --base "$DEFAULT_BRANCH" \
             --head "$branch" \
             --title "Trials pin: $RUN_DATE" \
-            --body-file "$RUNNER_TEMP/pr_body.md"
+            --body-file "$RUNNER_TEMP/pr_body.md")
+          code=$?
+          set -e
+          if [ "$code" != 0 ]; then
+            # Ticket TRIALS-AUTO: a repository setting, Shreshth's. Never worked around here.
+            echo "::error::GitHub refused to open the pull request. Turn on Settings > Actions > General > Workflow permissions > Allow GitHub Actions to create and approve pull requests. The file is published and branch $branch was pushed. To clear it: open the pull request from that branch by hand, or delete the branch (git push origin --delete $branch, or Code > Branches on GitHub) and run this workflow again by hand."
+            exit 1
+          fi
+          echo "$url"
+          echo "pr=${url##*/}" >> "${GITHUB_OUTPUT:-/dev/null}"
           gh workflow run tests.yml --ref "$branch"
           echo "Opened the pin pull request from $branch; tests started on it" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # Ticket TRIALS-AUTO, condition (a) to (d). Waits for the tests started above. Any condition
+      # not met: the pull request stays open and this step fails, so a person looks.
+      - name: Merge the pin pull request when every condition holds
+        id: merge
+        if: steps.pin.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.pr }}
+          GATES: ${{ needs.refresh.outputs.gates }}
+        run: |
+          python3 scripts/trials_pin_pr.py merge \
+            --repo "$GITHUB_REPOSITORY" \
+            --pr "$PR" \
+            --base "$DEFAULT_BRANCH" \
+            --gates "$GATES" \
+            --facts "$RUNNER_TEMP/facts.json" \
+            --github-output "$GITHUB_OUTPUT"
+
+      # Ticket TRIALS-AUTO. The deploy runs on the merge (Cloud Build). Up to 45 minutes, as long as
+      # check-deploy waits plus its checks; the answer is one line in the summary.
+      - name: Check the live site shows the new trials date
+        if: steps.merge.outputs.merged == 'true'
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          python3 scripts/trials_pin_pr.py live-check \
+            --site "$SITE_URL" \
+            --run-date "$RUN_DATE" \
+            --wait 2700

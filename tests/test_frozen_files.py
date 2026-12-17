@@ -14,7 +14,7 @@ FROZEN = {
     "moonlight/home_page.py": "1d044004ef52961260eef50d71ee1336ff80935d1281b0b3767ac46b300e82b5",
     "moonlight/home_v3.py": "2bcf0d5f978eab8dc49cbb62755f8acae6dbe1e0c4a08145cff0805569043f36",
     "web/index.html": "b0a916f25594026fe423c2179536bcb060a3d19b14e07ca56ca87646071f28d3",
-    ".github/workflows/refresh-trials.yml": "ce3a0f2b2e4807057cd366f7ec5696b2b7abed8934ea27a86b57e4b05518ef55",
+    ".github/workflows/refresh-trials.yml": "6fe915c7e59b9cbbae9de3519580049a1d08993ce7a267b7115b0b78ba400804",
 }
 
 MESSAGE = (
