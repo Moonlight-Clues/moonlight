@@ -258,6 +258,7 @@ Where things really live today (the six steps above are the idea; this is the co
 - Build files, made by scripts/ and not kept in git: pages.sqlite (the saved
   disease pages), trials.sqlite (the trials register), moonlight_ot.sqlite
   (the Open Targets copy), medicines.sqlite and proteins.sqlite.
+- scripts/build_zenodo_export.py (ticket ZEN2: Zenodo dataset version 2, a folder outside the repo: the version 1 files plus expanded_access.jsonl.gz, departments.json, protein_science.jsonl.gz and symptom_terms_keep.json; signer names are left out; no page changes).
 - Three pages are drawn on the server (disease pages, the disease index,
   /corrections); the home page is the one static page, web/index.html.
 
