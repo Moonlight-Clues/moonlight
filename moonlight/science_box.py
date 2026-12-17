@@ -258,7 +258,9 @@ CSS = """
 .sci-empty{font-size:14px;margin:0 0 8px;overflow-wrap:anywhere}
 .sci-src{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45;overflow-wrap:anywhere}
 @media print{.sci{break-inside:avoid}}
+@media print{.sci-tap{display:none!important}}
 """
+# Ticket FIXP (V18): "Tap to open" and "Tap to close" never print.
 
 # Ticket SCI1d: the site buttons and the gold row. Only on a page whose box shows them (can_show), after CSS.
 SHOW_CSS = """
@@ -270,7 +272,9 @@ SHOW_CSS = """
 .sci-sites li.sci-on .sci-show{border-color:#7A5208;color:#7A5208}
 @media screen{html[data-mode="dark"] .sci-sites li.sci-on{background:#3A3320}html[data-mode="dark"] .sci-sites li.sci-on .sci-show{border-color:#E9B45B;color:#E9B45B}}
 @media print{.sci-show{display:none!important}.sci-sites li.sci-on{background:none;padding-left:0}}
+@media(max-width:480px){.sci-sites li[data-gold]{flex-direction:column;align-items:flex-start}}
 """
+# Ticket FIXP (V17): at 480 px and under, "Show on the shape" always sits under its label, at the row's start.
 
 # The page's small script for the buttons. It makes them (so with scripts off there are none), and a tap opens 3D1's
 # view through window.Moonlight3D, loading the view script named on the "View in 3D" button first if it is not there yet.

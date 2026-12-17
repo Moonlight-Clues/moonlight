@@ -92,28 +92,57 @@ function build(symbol){
 function ring(v){
   v.stage.addEventListener("pointerdown",function(){v.stage.setAttribute("data-pointer","")});
   v.stage.addEventListener("keydown",function(){v.stage.removeAttribute("data-pointer")});
-  v.stage.addEventListener("blur",function(){v.stage.removeAttribute("data-pointer")})}/*+gold*/
+  v.stage.addEventListener("blur",function(){v.stage.removeAttribute("data-pointer")})}
+/* Ticket FIXP (V4). 3Dmol.js's zoomTo fits the shape to the stage's height only, so on a phone (a stage taller than it is
+   wide) a long shape ran off the sides. fit(v) zooms to the whole shape, then reads where its atoms land on the stage
+   and zooms until every one is inside, with a margin, in both directions. fit(v, sel, share): the atoms of sel instead,
+   at about share of the stage's smaller side, centred, with the rest of the shape round them (SCI1d's gold view). */
+function fit(v,sel,share){
+  var viewer=v.viewer,c=v.stage.querySelector("canvas");if(!viewer||!c)return;
+  viewer.resize();var r=c.getBoundingClientRect(),w=r.width,h=r.height;if(!w||!h)return;
+  viewer.zoomTo(sel||{});
+  var atoms=viewer.getModel().selectedAtoms(sel||{}),pts=atoms;if(!atoms.length){viewer.render();return}
+  // A site is measured by its spheres, not their centres: each atom with a point a sphere's radius off it each way.
+  if(share)pts=[];if(share)atoms.forEach(function(a){[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].forEach(function(d){
+    pts.push({x:a.x+1.8*d[0],y:a.y+1.8*d[1],z:a.z+1.8*d[2]})})});
+  for(var n=0;n<5;n++){
+    r=c.getBoundingClientRect();
+    var cx=r.left+window.pageXOffset+w/2,cy=r.top+window.pageYOffset+h/2,dx=0,dy=0,x1=1e9,x2=-1e9,y1=1e9,y2=-1e9;
+    viewer.modelToScreen(pts).forEach(function(p){dx=Math.max(dx,Math.abs(p.x-cx));dy=Math.max(dy,Math.abs(p.y-cy));
+      x1=Math.min(x1,p.x);x2=Math.max(x2,p.x);y1=Math.min(y1,p.y);y2=Math.max(y2,p.y)});
+    var k=share?share*Math.min(w,h)/Math.max(x2-x1,y2-y1,1):Math.min(0.44*w/Math.max(dx,1),0.44*h/Math.max(dy,1));
+    k=Math.max(0.2,Math.min(k,8));if(Math.abs(k-1)<0.01)break;viewer.zoom(k)}
+  viewer.render()}/*+gold*/
 /* Ticket SCI1d. This part is only in the gold view (shape3d.VIEW_GOLD_JS), which a protein page loads only when
    its "For scientists" box shows "Show on the shape". Moonlight3D(button, {from, to, caption, back, on, off}) opens the
-   same view with that site's amino acids in gold (sticks and the cartoon), and the caption under the title; called
+   same view with that site's amino acids in gold (spheres and the ribbon, FIXP), and the caption under the title; called
    with no site ("View in 3D"), the view is as today. One site at a time; Close takes the gold away, calls off() and
    gives focus back to the tapped button. shape3d.view_js() leaves every /*+gold*/ part out of today's view. */
 if(window.Moonlight3D)return;
-var GOLD="#E9B45B",gold=null;
+var GOLD="#E9B45B",GREY="#A7AFBA",SEE=0.55,SHARE=1/3,gold=null;
 function paint(v,g){
   var old=gold,viewer=v.viewer,cap=document.getElementById("shape-3d-gold");gold=g;
   if(old&&old!==g&&old.off)old.off();
   if(viewer){
-    viewer.setStyle({},{cartoon:{colorfunc:function(a){return g&&a.resi>=g.from&&a.resi<=g.to?GOLD:band(a.b)}}});
-    if(g){var list=[];for(var k=g.from;k<=g.to;k++)list.push(k);viewer.addStyle({resi:list},{stick:{color:GOLD}})}
+    /* Ticket FIXP (V2, V5). A site shown: everything else one soft grey, a little see-through, so the site shows even
+       from behind, and no confidence colours; the site's ribbon gold and its atoms gold spheres; the view zoomed to it
+       (about a third of the stage, the rest round it). No site: the confidence colours, and the whole shape again. */
+    if(g){var list=[];for(var k=g.from;k<=g.to;k++)list.push(k);
+      viewer.setStyle({},{cartoon:{colorfunc:function(a){return a.resi>=g.from&&a.resi<=g.to?GOLD:GREY},opacity:SEE}});
+      viewer.addStyle({resi:list},{sphere:{color:GOLD}});
+      if(v.dialog.open)fit(v,{resi:list},SHARE);else v.refit=true}
+    else{viewer.setStyle({},{cartoon:{colorfunc:function(a){return band(a.b)}}});if(old)v.refit=true;
+      if(v.refit&&v.dialog.open){v.refit=false;fit(v)}}
     viewer.render();
-    // The amino acids the view has just drawn in gold sticks, read back from the atoms, for the tests.
+    // The amino acids the view has just drawn as gold spheres, read back from the atoms, for the tests.
     v.stage.setAttribute("data-gold",viewer.getModel().selectedAtoms({}).filter(function(a){
-      return a.atom==="CA"&&a.style&&a.style.stick}).map(function(a){return a.resi}).join(","))}
+      return a.atom==="CA"&&a.style&&a.style.sphere}).map(function(a){return a.resi}).join(","))}
+  // V5: the confidence key is hidden while a site is shown; it comes back for "View in 3D".
+  var key=document.getElementById("shape-3d-key");if(key)key.hidden=!!g;
   if(g){if(!cap){cap=make("p","s3d-gold");cap.id="shape-3d-gold";v.dialog.insertBefore(cap,v.stage)}
     cap.textContent="";var sw=make("span","s3d-sw");sw.setAttribute("aria-hidden","true");cap.appendChild(sw);
     cap.appendChild(document.createTextNode(g.caption));
-    v.stage.setAttribute("aria-describedby","shape-3d-gold shape-3d-hint shape-3d-key")}
+    v.stage.setAttribute("aria-describedby","shape-3d-gold shape-3d-hint")}
   else{if(cap)cap.remove();v.stage.setAttribute("aria-describedby","shape-3d-hint shape-3d-key")}
   if(g&&g!==old&&g.on)g.on()}
 /*-gold*/
@@ -151,7 +180,7 @@ window.Moonlight3D=function(button/*+gold*/,opts/*-gold*/){
 /*+gold*/  var want=opts&&opts.from?opts:null;
 /*-gold*/  if(button.getAttribute("aria-busy")==="true")return;
   function show(v){v.dialog.showModal();if(v.viewer){v.viewer.resize();v.viewer.render()}v.close.focus()}
-  if(view&&view.viewer){/*+gold*/paint(view,want);/*-gold*/show(view);return}
+  if(view&&view.viewer){show(view);/*+gold*/paint(view,want);/*-gold*/return}
   function busy(on){if(on){button.setAttribute("aria-busy","true");box.classList.add("s3d-busy");msg.textContent=W.loading}
     else{button.removeAttribute("aria-busy");box.classList.remove("s3d-busy")}}
   busy(true);
@@ -159,6 +188,7 @@ window.Moonlight3D=function(button/*+gold*/,opts/*-gold*/){
     if(!view){view=build(symbol);view.dialog.addEventListener("close",function(){/*+gold*/var back=gold&&gold.back;paint(view,null);if(back){back.focus();return}/*-gold*/button.focus()})}
     show(view);
     return draw(got[0],view,got[1],base)}).then(function(){
+    fit(view);
 /*+gold*/    paint(view,want);
 /*-gold*/    busy(false);msg.textContent="";if(view&&view.dialog.open)view.close.focus()}).catch(function(){
     busy(false);

@@ -39,10 +39,13 @@ PROBE = ROOT / "tests" / "sci1d" / "probe.js"
 ERBB2_ACC = "P04626"
 
 # Today's bytes (f915277, before SCI1d): the view script "View in 3D" loads, 3D1's pieces, and the box with no button.
-VIEW_NAME_TODAY = "view-f0d90a96859c.js"
+# Ticket FIXP (V4, MAIN): the plain view's script changed (fit() keeps the whole shape inside the stage), so its pin moved
+# from view-f0d90a96859c.js / f0d90a96...6d76. Everything else here is as SCI1d pinned it.
+VIEW_NAME_TODAY = "view-e2be1215ecc3.js"
 HOME_VIEW_TODAY = "view-5166ba14600b.js"   # home_v3 builds its script from parts of shape3d/view.js (HOME3)
-VIEW_JS_TODAY = "f0d90a96859c84947212f5a9279b2fdc5e05a88c177b820a68df76b2a5206d76"
-BLOCK_TODAY = "4a1cfa6c747637561d5765413c14a290795ed8ae24192b2618267eb2405990d7"   # block_html("P04626", "ERBB2")
+VIEW_JS_TODAY = "e2be1215ecc3d34533963eb302fe6c53cdb482c7f9b90b377cf3ad9a77cee7c5"
+# FIXP (V4): the button names the view script's new file (data-view), so its pin moved from 4a1cfa6c...05990d7.
+BLOCK_TODAY = "6d450397224f7530a8399917d53408bec9e8e4169ef3fe67b7569934de77ee5e"   # block_html("P04626", "ERBB2")
 JS_TODAY = "b525cd773c37407736366470401fa0772b41c488dd97eb3df87ba22529d783ed"
 CSS_TODAY = "95c636e2130f404fe3b8333d170e2c175f17e96591bfcab299fd4ec90b43782b"
 BOX_TODAY = {"erbb2": "3d08e4c20c31e5b6d4a3f0c739d2279ef23db2e59a201317d920967ce502ef65",

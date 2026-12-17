@@ -8822,6 +8822,22 @@
   "log": "L3"
  },
  {
+  "key": "protein_page.L23_HOW_WE_KNOW",
+  "file": "moonlight/protein_page.py",
+  "text": "Each fact names its source.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L23"
+ },
+ {
+  "key": "protein_page.L25_NO_DISEASES",
+  "file": "moonlight/protein_page.py",
+  "text": "No disease page lists {symbol} among its most linked proteins.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-16",
+  "log": "L25"
+ },
+ {
   "key": "protein_science_mcp.SOURCE_UNIPROT",
   "file": "moonlight/protein_science_mcp.py",
   "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
