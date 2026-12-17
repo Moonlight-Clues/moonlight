@@ -1044,7 +1044,7 @@ def metadata_obj(record: dict) -> dict:
         f"<p>{WHAT_LINE}</p>",
         f"<p>{_archive_line(mode)}</p>",
         f"<p>{CLUE_LINE}</p>",
-        "<p>Version 2.</p>",
+        f"<p>Version {VERSION}.</p>",
         "<p>What is new in version 2</p>",
         "<ul>" + "".join(f"<li>{line}</li>" for line in WHAT_IS_NEW) + "</ul>",
         "<p>What is left out</p>",

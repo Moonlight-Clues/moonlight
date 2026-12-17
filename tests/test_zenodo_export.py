@@ -999,6 +999,7 @@ def test_version_2_credits_affiliation_and_what_is_left_out():
     assert "UniProt" in readme and "CC BY 4.0" in readme
     assert "2026_04" in readme
     assert meta["version"] == "2.0.0"
+    assert "<p>Version 2.0.0.</p>" in meta["description"]
     assert [c["name"] for c in meta["creators"]] == ["Kashish Dugar", "Shreshth Dugar"]
     assert [c["affiliation"] for c in meta["creators"]] == ["The SMAKS Project", "The SMAKS Project"]
     assert "What is new in version 2" in meta["description"]
