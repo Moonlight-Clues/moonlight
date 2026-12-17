@@ -47,13 +47,13 @@ LINK = '<a class="h3-sci" href="/protein/erbb2?box=science#for-scientists">More 
 DATA_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
 OLD_DATA_URL = "https://doi.org/10.5281/zenodo.24960362"
 DATASET_DOI = "10.5281/zenodo.24960362"
-# /protein/erbb2 and /protein/htt drawn on main (b94defb) in SCI1g's tiny site, with the footer's Dataset address
+# /protein/erbb2 and /protein/htt drawn on main (791907a, after FIX2) in SCI1g's tiny site, with the footer's Dataset address
 # changed to DATA_URL (item 8) and nothing else: sha256 of the page.
 MAIN_PROTEIN = {
-    ("erbb2", False): "8f931317a641c3665fa6c228eea08753b4930cb5486d181869b9be051a1248de",
-    ("erbb2", True): "5f4703bd27c8fe2597515f7f63bbe351a2889fc47f056fd04ad4aae454113b1e",
-    ("htt", False): "2e92624208aa9bb32fbe8f759a8f06cfde7878339926537790be6ef1d0b09544",
-    ("htt", True): "2e92624208aa9bb32fbe8f759a8f06cfde7878339926537790be6ef1d0b09544",
+    ("erbb2", False): "16039e99799fdf6ad0a514c52119a4db388839ce6c8bc9c5de5f4f0c2e99a3f8",
+    ("erbb2", True): "a79e3a0ca3112d660d109ccc3b89c1b9dc94b9e29809002756594ce005e1e252",
+    ("htt", False): "c1744214dbf00a171d2eff642a00ca7d2405a9a6feb597243cb324f4e22fc52f",
+    ("htt", True): "c1744214dbf00a171d2eff642a00ca7d2405a9a6feb597243cb324f4e22fc52f",
 }
 CLOSED_BOX = '<details class="sci" id="for-scientists">'
 OPEN_BOX = '<details class="sci" id="for-scientists" open>'
