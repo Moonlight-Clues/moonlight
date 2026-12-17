@@ -16,7 +16,8 @@ MCP_YAML = ROOT / "deploy" / "mcp-service.yaml"
 # Ticket APP8 added MCP_APP_ENABLED "1" and its header line; was 09a65125... after MCPCONC.
 # Ticket EA5 added EXPANDED_ACCESS_ENABLED "1" and its header line; was d23f66a9... after APP8.
 # Ticket SWREC1 added SCIENTIST_VIEW_ENABLED "1"; was 9ca0ff22... after EA5.
-MCP_SERVICE_SHA256 = "f7decc59e6d9948f44c444928b9f1a739a7b07f43e0a729fab99f309146388c4"
+# Ticket SWREC2 set memory 2Gi, as live since 17 Dec 2026; was f7decc59... after SWREC1.
+MCP_SERVICE_SHA256 = "b9d69f1908d71d09e9c1bae5091ccdf7ec68ab00deb21cc905da411dc6176853"
 
 
 def test_mcp_service_yaml_is_pinned():
