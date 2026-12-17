@@ -938,6 +938,19 @@ def test_version_2_credits_affiliation_and_what_is_left_out():
     assert "A row is left out" not in readme
 
 
+def test_readme_and_metadata_use_the_site_tagline():
+    """ZEN2 stage 3b. The generated README and metadata use the site tagline."""
+    from moonlight import home_page
+    mod = _export()
+    record = _sample_record(mod)
+    readme = mod.readme_text(record)
+    description = mod.metadata_obj(record)["description"]
+    assert mod.WHAT_LINE is home_page.H1
+    assert readme.startswith(
+        f"# {mod.TITLE}\n\n{mod.CREATORS[0]}\n{mod.CREATORS[1]}\n\n{home_page.H1}\n")
+    assert f"<p>{home_page.H1}</p>" in description
+
+
 def test_output_folder_has_no_signer_key_and_manifest_covers_every_file(tmp_path):
     """No signed_by key in the folder. MANIFEST.sha256 names every other file."""
     from moonlight.expanded_access import Data, Entry
