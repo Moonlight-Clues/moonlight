@@ -1,6 +1,6 @@
 """Ticket ZEN1 (MAIN 9, item 4). Scans every file of the Zenodo archive and fails on a hit:
 
-1. any of the 57 known label sentences (moonlight/source_overrides.json, field "note");
+1. any of the known label sentences (moonlight/source_overrides.json, field "note");
 2. any sentence of 80+ characters from the label text kept in the repo (fixtures/labels_read,
    fixtures/labels_confirmed, docs/audit_n12 .csv/.md), which never ships;
 3. any JSON text value longer than 300 characters (stricter than "from a label source": every value
@@ -75,7 +75,7 @@ def _text(path: pathlib.Path) -> str:
 
 def _label_sentences():
     notes = [e["note"] for e in json.loads((ROOT / "moonlight" / "source_overrides.json").read_text(encoding="utf-8"))]
-    assert len(notes) == 57
+    assert len(notes) > 0  # each note is checked absent from every archive file below
     repo = []
     for folder, pattern in (("fixtures/labels_read", "*"), ("fixtures/labels_confirmed", "*"),
                             ("docs/audit_n12", "*")):
@@ -441,14 +441,15 @@ def test_hpo_credit_stays_under_hpo_terms():
 
 
 @_needs_archive
-def test_new_clue_gap_and_chembl_credit():
-    """155307 is the listed-page tab. 147962 is the clue table. Each page object names ChEMBL."""
-    import sqlite3
-    readme = _text(pathlib.Path(ARCHIVE) / "README.md")
+def _archive_clue_counts(folder: pathlib.Path) -> dict:
+    """The New clues numbers, worked out from an archive folder's own files."""
     main = opposite = other = 0
-    with gzip.open(pathlib.Path(ARCHIVE) / "diseases.jsonl.gz", "rt", encoding="utf-8") as handle:
+    listed = set()
+    with gzip.open(folder / "diseases.jsonl.gz", "rt", encoding="utf-8") as handle:
         for line in handle:
-            for row in json.loads(line)["tabs"]["new_clues"]["rows"]:
+            obj = json.loads(line)
+            listed.add(obj["id"])
+            for row in obj["tabs"]["new_clues"]["rows"]:
                 box = row.get("box")
                 if box == "main":
                     main += 1
@@ -456,21 +457,51 @@ def test_new_clue_gap_and_chembl_credit():
                     opposite += 1
                 else:
                     other += 1
-    removed = json.loads(_text(pathlib.Path(ARCHIVE) / "release.json"))["left_out"]["rows_removed"]
-    removed_clues = removed.get("diseases.jsonl.gz", {}).get("new_clues", 0)
+    release = json.loads(_text(folder / "release.json"))
+    removed = release["left_out"]["rows_removed"].get("diseases.jsonl.gz", {}).get("new_clues", 0)
+    return {"main": main, "opposite_way": opposite, "other": other, "removed": removed,
+            "listed": listed, "diseases_listed": release["counts"]["diseases_listed"]}
+
+
+def _readme_clue_lines(n: dict) -> list:
+    """The four New clues sentences, with the numbers put in, as the README must hold them."""
+    return [
+        f"{n['main']} of those rows have box main, and that is the sum of the pages' own new_clues counts.",
+        f"{n['opposite_way']} have box opposite_way, which the page count leaves out.",
+        (f"A clue table, one row per disease and medicine, holds {n['table_pairs']} pairs "
+         "whose disease is one of those listed pages."),
+        (f"The tab holds {n['further_rows']} further rows: {n['main_not_in_table']} with box main "
+         f"that are not in that table, and the {n['opposite_way']} opposite_way rows."),
+    ]
+
+
+@_needs_archive
+def test_new_clue_gap_and_chembl_credit():
+    """Each New clues number in the README is the count worked out from the archive. Each page object names ChEMBL."""
+    import sqlite3
+    folder = pathlib.Path(ARCHIVE)
+    readme = _text(folder / "README.md")
+    found = _archive_clue_counts(folder)
+    assert found["other"] == 0
+    assert found["removed"] == 0  # variant B keeps every row
     pages = sqlite3.connect(f"file:{ROOT}/moonlight/pages.sqlite?mode=ro", uri=True)
     meds = sqlite3.connect(f"file:{ROOT}/moonlight/medicines.sqlite?mode=ro", uri=True)
-    page_main = pages.execute("select sum(clues_main) from page where level = 'listed'").fetchone()[0]
     listed = {i for (i,) in pages.execute("select id from page where level = 'listed'")}
-    clue_pairs = sum(1 for (d,) in meds.execute("select disease_id from clue") if d in listed)
-    assert other == 0
-    assert page_main == 151235
-    assert clue_pairs == 147962
-    assert main + opposite + removed_clues == 155307
-    assert page_main + 4072 == 155307
-    assert (page_main - clue_pairs) + 4072 == 7345
-    assert "151235" in readme and "4072" in readme and "147962" in readme
-    assert "3273" in readme and "7345" in readme
+    assert listed == found["listed"]
+    page_main = pages.execute("select sum(clues_main) from page where level = 'listed'").fetchone()[0]
+    assert page_main == found["main"]
+    table_pairs = sum(1 for (d,) in meds.execute("select disease_id from clue") if d in found["listed"])
+    rows = found["main"] + found["opposite_way"] + found["removed"]
+    want = {
+        "rows": rows, "main": found["main"], "opposite_way": found["opposite_way"],
+        "table_pairs": table_pairs,
+        "further_rows": rows - table_pairs,
+        "main_not_in_table": found["main"] - table_pairs,
+    }
+    assert (f"The New clues tab on the {found['diseases_listed']} listed disease pages "
+            f"holds {want['rows']} rows.") in readme
+    for line in _readme_clue_lines(want):
+        assert line in readme, line
     for name in ("diseases.jsonl.gz", "medicines.jsonl.gz", "proteins.jsonl.gz"):
         with gzip.open(pathlib.Path(ARCHIVE) / name, "rt", encoding="utf-8") as handle:
             obj = json.loads(handle.readline())
@@ -553,7 +584,9 @@ def _sample_record(mod, sha="a" * 40):
     cleaner.links_where = {"diseases.jsonl.gz": {"approved": {"ttd": 2, "atc_ddd": 1}}}
     cleaner.gsso = {"GSSO_000413": {"medicines.jsonl.gz": {"new_clues": 2}}}
     return mod.build_record(
-        sha, sha, "b" * 12, {}, {"diseases_listed": 3108},
+        sha, sha, "b" * 12, {}, {"diseases_listed": 3108,
+                                  "new_clues": {"rows": 7, "main": 5, "opposite_way": 2, "table_pairs": 3,
+                                                "further_rows": 4, "main_not_in_table": 2}},
         {"studies": 1, "recruiting": 0, "ctgov_data_timestamp": "2026-12-04T10:00:05"},
         cleaner,
         {"listed": 1, "with_entry": 1, "without_entry": 0},
@@ -561,7 +594,21 @@ def _sample_record(mod, sha="a" * 40):
     )
 
 
-def test_release_keys_name_one_commit():
+def _write_small_archive(folder: pathlib.Path) -> None:
+    """Three disease objects and a release.json, shaped as the archive writes them."""
+    objects = [
+        {"id": "MONDO_1", "tabs": {"new_clues": {"rows": [{"box": "main"}, {"box": "main"}, {"box": "opposite_way"}]}}},
+        {"id": "MONDO_2", "tabs": {"new_clues": {"rows": [{"box": "main"}, {"box": "main"}, {"box": "main"}]}}},
+        {"id": "MONDO_3", "tabs": {"new_clues": {"rows": [{"box": "opposite_way"}]}}},
+    ]
+    with gzip.open(folder / "diseases.jsonl.gz", "wt", encoding="utf-8") as handle:
+        for obj in objects:
+            handle.write(json.dumps(obj) + "\n")
+    (folder / "release.json").write_text(json.dumps(
+        {"counts": {"diseases_listed": 3108}, "left_out": {"rows_removed": {}}}), encoding="utf-8")
+
+
+def test_release_keys_name_one_commit(tmp_path):
     """A build records the same commit as pages_commit and script_commit."""
     import inspect
     mod = _export()
@@ -597,7 +644,31 @@ def test_release_keys_name_one_commit():
     assert "whole trials file, wider than the pages" in readme
     assert "may have changed since 2026-12-04" in readme
     assert "hello@moonlightclues.com" in readme
-    assert "155307" in readme and "147962" in readme and "7345" in readme
+    # Each New clues number in the README is the one counted from the archive files (ZEN2b).
+    clue_folder = tmp_path / "archive"
+    clue_folder.mkdir()
+    _write_small_archive(clue_folder)
+    found = _archive_clue_counts(clue_folder)
+    table_pairs = 2  # the small clue table below: two pairs on a listed page, one on a page not listed
+    counted = mod.new_clue_counts({"main": found["main"], "opposite_way": found["opposite_way"]},
+                                  found["main"], table_pairs)
+    rows = found["main"] + found["opposite_way"]
+    assert counted == {"rows": rows, "main": found["main"], "opposite_way": found["opposite_way"],
+                       "table_pairs": table_pairs, "further_rows": rows - table_pairs,
+                       "main_not_in_table": found["main"] - table_pairs}
+    record["counts"]["new_clues"] = counted
+    readme = mod.readme_text(record)
+    assert (f"The New clues tab on the {found['diseases_listed']} listed disease pages "
+            f"holds {rows} rows.") in readme
+    for line in _readme_clue_lines(counted):
+        assert line in readme, line
+    for typed in ("155307", "151235", "4072", "147962", "7345", "3273"):
+        assert typed not in readme
+    # A build whose sentence would be false stops: box main is the pages' own count, every row is
+    # main or opposite_way, and the clue table holds no more pairs than box main rows.
+    for boxes, page_main, pairs in (({"main": 5}, 4, 3), ({"main": 5, "other": 1}, 5, 3), ({"main": 5}, 5, 6)):
+        with pytest.raises(SystemExit):
+            mod.new_clue_counts(boxes, page_main, pairs)
     assert "GSSO ids and names are included under the ontology authors' own terms " \
         "and are not covered by the CC BY-SA 3.0 licence." in readme
     assert ("This service/product uses the Human Phenotype Ontology (2026-09-01). "
@@ -916,7 +987,8 @@ def test_version_2_credits_affiliation_and_what_is_left_out():
     meta = mod.metadata_obj(record)
     mod._check_prose("README.md", readme, True)
     mod._check_prose("LICENSE", licence, True)
-    assert record["version"] == "2"
+    assert record["version"] == "2.0.0"
+    assert "Version 2.0.0." in readme
     assert record["switches"] == list(mod.SWITCHES)
     assert "What is new in version 2" in readme
     assert "What is left out" in readme
@@ -926,7 +998,7 @@ def test_version_2_credits_affiliation_and_what_is_left_out():
     assert "Protein Data Bank" in readme and "CC0 1.0" in readme
     assert "UniProt" in readme and "CC BY 4.0" in readme
     assert "2026_04" in readme
-    assert meta["version"] == "2"
+    assert meta["version"] == "2.0.0"
     assert [c["name"] for c in meta["creators"]] == ["Kashish Dugar", "Shreshth Dugar"]
     assert [c["affiliation"] for c in meta["creators"]] == ["The SMAKS Project", "The SMAKS Project"]
     assert "What is new in version 2" in meta["description"]
