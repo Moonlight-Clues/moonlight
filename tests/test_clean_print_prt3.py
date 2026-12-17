@@ -718,8 +718,9 @@ def test_linked_disease_lists_print_the_default_rows_and_keep_the_showing_line(t
         # The screen is unchanged: 10 rows, the wide box closed, no count, the tap hint still there.
         assert result["screen"]["rows"] == 10 and result["screen"]["wide"] == 0, view
         assert result["screen"]["showing"] == [] and result["screen"]["tap"] == ["Tap to open"], view
-        # On paper: those 10 rows, not the other 15, not the wide groups, and the Showing line stays.
-        assert result["paper"]["rest"] == 0 and result["paper"]["wide"] == 0, view
+        # On paper: those 10 rows, not the other 15, and the Showing line stays. Since ticket FIX2 the 4 wide groups
+        # print under their heading.
+        assert result["paper"]["rest"] == 0 and result["paper"]["wide"] == 4, view
         assert [re.sub(r"\s+", " ", row) for row in result["paper"]["rows"]] == [f"Disease {n:02d}" for n in range(10)], view
         assert result["paper"]["showing"] == ["Showing 10 of 25."], view
         assert result["paper"]["more"] == 0 and result["paper"]["tap"] == [], view
@@ -733,8 +734,8 @@ def test_linked_disease_lists_print_the_default_rows_and_keep_the_showing_line(t
             assert f"Disease{n:02d}" in letters, (view, n)
         for n in range(10, 25):
             assert f"Disease{n:02d}" not in letters, (view, n)
-        for n in range(4):
-            assert f"Widedisease{n}" not in letters, (view, n)
+        for n in range(4):  # FIX2: the wide groups print under their heading
+            assert f"Widedisease{n}" in letters, (view, n)
 
 
 def test_new_clues_were_missing_on_paper_because_the_box_was_hidden_and_filled_only_on_a_tap():
