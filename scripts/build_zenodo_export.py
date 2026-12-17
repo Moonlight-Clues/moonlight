@@ -86,9 +86,11 @@ NO_ENDORSEMENT = "No source has reviewed or endorsed Moonlight."
 SAFETY = ("For learning and research exploration, not medical advice. Never start, "
           "stop or change any medicine without a doctor.")
 RESEARCH_ONLY = "Research exploration only."
-# The archive's opening line (ZEN2 stage 3b) and the New clues line (moonlight/data_json.py).
-WHAT_LINE = ("An open-source explorer of medicines and trials by disease, "
-             "built from public research data.")
+# The archive's opening line is the site tagline, so the two cannot drift.
+# The New clues line is moonlight/data_json.py.
+from moonlight.home_page import H1
+
+WHAT_LINE = H1
 CLUE_LINE = ("New clues are research leads drawn from public data. "
              "They are not treatments and are not ranked.")
 # How to cite, from the /add page, and the footer contact line.
