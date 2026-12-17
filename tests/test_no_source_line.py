@@ -47,6 +47,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api
@@ -264,12 +266,10 @@ async function oneSearch(browser, answer) {
       await page.waitForTimeout(300);
     }
     // ticket 2.T14 and ticket T14b: cards past 20 stay hidden until "Show all [N]".
-    const showAllId = box === "more-trials-box" ? "#more-trials-show-all"
-      : box === "new-trials-box" ? "#new-trials-show-all" : null;  // ticket T14b
-    if (showAllId) {
-      const showAll = page.locator(showAllId);
-      if (await showAll.count() && await showAll.isVisible()) await showAll.click();
-    }
+    // Ticket HOME4: past 10, until each "Show {k} more".
+    await page.evaluate(list => {  // ticket HOME4: every "Show {k} more" (r2_style's script moves the cards in)
+      for (let s; (s = document.querySelector('details.r2-more[data-list="' + list + '"] > summary'));) s.click();
+    }, cardsId);
     out.places[name] = await page.evaluate(readCards, [cardsId, SENTENCE, OLD_WORDS, NO_STUDY]);
   }
   await context.close();
@@ -296,7 +296,8 @@ def seen(answers, tmp_path_factory):
     answers_file = tmp_path_factory.mktemp("no_source_line") / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file), SENTENCE, OLD_WORDS, NO_STUDY],
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file), SENTENCE,
+         OLD_WORDS, NO_STUDY],
         capture_output=True, text=True, timeout=300, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)

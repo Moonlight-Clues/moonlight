@@ -31,7 +31,7 @@ From 760 px the two example cards are one height: the drawing is capped, centred
 Pass EXP1c of the EXP1 canvas ("Home browse grid"): while EXPANDED_ACCESS_ENABLED is on, a sixth card, Expanded access,
 after Clinical trials, its count the records /expanded-access shows. Its two lines are expanded_access_page's, signed
 by Shreshth 2026-12-15 (words.json). With six cards, from 360 px it sits beside Clinical
-trials on the bottom row (under 360 px both are full width, Clinical trials exactly as before) and from 760 px the cards
+trials on the bottom row (ticket HOME4: under 360 px too, in two even columns) and from 760 px the cards
 are 3 by 2. Those rules (SIX_CSS) are added only while the card is drawn: switch off, the page is as it was.
 
 Ticket HOME4 (canvas "HOME4", Design Desk, 17 Dec; MAIN's ticket wins where they differ): the browse tiles take 14 px

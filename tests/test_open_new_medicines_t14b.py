@@ -10,6 +10,11 @@ Pulmonary arterial hypertension, from the saved answer of ticket 2.52:
 27 medicines in the box, so the button reads "Show all 27".
 
 "More medicines in trials" is not changed. No network.
+
+Ticket HOME4 (item 7) replaces "Show all [N]": the first 10 cards show, then
+r2_style's "Show {k} more", 10 at a time, the new cards joining the same list,
+until none is left; a box of 10 or fewer has no step. The page is web/index.html
+as disease_page.py serves it (tests/served_steps.py).
 """
 
 import copy
@@ -20,12 +25,14 @@ import subprocess
 
 import pytest
 
+import served_steps
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 PAH_FILE = ROOT / "fixtures" / "labels_read" / "2.52" / "page_answers" / "MONDO_0015924.clues.json"
 PAH = json.loads(PAH_FILE.read_text(encoding="utf-8"))
 PAH_NAMES = [card["medicine"] for card in PAH["new_in_trials"]]
-FIRST = 20
+FIRST = 10  # ticket HOME4 (was 20)
 LABEL = ("New medicines being tested for this disease. The database records no "
          "approval for them for any disease.")
 
@@ -39,8 +46,8 @@ const SITE = "http://moonlight.test";
 
 function readBox() {
   const box = document.getElementById("new-trials-box");
-  const cards = [...document.querySelectorAll("#new-trials-cards > .card")];
-  const button = document.getElementById("new-trials-show-all");
+  const cards = [...document.querySelectorAll("#new-trials-cards > .card, #new-trials-box .r2-more-rows > .card")];
+  const button = document.querySelector("#new-trials-rest > summary");  // ticket HOME4: the next step
   const older = document.getElementById("more-trials-box");
   const count = document.getElementById("new-trials-count").textContent;
   return {
@@ -59,7 +66,7 @@ function readBox() {
         & Node.DOCUMENT_POSITION_FOLLOWING) : null,
     moreOpen: older.open,
     moreShown: older.getClientRects().length > 0,
-    moreShowAll: (document.getElementById("more-trials-show-all") || {}).textContent || null,
+    moreShowAll: (document.querySelector("#more-trials-rest > summary") || {}).textContent || null,  // ticket HOME4
   };
 }
 
@@ -90,7 +97,11 @@ async function oneSearch(browser, answer) {
     await page.click("#new-trials-box summary");
     await page.waitForTimeout(300);
     out.reopened = await page.evaluate(readBox);
-    await page.click("#new-trials-show-all");
+    out.steps = [];
+    for (let s; (s = await page.$("#new-trials-rest > summary"));) {
+      await s.click();
+      out.steps.push(await page.evaluate(readBox));
+    }
     out.shown = await page.evaluate(readBox);
   }
   await context.close();
@@ -108,7 +119,7 @@ async function oneSearch(browser, answer) {
 
 
 def answers():
-    """The saved PAH page, and the same page cut to 20 cards and to 5."""
+    """The saved PAH page, and the same page cut to 10 cards (ticket HOME4: was 20) and to 5."""
     twenty = copy.deepcopy(PAH)
     twenty["new_in_trials"] = twenty["new_in_trials"][:FIRST]
     five = copy.deepcopy(PAH)
@@ -126,7 +137,7 @@ def seen(tmp_path_factory):
     answers_file = tmp_path_factory.mktemp("open_new") / "answers.json"
     answers_file.write_text(json.dumps(answers()), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file)],
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file)],
         capture_output=True, text=True, timeout=180, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)
@@ -140,7 +151,7 @@ def test_the_saved_pah_answer_holds_27():
     assert len(PAH["being_studied"]) > 0 and len(PAH["more_in_trials"]) > 0
 
 
-def test_pah_starts_open_with_the_first_20_and_show_all_27(seen):
+def test_pah_starts_open_with_the_first_10_and_show_10_more(seen):
     opened = seen["pah"]["open"]
     assert opened["shown"] and opened["open"]
     assert opened["count"] == "27"
@@ -148,27 +159,30 @@ def test_pah_starts_open_with_the_first_20_and_show_all_27(seen):
     assert opened["summary"].endswith("(27) Tap to close")
     assert opened["names"] == PAH_NAMES  # every card stays in the page, in the same order
     assert opened["onScreen"] == [True] * FIRST + [False] * (27 - FIRST)
-    assert opened["showAll"] == "Show all 27"
-    assert opened["showAllTag"] == "BUTTON"
+    assert opened["showAll"] == "Show 10 more"
+    assert opened["showAllTag"] == "SUMMARY"
     assert opened["showAllHeight"] >= 44
     assert opened["buttonAfterCards"] is True
     # The other box on this tab is unchanged: still open, with its own Show all.
     assert opened["moreShown"] and opened["moreOpen"] is True
-    assert opened["moreShowAll"] == "Show all 48"
+    assert opened["moreShowAll"] == "Show 10 more"  # ticket HOME4 (was "Show all 48")
 
 
-def test_pah_the_summary_still_folds_the_box_and_reopening_keeps_the_first_20(seen):
+def test_pah_the_summary_still_folds_the_box_and_reopening_keeps_the_first_10(seen):
     assert seen["pah"]["folded"]["open"] is False
     assert seen["pah"]["folded"]["onScreen"] == [False] * 27
     assert seen["pah"]["folded"]["count"] == "27"  # the summary keeps the full count
     again = seen["pah"]["reopened"]
     assert again["open"] is True
     assert again["onScreen"] == [True] * FIRST + [False] * (27 - FIRST)
-    assert again["showAll"] == "Show all 27"
+    assert again["showAll"] == "Show 10 more"
     assert again["count"] == "27"
 
 
-def test_pah_show_all_27_shows_every_card_and_the_button_goes_away(seen):
+def test_pah_show_more_10_at_a_time_shows_every_card_and_the_button_goes_away(seen):
+    steps = seen["pah"]["steps"]
+    assert [s["onScreen"].count(True) for s in steps] == [min(n, 27) for n in range(2 * FIRST, 27 + FIRST, FIRST)]
+    assert [s["showAll"] for s in steps] == ["Show %d more" % min(FIRST, 27 - n) for n in range(2 * FIRST, 27, FIRST)] + [None]
     shown = seen["pah"]["shown"]
     assert shown["open"] is True
     assert shown["names"] == PAH_NAMES
@@ -177,18 +191,18 @@ def test_pah_show_all_27_shows_every_card_and_the_button_goes_away(seen):
     assert shown["count"] == "27"
 
 
-def test_a_box_of_20_shows_every_card_and_has_no_button(seen):
+def test_a_box_of_10_shows_every_card_and_has_no_button(seen):
     opened = seen["twenty"]["open"]
     assert "shown" not in seen["twenty"]
-    assert opened["open"] is True and opened["count"] == "20"
+    assert opened["open"] is True and opened["count"] == "10"  # ticket HOME4 (was 20)
     assert opened["summaryHasFullCount"] is True
-    assert opened["summary"].endswith("(20) Tap to close")
+    assert opened["summary"].endswith("(10) Tap to close")
     assert opened["names"] == PAH_NAMES[:FIRST]
     assert opened["onScreen"] == [True] * FIRST
     assert opened["showAll"] is None
 
 
-def test_a_box_of_fewer_than_20_shows_every_card_and_has_no_button(seen):
+def test_a_box_of_fewer_than_10_shows_every_card_and_has_no_button(seen):
     opened = seen["five"]["open"]
     assert "shown" not in seen["five"]
     assert opened["open"] is True and opened["count"] == "5"

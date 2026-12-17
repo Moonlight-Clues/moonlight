@@ -179,7 +179,8 @@ function read() {
                             color: getComputedStyle(el).color, weight: getComputedStyle(el).fontWeight} : null;
   const widest = rows => Math.max(0, ...rows.map(r => r.getBoundingClientRect().right));
   const cardRows = [...document.querySelectorAll("#studied-cards .study-row")];
-  const recRows = [...document.querySelectorAll("#recruiting-rows .r-row")].filter(shownEl);
+  // Ticket HOME4: the rows past 10 wait in "Show {k} more" steps inside the list (opened above with every <details>).
+  const recRows = [...document.querySelectorAll("#recruiting-list .r-row")].filter(shownEl);
   return {
     card: cardRows.map(row => ({nct: text(row.querySelector(".nct")), phase: small(row.querySelector(".phase-t")),
                                 line: text(row.querySelector(".sr2")), html: row.outerHTML})),
@@ -329,7 +330,7 @@ def test_the_year_has_the_phase_texts_size_colour_and_weight(seen):
 
 def test_the_21_pah_style_rows_each_end_with_started_and_a_year_or_nothing(seen):
     rows = seen["pah21"]["rec"]
-    assert len(rows) >= 20  # the first 20 show; "Show all" lifts it
+    assert len(rows) == 21  # ticket HOME4: 10, then the steps, all opened by the script above
     for n, row in enumerate(rows, start=1):
         ends_with_year = re.search(r"Started \d{4}$", row["top"])
         assert bool(ends_with_year) == bool(n % 4), row["top"]

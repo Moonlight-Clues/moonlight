@@ -45,6 +45,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine, fetch
@@ -711,6 +713,10 @@ async function oneSearch(browser, answer) {
       await page.waitForTimeout(300);  // the box tells the page it was opened a moment later
     }
   }
+  for (const list of ["more-trials-cards", "new-trials-cards"])  // ticket HOME4: the cards past 10 too
+    await page.evaluate(list => {  // ticket HOME4: every "Show {k} more" (r2_style's script moves the cards in)
+      for (let s; (s = document.querySelector('details.r2-more[data-list="' + list + '"] > summary'));) s.click();
+    }, list);
   out.tapped = await page.evaluate(readTrials);
   out.explainAskedFor = explainCalls.map(url => new URL(url).searchParams.get("clue_id"));
   await page.click("#print-page");
@@ -760,7 +766,7 @@ def seen(answers, tmp_path_factory):
     answers_file = tmp_path_factory.mktemp("new_in_trials") / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file)],
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file)],
         capture_output=True, text=True, timeout=240, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)

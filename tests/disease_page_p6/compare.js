@@ -11,7 +11,7 @@
    box's open/shut state and tap words, the Recruiting now number and fact line, and the panel's words.
 
    Before the words are read, the parts only a script can draw are taken out of all three (Report rows,
-   the order switch, "Show all" buttons) and every folded box is opened, so the words of every card are
+   the order switch, "Show all" buttons, HOME4's "Show {k} more") and every folded box is opened, so the words of every card are
    compared, open box or not. Prints one JSON object. Nothing outside the local address is fetched. */
 "use strict";
 const fs = require("fs");
@@ -70,7 +70,8 @@ async function read(page, tab) {
   }, tab);
   await page.evaluate(tab => {
     const panel = document.getElementById("panel-" + tab);
-    for (const el of panel.querySelectorAll(".report-row, .order-switch, .show-all, .sr-only")) el.remove();
+    // Ticket HOME4: r2_style's "Show {k} more" summaries go too (opened below; only r2_style.CSS hides an open one).
+    for (const el of panel.querySelectorAll(".report-row, .order-switch, .show-all, .sr-only, summary.r2-more-btn")) el.remove();
     for (const box of panel.querySelectorAll("details")) box.open = true;
     for (const card of panel.querySelectorAll(".card[hidden]")) card.hidden = false;
   }, tab);
@@ -80,7 +81,9 @@ async function read(page, tab) {
     for (const el of panel.querySelectorAll("[data-part=tap]")) el.remove();
     const names = {};
     for (const list of panel.querySelectorAll(".cards[id]"))
-      names[list.id] = [...list.querySelectorAll(":scope > .card h3")].map(h => h.textContent.replace(/\s+/g, " ").trim());
+      names[list.id] = [...list.querySelectorAll(":scope > .card h3"),  // ticket HOME4: and the cards in its steps
+        ...panel.querySelectorAll('details.r2-more[data-list="' + list.id + '"] .r2-more-rows > .card h3')]
+        .map(h => h.textContent.replace(/\s+/g, " ").trim());
     return { names, text: panel.innerText.replace(/\s+/g, " ").trim() };
   }, tab);
   return { ...before, ...after };

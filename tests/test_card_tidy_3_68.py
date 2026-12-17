@@ -29,6 +29,8 @@ import subprocess
 
 import pytest
 
+import served_steps
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 ANSWER_FILE = ROOT / "fixtures" / "card_tidy_3_68" / "pah_clues_live.json"
@@ -105,6 +107,10 @@ function readRegister() {
   await page.waitForSelector("#found", { state: "visible" });
   const out = { errors };
   out.banner = await page.evaluate(() => document.querySelector('[data-slot="safety-line"] span').textContent);
+  for (const list of ["more-trials-cards", "new-trials-cards"])  // ticket HOME4: the cards past 10 too
+    await page.evaluate(list => {  // ticket HOME4: every "Show {k} more" (r2_style's script moves the cards in)
+      for (let s; (s = document.querySelector('details.r2-more[data-list="' + list + '"] > summary'));) s.click();
+    }, list);
   for (const id of ["approved-cards", "wider-cards", "narrower-cards", "no-regulator-cards", "wrong-cards",
                     "studied-cards", "more-trials-cards", "new-trials-cards", "new-cards", "opposite-cards"])
     out[id] = await page.evaluate(readCards, id);
@@ -128,7 +134,7 @@ def _open(answer, folder):
         pytest.skip("needs node with playwright to open a real browser")
     path = folder / "answer.json"
     path.write_text(json.dumps(answer), encoding="utf-8")
-    run = subprocess.run([node, "-e", BROWSER, str(PAGE_FILE), str(path)],
+    run = subprocess.run([node, "-e", BROWSER, str(served_steps.page_file(path.parent)), str(path)],
                          capture_output=True, text=True, timeout=180, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)

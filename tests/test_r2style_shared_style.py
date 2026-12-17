@@ -111,7 +111,8 @@ def test_the_trial_boxes_step_by_10_too_since_home4():
     cards = [f'<article class="card">{n}</article>' for n in range(23)]
     box = disease_page._trial_box("more-trials-box", "Title", cards, "more-trials-count")
     assert element(box, "more-trials-cards").count('<article class="card"') == 10
-    assert _summaries(box) == ["Show 10 more", "Show 3 more"] and 'data-list="more-trials-cards"' in box
+    steps = re.findall(r'<summary class="r2-more-btn">(.*?)</summary>', box)
+    assert steps == ["Show 10 more", "Show 3 more"] and 'data-list="more-trials-cards"' in box
     assert "Show all" not in box and "show-all" not in box
 
 

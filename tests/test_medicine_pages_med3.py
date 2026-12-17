@@ -203,7 +203,11 @@ def approved_on_disease_page(page):
 def trials_on_disease_page(page):
     found = []
     for box in ("studied-cards", "more-trials-cards", "new-trials-cards"):
-        for card in cards_in(element(page, box)):
+        cards = cards_in(element(page, box))
+        rest = box.replace("-cards", "-rest")  # ticket HOME4: the cards past 10 wait in r2_style's steps
+        if f'id="{rest}"' in page:
+            cards += cards_in(element(page, rest))
+        for card in cards:
             link = re.search(r'<h3 data-slot="medicine-name"[^>]*><a href="/medicine/([^"]+)">', card)
             found.append(link.group(1) if link else None)
     return found

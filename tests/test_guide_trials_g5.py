@@ -294,6 +294,7 @@ const PROPS = ["display", "color", "backgroundColor", "fontSize", "fontWeight", 
       let shown = 0;
       for (const el of all) {
         if (!el.getClientRects().length) continue;  // not shown in this state
+        if (!el.checkVisibility()) continue;  // ticket HOME4: waiting in a closed "Show {k} more" step, not drawn
         shown++;
         const r = el.getBoundingClientRect();
         const text = el.textContent.replace(/\s+/g, " ").trim().slice(0, 40);
@@ -308,6 +309,8 @@ const PROPS = ["display", "color", "backgroundColor", "fontSize", "fontWeight", 
         const textRects = [];
         const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+          // Ticket HOME4: rows waiting in a closed "Show {k} more" step are not drawn (Chromium still gives them boxes).
+          if (!t.parentElement.checkVisibility()) continue;
           const range = document.createRange(); range.selectNodeContents(t);
           textRects.push(...[...range.getClientRects()].filter(q => q.width && q.height));
         }

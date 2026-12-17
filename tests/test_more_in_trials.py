@@ -50,6 +50,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine, fetch
@@ -685,7 +687,7 @@ function readTrials() {
     box: [...document.querySelectorAll("#more-trials-cards > .card")].map(readCard),
     boxCardsOnScreen: [...document.querySelectorAll("#more-trials-cards > .card")]
       .filter(card => card.checkVisibility()).length,  // false inside a folded box
-    showAll: (document.getElementById("more-trials-show-all") || {}).textContent || null,  // ticket 2.T14
+    showAll: (document.querySelector("#more-trials-rest > summary") || {}).textContent || null,  // ticket HOME4
   };
 }
 
@@ -718,8 +720,8 @@ async function oneSearch(browser, answer) {
     await page.click("#more-trials-box summary");
     await page.waitForTimeout(300);  // the box tells the page it was opened a moment later
   }
-  const showAll = page.locator("#more-trials-show-all");  // ticket 2.T14
-  if (out.closed.boxShown && await showAll.count() && await showAll.isVisible()) await showAll.click();  // ticket 2.T14
+  if (out.closed.boxShown)  // ticket HOME4: every "Show {k} more" (was ticket 2.T14's "Show all")
+    for (let s; (s = await page.$("#more-trials-rest > summary"));) await s.click();
   if (out.closed.boxShown) {
     out.tapped = await page.evaluate(readTrials);
     if (out.tapped.boxOpen) {  // ticket 2.T14: the summary still folds the box
@@ -771,7 +773,7 @@ def seen(answers, tmp_path_factory):
     answers_file = tmp_path_factory.mktemp("more_in_trials") / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file)],
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file)],
         capture_output=True, text=True, timeout=240, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)
@@ -790,8 +792,8 @@ def test_browser_the_box_is_folded_under_the_list_with_its_label_and_count(seen)
     closed = seen["example"]["closed"]
     assert closed["boxShown"] and closed["boxOpen"] and closed["boxIsAfterTheList"]  # ticket 2.T14
     assert closed["summary"] == LABEL + " (26) Tap to close"  # ticket 2.T14
-    assert closed["boxCardsOnScreen"] == 20  # ticket 2.T14
-    assert closed["showAll"] == "Show all 26"  # ticket 2.T14
+    assert closed["boxCardsOnScreen"] == 10  # ticket HOME4 (ticket 2.T14: 20)
+    assert closed["showAll"] == "Show 10 more"  # ticket HOME4 (ticket 2.T14: "Show all 26")
     tapped = seen["example"]["tapped"]
     assert tapped["boxOpen"] and tapped["boxCardsOnScreen"] == 26
     assert tapped["showAll"] is None  # ticket 2.T14
@@ -854,8 +856,8 @@ def test_browser_an_empty_list_with_a_box_opens_the_box_and_drops_the_sentence(s
     closed = seen["empty_list"]["closed"]
     assert closed["list"] == []
     assert not closed["noteShown"] and closed["noteWords"] == ""
-    assert closed["boxShown"] and closed["boxOpen"] and closed["boxCardsOnScreen"] == 20  # ticket 2.T14
-    assert closed["showAll"] == "Show all 26"  # ticket 2.T14
+    assert closed["boxShown"] and closed["boxOpen"] and closed["boxCardsOnScreen"] == 10  # ticket HOME4 (2.T14: 20)
+    assert closed["showAll"] == "Show 10 more"  # ticket HOME4 (ticket 2.T14: "Show all 26")
     assert closed["summary"].endswith("Tap to close")
 
 
