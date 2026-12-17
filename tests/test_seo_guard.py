@@ -12,7 +12,7 @@ import pytest
 import live1_site
 from test_live_switches_live1 import TODAY
 
-from moonlight import api, disease_page, medicine_page, trials
+from moonlight import api, disease_page, medicine_page, page_limit, trials
 
 pytest_plugins = ("test_live_switches_live1",)
 pytestmark = live1_site.HAND_LIST_MARKS
@@ -24,6 +24,28 @@ _PAGE = re.compile(
     r"departments)(?:/|$)|^/changes\.xml$|^/(?:disease|medicine)/[^/]+/changes\.xml$"
 )
 _HREF = re.compile(r'href="([^"]*)"')
+# Ticket SWREC2: the proof site carries RATE_LIMIT_ENABLED=on from deploy/service.yaml, and the guard crawls every
+# sitemap address from one client address. It asks as Googlebot, so it sees what a search engine sees, and
+# page_limit.py never counts or limits it.
+GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
+
+
+@pytest.fixture
+def client(live):
+    """LIVE1's client, every request sent with Googlebot's user agent; the plain agent comes back after."""
+    api.forget_visitors()
+    page_limit.forget()
+    plain = live[0]
+    kept = plain.headers.get("user-agent")
+    plain.headers["user-agent"] = GOOGLEBOT
+    try:
+        yield plain
+    finally:
+        if kept is None:
+            del plain.headers["user-agent"]
+        else:
+            plain.headers["user-agent"] = kept
+        page_limit.forget()
 _CROSS_TAB = re.compile(r'href="(/[^"]*\?[^"]*\btab=)')
 
 
@@ -204,3 +226,19 @@ def test_protein_clue_rows_with_the_same_name_and_one_url_none_sort_without_erro
     urls = [r["url"] for r in tabs["new_clues"]["rows"]]
     assert sorted(urls, key=lambda u: u or "") == urls
     assert urls == [None, f"{HOST}/disease/indexable-one?tab=clues"]
+
+
+def test_the_rate_limit_is_on_and_googlebot_passes_it(live):
+    """Ticket SWREC2: a 301st disease page from a plain client is 429; the same from Googlebot is 200."""
+    plain = live[0]
+    assert page_limit.enabled()
+    assert "googlebot" not in plain.headers.get("user-agent", "").lower()
+    path = next(p for p in _all_sitemap_page_paths(plain) if p.startswith("/disease/"))
+    page_limit.forget()
+    try:
+        for _ in range(page_limit.MAX_AN_HOUR):
+            assert plain.get(path).status_code == 200, path
+        assert plain.get(path).status_code == 429, path
+        assert plain.get(path, headers={"User-Agent": GOOGLEBOT}).status_code == 200, path
+    finally:
+        page_limit.forget()

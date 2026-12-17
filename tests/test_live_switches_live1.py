@@ -206,9 +206,9 @@ def _moved(client, path, status, where):
 
 def test_the_live_set_is_read_from_both_deploy_files():
     site, mcp = live1_site.website(), live1_site.mcp()
-    # the website: 20 *_ENABLED switches and DISEASE_ADDRESS_REDIRECTS on the service, plus the ticket's three, plus EXPANDED_ACCESS_ENABLED (ticket EA5), plus SCIENTIST_VIEW_ENABLED (ticket SWREC1);
+    # the website: 20 *_ENABLED switches and DISEASE_ADDRESS_REDIRECTS on the service, plus the ticket's three, plus EXPANDED_ACCESS_ENABLED (ticket EA5), plus SCIENTIST_VIEW_ENABLED (ticket SWREC1), plus RATE_LIMIT_ENABLED (ticket SWREC2);
     # the key is a secret, never a value here
-    assert len(live1_site.switches(site)) == 26 and "GEMINI_API_KEY" not in site
+    assert len(live1_site.switches(site)) == 27 and "GEMINI_API_KEY" not in site
     assert site["CANONICAL_HOST"] == "moonlightclues.com"
     assert {"DOCTOR_VIEW_ENABLED", "HOME_V3_ENABLED", "DOCTOR_ALERTS_ENABLED"} <= set(site)
     # the MCP: 18 switches since ticket SWREC1 added SCIENTIST_VIEW_ENABLED (was 17)

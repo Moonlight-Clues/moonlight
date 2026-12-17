@@ -59,7 +59,8 @@ def test_mcp_service_scale_memory_and_timeout():
     assert re.search(r'autoscaling\.knative\.dev/minScale: "0"', text)
     assert re.search(r'autoscaling\.knative\.dev/maxScale: "3"', text)
     assert re.search(r"(?m)^      timeoutSeconds: 30$", text)
-    assert re.search(r"(?m)^            memory: 1Gi$", text)
+    # Ticket SWREC2: 2Gi, set live by Sidha, 17 Dec 2026 (moonlight-mcp-00096-gcg); was 1Gi.
+    assert re.search(r"(?m)^            memory: 2Gi$", text)
 
 
 def test_mcp_service_runs_the_main_sites_image_from_the_same_commit():
@@ -416,7 +417,8 @@ def test_runbook_has_the_domain_steps_and_the_exact_dns_record():
 # Ticket GUARD1 recorded HOME_V3_ENABLED, on live since 14 Dec 2026; was 669ef652... before.
 # Ticket EA5 recorded EXPANDED_ACCESS_ENABLED, turned on live by Sidha, 15 Dec 2026; was 9690386c... before.
 # Ticket SWREC1 recorded SCIENTIST_VIEW_ENABLED, turned on live by Sidha, 16 Dec 2026; was d09825f1... before.
-MAIN_SERVICE_SHA256 = "f1e098030bccda98166e9426afeb1ee7508f60658a3c313c2c60a1289cdad516"
+# Ticket SWREC2 recorded RATE_LIMIT_ENABLED, turned on live by Sidha, 17 Dec 2026; was f1e09803... before.
+MAIN_SERVICE_SHA256 = "da94e9e6a9893a55d361fec5045f88776a9d83dc8c36d31e8d82caf2a2a15e83"
 
 
 def test_main_service_snapshot_is_unchanged():
