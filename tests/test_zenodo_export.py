@@ -508,6 +508,7 @@ def test_every_object_carries_rows_left_out():
 _EXPORT_SWITCHES = (
     "MEDICINE_PAGES_ENABLED", "PROTEIN_PAGES_ENABLED", "DATA_JSON_ENABLED",
     "GUIDE_PAGE_ENABLED", "ONE_SEARCH_ENABLED", "STRUCTURED_DATA_ENABLED",
+    "SCIENTIST_VIEW_ENABLED", "EXPANDED_ACCESS_ENABLED", "DOCTOR_VIEW_ENABLED",
     "MOONLIGHT_FIRESTORE_CACHE", "MOONLIGHT_CACHE_DIR",
 )
 
@@ -683,3 +684,302 @@ def test_short_page_is_a_withdrawn_medicine_and_is_not_listed():
     assert medicine_page.SHORT == "short"
     assert medicine_page.FULL == "full"
     assert medicine_page.is_listed({"page": medicine_page.SHORT}) is False
+
+
+# ---------------------------------------------------------------- ticket ZEN2, version 2
+
+# The same words test_expanded_access_ea1 uses on the pinned register file.
+_NO_SPONSOR_WORDS = ("sponsor\"", "Sponsor\"", "contact", "officials", "locations", "facility",
+                     "briefTitle", "email", "phone")
+# The same sponsor-word check as test_no_shown_treatment_name_holds_a_word_of_its_records_sponsor_name.
+_SPONSOR_WORDS = ROOT / "fixtures" / "expanded_access_ea1" / "sponsor_words.json"
+_COMMON_SPONSOR_WORDS = ("inc", "ltd", "llc", "the", "of", "and", "therapeutics", "pharma", "biosciences", "foundation")
+_PRODUCT_CODE = r"-?\d|-[^\W\d_](?![^\W_])"
+
+
+def _sponsor_hash(word: str) -> str:
+    import hashlib
+    return hashlib.sha256(word.encode("utf-8")).hexdigest()
+
+
+def _name_words(text: str):
+    return {m.group(0).casefold() for m in re.finditer(r"[^\W_]+", text)
+            if sum(c.isalpha() for c in m.group(0)) >= 2 and not re.match(_PRODUCT_CODE, text[m.end():])}
+
+
+def _json_keys(value, found):
+    if isinstance(value, dict):
+        for key, item in value.items():
+            found.append(key)
+            _json_keys(item, found)
+    elif isinstance(value, list):
+        for item in value:
+            _json_keys(item, found)
+
+
+def _load_json_file(path: pathlib.Path):
+    raw = path.read_bytes()
+    if path.name.endswith(".gz"):
+        raw = gzip.decompress(raw)
+    text = raw.decode("utf-8")
+    if ".jsonl" in path.name:
+        return [json.loads(line) for line in text.splitlines() if line.strip()]
+    return json.loads(text)
+
+
+def test_switches_and_trials_run_date_follow_todays_build():
+    """ZEN2. The three live switches are on, and the trials run date is the pin's, not a fixed day."""
+    mod = _export()
+    pin = json.loads((ROOT / "moonlight" / "trials_pin.json").read_text(encoding="utf-8"))
+    assert mod.trials_run_date() == pin["run_date"]
+    script = (ROOT / "scripts" / "build_zenodo_export.py").read_text(encoding="utf-8")
+    assert "TRIALS_RUN_DATE" not in script
+    for name in ("SCIENTIST_VIEW_ENABLED", "EXPANDED_ACCESS_ENABLED", "DOCTOR_VIEW_ENABLED"):
+        assert name in mod.SWITCHES
+    assert "startswith(\"HP_\")" not in script
+
+
+def test_signer_keys_are_dropped_and_reasons_and_dates_stay():
+    """signed_by and signed_on go. A reason and a date of change stay."""
+    mod = _export()
+    cleaned = mod.Cleaner("B").clean_value(
+        {"id": "C-1", "reason": "a reason", "date": "2026-12-01",
+         "signed_by": "Someone", "signed_on": "2026-12-01"},
+        "corrections.json", "C-1")
+    assert "signed_by" not in cleaned
+    assert "signed_on" not in cleaned
+    assert cleaned["reason"] == "a reason"
+    assert cleaned["date"] == "2026-12-01"
+
+
+def test_expanded_access_file_shape_skips_waiting_and_left_out(tmp_path):
+    """One object per shown record, the list page's fields, plus Pages to show ids."""
+    from moonlight.expanded_access import Data, Entry, LeftOut
+    mod = _export()
+    shown = Entry(
+        nct="NCT00000001", treatments=("Drug X",), conditions=("Thing",),
+        access_types=("individual",), status="AVAILABLE", confirmed="2026-11", months=1, label="",
+        disease_ids=("MONDO_1",), disease_names=("Thing",), medicine_ids=("CHEMBL1",),
+        linked_trials=("NCT00000002",), flagged=False)
+    data = Data("2026-12-15", (shown,), ("NCT00000099",),
+                (LeftOut("NCT00000088", "a reason", ("Drug Y",), ("Place",)),))
+    assert mod.write_expanded_access(tmp_path, mod.Cleaner("B"), data) == 1
+    raw = gzip.decompress((tmp_path / "expanded_access.jsonl.gz").read_bytes()).decode("utf-8")
+    obj = json.loads(raw)
+    assert obj["nct_id"] == "NCT00000001"
+    assert obj["treatment"] == ["Drug X"]
+    assert obj["who"] == "One patient at a time"
+    assert obj["status"] == "AVAILABLE"
+    assert obj["last_confirmed"] == "2026-11"
+    assert obj["url"] == "https://clinicaltrials.gov/study/NCT00000001"
+    assert obj["pages_to_show"] == {"disease_ids": ["MONDO_1"], "medicine_ids": ["CHEMBL1"]}
+    assert "NCT00000099" not in raw and "NCT00000088" not in raw
+    assert "NCT00000002" not in raw  # a linked trial is not a field the list page shows
+    for word in _NO_SPONSOR_WORDS:
+        assert word not in raw, word
+    keys = []
+    _json_keys(obj, keys)
+    assert "signed_by" not in keys and "signed_on" not in keys
+
+
+def test_real_expanded_access_file_passes_the_sites_no_sponsor_test(tmp_path):
+    """The site's own no-sponsor checks, run over the archive file. No network."""
+    from moonlight import expanded_access
+    mod = _export()
+    data = expanded_access.current()
+    assert mod.write_expanded_access(tmp_path, mod.Cleaner("B")) == len(data.entries)
+    text = gzip.decompress((tmp_path / "expanded_access.jsonl.gz").read_bytes()).decode("utf-8")
+    rows = [json.loads(line) for line in text.splitlines() if line.strip()]
+    written = {row["nct_id"] for row in rows}
+    assert written == {entry.nct for entry in data.entries}
+    assert not written & set(data.waiting)
+    assert not written & {item.nct for item in data.left_out}
+    for word in _NO_SPONSOR_WORDS:
+        assert word not in text, word
+    for row in rows:
+        keys = []
+        _json_keys(row, keys)
+        assert "signed_by" not in keys
+        assert "sponsor" not in keys and "contact" not in keys
+    sponsors = json.loads(_SPONSOR_WORDS.read_text(encoding="utf-8"))["records"]
+    common = {_sponsor_hash(word) for word in _COMMON_SPONSOR_WORDS}
+    found = []
+    by_nct = {entry.nct: entry for entry in data.entries}
+    for row in rows:
+        theirs = set(sponsors[row["nct_id"]]) - common
+        for name in row["treatment"]:
+            if {_sponsor_hash(word) for word in _name_words(name)} & theirs:
+                found.append(f"{row['nct_id']}: {name}")
+        assert row["pages_to_show"]["disease_ids"] == list(by_nct[row["nct_id"]].disease_ids)
+        assert row["pages_to_show"]["medicine_ids"] == list(by_nct[row["nct_id"]].medicine_ids)
+    assert not found, found
+
+
+def test_departments_file_lists_sixteen_with_disease_ids():
+    """The 16 departments and the listed disease ids the department page would show."""
+    from moonlight import doctor_view
+    mod = _export()
+    listed = [
+        doctor_view.Listed("MONDO_1", "one", "One disease", 3),
+        doctor_view.Listed("HP_0002242", "intestine", "Abnormal intestine morphology", 0),
+        doctor_view.Listed("HP_0003270", "distention", "Abdominal distention", 0),
+    ]
+    areas = {
+        "MONDO_1": ("MONDO_0004995",),       # cardiology's area
+        "HP_0002242": ("MONDO_0004995",),    # a leave-out row: the page keeps it out
+        "HP_0003270": (),                    # a signed place row: gastroenterology
+    }
+    view = doctor_view.build(listed, areas, None, "26.12", None)
+    obj = mod.departments_archive(view)
+    assert [d["slug"] for d in obj["departments"]][0] == "cardiology"
+    assert len(obj["departments"]) == 16
+    by_slug = {d["slug"]: d for d in obj["departments"]}
+    assert by_slug["cardiology"] == {"slug": "cardiology", "name": "Cardiology", "disease_ids": ["MONDO_1"]}
+    assert by_slug["gastroenterology-hepatology"]["disease_ids"] == ["HP_0003270"]
+    flat = json.dumps(obj)
+    assert "HP_0002242" not in flat
+    assert "signed_by" not in flat and "signed_on" not in flat
+    assert "Shreshth" not in flat and "Kashish" not in flat
+
+
+def test_science_object_is_the_box_and_row_5_is_absent():
+    """As the For scientists box shows it. Medicines that are not approved (row 5) are absent."""
+    from moonlight import science_box
+    mod = _export()
+    structures = [
+        {"rank": rank, "pdb_id": f"{rank}ABC", "method": "X-ray" if rank < 6 else "Other",
+         "resolution": 1.8, "chains": [["A", "1-40"]]}
+        for rank in range(1, 7)
+    ]
+    structures[4]["method"] = "EM"
+    row = {
+        "protein_id": "ENSG000001",
+        "uniprot_id": "P12345",
+        "hgnc_id": "HGNC:1",
+        "alphafold_id": "P12345",
+        "length": 100,
+        "mass": 12345,
+        "structures_total": 9,
+        "structures": structures,
+        "sites": [
+            {"n": 1, "kind": "active", "start": 10, "end": 12, "ligand": None,
+             "note": "Proton acceptor", "evidence": "ECO:0000255", "ligand_note": "a private note"},
+            {"n": 2, "kind": "binding", "start": None, "end": None, "ligand": "ATP", "note": "other isoform"},
+            {"n": 3, "kind": "binding", "start": 20, "end": 20, "ligand": "zinc"},
+        ],
+        "medicines_not_approved": [{"name": "NotApprovedMedicineXYZ"}],
+    }
+    obj = mod.science_object(row, "ABC", "abc")
+    flat = json.dumps(obj)
+    assert obj["protein_id"] == "ENSG000001"
+    assert obj["symbol"] == "ABC"
+    assert obj["uniprot_release"] == "2026_04"
+    box = obj["for_scientists"]
+    assert [line["line"] for line in box["sources"]] == [science_box.SOURCE_UNIPROT, science_box.SOURCE_PDB]
+    assert len(box["structures"]["items"]) == 5
+    assert "6ABC" not in flat
+    assert "1ABC" in flat and "Electron microscope" in flat
+    assert "does the chemical step" in flat and "zinc" in flat
+    assert "Proton acceptor" not in flat and "a private note" not in flat and "ATP" not in flat
+    assert "NotApprovedMedicineXYZ" not in flat
+    assert "medicines_not_approved" not in flat
+    keys = []
+    _json_keys(obj, keys)
+    assert "medicines" not in keys and "medicines_not_approved" not in keys
+    assert "note" not in keys and "evidence" not in keys
+
+
+def test_symptom_terms_keep_ids_and_reasons_without_signers():
+    """Kept ids and reasons. Signer names are not in the file. An unsigned row keeps nothing."""
+    mod = _export()
+    sample = mod.symptom_terms_keep_rows([
+        {"id": "HP_1", "name": "Kept term", "reason": "it is a disease",
+         "signed_by": "Harper", "signed_on": "2026-12-16"},
+        {"id": "HP_2", "name": "Unsigned", "reason": "no", "signed_by": "", "signed_on": ""},
+    ])
+    assert sample == [{"id": "HP_1", "name": "Kept term", "reason": "it is a disease"}]
+    real = mod.symptom_terms_keep_rows()
+    assert len(real) == 34
+    for row in real:
+        assert row["id"].startswith("HP_")
+        assert row["name"]
+        assert "signed_by" not in row and "signed_on" not in row
+    assert "Harper" not in json.dumps(real)
+
+
+def test_version_2_credits_affiliation_and_what_is_left_out():
+    """Version 2, the new-file note, each new licence, and an affiliation with no city or country."""
+    mod = _export()
+    record = _sample_record(mod)
+    readme = mod.readme_text(record)
+    licence = mod.license_text(record)
+    meta = mod.metadata_obj(record)
+    mod._check_prose("README.md", readme, True)
+    mod._check_prose("LICENSE", licence, True)
+    assert record["version"] == "2"
+    assert record["switches"] == list(mod.SWITCHES)
+    assert "What is new in version 2" in readme
+    assert "What is left out" in readme
+    for name in ("expanded_access.jsonl.gz", "departments.json", "protein_science.jsonl.gz",
+                 "symptom_terms_keep.json"):
+        assert name in readme
+    assert "Protein Data Bank" in readme and "CC0 1.0" in readme
+    assert "UniProt" in readme and "CC BY 4.0" in readme
+    assert "2026_04" in readme
+    assert meta["version"] == "2"
+    assert [c["name"] for c in meta["creators"]] == ["Kashish Dugar", "Shreshth Dugar"]
+    assert [c["affiliation"] for c in meta["creators"]] == ["The SMAKS Project", "The SMAKS Project"]
+    assert "What is new in version 2" in meta["description"]
+    assert "Protein Data Bank" in meta["description"] and "CC0 1.0" in meta["description"]
+    for text in (readme, licence, json.dumps(meta)):
+        assert "Kochi" not in text
+        assert "signed_by" not in text and "signed_on" not in text
+    assert "Every row is kept." in readme
+    assert "A row is left out" not in readme
+
+
+def test_output_folder_has_no_signer_key_and_manifest_covers_every_file(tmp_path):
+    """No signed_by key in the folder. MANIFEST.sha256 names every other file."""
+    from moonlight.expanded_access import Data, Entry
+    from moonlight import doctor_view
+    mod = _export()
+    cleaner = mod.Cleaner("B")
+    shown = Entry(
+        nct="NCT00000001", treatments=("Drug X",), conditions=("Thing",),
+        access_types=("individual",), status="AVAILABLE", confirmed="2026-11", months=1, label="",
+        disease_ids=("MONDO_1",), disease_names=("Thing",), medicine_ids=("CHEMBL1",),
+        linked_trials=(), flagged=False)
+    mod.write_expanded_access(tmp_path, cleaner, Data("2026-12-15", (shown,), ("NCT00000999",), ()))
+    view = doctor_view.build([doctor_view.Listed("MONDO_1", "one", "One disease", 0)],
+                              {"MONDO_1": ("MONDO_0004995",)}, None, "26.12", None)
+    mod.write_json(tmp_path / "departments.json", mod.departments_archive(view))
+    row = {
+        "protein_id": "ENSG000001", "uniprot_id": "P12345", "hgnc_id": None, "alphafold_id": None,
+        "length": 40, "mass": 4000, "structures_total": 0, "structures": [], "sites": [],
+        "medicines_not_approved": [{"name": "NotApprovedMedicineXYZ"}],
+    }
+    mod.write_json(tmp_path / "protein_science_one.json", mod.science_object(row, "ABC", "abc"))
+    kept = mod.symptom_terms_keep_rows([
+        {"id": "HP_1", "name": "Kept", "reason": "because", "signed_by": "Harper", "signed_on": "2026-12-16"}])
+    mod.write_json(tmp_path / "symptom_terms_keep.json", kept)
+    hand = cleaner.clean_value(
+        {"id": "C-9", "reason": "because", "date": "2026-12-02", "signed_by": "Someone", "signed_on": "2026-12-02"},
+        "corrections.json", "C-9")
+    mod.write_json(tmp_path / "corrections.json", [hand])
+    (tmp_path / "README.md").write_text("Version 2.\n", encoding="utf-8")
+    digest = mod.manifest(tmp_path)
+    manifest = (tmp_path / "MANIFEST.sha256").read_text(encoding="utf-8")
+    named = {line.split()[-1] for line in manifest.splitlines()}
+    on_disk = {path.name for path in tmp_path.iterdir() if path.is_file()}
+    assert named == on_disk - {"MANIFEST.sha256"}
+    assert digest == mod.sha256(tmp_path / "MANIFEST.sha256")
+    assert "signed_by" not in manifest and "signed_on" not in manifest
+    for path in tmp_path.iterdir():
+        if path.name in ("README.md", "MANIFEST.sha256"):
+            assert "signed_by" not in path.read_text(encoding="utf-8")
+            continue
+        keys = []
+        _json_keys(_load_json_file(path), keys)
+        assert "signed_by" not in keys and "signed_on" not in keys, path.name
+        if path.name == "protein_science_one.json":
+            assert "NotApprovedMedicineXYZ" not in path.read_text(encoding="utf-8")
