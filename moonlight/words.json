@@ -8870,6 +8870,62 @@
   "log": "L26"
  },
  {
+  "key": "disease_page.L27_TITLE",
+  "file": "moonlight/disease_page.py",
+  "text": "{name}: approved medicines, trials recruiting now",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L27"
+ },
+ {
+  "key": "disease_page.L28_TITLE",
+  "file": "moonlight/disease_page.py",
+  "text": "{name}: clinical trials recruiting now",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L28"
+ },
+ {
+  "key": "disease_page.L29_SOME",
+  "file": "moonlight/disease_page.py",
+  "text": "{r} trials recruiting now for {name}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L29"
+ },
+ {
+  "key": "disease_page.L30_ONE",
+  "file": "moonlight/disease_page.py",
+  "text": "1 trial recruiting now for {name}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L30"
+ },
+ {
+  "key": "disease_page.L31_APPROVED",
+  "file": "moonlight/disease_page.py",
+  "text": "Approved medicines: {n}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L31"
+ },
+ {
+  "key": "disease_page.L32_TRIALS",
+  "file": "moonlight/disease_page.py",
+  "text": "Medicines in trials: {t}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L32"
+ },
+ {
+  "key": "disease_page.L33_SOURCES",
+  "file": "moonlight/disease_page.py",
+  "text": "From Open Targets and ClinicalTrials.gov.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L33"
+ },
+ {
   "key": "home_v3.SCIENTISTS_LINK",
   "file": "moonlight/home_v3.py",
   "text": "More for scientists",
