@@ -938,6 +938,23 @@ def test_version_2_credits_affiliation_and_what_is_left_out():
     assert "A row is left out" not in readme
 
 
+def test_readme_and_metadata_say_by_disease():
+    """ZEN2 stage 3b. The generated README and metadata say by disease."""
+    mod = _export()
+    record = _sample_record(mod)
+    readme = mod.readme_text(record)
+    meta = mod.metadata_obj(record)
+    opening = ("An open-source explorer of medicines and trials by disease, "
+               "built from public research data.")
+    assert readme.startswith(
+        f"# {mod.TITLE}\n\n{mod.CREATORS[0]}\n{mod.CREATORS[1]}\n\n{opening}\n")
+    assert f"<p>{opening}</p>" in meta["description"]
+    assert "by disease" in readme
+    assert "by disease" in meta["description"]
+    assert "for any disease" not in readme
+    assert "for any disease" not in json.dumps(meta)
+
+
 def test_output_folder_has_no_signer_key_and_manifest_covers_every_file(tmp_path):
     """No signed_by key in the folder. MANIFEST.sha256 names every other file."""
     from moonlight.expanded_access import Data, Entry
