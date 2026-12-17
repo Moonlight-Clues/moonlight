@@ -34,7 +34,7 @@ import sys
 
 import pytest
 
-from moonlight import add_page, api, data_json, description_credits, guide_page, mcp_server, medicine_page
+from moonlight import add_page, api, data_json, description_credits, guide_page, mcp_server, medicine_page, version
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import src2_restore  # noqa: E402  (main's MCP sources)
@@ -267,7 +267,8 @@ def test_add_outside_sources_is_byte_identical_to_main(monkeypatch, credits, pro
     now = _add(monkeypatch, credits, proteins)
     _as_main(monkeypatch)
     main = _add(monkeypatch, credits, proteins)
-    assert sha(main) == MAIN_ADD[proteins]
+    # Ticket HOME4 (item 8): the footer's Dataset link moved; main's page had the Zenodo address there.
+    assert sha(main.replace(version.DATA_URL, "https://doi.org/10.5281/zenodo.24960362")) == MAIN_ADD[proteins]
     assert now.replace(sources_ul(now, "add-sources"), sources_ul(main, "add-sources"), 1) == main
 
 

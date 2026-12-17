@@ -1,6 +1,9 @@
 """Ticket 3.42. After "Show all" in the box of medicines found only on
 ClinicalTrials.gov, keyboard focus goes to the first newly shown item,
 as ticket R4 already does in the other three places.
+Ticket HOME4: "Show all" is now r2_style's "Show {k} more", 10 at a time; the
+page is web/index.html as disease_page.py serves it (tests/served_steps.py),
+whose r2_style script focuses the first new card's link.
 
 Saved answers only. The browser never reaches the network.
 """
@@ -12,8 +15,10 @@ import subprocess
 
 import pytest
 
+import served_steps
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-FIRST = 20
+FIRST = 10  # ticket HOME4 (was 20)
 TOTAL = 25
 
 BROWSER = r"""
@@ -44,23 +49,25 @@ const SITE = "http://moonlight.test";
     });
     await page.goto(SITE + "/?disease=" + ANSWER.disease.id + "&tab=trials");
     await page.waitForSelector("#found", { state: "visible" });
-    out.buttonText = await page.textContent("#ctgov-only-show-all");
-    await page.focus("#ctgov-only-show-all");
+    out.buttonText = await page.textContent("#ctgov-only-rest > summary");
+    await page.focus("#ctgov-only-rest > summary");
     await page.keyboard.press("Enter");
     out.focus = await page.evaluate(() => {
       const el = document.activeElement;
       const list = document.getElementById("ctgov-only-cards");
-      const name = el.querySelector && el.querySelector('[data-slot="medicine-name"]');
+      const card = el.closest("#ctgov-only-cards > .card");  // ticket HOME4: the card or its first link
+      const name = card && card.querySelector('[data-slot="medicine-name"]');
       return {
         tag: el.tagName,
-        inList: el.parentElement === list,
-        index: [...list.children].indexOf(el),
+        inList: Boolean(card),
+        index: [...list.children].indexOf(card),
         name: name ? name.textContent : null,
         visible: el.checkVisibility(),
       };
     });
     out.shown = await page.evaluate(() =>
       [...document.querySelectorAll("#ctgov-only-cards > .card")].filter(c => c.checkVisibility()).length);
+    out.next = await page.evaluate(() => (e => e ? e.textContent : null)(document.querySelector("#ctgov-only-rest > summary")));
     out.errors = errors;
   } finally {
     await browser.close();
@@ -94,7 +101,7 @@ def seen(tmp_path_factory):
     answer = tmp_path_factory.mktemp("t342") / "answer.json"
     answer.write_text(json.dumps(_answer()), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER, str(ROOT / "web" / "index.html"), str(answer)],
+        [node, "-e", BROWSER, str(served_steps.page_file(answer.parent)), str(answer)],
         capture_output=True, text=True, timeout=120, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     return json.loads(run.stdout)
@@ -102,9 +109,9 @@ def seen(tmp_path_factory):
 
 def test_focus_after_show_all_in_the_ctgov_only_box(seen):
     assert seen["errors"] == []
-    assert seen["buttonText"] == "Show all %d" % TOTAL
+    assert seen["buttonText"] == "Show 10 more"
     f = seen["focus"]
     assert f["tag"] != "BODY"
     assert f["inList"] and f["index"] == FIRST and f["visible"]
     assert f["name"] == "Listed drug %d" % (FIRST + 1)
-    assert seen["shown"] == TOTAL
+    assert seen["shown"] == 2 * FIRST and seen["next"] == "Show %d more" % (TOTAL - 2 * FIRST)

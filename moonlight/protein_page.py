@@ -627,12 +627,22 @@ def science_row(row: dict) -> Optional[dict]:
     return protein_science.row_for_slug(row["slug"])
 
 
-def science_slot(row: dict, shape_length: Optional[int] = None) -> str:
+# Ticket HOME4: ?box=science opens the For scientists box on the server (the home page's ERBB2 card links to it), so it
+# works in every browser and with scripts off. Any other value, or none, leaves the page as it was.
+SCIENCE_BOX = "science"
+
+
+def science_slot(row: dict, shape_length: Optional[int] = None, box: str = "") -> str:
     """Ticket SCI1c's "For scientists" box (science_box.py) for this page's protein: its row is
     protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: "".
+    box == SCIENCE_BOX (ticket HOME4): the same box, drawn open.
     Ticket SCI1d: shape_length, the pinned backbone's number of amino acids when the page shows "View in 3D"."""
     found = science_row(row)
-    return science_box.html(found, row["symbol"], shape_length) if found else ""
+    drawn = science_box.html(found, row["symbol"], shape_length) if found else ""
+    closed = f'<details class="sci" id="{science_box.BOX_ID}">'
+    if box == SCIENCE_BOX and drawn.startswith(closed):
+        drawn = drawn.replace(closed, closed[:-1] + " open>", 1)
+    return drawn
 
 
 def shape_length(row: dict, figure: str) -> Optional[int]:
@@ -860,12 +870,13 @@ clues();
 def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicines],
            pages: Optional[disease_page.Pages], medicine_links: Optional[Dict[str, str]] = None,
            fingerprint: str = "", paper_url: str = "", release: str = "", clue_count: int = 0,
-           tab: str = "") -> str:
+           tab: str = "", box: str = "") -> str:
     """The whole page for one proteins.sqlite row. medicine_links None (MEDICINE_PAGES_ENABLED
     off): the medicines are named without links. Otherwise medicine id -> slug for indexable
     pages only (ticket LINK1), the same map disease pages use.
     Ticket R2-PROTEIN: clue_count is the number of rows /api/protein-clues answers (the New clues tile); tab is
-    the ?tab= asked for, scripts off."""
+    the ?tab= asked for, scripts off. Ticket HOME4: box is the ?box= asked for; "science" opens the For scientists
+    box (science_slot). The canonical address never carries it."""
     entries = medicine_entries(row, medicines)
     named = diseases_named(pages, [d for d, _rank, _wide in row["diseases"]])
     main, wide = disease_rows(row, named)
@@ -883,7 +894,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     gold = science_box.can_show(science_row(row), length)
     if gold:
         figure = shape_figure(row, gold=True)
-    science = science_slot(row, length)
+    science = science_slot(row, length, box)
     body = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, lede)}

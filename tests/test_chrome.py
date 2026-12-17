@@ -55,7 +55,7 @@ FOOTER_WORDS = ("Found something wrong or have any feedback? Contact hello@moonl
                 "For AI Assistants: MCP Server . Build 0123456789ab Data: Open Targets release 26.12")
 FOOTER_LINKS = [("hello@moonlightclues.com", "mailto:hello@moonlightclues.com"), ("Sources", "/?guide=1"),
                 ("Corrections", "/corrections"), ("Privacy", "/privacy"), ("Paper", "https://example.org/paper"),
-                ("Dataset", "https://doi.org/10.5281/zenodo.24960362"), ("MCP Server", "/add")]
+                ("Dataset", "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"), ("MCP Server", "/add")]
 
 
 def _links(text):
@@ -95,7 +95,7 @@ def test_site_chrome_draws_the_pieces_for_every_switch(switches, monkeypatch, on
 
 def test_the_addresses_are_the_dictated_ones():
     """FTR2: Paper, Dataset and MCP Server go to Shreshth's addresses."""
-    assert version.DATA_URL == chrome.DATA_URL == "https://doi.org/10.5281/zenodo.24960362"
+    assert version.DATA_URL == chrome.DATA_URL == "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"  # ticket HOME4
     assert version.MCP_PAGE_URL == chrome.MCP_URL == "/add"
     assert version.PAPER_URL == chrome.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
 

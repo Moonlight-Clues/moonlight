@@ -113,7 +113,9 @@ function read() {
   const number = document.getElementById("recruiting-number");
   const heading = document.getElementById("recruiting-heading");
   const button = document.getElementById("recruiting-toggle");
-  const rows = [...document.querySelectorAll("#recruiting-rows > li")].filter(li => li.getClientRects().length);
+  // Ticket HOME4: the rows after the first 10 wait in r2_style's nested steps, in the same list.
+  const rows = [...document.querySelectorAll("#recruiting-list .r-rows > li")].filter(li => li.checkVisibility());
+  const step = [...document.querySelectorAll("#recruiting-list details.r2-more:not([open]) > summary")].find(s => s.checkVisibility());
   const lineH = el => parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.2;
   return {
     shown: Boolean(shown),
@@ -153,8 +155,8 @@ function read() {
         tag: link ? link.tagName : null,
       };
     }),
-    showAll: document.getElementById("recruiting-show-all") && document.getElementById("recruiting-show-all").getClientRects().length > 0
-      ? document.getElementById("recruiting-show-all").textContent : null,
+    showAll: step ? step.textContent : null,
+    oldShowAll: Boolean(document.getElementById("recruiting-show-all")),
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,
     panelRight: shown ? panel.getBoundingClientRect().right : null,
@@ -199,8 +201,8 @@ function read() {
         o.l2 = [c(".r-title", "fontSize"), c(".r-title", "lineHeight"), c(".r-title", "color"), c(".r-title", "marginTop")].join("|");
         o.l3 = (e => e ? [c(e, "fontSize"), c(e, "color"), c(e, "marginTop")].join("|") : "")(document.querySelector(".r-countries"));
         o.l4 = [c(".r-link", "fontSize"), c(".r-link", "fontWeight"), c(".r-link", "color"), c(".r-link", "textDecorationLine"), c(".r-link", "textUnderlineOffset"), c(".r-link", "marginTop")].join("|");
-        const sa = document.getElementById("recruiting-show-all");
-        o.showAll = sa ? [c(sa, "width") === list.querySelector(".r-rows").getBoundingClientRect().width + "px", c(sa, "minHeight"), c(sa, "backgroundColor"), c(sa, "borderTopWidth") + c(sa, "borderTopColor"), c(sa, "borderTopLeftRadius"), c(sa, "color"), c(sa, "fontSize"), c(sa, "fontWeight"), c(sa, "marginTop")].join("|") : "";
+        // Ticket HOME4: the step is r2_style's <summary> (its look is r2_style.CSS on the served page).
+        o.showAll = step ? [step.tagName, step.parentElement.tagName, step.parentElement.dataset.list].join("|") : "";
       }
       return o;
     })() : null,
@@ -275,7 +277,8 @@ async function gotoTab(page, id, tab) {
     out.pahOpenGermany = await page.evaluate(read);
     await page.selectOption("#recruiting-country", { value: "" });
     out.pahOpenAll = await page.evaluate(read);
-    await page.click("#recruiting-show-all");
+    // Ticket HOME4: "Show {k} more", 10 at a time, until none is left.
+    for (let s; (s = await page.$("#recruiting-list details.r2-more:not([open]) > summary"));) await s.click();
     out.pahOpenAllShown = await page.evaluate(read);
     out.umamiAfterChange = umami.length - requestsBefore;
     out.addressSame = addressBefore === await page.evaluate(() => location.href);
@@ -436,7 +439,7 @@ def test_pah_open_rows_match_the_api_for_united_states(seen):
     rec, p = rec_of(seen, "pah"), seen["pahOpenUS"]
     want = rows_for(rec, "United States")
     assert p["button"] == "Hide the trials" and p["expanded"] == "true"
-    assert p["rowsShown"] == min(20, len(want))
+    assert p["rowsShown"] == min(10, len(want))  # ticket HOME4: 10, then "Show {k} more"
     for row, item in zip(p["rows"], want):
         assert row["nct"] == item["nct_id"]
         assert row["phase"] == phase_words(item["phases"])
@@ -445,14 +448,16 @@ def test_pah_open_rows_match_the_api_for_united_states(seen):
         assert row["link"] == "Sites and contacts on ClinicalTrials.gov"
         assert row["href"] == item["url"]
         assert row["target"] == "_blank" and "noopener" in row["rel"] and row["tag"] == "A"
-    assert p["showAll"] == ("Show all %d" % len(want) if len(want) > 20 else None)
+    assert p["showAll"] == ("Show %d more" % min(10, len(want) - 10) if len(want) > 10 else None)
+    assert not p["oldShowAll"]
 
 
-def test_pah_open_all_countries_shows_first_20_then_show_all(seen):
+def test_pah_open_all_countries_shows_first_10_then_show_more(seen):
     rec, p = rec_of(seen, "pah"), seen["pahOpenAll"]
     assert p["picked"] == "" and p["number"] == str(rec["total"])
     assert p["fact"] == expected_fact(rec, None)
-    assert p["rowsShown"] == 20 and p["showAll"] == "Show all %d" % rec["total"]
+    # Ticket HOME4: 10, then "Show {k} more", 10 at a time (was 20, then "Show all {n}").
+    assert p["rowsShown"] == 10 and p["showAll"] == "Show %d more" % min(10, rec["total"] - 10)
     assert seen["pahOpenAllShown"]["rowsShown"] == rec["total"]
     assert seen["pahOpenAllShown"]["showAll"] is None
 
@@ -613,8 +618,9 @@ def test_open_list_styles_are_the_spec(seen):
     assert p["l2"] == "13px|18.85px|rgb(16, 31, 49)|3px"
     assert p["l3"] == "12px|rgb(86, 104, 119)|2px"
     assert p["l4"].startswith("13px|650|rgb(40, 125, 124)|underline|3px|6px")
-    # DS1b (DA14b, MAIN 8): the button border is #287D7C (was #A9CACB, 1.75 : 1)
-    assert p["showAll"] == "true|44px|rgb(255, 255, 255)|1pxrgb(40, 125, 124)|9px|rgb(40, 125, 124)|14px|700|12px"
+    # Ticket HOME4: R3's "Show all" button (DS1b's border #287D7C) is replaced by r2_style's step, a real <summary>
+    # in a <details> that joins the rows' list; its look is r2_style.CSS on the served disease page.
+    assert p["showAll"] == "SUMMARY|DETAILS|recruiting-rows"
     for row in seen["pahOpenAll"]["rows"]:
         assert row["linkWhole"]  # the whole row is the one <a>
 

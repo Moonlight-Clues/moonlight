@@ -2630,9 +2630,10 @@ def proteins_letter(request: Request, letter: str):
 
 
 @app.get("/protein/{slug}", response_class=HTMLResponse)
-def protein_page_route(slug: str, tab: str = ""):
+def protein_page_route(slug: str, tab: str = "", box: str = ""):
     """One protein's page. Its Open Targets id, or its slug in other capitals, goes to the page for
-    good; the bare symbol two proteins share lists both; anything else is not found (P8)."""
+    good; the bare symbol two proteins share lists both; anything else is not found (P8).
+    Ticket HOME4: ?box=science draws the For scientists box open (protein_page.science_slot)."""
     proteins = _proteins_or_404()
     if proteins is None:
         return _no_protein_page()
@@ -2662,7 +2663,7 @@ def protein_page_route(slug: str, tab: str = ""):
     clue_count = (len(protein_page.clues_answer(row, proteins, _protein_medicines, _pages, medicine_links=links)["rows"])
                   if row.get("has_clues") else 0)
     body = protein_page.render(row, proteins.record, medicines=_protein_medicines, pages=_pages,
-                               medicine_links=links, clue_count=clue_count, tab=tab, **_index_extras())
+                               medicine_links=links, clue_count=clue_count, tab=tab, box=box, **_index_extras())
     return _disease_answer(body, noindex=not protein_page.is_listed(row))
 
 

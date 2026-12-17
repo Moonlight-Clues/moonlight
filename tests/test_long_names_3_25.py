@@ -22,6 +22,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api
@@ -137,8 +139,10 @@ async function oneSearch(browser, id, answer) {
   // ticket T14b: cards past 20 stay hidden until "Show all [N]". A hidden title has
   // no height, so the wrap check below has to happen after Show all. The assertions
   // are unchanged.
-  const showAll = page.locator("#new-trials-show-all");
-  if (await showAll.count() && await showAll.isVisible()) await showAll.click();
+  // Ticket HOME4: past 10, until each "Show {k} more".
+  await page.evaluate(list => {  // ticket HOME4: every "Show {k} more" (r2_style's script moves the cards in)
+      for (let s; (s = document.querySelector('details.r2-more[data-list="' + list + '"] > summary'));) s.click();
+    }, "new-trials-cards");
   out.newBox = await page.evaluate(() => [...document.querySelectorAll("#new-trials-cards > .card")].map(card => {
     const h3 = card.querySelector(".card-title h3");
     const line = parseFloat(getComputedStyle(h3).lineHeight) || parseFloat(getComputedStyle(h3).fontSize) * 1.2;
@@ -184,7 +188,7 @@ def seen(answers, tmp_path_factory):
     answers_file = tmp_path_factory.mktemp("long_names") / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file), str(WIDTH)],
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file), str(WIDTH)],
         capture_output=True, text=True, timeout=300, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)

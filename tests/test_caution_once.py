@@ -28,6 +28,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api, engine
@@ -154,8 +156,11 @@ async function oneSearch(browser, answer) {
     }
   }
   // ticket 2.T14: reveal cards past 20 before the reads that expect every card on screen.
-  const showAll = page.locator("#more-trials-show-all");  // ticket 2.T14
-  if (await showAll.count() && await showAll.isVisible()) await showAll.click();  // ticket 2.T14
+  // Ticket HOME4: past 10, until each "Show {k} more", in both boxes.
+  for (const list of ["more-trials-cards", "new-trials-cards"])
+    await page.evaluate(list => {  // ticket HOME4: every "Show {k} more" (r2_style's script moves the cards in)
+      for (let s; (s = document.querySelector('details.r2-more[data-list="' + list + '"] > summary'));) s.click();
+    }, list);
   out.tapped = await page.evaluate(readTrials);
   await context.close();
   return out;
@@ -197,7 +202,7 @@ def seen(answers, tmp_path_factory):
     answers_file = tmp_path_factory.mktemp("caution_once") / "answers.json"
     answers_file.write_text(json.dumps(answers), encoding="utf-8")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file)],
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file)],
         capture_output=True, text=True, timeout=240, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     out = json.loads(run.stdout)

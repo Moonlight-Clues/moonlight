@@ -378,6 +378,18 @@ def test_the_tap_s_script_is_the_protein_page_s_own_code_for_loading_and_drawing
     assert "showModal" not in words.split("function buildHere")[1]  # in the card, not a dialog
 
 
+# Ticket HOME4 (test g): the home 3D script is not touched, so its pin does not move: the file under moonlight/home3d/
+# and the script the tap loads, whose name holds a hash of its content.
+HOME3D_VIEW_SHA256 = "07a1d14205df028ff3530c0311a30d266c796be39225a51670861d8d553e31aa"
+HOME3D_VIEW_NAME = "view-5166ba14600b.js"
+
+
+def test_home4_the_home_3d_script_pin_is_unchanged():
+    import hashlib
+    assert hashlib.sha256(home_v3.VIEW_TEMPLATE.read_bytes()).hexdigest() == HOME3D_VIEW_SHA256
+    assert home_v3.VIEW_NAME == HOME3D_VIEW_NAME
+
+
 def test_the_css_follows_the_ticket():
     css = home_v3.CSS
     assert "tabular-nums" not in css

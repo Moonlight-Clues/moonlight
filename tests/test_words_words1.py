@@ -127,7 +127,9 @@ def test_live_words_are_listed_exactly_and_new_ones_are_signed_by_shreshth():
         if r.get("signed_by") == PENDING:
             if set(r) != BASE_KEYS | {"log"} or not re.fullmatch(r"L\d+", str(r["log"])) or not r["signed_on"]:
                 bad_rows.append(r["key"])
-        elif set(r) != BASE_KEYS or r["signed_by"] not in ("Shreshth", "Kashish", "baseline"):
+        elif (set(r) - {"log"} != BASE_KEYS or r["signed_by"] not in ("Shreshth", "Kashish", "baseline")
+              or ("log" in r and not re.fullmatch(r"L\d+", str(r["log"])))):
+            # Ticket HOME4: a signed row may keep the "log" entry its word has in MAIN's word log (L34).
             bad_rows.append(r["key"])
         elif r["signed_by"] == "baseline" and r["signed_on"] != BASELINE:
             bad_rows.append(r["key"])

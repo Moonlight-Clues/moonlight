@@ -96,7 +96,9 @@ const SITE = "http://moonlight.test";
 
   // Every card of every pile: how many Report links it has.
   const piles = await page.evaluate(PILES => PILES.map(([holder]) => {
-    const cards = [...document.getElementById(holder).querySelectorAll(":scope > .card")];
+    // Ticket HOME4: a trial box's cards after the first 10 wait in r2_style's steps (data-list names the holder).
+    const cards = [...document.getElementById(holder).querySelectorAll(":scope > .card"),
+                   ...document.querySelectorAll('details.r2-more[data-list="' + holder + '"] .r2-more-rows > .card')];
     return { holder, cards: cards.length,
              links: cards.map(card => [...card.querySelectorAll("button, a")]
                                      .filter(el => el.textContent.trim() === "Report").length) };

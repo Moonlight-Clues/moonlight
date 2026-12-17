@@ -5,6 +5,8 @@ Title: "Medicines found only on ClinicalTrials.gov ([N] trials)".
 Each card says "Found only on ClinicalTrials.gov."
 The box says "These are listed on ClinicalTrials.gov. Moonlight has no other records for them."
 Cards keep the normal card edge. The first 20 show, then "Show all [N]".
+Ticket HOME4: the first 10 show, then r2_style's "Show {k} more", 10 at a time;
+the page is web/index.html as disease_page.py serves it (tests/served_steps.py).
 At most 300 cards are sent. Past that, a link to the ClinicalTrials.gov search.
 The In trials tab count includes the box.
 
@@ -17,6 +19,8 @@ import shutil
 import subprocess
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api, disease_search
@@ -122,8 +126,8 @@ const SITE = "http://moonlight.test";
 
 function readBox() {
   const box = document.getElementById("ctgov-only-box");
-  const cards = [...document.querySelectorAll("#ctgov-only-cards > .card")];
-  const button = document.getElementById("ctgov-only-show-all");
+  const cards = [...document.querySelectorAll("#ctgov-only-cards > .card, #ctgov-only-box .r2-more-rows > .card")];
+  const button = [...document.querySelectorAll("#ctgov-only-box details.r2-more:not([open]) > summary")].find(s => s.checkVisibility());
   const count = document.querySelector('#tab-trials [data-part="count"]').textContent;
   const edge = cards[0] ? getComputedStyle(cards[0]).borderLeftStyle : "";
   return {
@@ -171,7 +175,7 @@ function readBox() {
     out[name] = { errors };
     out[name].open = await page.evaluate(readBox);
     if (process.argv[3] && name === "many" && out[name].open.shown) {
-      await page.locator("#ctgov-only-box summary").scrollIntoViewIfNeeded();
+      await page.locator("#ctgov-only-box > summary").scrollIntoViewIfNeeded();
       await page.evaluate(() => {
         document.getElementById("ctgov-only-box").scrollIntoView({block: "start"});
         window.scrollBy(0, -80);
@@ -180,7 +184,11 @@ function readBox() {
       await page.screenshot({ path: process.argv[3], fullPage: false });
     }
     if (out[name].open.showAll) {
-      await page.click("#ctgov-only-show-all");
+      out[name].steps = [];
+      for (let s; (s = await page.$("#ctgov-only-rest > summary"));) {
+        await s.click();
+        out[name].steps.push(await page.evaluate(readBox));
+      }
       out[name].shown = await page.evaluate(readBox);
     }
     await page.click("#print-page");
@@ -224,13 +232,13 @@ def seen(tmp_path_factory):
     answers.write_text(json.dumps(_answers()), encoding="utf-8")
     shot = ROOT / "docs" / "ticket_t8_ctgov_only_box_390.png"
     run = subprocess.run(
-        [node, "-e", BROWSER, str(ROOT / "web" / "index.html"), str(answers), str(shot)],
+        [node, "-e", BROWSER, str(served_steps.page_file(folder)), str(answers), str(shot)],
         capture_output=True, text=True, timeout=120, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
     return json.loads(run.stdout)
 
 
-def test_the_box_opens_with_twenty_then_show_all_and_the_tab_counts_them(seen):
+def test_the_box_opens_with_ten_then_show_more_and_the_tab_counts_them(seen):
     opened = seen["many"]["open"]
     assert seen["many"]["errors"] == []
     assert opened["shown"] and opened["open"]
@@ -240,9 +248,12 @@ def test_the_box_opens_with_twenty_then_show_all_and_the_tab_counts_them(seen):
     assert opened["note"] == NOTE
     assert opened["names"][0] == "Listed drug 1"
     assert opened["lines"][0] == LINE
-    assert opened["onScreen"][:20] == [True] * 20
-    assert opened["onScreen"][20:] == [False] * 5
-    assert opened["showAll"] == "Show all 25"
+    # Ticket HOME4: 10, then "Show 10 more", then "Show 5 more" (was 20, then "Show all 25").
+    assert opened["onScreen"][:10] == [True] * 10
+    assert opened["onScreen"][10:] == [False] * 15
+    assert opened["showAll"] == "Show 10 more"
+    assert [step["onScreen"].count(True) for step in seen["many"]["steps"]] == [20, 25]
+    assert [step["showAll"] for step in seen["many"]["steps"]] == ["Show 5 more", None]
     assert opened["showAllHeight"] >= 44
     assert opened["count"] == "(" + str(opened["cardCount"]) + ")"
     assert opened["cardCount"] == 25

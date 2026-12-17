@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 FROZEN = {
     "moonlight/home_page.py": "1d044004ef52961260eef50d71ee1336ff80935d1281b0b3767ac46b300e82b5",
-    "moonlight/home_v3.py": "7c2714b0df0c178974624b2638c1d94b7a7c610b3b3995b3d0d8565f739faeee",
-    "web/index.html": "57a4ae18674e1ddec5bb268fa2034affe60ecb00a38e5baac0e426196c198d29",
+    "moonlight/home_v3.py": "2bcf0d5f978eab8dc49cbb62755f8acae6dbe1e0c4a08145cff0805569043f36",
+    "web/index.html": "b0a916f25594026fe423c2179536bcb060a3d19b14e07ca56ca87646071f28d3",
     ".github/workflows/refresh-trials.yml": "6fe915c7e59b9cbbae9de3519580049a1d08993ce7a267b7115b0b78ba400804",
 }
 

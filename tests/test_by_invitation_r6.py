@@ -28,6 +28,8 @@ import zlib
 
 import pytest
 
+import served_steps
+
 from moonlight import api, trials
 from tests.test_trials_r1 import bt, build, opened, report, study
 
@@ -286,8 +288,10 @@ function read() {
       out[key + "Open"] = await page.evaluate(read);
       await page.selectOption("#recruiting-country", { value: "" });
       out[key + "All"] = await page.evaluate(read);
-      const more = await page.$("#recruiting-show-all");
-      if (more) { await more.click(); out[key + "All"] = await page.evaluate(read); }
+      // Ticket HOME4: every "Show {k} more" (was one "Show all"); r2_style's script moves the rows into the list.
+      let stepped = false;
+      for (let s; (s = await page.$("#recruiting-list details.r2-more > summary"));) { await s.click(); stepped = true; }
+      if (stepped) out[key + "All"] = await page.evaluate(read);
     }
     await go("pah");
     await page.selectOption("#recruiting-country", { value: "Germany" });
@@ -310,7 +314,7 @@ def seen(tmp_path_factory):
         pytest.skip("needs node with playwright to open a real browser")
     path = tmp_path_factory.mktemp("r6") / "answers.json"
     path.write_text(json.dumps(answers()))
-    run = subprocess.run([node, "-e", PAGE_SCRIPT, str(PAGE_FILE), str(path)],
+    run = subprocess.run([node, "-e", PAGE_SCRIPT, str(served_steps.page_file(path.parent)), str(path)],
                          capture_output=True, text=True, timeout=240)
     assert run.returncode == 0, run.stderr
     return json.loads(run.stdout)
@@ -345,10 +349,10 @@ def test_example_pah_list_recruiting_rows_then_by_invitation_rows_w20(seen):
     rows = seen["pahOpen"]["rows"]
     rec = pah_block()
     us = [t for t in rec["trials"] if "United States" in t["countries"]]
-    assert [r["nct"] for r in rows] == [t["nct_id"] for t in us][:20]
+    assert [r["nct"] for r in rows] == [t["nct_id"] for t in us][:10]  # ticket HOME4: 10 (was 20)
     statuses = [t["status"] for t in us]
     assert statuses == [R] * 21 + [INV] * 2
-    assert len(rows) == 20  # the first 20, as before
+    assert len(rows) == 10  # ticket HOME4: the first 10, then "Show {k} more" (was the first 20)
     pah_all = seen["pahAll"]["rows"]
     invited = [r for r in pah_all if r["invite"] is not None]
     assert [r["nct"] for r in invited] == [t["nct_id"] for t in rec["trials"] if t["status"] == INV]

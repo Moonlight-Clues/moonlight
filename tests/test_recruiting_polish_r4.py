@@ -5,6 +5,9 @@
 2. The country picker takes the page font and the 3 px teal focus ring.
 3. After "Show all", focus moves to the first newly shown item (Recruiting
    now list, "More medicines in trials", "New medicines being tested").
+   Ticket HOME4: "Show all" is now r2_style's "Show {k} more", 10 at a time,
+   and the served disease page's r2_style script moves the focus; the page here
+   is web/index.html as disease_page.py serves it (tests/served_steps.py).
 4. #recruiting-fact is aria-live="polite".
 5. "How to read a card" is hidden while the Recruiting now panel is visible.
 
@@ -25,11 +28,13 @@ import subprocess
 
 import pytest
 
+import served_steps
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAGE_FILE = ROOT / "web" / "index.html"
 PAH_PAGE_FILE = ROOT / "fixtures" / "labels_read" / "2.52" / "page_answers" / "MONDO_0015924.clues.json"
 PAH_RECRUITING_FILE = ROOT / "fixtures" / "recruiting_r3" / "pah.json"
-FIRST = 20
+FIRST = 10  # ticket HOME4: 10, then "Show {k} more" (was 20, then "Show all {n}")
 
 
 def build_answers():
@@ -94,11 +99,13 @@ function ring(id) {
 function focused() {
   const el = document.activeElement;
   const out = { tag: el.tagName, id: el.id };
-  const li = el.closest("#recruiting-rows > li");
+  const li = el.closest("#recruiting-rows > li");  // ticket HOME4: the r2_style script moved the rows here
   if (li) { out.where = "recruiting"; out.index = [...li.parentElement.children].indexOf(li); out.nct = li.querySelector(".r-nct").textContent; out.isRowLink = el.classList.contains("r-row"); }
   for (const box of ["more-trials-cards", "new-trials-cards"]) {
     const list = document.getElementById(box);
-    if (el.parentElement === list) { out.where = box; out.index = [...list.children].indexOf(el); out.name = el.querySelector('[data-slot="medicine-name"]').textContent; out.shown = el.checkVisibility(); }
+    // Ticket HOME4: r2_style's script focuses the first link of the first new card (or the card).
+    const card = el.closest("#" + box + " > .card");
+    if (card) { out.where = box; out.index = [...list.children].indexOf(card); out.name = card.querySelector('[data-slot="medicine-name"]').textContent; out.shown = el.checkVisibility(); }
   }
   return out;
 }
@@ -159,8 +166,8 @@ async function gotoTab(page, id, tab) {
     out.countries = {};
     for (const value of ["United States", "Portugal", "", "Germany"]) {
       await page.selectOption("#recruiting-country", { value });
-      const all = await page.$("#recruiting-show-all");
-      if (all) await all.click();
+      // Ticket HOME4: every "Show {k} more", until none is left.
+      for (let s; (s = await page.$("#recruiting-list details.r2-more > summary"));) await s.click();
       out.countries[value] = await page.evaluate(read);
     }
     out.newRequests = requests.slice(before);
@@ -190,17 +197,18 @@ async function gotoTab(page, id, tab) {
     await gotoTab(page, PAH, "trials");
     const before3 = requests.length;
     await page.click("#recruiting-toggle");
-    out.recruitingShowAllText = await page.textContent("#recruiting-show-all");
-    await page.focus("#recruiting-show-all");
+    out.recruitingShowAllText = await page.textContent("#recruiting-rest > summary");
+    await page.focus("#recruiting-rest > summary");
     await page.keyboard.press("Enter");
     out.focusRecruiting = await page.evaluate(focused);
     out.recruitingAfter = await page.evaluate(read);
     for (const box of ["more-trials", "new-trials"]) {
-      out[box + "Text"] = await page.textContent("#" + box + "-show-all");
-      await page.focus("#" + box + "-show-all");
+      out[box + "Text"] = await page.textContent("#" + box + "-rest > summary");
+      await page.focus("#" + box + "-rest > summary");
       await page.keyboard.press("Enter");
       out["focus:" + box] = await page.evaluate(focused);
       out[box + "Shown"] = await page.evaluate(b => [...document.querySelectorAll("#" + b + "-cards > .card")].filter(c => c.checkVisibility()).length, box);
+      out[box + "NextText"] = await page.evaluate(b => (e => e ? e.textContent : null)(document.querySelector("#" + b + "-rest > summary")), box);
     }
     out.newRequests3 = requests.slice(before3);
     out.after3 = await page.evaluate(read);
@@ -232,7 +240,9 @@ def seen(request, tmp_path_factory):
     answers = build_answers()
     path = tmp_path_factory.mktemp("r4") / "answers.json"
     path.write_text(json.dumps(answers))
-    run = subprocess.run([node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(path), str(request.param)],
+    # Ticket HOME4: the page as disease_page.py serves it, with r2_style's style and script (tests/served_steps.py).
+    page_file = served_steps.page_file(path.parent)
+    run = subprocess.run([node, "-e", BROWSER_SCRIPT, str(page_file), str(path), str(request.param)],
                          capture_output=True, text=True, timeout=240)
     assert run.returncode == 0, run.stderr
     out = json.loads(run.stdout)
@@ -310,24 +320,25 @@ def test_the_two_css_rules_name_select():
 
 def test_focus_after_show_all_in_recruiting_now(seen):
     want = pah_trials(seen, "United States")
-    assert seen["recruitingShowAllText"] == "Show all %d" % len(want) == "Show all 21"
+    assert seen["recruitingShowAllText"] == "Show %d more" % min(10, len(want) - FIRST) == "Show 10 more"
     f = seen["focusRecruiting"]
     assert f["tag"] != "BODY"
     assert f["where"] == "recruiting" and f["index"] == FIRST and f["isRowLink"] and f["tag"] == "A"
     assert f["nct"] == want[FIRST]["nct_id"]
-    assert len(seen["recruitingAfter"]["rows"]) == 21
+    assert len(seen["recruitingAfter"]["rows"]) == 20  # 10, then the next 10; "Show 1 more" waits
 
 
 @pytest.mark.parametrize("box,list_key,total", [
     ("more-trials", "more_in_trials", 48), ("new-trials", "new_in_trials", 27)])
 def test_focus_after_show_all_in_the_trial_boxes(seen, box, list_key, total):
     cards = seen["_answers"]["pah"][list_key]
-    assert len(cards) == total and seen[box + "Text"] == "Show all %d" % total
+    assert len(cards) == total and seen[box + "Text"] == "Show 10 more"
     f = seen["focus:" + box]
     assert f["tag"] != "BODY"
     assert f["where"] == box + "-cards" and f["index"] == FIRST and f["shown"]
     assert f["name"] == cards[FIRST]["medicine"]
-    assert seen[box + "Shown"] == total
+    assert seen[box + "Shown"] == 2 * FIRST  # ticket HOME4: one step of 10 more
+    assert seen[box + "NextText"] == "Show %d more" % min(10, total - 2 * FIRST)
 
 
 # ---- 4. Screen readers ----

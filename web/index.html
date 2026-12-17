@@ -1287,11 +1287,9 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     byId("new-cards").replaceChildren();
     byId("studied-cards").replaceChildren();
     byId("more-trials-cards").replaceChildren();
-    const moreShowAll = byId("more-trials-show-all");  // ticket 2.T14
-    if (moreShowAll) moreShowAll.remove();  // ticket 2.T14
+    dropSteps("more-trials-cards");  // ticket HOME4
     byId("new-trials-cards").replaceChildren();
-    const newShowAll = byId("new-trials-show-all");  // ticket T14b
-    if (newShowAll) newShowAll.remove();  // ticket T14b
+    dropSteps("new-trials-cards");  // ticket HOME4
     byId("filters").replaceChildren();
     shown = null;
     setPrintShown(false);
@@ -1448,6 +1446,37 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     byId("disease-database-name").hidden = !alsoCalled;
   }
 
+  /* Ticket HOME4 (item 7). The shared "Show {k} more" list (word L2), built as r2_style.more_steps builds it on the
+     server: after a list's first STEP rows, each next STEP waits in a <details> inside the one before it, so it opens
+     with scripts off too, and its rows join the list (data-list) with no seam. On a server-drawn page r2_style's
+     script moves a step's rows into the list and puts keyboard focus on the first of them (ticket R4's rule). */
+  const STEP = 10;
+  function moreSteps(listId, rows, tag, cls, restId) {
+    let out = null;
+    for (let at = Math.ceil(rows.length / STEP) * STEP - STEP; at >= 0; at -= STEP) {
+      const chunk = rows.slice(at, at + STEP);
+      const box = document.createElement("details");
+      box.className = "r2-more";
+      if (at === 0 && restId) box.id = restId;
+      box.dataset.list = listId;
+      const summary = document.createElement("summary");
+      summary.className = "r2-more-btn";
+      summary.textContent = "Show " + chunk.length + " more";
+      const holder = document.createElement(tag);
+      holder.className = cls + " r2-more-rows";
+      holder.append(...chunk);
+      box.append(summary, holder);
+      if (out) box.append(out);
+      out = box;
+    }
+    return out;
+  }
+
+  /* Ticket HOME4. A list's steps, taken away before the list is drawn again. */
+  function dropSteps(listId) {
+    for (const box of document.querySelectorAll('details.r2-more[data-list="' + listId + '"]')) box.remove();
+  }
+
   /* ---- Ticket R3. "Recruiting now" ----
      The API's "recruiting" key is null, or {checked, total, countries: [{name, count}],
      trials: [{nct_id, title, phases, countries, url, start_year}]}. The panel shows only when it is not
@@ -1465,8 +1494,6 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
   let recruiting = null;       // the API's recruiting key for the disease on the page, or null
   let recruitingOpen = false;
   let recruitingByHand = false;  // ticket 3.48: true once the person opens or shuts the list; then a country change leaves it alone
-  let recruitingAll = 20;      // how many rows show; "Show all" lifts it
-  const RECRUITING_FIRST = 20;
   const RECRUITING_SHORT = 3;  // ticket 3.48 (D18): a list of this many rows or fewer, recruiting and by invitation, starts open
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August",
                   "September", "October", "November", "December"];
@@ -1551,7 +1578,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     nct.className = "r-nct";
     nct.textContent = item.nct_id;
     top.append(nct);
-    const phase = phaseAndStarted(item.phases, item.start_year);
+    const phase = phaseAndStarted(item.phases, item.start_year, recruiting && recruiting.checked, item.status);
     if (phase) {
       const stage = document.createElement("span");
       stage.className = "r-phase";
@@ -1618,31 +1645,19 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     byId("recruiting-toggle").setAttribute("aria-expanded", String(recruitingOpen));
     byId("recruiting-list").hidden = !recruitingOpen;
     const rows = byId("recruiting-rows");
-    const old = byId("recruiting-show-all");
-    if (old) old.remove();
+    dropSteps("recruiting-rows");  // ticket HOME4
     if (!recruitingOpen) { rows.replaceChildren(); return; }
-    rows.replaceChildren(...items.slice(0, recruitingAll).map(item => recruitingRow(item, country)));
-    if (n > recruitingAll) {
-      const all = document.createElement("button");
-      all.type = "button";
-      all.id = "recruiting-show-all";
-      all.className = "show-all";
-      all.textContent = "Show all " + num(n);
-      all.addEventListener("click", () => {
-        const before = rows.children.length;
-        recruitingAll = Infinity;
-        paintRecruiting();
-        focusFirstNew(rows.children[before] && rows.children[before].firstElementChild);  // ticket R4
-      });
-      byId("recruiting-list").append(all);
-    }
+    // Ticket HOME4: the first STEP rows, then "Show {k} more", STEP at a time, the new rows joining the same list.
+    const drawn = items.map(item => recruitingRow(item, country));
+    rows.replaceChildren(...drawn.slice(0, STEP));
+    const steps = moreSteps("recruiting-rows", drawn.slice(STEP), "ul", "r-rows", "recruiting-rest");
+    if (steps) byId("recruiting-list").append(steps);
   }
 
   function drawRecruiting(data) {
     recruiting = data && data.total >= 1 && Array.isArray(data.trials) && Array.isArray(data.countries) ? data : null;
     recruitingOpen = false;
     recruitingByHand = false;
-    recruitingAll = RECRUITING_FIRST;
     if (recruiting) {
       const pick = byId("recruiting-country");
       const options = pickerCountries().map(item => {
@@ -1673,15 +1688,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     return recruitingTrials(country).length <= RECRUITING_SHORT;
   }
 
-  /* Ticket R4. After "Show all", keyboard focus goes to the first newly shown item. */
-  function focusFirstNew(item) {
-    if (!item) return;
-    if (item.tabIndex < 0 && !item.hasAttribute("tabindex")) item.tabIndex = -1;
-    item.focus();
-  }
-
   byId("recruiting-country").addEventListener("change", () => {
-    recruitingAll = RECRUITING_FIRST;
     if (!recruitingByHand) recruitingOpen = isShortList(byId("recruiting-country").value);  // ticket 3.48
     paintRecruiting();
   });
@@ -1884,80 +1891,38 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
       allLink.textContent = "";
       allLine.hidden = true;
     }
-    byId("more-trials-cards").replaceChildren(...moreTrialsCards);
+    // Ticket HOME4: the first STEP cards, then "Show {k} more" (it replaces ticket 2.T14's one button for the rest).
+    byId("more-trials-cards").replaceChildren(...moreTrialsCards.slice(0, STEP));
     byId("more-trials-count").textContent = moreTrialsCards.length;
-    // ticket 2.T14: the first 20 stay on screen. The rest stay in the page, hidden, until "Show all [N]".
-    const moreShown = 20;
-    moreTrialsCards.forEach((card, place) => { card.hidden = place >= moreShown; });
-    const oldShowAll = byId("more-trials-show-all");
-    if (oldShowAll) oldShowAll.remove();
-    if (moreTrialsCards.length > moreShown) {
-      const showAll = document.createElement("button");
-      showAll.type = "button";
-      showAll.id = "more-trials-show-all";
-      showAll.className = "show-all";
-      showAll.textContent = "Show all " + moreTrialsCards.length;
-      showAll.addEventListener("click", () => {
-        for (const card of moreTrialsCards) card.hidden = false;
-        showAll.remove();
-        focusFirstNew(moreTrialsCards[moreShown]);  // ticket R4
-      });
-      byId("more-trials-cards").after(showAll);
-    }
+    dropSteps("more-trials-cards");
+    const moreRest = moreSteps("more-trials-cards", moreTrialsCards.slice(STEP), "div", "cards", "more-trials-rest");
+    if (moreRest) byId("more-trials-cards").after(moreRest);
     byId("more-trials-box").hidden = !moreTrialsCards.length;
     byId("more-trials-box").open = moreTrialsCards.length > 0;  // ticket 2.T14: open whenever it holds cards
     tapWords(byId("more-trials-box"));
-    byId("new-trials-cards").replaceChildren(...newTrialsCards);
+    // Ticket HOME4: the first STEP cards, then "Show {k} more" (it replaces ticket T14b's one button for the rest).
+    byId("new-trials-cards").replaceChildren(...newTrialsCards.slice(0, STEP));
     byId("new-trials-count").textContent = newTrialsCards.length;
-    // ticket T14b: the first 20 stay on screen. The rest stay in the page, hidden, until "Show all [N]".
-    const newFirst = 20;
-    newTrialsCards.forEach((card, place) => { card.hidden = place >= newFirst; });
-    const oldNewShowAll = byId("new-trials-show-all");
-    if (oldNewShowAll) oldNewShowAll.remove();
-    if (newTrialsCards.length > newFirst) {
-      const showAll = document.createElement("button");
-      showAll.type = "button";
-      showAll.id = "new-trials-show-all";
-      showAll.className = "show-all";
-      showAll.textContent = "Show all " + newTrialsCards.length;
-      showAll.addEventListener("click", () => {
-        for (const card of newTrialsCards) card.hidden = false;
-        showAll.remove();
-        focusFirstNew(newTrialsCards[newFirst]);  // ticket R4
-      });
-      byId("new-trials-cards").after(showAll);
-    }
+    dropSteps("new-trials-cards");
+    const newSteps = moreSteps("new-trials-cards", newTrialsCards.slice(STEP), "div", "cards", "new-trials-rest");
+    if (newSteps) byId("new-trials-cards").after(newSteps);
     byId("new-trials-box").hidden = !newTrialsCards.length;
     byId("new-trials-box").open = newTrialsCards.length > 0;  // ticket T14b: open whenever it holds cards
     tapWords(byId("new-trials-box"));
-    // Ticket T8. Medicines found only on ClinicalTrials.gov. Open, first 20, then "Show all [N]".
+    // Ticket T8. Medicines found only on ClinicalTrials.gov. Open, first STEP, then "Show {k} more" (ticket HOME4).
     const only = data.ctgov_only || null;
     const onlyCards = only && Array.isArray(only.cards) ? only.cards.map(item => ctgovOnlyCard(item, only.line)) : [];
-    byId("ctgov-only-cards").replaceChildren(...onlyCards);
+    byId("ctgov-only-cards").replaceChildren(...onlyCards.slice(0, STEP));
     // Ticket D2-H. Medicines (the cards in the box) first, trials second.
     const onlyTrials = only ? (only.trials === 1 ? "1 trial" : only.trials + " trials") : "";
     byId("ctgov-only-trials").textContent = !only ? ""
       : (onlyCards.length === 1 ? "1 medicine" : onlyCards.length + " medicines") + ", " + onlyTrials;
     byId("ctgov-only-note").textContent = only ? (only.note || "") : "";
-    const onlyShown = 20;
-    onlyCards.forEach((card, place) => { card.hidden = place >= onlyShown; });
-    const oldOnlyAll = byId("ctgov-only-show-all");
-    if (oldOnlyAll) oldOnlyAll.remove();
+    dropSteps("ctgov-only-cards");
     const oldOnlyLink = byId("ctgov-only-more");
     if (oldOnlyLink) oldOnlyLink.remove();
-    if (onlyCards.length > onlyShown) {
-      const showAll = document.createElement("button");
-      showAll.type = "button";
-      showAll.id = "ctgov-only-show-all";
-      showAll.className = "show-all";
-      showAll.textContent = "Show all " + onlyCards.length;
-      showAll.addEventListener("click", () => {
-        for (const card of onlyCards) card.hidden = false;
-        showAll.remove();
-        focusFirstNew(onlyCards[onlyShown]);  // ticket R4
-      });
-      byId("ctgov-only-cards").after(showAll);
-    }
+    const onlySteps = moreSteps("ctgov-only-cards", onlyCards.slice(STEP), "div", "cards", "ctgov-only-rest");
+    if (onlySteps) byId("ctgov-only-cards").after(onlySteps);
     if (only && only.more_url) {
       const more = document.createElement("a");
       more.id = "ctgov-only-more";
@@ -2333,15 +2298,25 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     return found.map(item => (item.early ? "Early " : "") + "Phase " + item.number).join(" / ");
   }
 
+  /* Ticket HOME4 (item 6), trials_page.starts_later's rule: a trial that is Not yet recruiting, or whose start year
+     is after the year the register was read (checked, "2026-12-14"), has not started. With no read date only the
+     status says. */
+  function startsLater(year, checked, status) {
+    if (status === "Not yet recruiting" || status === "NOT_YET_RECRUITING") return true;
+    const read = /^(\d{4})-\d{2}-\d{2}$/.exec(typeof checked === "string" ? checked : "");
+    return Boolean(read) && Number.isInteger(year) && year > Number(read[1]);
+  }
+
   /* Ticket 3.40. The phase text of a trial row: "Phase 3 \u00b7 Started 2024". The year is what the API
-     sent as start_year and nothing else: no year sent, nothing shown, never a guess. */
-  function phaseAndStarted(tokens, year) {
+     sent as start_year and nothing else: no year sent, nothing shown, never a guess. Ticket HOME4: "Starts {year}"
+     (word L26) for a trial that has not started (startsLater), as the server page says it. */
+  function phaseAndStarted(tokens, year, checked, status) {
     const parts = [studyPhaseWords(tokens)];
-    if (Number.isInteger(year)) parts.push("Started " + year);
+    if (Number.isInteger(year)) parts.push((startsLater(year, checked, status) ? "Starts " : "Started ") + year);
     return parts.filter(Boolean).join(" \u00b7 ");
   }
 
-  function studyRow(trial) {
+  function studyRow(trial, checked) {
     const item = document.createElement("li");
     const link = document.createElement(trial.url ? "a" : "span");  // no address sent: a plain row, never a made-up link
     link.className = "study-row";
@@ -2352,7 +2327,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     number.className = "nct";
     number.textContent = trial.nct_id;
     top.append(number);
-    const phase = phaseAndStarted(trial.phases, trial.start_year);
+    const phase = phaseAndStarted(trial.phases, trial.start_year, checked, trial.status);
     if (phase) {
       const stage = document.createElement("span");
       stage.className = "phase-t";
@@ -2439,7 +2414,7 @@ document.addEventListener("DOMContentLoaded",function(){show(cur);
     head.textContent = "Trials for this disease, newest first";
     const list = document.createElement("ul");
     list.className = "studies";
-    list.append(...trials.map(studyRow));
+    list.append(...trials.map(trial => studyRow(trial, card.trials_checked)));
     holder.append(head, list);
     if (card.study_total > 3 && card.studies_url) {
       const all = document.createElement("a");

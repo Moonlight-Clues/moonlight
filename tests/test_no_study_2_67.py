@@ -22,6 +22,8 @@ import subprocess
 from unittest.mock import patch
 
 import pytest
+
+import served_steps
 from fastapi.testclient import TestClient
 
 from moonlight import api
@@ -158,12 +160,10 @@ async function oneSearch(browser, name, answer) {
     }
     // ticket 2.T14 and ticket T14b: cards past 20 stay hidden until "Show all [N]".
     // A hidden card's innerText is empty, so the read below has to happen after Show all.
-    const showAllId = box === "more-trials-box" ? "#more-trials-show-all"
-      : box === "new-trials-box" ? "#new-trials-show-all" : null;  // ticket T14b
-    if (showAllId) {
-      const showAll = page.locator(showAllId);
-      if (await showAll.count() && await showAll.isVisible()) await showAll.click();
-    }
+    // Ticket HOME4: past 10, until each "Show {k} more".
+    await page.evaluate(list => {  // ticket HOME4: every "Show {k} more" (r2_style's script moves the cards in)
+      for (let s; (s = document.querySelector('details.r2-more[data-list="' + list + '"] > summary'));) s.click();
+    }, cardsId);
     out.places[place] = await page.evaluate(readCards, [cardsId, process.argv[5], process.argv[6]]);
     if (SHOTS && name === "ra" && place === "wrong_box")
       await page.locator("#wrong-cards > .card", { hasText: "Dexbrompheniramine" }).first()
@@ -198,7 +198,7 @@ def seen(answers, tmp_path_factory):
     import os
     shots = os.environ.get("MOONLIGHT_SHOTS", "")
     run = subprocess.run(
-        [node, "-e", BROWSER_SCRIPT, str(PAGE_FILE), str(answers_file),
+        [node, "-e", BROWSER_SCRIPT, str(served_steps.page_file(answers_file.parent)), str(answers_file),
          json.dumps(TRIAL_PLACES + OTHER_PLACES + [MISTAKES_BOX]), shots, NO_STUDY, NO_SOURCE],
         capture_output=True, text=True, timeout=300, cwd=str(ROOT))
     assert run.returncode == 0, run.stderr[-3000:]
