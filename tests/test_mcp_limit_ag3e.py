@@ -314,7 +314,8 @@ def test_remap1_breast_cancer_json_route_digests(site):
 def test_the_json_routes_are_byte_identical_to_before_and_take_no_limit(site):
     before = json.loads(BEFORE.read_text(encoding="utf-8"))
     assert len(before) > 1000
-    with src2_restore.main_sources():  # SRC2's undo wraps the rest: LINK1's undo draws a route again
+    import count1_restore  # ticket COUNT1: draw without approved_tab (the only thing COUNT1 changed in a route)
+    with src2_restore.main_sources(), count1_restore.before_count1():  # SRC2's undo wraps the rest: LINK1's undo draws a route again
         for path, (status, digest) in before.items():
             answer = site.get(path)
             undone = group1_restore.restore_bytes(link1_restore.restore_bytes(answer.content))  # newest undo first

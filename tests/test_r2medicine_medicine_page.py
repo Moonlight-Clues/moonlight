@@ -84,7 +84,9 @@ def test_a_zero_tile_stays_muted_and_the_page_opens_on_the_first_tab_with_conten
     page = medicine_page.render(doxapram, RECORD)
     nav = element(page, "tabs")
     first = re.search(r'(?s)<a class="tab tile[^"]*"[^>]*id="tab-approved".*?</a>', nav).group(0)
-    assert " zero" in first and " on" in first and text_of(first) == "0 Approved"
+    # Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts the wider-group row, so it is 1 and no longer muted (was
+    # " zero" and "0 Approved"). The page still opens on Approved.
+    assert " zero" not in first and " on" in first and text_of(first) == "1 Approved"
     assert 'hidden' not in re.search(r'<section [^>]*id="panel-approved"[^>]*>', page).group(0)
     # Nothing in Approved or its boxes: In trials; nothing there either: New clues.
     trials_only = _row(trials=[_entry("MONDO_0002258", "apnea", "Apnea", trial_phase="Phase 2", study_total=1)])

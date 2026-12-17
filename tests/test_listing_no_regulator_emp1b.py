@@ -98,10 +98,11 @@ def test_cilnidipine_is_listed_shows_hypertension_in_the_box_and_is_in_the_sitem
     assert text_of(box).startswith(f"{NO_REGULATOR_TITLE} (2) Tap to close")
     assert '<a href="/disease/hypertensive-disorder">Hypertensive disorder</a>' in box
     assert '<a href="/disease/cardiovascular-disorder">Cardiovascular disorder</a>' in box
-    # It opens on the Approved tab, and the tab and tile count the main list only.
+    # It opens on the Approved tab. Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts every row of the tab, the
+    # box's 2 too (was "0 Approved").
     assert "hidden" not in opening_tag(page, "panel-approved")
     assert "hidden" in opening_tag(page, "panel-trials")
-    assert text_of(element(page, "tab-approved")) == "0 Approved"  # R2-MEDICINE: the tile is the tab
+    assert text_of(element(page, "tab-approved")) == "2 Approved"  # R2-MEDICINE: the tile is the tab
     # In the sitemap, on /medicines and on its letter page.
     assert f"<loc>{medicine_page.SITE}/medicine/cilnidipine</loc>" in medicine_page.sitemap_text(medicines)
     assert "cilnidipine" in [x["slug"] for x in medicine_page.listed_rows(medicines)]
