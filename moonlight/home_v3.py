@@ -33,6 +33,14 @@ after Clinical trials, its count the records /expanded-access shows. Its two lin
 by Shreshth 2026-12-15 (words.json). With six cards, from 360 px it sits beside Clinical
 trials on the bottom row (under 360 px both are full width, Clinical trials exactly as before) and from 760 px the cards
 are 3 by 2. Those rules (SIX_CSS) are added only while the card is drawn: switch off, the page is as it was.
+
+Ticket HOME4 (canvas "HOME4", Design Desk, 17 Dec; MAIN's ticket wins where they differ): the browse tiles take 14 px
+corners, as the cards below them, and their names Space Grotesk (the page's own fallback stack, no new font load),
+16 px, weight 650. Under 360 px the six tiles are one even grid of two columns (EXP1c's full-width rule is gone);
+with five, the odd last tile is full width as before. While SCIENTIST_VIEW_ENABLED is on and ERBB2 has a science
+row, the ERBB2 card has one text link after the 3D block, "More for scientists" (L34, signed Shreshth 2026-12-17),
+to the protein page with ?box=science, which opens the For scientists box on the server (protein_page.py). It is
+outside the 3D block, so it stays with scripts off and on paper. Otherwise nothing is drawn and the card is as before.
 """
 
 import hashlib
@@ -41,8 +49,8 @@ import json
 import pathlib
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from moonlight import (department_pages, disease_page, expanded_access_page, home_page, protein_page, protein_shape,
-                       shape3d)
+from moonlight import (department_pages, disease_page, expanded_access_page, home_page, protein_page, protein_science,
+                       protein_shape, science_box, shape3d)
 from moonlight.disease_page import num
 
 SETTING = "HOME_V3_ENABLED"
@@ -59,6 +67,7 @@ BROWSE = "Or browse"  # signed Shreshth 2026-12-13
 PAGES = "{n} pages"  # signed Shreshth 2026-12-13
 SPECIALTIES = "{n} specialties"  # signed Shreshth 2026-12-13
 RECRUITING = "{n} recruiting"  # signed Shreshth 2026-12-13
+SCIENTISTS_LINK = "More for scientists"  # signed Shreshth 2026-12-17 (L34, ticket HOME4)
 PAGE_ONE = "{n} " + home_page.H9_PAGE  # HP-4's own word, for a list of one page (never the case on the live site)
 
 # The cards' names: the same words as HP-4's rows, TRIALS1's card and DOCTOR1h's row (Departments takes its own
@@ -162,8 +171,10 @@ def protein_example(disease: Optional[dict], proteins) -> Optional[dict]:
     rows = protein_shape.load(acc) if row is not None and slug and acc else None
     if rows is None:
         return None
+    # Ticket HOME4: the scientists link, only while the switch is on and the protein has a science row.
+    science = protein_science.enabled() and protein_science.row_for_slug(slug) is not None
     return {"href": "/protein/" + slug, "symbol": row["symbol"], "name": row["name"], "acc": acc,
-            "points": protein_shape.orient(rows)}
+            "points": protein_shape.orient(rows), "science": science}
 
 
 # ---------------------------------------------------------------- the 3D view, in the card
@@ -311,9 +322,18 @@ def _protein_card(p: dict) -> str:
             f'{esc(w["button"]["text"])}</button>'
             f'<p class="s3d-note" id="home-3d-note">{esc(w["note"]["text"])}</p>'
             f'<p class="s3d-msg" role="status"></p></div>'
+            + _scientists(p) +
             f'<noscript><style>.h3-3d{{display:none}}</style></noscript>'
             f'<script>{JS}</script>'
             f'</div>')
+
+
+def _scientists(p: dict) -> str:
+    """Ticket HOME4: one text link to the protein page with its For scientists box open; "" without a science row."""
+    if not p.get("science"):
+        return ""
+    href = f'{p["href"]}?box={protein_page.SCIENCE_BOX}#{science_box.BOX_ID}'
+    return f'<p class="h3-sci-line"><a class="h3-sci" href="{html.escape(href)}">{SCIENTISTS_LINK}</a></p>'
 
 
 def _examples(disease: Optional[dict], protein: Optional[dict]) -> str:
@@ -395,8 +415,8 @@ CSS = """<style id="home-v3">
 .h3-lab-strong{font-weight:700;color:var(--navy)}
 .h3-br{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .h3-br li:last-child:nth-child(odd){grid-column:1/-1}
-.h3-br a{display:block;min-height:64px;height:100%;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-decoration:none}
-.h3-br b{display:block;font-weight:650;font-size:16px;line-height:1.4;color:var(--teal-text)}
+.h3-br a{display:block;min-height:64px;height:100%;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-decoration:none}
+.h3-br b{display:block;font-family:"Space Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:650;font-size:16px;line-height:1.4;color:var(--teal-text)}
 .h3-br span{display:block;font-size:13px;line-height:1.4;color:var(--muted)}
 .h3-ex{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
 .h3-card{display:block;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;color:var(--navy)}
@@ -417,6 +437,8 @@ CSS = """<style id="home-v3">
 __COLOURS__
 .h3-credit{margin:6px 0 0;font-size:12px;line-height:1.45;color:var(--muted)}
 .h3-3d{margin:10px 0 0}
+.h3-sci-line{margin:2px 0 0;font-size:14px;line-height:1.45}
+.h3-sci-line a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:var(--teal-text);text-decoration:underline;text-underline-offset:3px}
 .h3-3d[hidden]{display:none}
 .h3-v3{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:#287D7C;color:#FFFFFF;font-weight:700;font-size:14px}
 .h3-v3:hover{background:#2C7977}
@@ -467,10 +489,9 @@ __COLOURS__
 """.replace("__COLOURS__", "".join(".h3-pro " + rule + "}" for rule in protein_shape._colour_css().split("}") if rule))
 
 # Pass EXP1c: the grid with the Expanded access card, added to the style above only while that card is drawn. Six
-# cards: under 360 px the last two (Clinical trials, Expanded access) are full width, so Clinical trials is today's
-# tile; from 360 px they share the bottom row; from 760 px three across, two rows.
+# cards: two even columns at every width under 760 px (ticket HOME4 took out EXP1c's rule that made the last two full
+# width under 360 px); from 760 px three across, two rows.
 SIX_CSS = """/* Pass EXP1c (EXP1 canvas, "Home browse grid"): the sixth card. */
-@media (max-width:359.98px){.h3-br.h3-n6 li:nth-last-child(-n+2){grid-column:1/-1}}
 @media (min-width:760px){.h3-br.h3-n6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}
 """
 

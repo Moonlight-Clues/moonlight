@@ -12,12 +12,11 @@ EXAMPLE (each line below is a test; saved files only, no network):
   "{names} work as one.", whatever the switches; the disease, medicine and protein pages read the same words from it.
   Its "How to read a card" picture of a live card, which /guide shows too, says "Turns it down" (Kashish, EA4).
 - In a real browser (skipped without node and playwright), at 320, 359, 360, 390, 759, 760 and 1280 px, day and night:
-  under 360 px Clinical trials and Expanded access are each full width and Clinical trials is pixel for pixel the
-  card it is with the switch off; from 360 px the two share the bottom row; from 760 px the grid is 3 by 2. No
+  under 360 px the six cards are two even columns (ticket HOME4 took out EXP1c's full-width rule; with the switch off
+  Clinical trials is full width as before); from 360 px the two share the bottom row; from 760 px the grid is 3 by 2. No
   sideways scroll, every card 44 px or more, every word 4.5 to 1.
 """
 
-import base64
 import hashlib
 import json
 import os
@@ -44,7 +43,9 @@ TILE, TILE_LINE = "Expanded access", "{n} records"
 SHOWN = 161  # EA1's data today: the records /expanded-access shows
 FIVE = [("/diseases", "Diseases"), ("/medicines", "Medicines"), ("/proteins", "Proteins"),
         ("/departments", "Departments"), ("/trials", "Clinical trials")]
-CSS_TODAY = "eb48d6375d58ee0103ad8c6e1cd92e7d4123a9193a06a168b2f011f7a9876c16"  # home_v3.CSS before this pass
+# home_v3.CSS before this pass was eb48d6375d58ee0103ad8c6e1cd92e7d4123a9193a06a168b2f011f7a9876c16. Ticket HOME4 moved it
+# (items 1, 2 and 4: 14 px tile corners, Space Grotesk tile names, the scientists link's two rules).
+CSS_TODAY = "1020e61763059a522b82b6de4e331247e681423530bd294d49d975d9e0ac25b3"
 
 # GROUP1's words, and the words web/index.html said before them.
 GROUP1 = (("Turns it up</span></template>", "Up</span></template>"),
@@ -130,7 +131,8 @@ def test_on_nothing_else_changes_but_the_card_and_its_grid_rules(site):
 
 def test_on_the_grid_rules_are_the_canvas_s():
     css = home_v3.SIX_CSS
-    assert "@media (max-width:359.98px){.h3-br.h3-n6 li:nth-last-child(-n+2){grid-column:1/-1}}" in css
+    # Ticket HOME4 (item 3) took out the rule that made the last two cards full width under 360 px.
+    assert "@media (max-width:359.98px)" not in css and "nth-last-child" not in css
     assert "@media (min-width:760px){.h3-br.h3-n6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}" in css
 
 
@@ -236,19 +238,18 @@ def test_in_a_browser_every_card_is_a_44_px_target_and_every_word_4_5_to_1(drawn
             assert min(c["ratios"]) >= 4.5, (r["name"], c["name"])
 
 
-def test_in_a_browser_under_360_both_full_width_and_clinical_trials_is_today_s(drawn):
+def test_in_a_browser_under_360_six_cards_in_two_even_columns_and_five_as_before(drawn):
+    """Ticket HOME4 (item 3): under 360 px the six cards are one even grid of two columns, no card full width.
+    With five (the switch off) Clinical trials is full width, as before."""
     for width in (320, 359):
         for scheme in ("light", "dark"):
             on, off = drawn[f"on-{width}-{scheme}"], drawn[f"off-{width}-{scheme}"]
             first, trials, ea = on["cards"][0], on["cards"][4], on["cards"][5]
             assert trials["name"] == "Clinical trials" and ea["name"] == TILE
-            assert trials["width"] == ea["width"] > first["width"] * 1.8, on["name"]
-            assert ea["top"] >= trials["top"] + trials["height"], on["name"]
-            today = off["cards"][4]
-            assert {k: trials[k] for k in ("top", "left", "width", "height")} == \
-                   {k: today[k] for k in ("top", "left", "width", "height")}, on["name"]
-            assert base64.b64decode(on["trialsShot"]) == base64.b64decode(off["trialsShot"]), on["name"]
-            assert on["cards"][:4] == off["cards"][:4], on["name"]
+            assert abs(trials["width"] - ea["width"]) < 1 and abs(first["width"] - ea["width"]) < 1, on["name"]
+            assert abs(trials["top"] - ea["top"]) < 1 and ea["left"] > trials["left"], on["name"]
+            assert len({round(c["top"]) for c in on["cards"]}) == 3, on["name"]  # three rows of two
+            assert off["cards"][4]["width"] > off["cards"][0]["width"] * 1.8, off["name"]
 
 
 def test_in_a_browser_from_360_expanded_access_beside_clinical_trials(drawn):

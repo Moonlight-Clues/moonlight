@@ -658,20 +658,6 @@ def compared(built):
     return json.loads(run.stdout)
 
 
-def _fixr_starts(text, checked):
-    """Today's words with ticket FIXR's L26 rule applied: "Started {year}" becomes "Starts {year}" when the
-    status after it is Not yet recruiting or the year is after the trials checked year."""
-    if not isinstance(text, str):
-        return text
-    found = re.findall(r"\b(20\d\d)\b", checked or "")
-    read_year = int(found[-1]) if found else None
-
-    def one(m):
-        later = m.group(2) is not None or (read_year is not None and int(m.group(1)) > read_year)
-        return ("Starts " if later else "Started ") + m.group(1) + (m.group(2) or "")
-    return re.sub(r"Started (\d{4})( Not yet recruiting)?", one, text)
-
-
 @pytest.mark.parametrize("disease_id", list(SLUGS))
 @pytest.mark.parametrize("tab", ["approved", "trials"])
 def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, disease_id, tab):
@@ -681,9 +667,8 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
     for key in ("names", "text", "boxes", "recruiting", "title", "release", "trialsChecked", "leftOut"):
         # GROUP1 (signed Shreshth 2026-12-15): since pass EXP1c today's page (web/index.html) says the same
         # "Turns it down", "Turns it up" and "... work as one." as the server page, so they compare as they are.
-        # Ticket FIXR (V25, L26): the server page says "Starts {year}" for a trial not yet recruiting or starting
-        # after the register read year; today's page (web/index.html, frozen) still says "Started".
-        assert server[key] == _fixr_starts(today[key], today["trialsChecked"]), key
+        # Ticket HOME4 (item 6): today's page says "Starts {year}" by the server's rule too (FIXR, L26).
+        assert server[key] == today[key], key
         assert hydrated[key] == today[key], key
     assert server["counts"]["approved"] == today["counts"]["approved"]
     assert server["counts"]["trials"] == today["counts"]["trials"]

@@ -11,7 +11,6 @@ No network. Made-up rows drawn by the page code itself, and the small site PP-2'
 protein pages through the app). The browser checks (widths, night, fonts) are in the ticket's report.
 """
 
-import hashlib
 import json
 import pathlib
 import re
@@ -24,7 +23,6 @@ from test_protein_pages_pp2 import built  # noqa: F401  (the small site: disease
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORDS = ROOT / "moonlight" / "words.json"
-HOME = ROOT / "web" / "index.html"
 
 
 def _summaries(fragment):
@@ -106,18 +104,15 @@ def test_a_disease_page_shows_10_proteins_then_steps():
     assert "Show more proteins" not in section and 'class="more-proteins"' not in section
 
 
-def test_the_trial_boxes_and_recruiting_now_wait_for_the_frozen_page():
-    """web/index.html draws a disease page's trial boxes and Recruiting now again, and it is frozen (GUARD1:
-    only Shreshth's exact words unfreeze it). Until then those lists keep 20 and "Show all {n}", on the server
-    as in the script, so the page does not change under the reader when the script runs."""
+def test_the_trial_boxes_step_by_10_too_since_home4():
+    """Ticket HOME4 (item 7) unfroze web/index.html's script for this: a disease page's trial boxes and Recruiting
+    now step by 10 with the shared "Show {k} more", on the server as in the script (tests/test_home4.py checks the
+    two agree), so the page does not change under the reader when the script runs."""
     cards = [f'<article class="card">{n}</article>' for n in range(23)]
     box = disease_page._trial_box("more-trials-box", "Title", cards, "more-trials-count")
-    assert element(box, "more-trials-cards").count('<article class="card"') == 23
-    assert '<button type="button" id="more-trials-show-all" class="show-all">Show all 23</button>' in box
-    assert 'class="r2-more"' not in box
-    import test_frozen_files
-    digest = hashlib.sha256(HOME.read_bytes()).hexdigest()
-    assert digest == test_frozen_files.FROZEN["web/index.html"]
+    assert element(box, "more-trials-cards").count('<article class="card"') == 10
+    assert _summaries(box) == ["Show 10 more", "Show 3 more"] and 'data-list="more-trials-cards"' in box
+    assert "Show all" not in box and "show-all" not in box
 
 
 # ------------------------------------------------------------------ 1. one style on three pages

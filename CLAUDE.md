@@ -119,7 +119,12 @@ Where things really live today (the six steps above are the idea; this is the co
   change DNS), privacy_page.py (/privacy, ticket AG7b, live with no switch: what the agent service records and
   what the website counts, linked from every footer), corrections_page.py (/corrections), home_page.py (home as design A,
   off unless HOME_V2_ENABLED is set), home_v3.py and home3d/view.js (ticket HOME3: the new home page, off unless
-  HOME_V3_ENABLED is set; ERBB2's 3D view opens in its card, loaded only on the tap, served at /home3d/), mcp_service.py (ticket AG4: the front door of the MCP's own
+  HOME_V3_ENABLED is set; ERBB2's 3D view opens in its card, loaded only on the tap, served at /home3d/; ticket HOME4,
+  V2.0: browse tiles with 14 px corners and Space Grotesk names, 16 px, 650, and under 360 px six tiles in two even
+  columns; while SCIENTIST_VIEW_ENABLED is on and ERBB2 has a science row, ERBB2's card has one text link after the 3D
+  block, "More for scientists" (L34, signed Shreshth 2026-12-17), to /protein/erbb2?box=science#for-scientists; on a
+  protein page ?box=science draws the For scientists box open on the server, any other value or none leaves the
+  page as it was, the canonical address never carries it; home3d/view.js and its pin unchanged), mcp_service.py (ticket AG4: the front door of the MCP's own
   Cloud Run service moonlight-mcp, /version and 60 calls a minute per client; deploy/mcp-service.yaml,
   docs/MCP_SERVICE.md), match.py (matches a
   trial's medicine name), not_diseases.py (ticket LIST1: processes, traits and broad labels
@@ -131,7 +136,9 @@ Where things really live today (the six steps above are the idea; this is the co
   one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
   ot_copy.py and ot_fetch.py (Moonlight's own Open
   Targets copy and fetching it), protein.py (UniProt's sentence), site_chrome.py
-  (every page's one header and footer, ticket HP-1), reports.py
+  (every page's one header and footer, ticket HP-1; ticket HOME4: the footer's "Dataset" link goes to
+  https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636, version.DATA_URL, read only by the footer and /api/version's
+  data_url; the Paper link and the Zenodo DOIs in the ZEN1 export and CITATION.cff are unchanged), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
@@ -162,7 +169,9 @@ Where things really live today (the six steps above are the idea; this is the co
   buttons, section intros and notes on disease, medicine and protein pages, never the header or the red boxed
   warning; the shared "Show {k} more" list, 10 rows at a time, the new rows joining the same list, nested <details>
   so it works with scripts off; word L2 "Show {k} more", Pending V2.0; Print, Share and New search once, under the
-  summary; a disease page's trial boxes and Recruiting now keep 20 and "Show all {n}" while web/index.html is frozen;
+  summary; ticket HOME4: a disease page's trial boxes show 10, then the same "Show {k} more", on the server
+  (disease_page.py) and in web/index.html's script alike, and so do Recruiting now's rows (the script draws those,
+  as before); the script also says "Starts {year}" (L26) by trials_page.starts_later's rule, as the server does;
   ticket R2-MEDICINE: medicine_page.py to the REFRESH2 medicine boards, its own R2_MEDICINE_CSS after r2_style's:
   the tiles are the tabs (Approved, In trials, New clues, each with its count), the drawing 88 px beside the name with
   its credit as one line under the summary, the boxed warning under the summary above the action row, no record

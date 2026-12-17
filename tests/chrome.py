@@ -184,7 +184,7 @@ HEADER_PIECES = {
 }
 
 PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"    # version.PAPER_URL: the study ("Paper")
-DATA_URL = "https://doi.org/10.5281/zenodo.24960362"     # version.DATA_URL: the dataset ("Dataset")
+DATA_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"  # version.DATA_URL: the dataset ("Dataset"; ticket HOME4)
 MCP_URL = "/add"                                         # version.MCP_PAGE_URL: "MCP Server"
 EMAIL = "hello@moonlightclues.com"
 

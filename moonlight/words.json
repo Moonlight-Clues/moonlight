@@ -8868,5 +8868,13 @@
   "signed_by": "Pending V2.0",
   "signed_on": "2026-12-16",
   "log": "L26"
+ },
+ {
+  "key": "home_v3.SCIENTISTS_LINK",
+  "file": "moonlight/home_v3.py",
+  "text": "More for scientists",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-17",
+  "log": "L34"
  }
 ]

@@ -33,7 +33,10 @@ LENGTH = 12
 # Ticket 3.50. The published audit (the Zenodo DOI address in the README).
 PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 # Ticket FTR2. The footer's Dataset link and its MCP Server link (Shreshth's words, 8 Dec).
-DATA_URL = "https://doi.org/10.5281/zenodo.24960362"
+# Ticket HOME4: the Dataset link goes to the NLM Dataset Catalog's record. Its readers are the footer
+# (site_chrome.py) and /api/version's data_url (api.py), which web/index.html's footer script uses. Nothing reads the
+# dataset's Zenodo DOI from here: the ZEN1 export and CITATION.cff keep their own DOIs.
+DATA_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
 MCP_PAGE_URL = "/add"
 
 
