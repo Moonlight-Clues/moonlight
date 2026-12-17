@@ -2,7 +2,7 @@
 
 On a medicine page the Approved tile's number is every row the Approved tab holds: the main list, "Approved for
 a wider group" and the no-regulator-record box. /medicine/<slug>.json and the MCP text answer carry that number
-as a new count, "approved_tab", with its line L35 (Pending V2.0); "approved" and every other count stay as they
+as a new count, "approved_tab", with its line L35 (signed Shreshth 2026-12-17); "approved" and every other count stay as they
 were. The MCP app's medicine panel is unchanged. No row moves; the folds keep their headings and counts.
 
  1. Doxapram: main 0, wider group 1, no regulator record 1. Tile 2; .json and MCP approved_tab 2, approved 0.
@@ -156,4 +156,4 @@ def test_l35_is_the_line_and_a_pending_v2_row():
                       .read_text(encoding="utf-8"))
     found = [r for r in rows if r["key"] == "data_json.MEDICINE_COUNTS/approved_tab"]
     assert found == [{"key": "data_json.MEDICINE_COUNTS/approved_tab", "file": "moonlight/data_json.py",
-                      "text": L35, "signed_by": "Pending V2.0", "signed_on": "2026-12-17", "log": "L35"}]
+                      "text": L35, "signed_by": "Shreshth", "signed_on": "2026-12-17", "log": "L35"}]

@@ -22,7 +22,7 @@ Other pages
 Chat
 14. V27 the claim check tries the fixed list of US spellings on a miss, and nothing beyond it (the list here; imatinib
         and chronic myeloid leukaemia on the small site in test_fixr_claim_v27.py).
-Words: L24 and L26 are words.json rows, Pending V2.0, signed_on 2026-12-16.
+Words: L24 and L26 are words.json rows, signed Shreshth 2026-12-17 (SIGN1).
 
 The browser checks use node's Playwright (skipped where it is not installed); nothing reaches the network.
 """
@@ -468,6 +468,6 @@ def test_l24_and_l26_are_pending_v2_rows_and_no_other_word_is_new():
     for key, text, log in (("medicine_page.NO_TRIALS", "No trials are listed for {name}.", "L24"),
                            ("trials_page.STARTS", "Starts {year}", "L26")):
         assert rows[key] == {"key": key, "file": "moonlight/" + key.split(".")[0] + ".py", "text": text,
-                             "signed_by": "Pending V2.0", "signed_on": "2026-12-16", "log": log}
-    logs = [r.get("log") for r in rows.values() if r.get("signed_on") == "2026-12-16" and r.get("log") in ("L24", "L26")]
+                             "signed_by": "Shreshth", "signed_on": "2026-12-17", "log": log}  # SIGN1
+    logs = [r.get("log") for r in rows.values() if r.get("signed_on") == "2026-12-17" and r.get("log") in ("L24", "L26")]
     assert sorted(logs) == ["L24", "L26"]

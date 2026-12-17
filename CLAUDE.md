@@ -10,12 +10,12 @@ and explains each medicine -> protein -> disease path in plain language.
 It is a learning and research exploration tool. It is never treatment advice.
 
 ## Who decides what
-- Kashish (age 9) is the tech lead. She decides how Moonlight behaves, writes
+- Kashish is the tech lead. She decides how Moonlight behaves, writes
   the hand-worked examples, runs the acceptance checks and says merge.
 - Kashish also runs the agent sessions and reviews every change.
   Shreshth is her co-founder and explains things when she asks.
 - Agents write code and tests for one ticket at a time.
-When Kashish writes to you, answer in plain language a 9-year-old can follow,
+When Kashish writes to you, answer in plain language,
 with physical analogies (swim lanes, relays, a volume knob, maps). Never talk
 down to her.
 
@@ -24,7 +24,10 @@ down to her.
 2. fetch.py      disease -> targets with scores, and drugs acting on each target
 3. filter.py     sort medicines into groups using Kashish's rules below
 4. rank.py       rank the remaining paths (plain code, no AI)
-5. explain.py    one path's records -> plain-language text (Gemini), then a grounding check
+5. explain.py    retired: pages no longer explain a path with
+    Gemini. They show UniProt's sentence on what a protein does,
+    as sent. The /api/explain route remains in the code but
+    nothing calls it.
 6. api.py + web/index.html  small API and Sidha's designed page: search, ranked list, safety line
 Shared record types live in moonlight/records.py: Disease, Target,
 MedicineForm, Medicine, Path.
@@ -140,7 +143,7 @@ Where things really live today (the six steps above are the idea; this is the co
   https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636, version.DATA_URL, read only by the footer and /api/version's
   data_url; the Paper link and the Zenodo DOIs in the ZEN1 export and CITATION.cff are unchanged), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
-  register file and fetching it; ticket TRIALS-AUTO: refreshed and pinned by itself every 14 days, docs/TRIALS_REFRESH.md), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
+  register file and fetching it; ticket TRIALS-AUTO: refreshed and pinned by itself every 7 days, docs/TRIALS_REFRESH.md), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words
   unsigned), expanded_access.py, expanded_access_page.py and expanded_access_pins.py (ticket EA1: expanded access
   records, pinned by scripts/build_trials.py --expanded-access-out in expanded_access.json with no sponsor, contact,
@@ -168,7 +171,7 @@ Where things really live today (the six steps above are the idea; this is the co
   r2_style.py (ticket R2-STYLE, MAIN 14: one shared style, loaded last, for disease rows, direction labels, fold
   buttons, section intros and notes on disease, medicine and protein pages, never the header or the red boxed
   warning; the shared "Show {k} more" list, 10 rows at a time, the new rows joining the same list, nested <details>
-  so it works with scripts off; word L2 "Show {k} more", Pending V2.0; Print, Share and New search once, under the
+  so it works with scripts off; word L2 "Show {k} more", signed Shreshth 2026-12-17; Print, Share and New search once, under the
   summary; ticket HOME4: a disease page's trial boxes show 10, then the same "Show {k} more", on the server
   (disease_page.py) and in web/index.html's script alike, and so do Recruiting now's rows (the script draws those,
   as before); the script also says "Starts {year}" (L26) by trials_page.starts_later's rule, as the server does;
@@ -179,7 +182,7 @@ Where things really live today (the six steps above are the idea; this is the co
   {symbol}." (L4) when every clue goes through one protein, Chemical codes a closed fold under Proteins it acts on,
   "Sources" (L5), and a withdrawn-only page in the same frame; ticket COUNT1 (Harper, 17 Dec 2026): the Approved
   tile counts every row of its tab (main list, wider group, no regulator record; numbers_of's approved_tab), the
-  same number as approved_tab in /medicine/<slug>.json and the MCP answer (L35, Pending V2.0); "approved" stays the
+  same number as approved_tab in /medicine/<slug>.json and the MCP answer (L35, signed Shreshth 2026-12-17); "approved" stays the
   main list, and the MCP app's medicine panel is unchanged;
   protein_page.py on the REFRESH2 canvas (ticket R2-PROTEIN, behind PROTEIN_PAGES_ENABLED): the tiles are
   the tabs (?tab= with scripts off), the page opens on the first tab with content, a zero tile stays muted, an
@@ -187,7 +190,7 @@ Where things really live today (the six steps above are the idea; this is the co
   words, then SCI1c's closed "For scientists" box (science_box.html with protein_science.row_for_slug(slug), its CSS
   before r2_style.CSS; switch off or no row, nothing drawn); the Wide groups and L3 folds have the triangle;
   "Approved for:" as plain text, no line for a medicine that lists none; New clues: the closed fold "The medicines
-  in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 Pending V2.0),
+  in these clues ({n})" (L3), then whole-row links (L6), no "Unknown" there; L1 and L3 signed Shreshth 2026-12-17),
   page_limit.py (ticket BOT3, MAIN 14: at most 300 requests an hour from one address on /disease, /medicine,
   /protein and /trials and their .json, then 429 with Retry-After and an empty body, before any page work; ticket
   ADDR1 adds /diseases/<slug>, /medicines/<slug> and /proteins/<slug> for one page slug, never a letter page or
@@ -226,13 +229,13 @@ Where things really live today (the six steps above are the idea; this is the co
   Ticket SCI1c: science_box.py draws the closed "For scientists" box (html(row, symbol) and CSS) from
   protein_science.row_for_slug: ids and size, at most 5 lab structures linked to RCSB PDB and "All {n} on UniProt",
   binding and active sites as a plain list, the source and empty lines; a plain <details>, works with scripts off;
-  links only to rcsb.org, uniprot.org and alphafold.ebi.ac.uk; words L10 to L15 "Pending V2.0" in words.json; no
+  links only to rcsb.org, uniprot.org and alphafold.ebi.ac.uk; words L10 to L15 signed Shreshth 2026-12-17 in words.json; no
   page places it yet (R2-PROTEIN does); a protein with no row, or the switch off, draws nothing.
-  Ticket SCI1d: each listed site gets "Show on the shape" (L20, its row gold with "Shown in gold" L21, the view's caption "{place} in gold." L22, Pending V2.0) only with both switches, 3D1's "View in 3D" and the pinned backbone's amino-acid count equal to the row's length (worked out on the server); the script makes the buttons, so none with scripts off or on paper; a tap opens 3D1's view from shape3d.VIEW_GOLD_JS (view.js's /*+gold*/ parts, served under its own name and loaded only on such a page) with that site in gold sticks #E9B45B, day and night; the tapped row in the board's colours (day row #FBF1DC, button border and text #7A5208; night row #3A3320, #E9B45B), "Shown in gold" checked at 4.5:1 or more; VIEW_JS leaves those parts out and is byte for byte as before.
+  Ticket SCI1d: each listed site gets "Show on the shape" (L20, its row gold with "Shown in gold" L21, the view's caption "{place} in gold." L22, signed Shreshth 2026-12-17) only with both switches, 3D1's "View in 3D" and the pinned backbone's amino-acid count equal to the row's length (worked out on the server); the script makes the buttons, so none with scripts off or on paper; a tap opens 3D1's view from shape3d.VIEW_GOLD_JS (view.js's /*+gold*/ parts, served under its own name and loaded only on such a page) with that site in gold sticks #E9B45B, day and night; the tapped row in the board's colours (day row #FBF1DC, button border and text #7A5208; night row #3A3320, #E9B45B), "Shown in gold" checked at 4.5:1 or more; VIEW_JS leaves those parts out and is byte for byte as before.
   protein_science_mcp.py (ticket SCI1f, MAIN 15): moonlight_get_protein takes section "science" only when
   asked by name, the row from row_for_slug plus the two L14 source lines with their links, or "science": null
   when the protein has a page and no row; same switch; off, the tool's answer is byte for byte as before.
-  The two lines are words.json rows under this module, Pending V2.0, log L14, the same text as SCI1c.
+  The two lines are words.json rows under this module, signed Shreshth 2026-12-17, log L14, the same text as SCI1c.
   The tool's schema text is unchanged, so server.json is not bumped.
   The switch SCIENTIST_VIEW_ENABLED is on, since 16 Dec 2026, on both services (moonlight and moonlight-mcp; ticket SWREC1).
   Ticket SCI1g (app/panels/science.py, uri ui://moonlight/app/science-1.html, words/science.json empty, no words.json
@@ -305,8 +308,10 @@ Where things really live today (the six steps above are the idea; this is the co
 - Every result shows its source. Points are shown on New clues only, with the line that they are not how well the medicine works.
 - Every result shows whether the medicine turns the protein up or down. If the
   data does not say which direction the disease needs, each New clue says so once.
-- Gemini only explains records it is handed. It never creates a disease,
-  protein, medicine, link, ID or score.
+- Gemini only suggests disease names when a search finds nothing.
+  Each suggestion is checked against Moonlight's own pages before
+  it is shown. Gemini never creates a disease, protein, medicine,
+  link, ID or score, and is never a source of facts.
 - Results are "connections worth reading about", never treatments.
 Changing safety text or the grounding rule needs Kashish's explicit approval.
 - Two kinds of signature. New words on the site and rule changes: Kashish signs before they go live. Medicine entries backed by an official label that names the disease: they go live on the evidence, and Kashish reviews them on a weekly sheet.
@@ -331,7 +336,8 @@ Changing safety text or the grounding rule needs Kashish's explicit approval.
   Open Targets and the trials register (built and live: trials.sqlite, made
   from Open Targets' clinical reports and ClinicalTrials.gov,
   clinicaltrials.gov/api/v2, then published and fetched by trials_fetch.py).
-  Gemini only explains. It is not a source of facts. Do not use any other.
+  Gemini only suggests search names (one_search.py and translate.py, at
+  most 3 seconds). It is not a source of facts. Do not use any other.
 - Other hosts are for storing or counting, never for facts:
   storage.googleapis.com (the published trials and Open Targets files),
   Firestore (saved answers and visitors' reports) and cloud.umami.is (visit
@@ -363,6 +369,12 @@ Changing safety text or the grounding rule needs Kashish's explicit approval.
   "variables". Keep dependencies few and list them in requirements.txt.
   The build scripts also import duckdb and pyarrow, which requirements.txt
   does not list; only the build workflows install them.
+- V2.0 is frozen from 17 Dec 2026. This repository is updated
+  monthly with corrections from clinical and user feedback, and
+  quarterly with new Open Targets data. Between updates only two
+  things change: a safety fix (a warning, a withdrawal or a wrong
+  approval), at any time, and the trials file's refresh, every
+  week. Anything else needs Shreshth's written yes in the ticket.
 
 ## End every session with a report
 1. What changed (files).

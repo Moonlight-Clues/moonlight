@@ -193,7 +193,7 @@ DESCRIPTION_SOURCES = (
 
 # Ticket SCI1h. Two rows for the scientist view, drawn on /guide only, right after UniProt's own row, and only
 # while SCIENTIST_VIEW_ENABLED is on. Not in SOURCES: /add, llms.txt and every MCP answer read that tuple and
-# stay as they were. Words Pending V2.0, logs L18 (UniProt) and L19 (Protein Data Bank).
+# stay as they were. Words signed Shreshth 2026-12-17, logs L18 (UniProt) and L19 (Protein Data Bank).
 SCIENTIST_SETTING = "SCIENTIST_VIEW_ENABLED"
 SCIENTIST_SOURCES = (
     ("UniProt", "Protein ids, sizes and binding sites", "CC BY 4.0."),  # L18

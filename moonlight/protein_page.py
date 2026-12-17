@@ -104,10 +104,10 @@ P5 = ("Diseases whose own page lists a medicine that acts on {symbol} as a new c
       "Connections worth reading about, never treatments.")  # UNSIGNED (W77's pattern)
 P7 = "No disease page lists a new clue through {symbol}."  # UNSIGNED (M10's pattern)
 P8 = "Moonlight has no page for this protein."  # UNSIGNED (W131's pattern)
-# Ticket R2-PROTEIN (REFRESH2 canvas, protein boards). MAIN's word log: signed_by "Pending V2.0" in words.json.
+# Ticket R2-PROTEIN (REFRESH2 canvas, protein boards). MAIN's word log: signed Shreshth 2026-12-17 in words.json.
 L1_ABOUT = "About {symbol}"  # L1: the heading below the tabs, on every tab
 L3_CLUE_MEDICINES = "The medicines in these clues ({n})"  # L3: the closed fold at the top of New clues
-# Ticket FIXP (AUDIT-V2), MAIN's word log, "Pending V2.0", 2026-12-16.
+# Ticket FIXP (AUDIT-V2), MAIN's word log, signed Shreshth 2026-12-17.
 L23_HOW_WE_KNOW = "Each fact names its source."  # L23: the "How we know" line's last sentence (V15)
 L25_NO_DISEASES = "No disease page lists {symbol} among its most linked proteins."  # L25: a Diseases tab with no row (V13)
 

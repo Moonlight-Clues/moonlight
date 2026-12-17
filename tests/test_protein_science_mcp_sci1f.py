@@ -3,7 +3,7 @@
 Behind SCIENTIST_VIEW_ENABLED (off). On, the section is the protein's science row
 (protein_science.row_for_slug) plus the two L14 source lines, with links. A protein with a page and
 no row (TP53) answers "science": null, with no words. Off, and with no section, the tool answers
-byte for byte as it does today. The two lines are this module's words.json rows, Pending V2.0,
+byte for byte as it does today. The two lines are this module's words.json rows, signed Shreshth 2026-12-17,
 log L14, the same text as SCI1c. No network.
 """
 
@@ -81,7 +81,7 @@ def pages(tmp_path, monkeypatch):
 
 
 def test_the_two_l14_rows_match_sci1c_and_carry_their_links():
-    """MAIN 15. Two rows under this module, Pending V2.0, log L14, SCI1c's exact text. No L15 row."""
+    """MAIN 15. Two rows under this module, signed Shreshth 2026-12-17, log L14, SCI1c's exact text. No L15 row."""
     from moonlight import protein_science_mcp
     rows = [row for row in json.loads(WORDS.read_text(encoding="utf-8"))
             if row["key"].startswith("protein_science_mcp.")]
@@ -91,7 +91,7 @@ def test_the_two_l14_rows_match_sci1c_and_carry_their_links():
         ("protein_science_mcp.SOURCE_PDB",
          "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.", "L14")]
     for row in rows:
-        assert row["signed_by"] == "Pending V2.0" and row["signed_on"] == "2026-12-16"
+        assert row["signed_by"] == "Shreshth" and row["signed_on"] == "2026-12-17"  # SIGN1
         assert row["file"] == "moonlight/protein_science_mcp.py"
         assert set(row) == {"key", "file", "text", "signed_by", "signed_on", "log"}
     lines = protein_science_mcp.source_lines("P68871")

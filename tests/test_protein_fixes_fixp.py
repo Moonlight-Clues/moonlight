@@ -18,7 +18,7 @@ PAGE
  9. V15: L23 is the "How we know" line's last sentence.
 10. V17: at 480 px and under, "Show on the shape" sits under its label.
 11. V18: "Tap to open" never prints.
-WORDS: L23 and L25, Pending V2.0, 2026-12-16.
+WORDS: L23 and L25, signed Shreshth 2026-12-17 (SIGN1).
 
 No network. tests/fixp/probe.js measures; skipped where node with playwright is not installed. Screenshots go to
 FIXP_SHOTS when that is set.
@@ -154,7 +154,7 @@ def test_words_l23_and_l25_are_pending_v2_and_no_others():
     rows = {r["key"]: r for r in json.loads(WORDS.read_text(encoding="utf-8"))}
     for key, text, log in (("protein_page.L23_HOW_WE_KNOW", L23, "L23"), ("protein_page.L25_NO_DISEASES", L25, "L25")):
         assert rows[key] == {"key": key, "file": "moonlight/protein_page.py", "text": text,
-                             "signed_by": "Pending V2.0", "signed_on": "2026-12-16", "log": log}
+                             "signed_by": "Shreshth", "signed_on": "2026-12-17", "log": log}  # SIGN1
         assert getattr(protein_page, key.split(".")[1]) == text
     assert not [k for k, r in rows.items() if re.fullmatch(r"L(\d+)", r.get("log") or "") and int(r["log"][1:]) >= 23 and r["log"] not in ("L23", "L25") and r["file"] in ("moonlight/protein_page.py", "moonlight/science_box.py") + tuple(f"moonlight/{p.relative_to(ROOT / 'moonlight')}" for p in (ROOT / "moonlight").glob("shape3d*"))]
 

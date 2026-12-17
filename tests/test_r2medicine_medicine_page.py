@@ -240,7 +240,7 @@ def test_the_words_l4_and_l5_are_pending_v2_rows():
     rows = {r["key"]: r for r in json.loads(WORDS.read_text(encoding="utf-8"))}
     for key, text, log in (("medicine_page.CLUES_ONE_PROTEIN", "Each clue below goes through {symbol}.", "L4"),
                            ("medicine_page.W163", "Sources", "L5")):
-        assert rows[key]["text"] == text and rows[key]["signed_by"] == "Pending V2.0" and rows[key]["log"] == log
+        assert rows[key]["text"] == text and rows[key]["signed_by"] == "Shreshth" and rows[key]["log"] == log  # SIGN1
         assert rows[key]["signed_on"] >= "2026-12-16"
     assert rows["r2_style.SHOW_K_MORE"]["log"] == "L2"
     assert drawings.WORDS["credit"]["text"] == CREDIT  # an old word, moved, not changed
