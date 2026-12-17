@@ -637,7 +637,8 @@ def sitemap_text(medicines: Medicines) -> str:
 def split_approved(diseases: dict, wide_groups: Sequence[str]) -> Tuple[List[dict], List[dict]]:
     """(main list, wider-group box) of the Approved tab, each A to Z as the build stored them.
     The diseases whose own main Approved list shows this medicine; a wide group (K1 A) goes in the
-    box and is not counted. A disease with no address cannot be linked, so it is not drawn."""
+    box, outside the main list's count (the tile counts it, ticket COUNT1). A disease with no address cannot be
+    linked, so it is not drawn."""
     wide = set(wide_groups or ())
     entries = [e for e in diseases.get("approved") or [] if e.get("disease_slug")]
     return ([e for e in entries if e["disease_id"] not in wide],
@@ -646,7 +647,8 @@ def split_approved(diseases: dict, wide_groups: Sequence[str]) -> Tuple[List[dic
 
 def no_regulator_rows(diseases: dict) -> List[dict]:
     """Ticket EMP1. The diseases whose own page shows this medicine in its folded "no regulator
-    record" box, A to Z as the build stored them. Never counted on the Approved tab or its tile.
+    record" box, A to Z as the build stored them. Outside the main list's count; the Approved tile counts it
+    (ticket COUNT1).
     A disease with no address cannot be linked, so it is not drawn."""
     return [e for e in diseases.get("no_regulator") or [] if e.get("disease_slug")]
 
@@ -701,9 +703,13 @@ def protein_rows(proteins: Sequence[dict]) -> List[List[dict]]:
 
 
 def numbers_of(row: dict) -> Dict[str, int]:
+    """"approved" is the main list (listing, MEDS2's first line and the title go by it); "approved_tab" (ticket
+    COUNT1) is every row the Approved tab holds: the main list, the wider-group box and the no-regulator box, a
+    disease counted once. The Approved tile shows approved_tab."""
     main, wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
-    return {"approved": len(main), "wide": len(wide), "trials": len(trial_rows(row["diseases"], main)),
-            "proteins": len(protein_rows(row["proteins"]))}
+    tab = {e["disease_id"] for e in main + wide + no_regulator_rows(row["diseases"])}
+    return {"approved": len(main), "approved_tab": len(tab), "wide": len(wide),
+            "trials": len(trial_rows(row["diseases"], main)), "proteins": len(protein_rows(row["proteins"]))}
 
 
 # ----------------------------------------------------------------- the parts
@@ -771,7 +777,7 @@ def approved_panel(row: dict, shown: bool) -> str:
     main, wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
     first, rest = main[:APPROVED_SHOWN], main[APPROVED_SHOWN:]
     order = ""
-    # Ticket FIXR (V8): an empty main list has no intro sentence; the folds follow directly (the tile stays 0).
+    # Ticket FIXR (V8): an empty main list has no intro sentence; the folds follow directly (COUNT1: the tile counts them).
     intro = f'<p class="tab-words">{W56}</p>' if main else ""
     if main:
         order = showing_words(M5.format(k=len(first), n=num(len(main)))) if rest else M4
@@ -789,7 +795,7 @@ def approved_panel(row: dict, shown: bool) -> str:
                      f'<p class="wider-first">{WIDER_FIRST_LINE}</p>'
                      f'<div class="cards" id="wider-cards">{"".join(disease_card(e) for e in wide)}</div></details>')
     no_regulator = no_regulator_rows(row["diseases"])
-    if no_regulator:  # ticket EMP1: not in the tab's count. EMP1b: open when the main list is empty
+    if no_regulator:  # ticket EMP1: not in the main list's count (COUNT1: in the tile's). EMP1b: open when main is empty
         opened = not main
         parts.append(f'<details class="wider-box" id="no-regulator-box"{" open" if opened else ""}><summary>{disease_page.TRIANGLE_SVG}'
                      f'{NO_REGULATOR_TITLE} <span id="no-regulator-count">({len(no_regulator)})</span> '
@@ -1030,7 +1036,8 @@ def tab_tiles(numbers: Dict[str, int], clues: int, tab: str) -> str:
     """Ticket R2-MEDICINE. The tiles are the tabs: Approved, In trials and New clues, each with its count, the
     tab's own name under it. A tile is a link (?tab=...), so the tabs work with scripts off; a 0 stays, muted."""
     out = []
-    for one, n in (("approved", numbers["approved"]), ("trials", numbers["trials"]), ("clues", clues)):
+    # Ticket COUNT1: the Approved tile counts every row its tab holds (numbers_of's approved_tab).
+    for one, n in (("approved", numbers["approved_tab"]), ("trials", numbers["trials"]), ("clues", clues)):
         on = one == tab
         cls = "tab tile" + (" clue" if one == "clues" else "") + (" zero" if n == 0 else "") + (" on" if on else "")
         current = ' aria-current="true"' if on else ""

@@ -120,6 +120,9 @@ BOX_COUNT_WORDS = engine.OPPOSITE_BOX_LABEL
 
 MEDICINE_COUNTS = {
     "approved": "Diseases it is approved for in at least one country, according to the database.",
+    # Ticket COUNT1, word L35 (Pending V2.0): the medicine page's Approved tile, every row of its Approved tab.
+    "approved_tab": ("Every row on the Approved tab, according to the database: approved, wider groups and no "
+                     "regulator record. The page's Approved tile shows this number."),
     "approved_wider_group": ("Wider groups of diseases it is approved for, according to the database. Not counted "
                              "under approved."),
     "no_regulator_record": ("Diseases it is listed as approved for, according to the database, with no regulator "
@@ -537,7 +540,8 @@ def medicine_answer(row: dict, record: dict) -> dict:
     else:
         numbers = medicine_page.numbers_of(row)
         counts = _counts(MEDICINE_COUNTS, {
-            "approved": numbers["approved"], "approved_wider_group": numbers["wide"],
+            "approved": numbers["approved"], "approved_tab": numbers["approved_tab"],
+            "approved_wider_group": numbers["wide"],
             "no_regulator_record": len(medicine_page.no_regulator_rows(row["diseases"])),
             "in_trials": numbers["trials"], "proteins": numbers["proteins"]})
         withdrawal = medicine_page.WITHDRAWAL_LINE if extra.get("database_withdrawal") else None

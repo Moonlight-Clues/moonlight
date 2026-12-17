@@ -674,18 +674,19 @@ def test_a_disease_already_under_approved_is_not_counted_again_under_in_trials()
     assert text_of(element(page, "tab-trials")) == "1 In trials"  # R2-MEDICINE: the tile is the tab
 
 
-def test_a_wide_group_goes_in_its_own_folded_box_and_is_not_counted():
+def test_a_wide_group_goes_in_its_own_folded_box_and_only_the_tile_counts_it():
     wide = _entry("MONDO_0004995", "cardiovascular-disorder", "cardiovascular disorder")
     page = medicine_page.render(_row(approved=[wide, _entry("MONDO_1", "one", "asthma")],
                                      wide=["MONDO_0004995"]), RECORD)
-    assert text_of(element(page, "tab-approved")) == "1 Approved"  # R2-MEDICINE: the tile is the tab
+    # Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts every row of the tab, the wide group too (was "1 Approved").
+    assert text_of(element(page, "tab-approved")) == "2 Approved"  # R2-MEDICINE: the tile is the tab
     box = element(page, "wider-box")
     assert box.startswith("<details") and " open" not in opening_tag(page, "wider-box")
     assert "Approved for a wider group (1) Tap to open" in text_of(box)
     assert "Not listed as approved for one exact disease." in text_of(box)
     assert len(cards_in(box)) == 1 and "cardiovascular-disorder" in box
     assert "cardiovascular-disorder" not in element(page, "approved-cards")
-    assert text_of(element(page, "tabs")).startswith("1 Approved")  # R2-MEDICINE: the tiles are the tabs
+    assert text_of(element(page, "tabs")).startswith("2 Approved")  # R2-MEDICINE: the tiles are the tabs; COUNT1
 
 
 def test_tiles_count_in_the_singular_and_the_plural():

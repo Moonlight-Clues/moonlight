@@ -5334,6 +5334,14 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "data_json.MEDICINE_COUNTS/approved_tab",
+  "file": "moonlight/data_json.py",
+  "text": "Every row on the Approved tab, according to the database: approved, wider groups and no regulator record. The page's Approved tile shows this number.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-17",
+  "log": "L35"
+ },
+ {
   "key": "data_json.MEDICINE_COUNTS/approved_wider_group",
   "file": "moonlight/data_json.py",
   "text": "Wider groups of diseases it is approved for, according to the database. Not counted under approved.",

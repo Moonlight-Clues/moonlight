@@ -128,11 +128,12 @@ def test_the_words_are_html_escaped():
     assert 'content="A&lt;b&gt;&amp;Co: not counted as approved' in page and "<b>&Co" not in page
 
 
-def test_the_b1_line_does_not_name_the_medicine_and_does_not_contradict_the_zero_tile():
+def test_the_b1_line_does_not_name_the_medicine_and_its_tile_counts_the_box():
     page = mp.render(row(name="Zzzol", no_regulator=2, trials=1), RECORD)
     line = re.search(r'id="first-line"[^>]*>(.*?)</p>', page).group(1)
     assert "Zzzol" not in line and line.startswith("Not counted as approved here:")
-    assert re.search(r'data-tab="approved"[^>]*><span class="tab-count" data-part="count">0</span>', page)  # its tile says 0
+    # Ticket COUNT1 (Harper, 17 Dec 2026): the tile counts every row of the Approved tab, the box's 2 too (was 0).
+    assert re.search(r'data-tab="approved"[^>]*><span class="tab-count" data-part="count">2</span>', page)
 
 
 @pytest.mark.parametrize("given", [dict(approved=1), dict(no_regulator=1), dict(wide=1), dict(trials=1), dict()])
