@@ -73,7 +73,7 @@ def test_c433_is_in_the_correction_number_sequence_and_the_next_free_id_is_after
     found = correction_ids.identities()
     assert found[f"trial_drops|{FOWLER}|{NCT}"] == "C-433"
     assert "C-433" not in [v for k, v in found.items() if not k.startswith("trial_drops|")]
-    assert correction_ids.next_id() == "C-591"  # CORR8a C-434..C-580; CORR8b C-590; C-581..C-589 for CORR8c
+    assert correction_ids.next_id() == "C-595"  # CORR8a C-434..C-580; CORR8b C-590; C-581..C-589 for CORR8c; SAFE1 C-591..C-594
 
 
 def test_unsigned_nothing_changes():
