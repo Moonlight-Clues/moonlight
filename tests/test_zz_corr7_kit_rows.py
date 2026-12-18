@@ -109,7 +109,7 @@ def test_the_four_new_rows_are_c426_to_c429_with_the_combination_sentence():
         assert (row["medicine_id"], row["disease_id"], row["label"]) == (medicine, disease, SET + setid)
         assert (row["date"], row["note"]) == (THE_DAY, COMBINATION)
         assert engine.warning_words(disease)[medicine] == COMBINATION
-    assert sum(row["note"] == COMBINATION for row in rows.values()) == 61  # 33 + CORR8a's 27 combo/kit rows + SAFE1's C-591 (Shreshth's yes, 18 Dec 2026)
+    assert sum(row["note"] == COMBINATION for row in rows.values()) == 64  # 33 + CORR8a's 27 combo/kit rows + SAFE1's C-591 + SAFE2's C-600..C-602 (Shreshth's yes, 18 Dec 2026)
     pairs = [(row["medicine_id"], row["disease_id"]) for row in _json("corrections.json")]
     assert len(pairs) == len(set(pairs))
 
