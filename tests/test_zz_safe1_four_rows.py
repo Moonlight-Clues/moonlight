@@ -63,7 +63,9 @@ def _without_ours(monkeypatch):
 
 def test_the_four_rows_are_c591_to_c594_at_the_end_of_the_file():
     rows = _rows()
-    assert [row["id"] for row in rows[-4:]] == list(NEW)
+    ids = [row["id"] for row in rows]
+    at = ids.index("C-591")
+    assert ids[at:at + 4] == list(NEW)  # SAFE2's C-595..C-602 follow them (Shreshth's yes, 18 Dec 2026)
     by_id = {row["id"]: row for row in rows}
     for cid, (medicine, disease, note, setid) in NEW.items():
         assert by_id[cid] == {"id": cid, "medicine_id": medicine, "disease_id": disease,
@@ -74,8 +76,9 @@ def test_no_pair_is_written_twice_and_no_other_row_changed():
     rows = _rows()
     pairs = [(row["medicine_id"], row["disease_id"]) for row in rows]
     assert len(pairs) == len(set(pairs))
-    assert len(rows) == 355
-    assert [row["id"] for row in rows[:-4]][-1] == "C-590"  # the file's last row before ours
+    ids = [row["id"] for row in rows]
+    assert len(rows) == 363  # 355 + SAFE2's eight rows (Shreshth's yes, 18 Dec 2026)
+    assert ids[ids.index("C-591") - 1] == "C-590"  # the file's last row before ours
 
 
 def test_each_note_is_a_sentence_already_on_the_list():

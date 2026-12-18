@@ -86,7 +86,8 @@ def diabetes():
 
 def test_ipratropium_on_asthma_is_gone_from_the_file_and_nothing_else_is_lost():
     entries = real()
-    assert not [e for e in entries if e["medicine_id"] == IPRATROPIUM]
+    # SAFE2 (Shreshth's yes, 18 Dec 2026) adds ipratropium on two other diseases, C-595 and C-596: the asthma pair stays out.
+    assert not [e for e in entries if (e["medicine_id"], e["disease_id"]) == (IPRATROPIUM, ASTHMA)]
     # Ticket 3.65: no count; the six diabetes entries are found by id.
     assert len(own_entries("corrections", [(medicine_id, T2D) for medicine_id in SIX])) == len(SIX)
     assert len({(e["medicine_id"], e["disease_id"]) for e in entries}) == len(entries)  # no pair twice
