@@ -1,0 +1,9 @@
+{
+  "what": "Ticket INV1: the film on the /investors gate. Served from Moonlight's public bucket, never from the repo. Do not re-encode.",
+  "bucket": "moonlight-clues-data",
+  "files": {
+    "720p": {"path": "investors/film/for-scientists-720p.mp4", "bytes": 8195996, "sha256": "b9aaea1c7e9ffa5c7f5e93dab5e40db005d3248210f522a0b346d028e9fb94f5"},
+    "1080p": {"path": "investors/film/for-scientists-1080p.mp4", "bytes": 14078768, "sha256": "ca637470344279d71a10e6aee35ecfb91b50bc761c9250e3019573e0d3ad5340"}
+  },
+  "phones_below_px": 760
+}

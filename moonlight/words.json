@@ -8942,5 +8942,229 @@
   "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L34"
+ },
+ {
+  "key": "investors.GATE_NAME",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.GATE_COVER",
+  "file": "moonlight/investors.py",
+  "text": "An open record of diseases, medicines and proteins, and what is known about each.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.DOOR_TITLE",
+  "file": "moonlight/investors.py",
+  "text": "For investors",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.DOOR_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "Enter your password.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.DOOR_ASK",
+  "file": "moonlight/investors.py",
+  "text": "To ask for one, write to {email}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.DOOR_BUTTON",
+  "file": "moonlight/investors.py",
+  "text": "Enter",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PREVIEW_TITLE",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight · For investors",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PREVIEW_DESCRIPTION",
+  "file": "moonlight/investors.py",
+  "text": "What is known about a medicine is scattered, and the sources disagree. Join us in building the open record that sorts it out.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PROTEIN_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "The protein",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PROTEIN_LINE",
+  "file": "moonlight/investors.py",
+  "text": "A human protein in three dimensions. Turn it, and see where it does its work, marked in gold.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PROTEIN_CREDIT",
+  "file": "moonlight/investors.py",
+  "text": "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. Active site from UniProt.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PROTEIN_ALT",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight’s 3D view of the protein ERBB2 in the night view: dark blue ribbons with one amino acid shown as gold spheres.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.CATALOG_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "The catalog",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.CATALOG_LINE",
+  "file": "moonlight/investors.py",
+  "text": "Our dataset is listed in the U.S. National Library of Medicine's Dataset Catalog.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.RECORD_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "The record",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.RECORD_BIG",
+  "file": "moonlight/investors.py",
+  "text": "6,931 pages:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.RECORD_REST",
+  "file": "moonlight/investors.py",
+  "text": "3,113 diseases · 2,820 medicines · 998 proteins.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.STILLS/0/name",
+  "file": "moonlight/investors.py",
+  "text": "cystic fibrosis",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.STILLS/0/alt",
+  "file": "moonlight/investors.py",
+  "text": "The top of Moonlight’s cystic fibrosis page on a phone, in the night view.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.STILLS/1/alt",
+  "file": "moonlight/investors.py",
+  "text": "The top of Moonlight’s ivacaftor page on a phone, in the night view.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.STILLS/2/alt",
+  "file": "moonlight/investors.py",
+  "text": "The top of Moonlight’s ERBB2 page on a phone, in the night view.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.READERS_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "The readers",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.READERS_REST",
+  "file": "moonlight/investors.py",
+  "text": "requests from outside the team in 30 days.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.READERS_SMALL",
+  "file": "moonlight/investors.py",
+  "text": "To 18 Dec 2026. Humans and automated traffic both included.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.FILM_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "The film",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.FILM_TITLE",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight for scientists.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.FILM_ALT",
+  "file": "moonlight/investors.py",
+  "text": "A frame from the film: a crescent moon drawn over a human protein in dark blue ribbons.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.FOOT_LINK",
+  "file": "moonlight/investors.py",
+  "text": "Enter your password",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.FOOT_LINE",
+  "file": "moonlight/investors.py",
+  "text": "By invitation only.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.HIDDEN_CLOSE",
+  "file": "moonlight/investors.py",
+  "text": "Close",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.HIDDEN_PAUSE",
+  "file": "moonlight/investors.py",
+  "text": "Pause",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.FOOTER_WORD",
+  "file": "moonlight/investors.py",
+  "text": "For investors",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
  }
 ]

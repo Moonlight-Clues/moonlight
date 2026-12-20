@@ -167,6 +167,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
+from starlette.concurrency import run_in_threadpool
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, trial_synonyms, version
 from moonlight import hand_list_moves, medicine_names, not_diseases, page_limit, site_chrome
@@ -199,6 +200,7 @@ from moonlight import medicine_page  # ticket MED3
 from moonlight import one_search  # ticket HP-3
 from moonlight import protein_page  # ticket PP-2
 from moonlight import home_page, protein_shape  # ticket HP-4
+from moonlight import investors  # ticket INV1
 from moonlight import home_v3  # ticket HOME3
 from moonlight import shape3d  # ticket 3D1
 from moonlight import guide_page  # ticket HP-6
@@ -1738,6 +1740,8 @@ def page(request: Request, disease: str = ""):
         text = _with_medicine_link(text)  # ticket UI1: off, the page is byte for byte the file
     if guide_page.enabled():
         text = guide_page.with_home_links(text)  # ticket HP-6: off, the page is byte for byte the file
+    if investors.enabled():
+        text = investors.with_footer_link(text)  # ticket INV1: one footer link; off, byte for byte as before
     answer = HTMLResponse(_with_canonical(text, _origin(request), disease))
     answer.headers["Cache-Control"] = disease_page.CACHE_CONTROL  # ticket CL5
     return answer
@@ -2689,6 +2693,119 @@ def shape3d_file(name: str):
         raise HTTPException(status_code=404, detail="Not Found")
     body, media = found
     return Response(body, media_type=media, headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+
+# Ticket INV1. The /investors gate and the page behind its password (moonlight/investors.py says what lives where).
+# OFF unless INVESTORS_PAGE_ENABLED is on: every route here is then the plain 404. The page's words and both PDFs
+# are read at run time from the private folder, never from the repo; the password is checked here, on the server,
+# against its scrypt hash. Every answer is no-store and noindex. Nothing here logs who asks.
+_INVESTORS_HEADERS = {"Cache-Control": investors.NO_STORE, "X-Robots-Tag": investors.robots_header, "Vary": "Cookie"}
+
+
+def _investors_off():
+    return JSONResponse({"detail": "Not Found"}, status_code=404)
+
+
+def _investors_answer(text: str, status: int = 200) -> HTMLResponse:
+    return HTMLResponse(text, status_code=status, headers=dict(_INVESTORS_HEADERS))
+
+
+def _investors_session(request: Request) -> Optional[dict]:
+    """The page's words when this request carries a good session and the private folder can be read; else None."""
+    if not investors.session_ok(request.cookies.get(investors.COOKIE_NAME)):
+        return None
+    return investors.page_words()
+
+
+def _investors_same_site(request: Request) -> bool:
+    """A sign-in form posted from another site is refused. No Origin header (some browsers, tests): allowed."""
+    origin = request.headers.get("origin", "").strip()
+    if not origin:
+        return True
+    host = _PORT.sub("", request.headers.get("host", "").strip()).lower()
+    seen = _PORT.sub("", urllib.parse.urlsplit(origin).netloc).lower()
+    return bool(host) and seen == host
+
+
+@app.get(investors.PATH, include_in_schema=False)
+def investors_page(request: Request):
+    if not investors.enabled():
+        return _investors_off()
+    words = _investors_session(request)
+    if words is None:
+        return _investors_answer(investors.gate_html())
+    return _investors_answer(investors.page_html(words, investors.is_closed(), investors.booking_url()))
+
+
+@app.post(investors.PATH, include_in_schema=False)
+async def investors_enter(request: Request):
+    if not investors.enabled():
+        return _investors_off()
+    if not _investors_same_site(request):
+        return _investors_answer(investors.gate_html(), status=403)
+    address = _visitor(request)
+    if investors.LIMITER.blocked(address):
+        return _investors_answer(investors.gate_html(wrong=True), status=429)
+    try:
+        size = int(request.headers.get("content-length", ""))
+    except ValueError:
+        size = -1
+    if size < 0 or size > investors.MAX_FORM_BYTES:
+        return _investors_answer(investors.gate_html(wrong=True), status=400)
+    body = (await request.body())[:investors.MAX_FORM_BYTES]
+    fields = urllib.parse.parse_qs(body.decode("utf-8", "replace"), max_num_fields=4)
+    password = (fields.get("password") or [""])[0]
+    right = await run_in_threadpool(investors.check_password, password)
+    password = ""
+    if not right:
+        investors.LIMITER.wrong(address)
+        return _investors_answer(investors.gate_html(wrong=True), status=401)
+    value = investors.new_session()
+    if value is None:  # no session secret set: nobody can come in
+        return _investors_answer(investors.gate_html(), status=503)
+    answer = RedirectResponse(investors.PATH, status_code=303)
+    for name, kept in _INVESTORS_HEADERS.items():
+        answer.headers[name] = kept
+    answer.headers["Set-Cookie"] = investors.cookie_header(value)
+    return answer
+
+
+def _investors_pdf(request: Request, which: str):
+    if not investors.enabled():
+        return _investors_off()
+    words = _investors_session(request)
+    if words is None:
+        return _investors_answer(investors.gate_html(), status=401)
+    if which == "deck" and investors.is_closed():
+        return _investors_off()
+    path = investors.private_file(words, which)
+    if path is None:
+        return _investors_off()
+    name = re.sub(r'[^A-Za-z0-9 ._()-]', "", words.get(which + "_download_name", "")) or (which + ".pdf")
+    kind = "attachment" if which == "deck" else "inline"
+    headers = dict(_INVESTORS_HEADERS)
+    headers["Content-Disposition"] = '{}; filename="{}"'.format(kind, name)
+    return Response(path.read_bytes(), media_type="application/pdf", headers=headers)
+
+
+@app.get(investors.PATH + "/deck.pdf", include_in_schema=False)
+def investors_deck(request: Request):
+    return _investors_pdf(request, "deck")
+
+
+@app.get(investors.PATH + "/study.pdf", include_in_schema=False)
+def investors_study(request: Request):
+    return _investors_pdf(request, "study")
+
+
+@app.get(investors.GATE_ROUTE + "{name}", include_in_schema=False)
+def investors_gate_file(name: str):
+    found = investors.asset(name) if investors.enabled() else None
+    if found is None:
+        raise HTTPException(status_code=404, detail="Not Found")
+    body, media = found
+    return Response(body, media_type=media, headers={"Cache-Control": "public, max-age=31536000, immutable",
+                                                     "X-Robots-Tag": investors.robots_header})
 
 
 @app.get("/api/protein-clues")

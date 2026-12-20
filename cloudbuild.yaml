@@ -13,7 +13,15 @@
 #   4 Switches                      site_switches and mcp_switches from env_from_deploy.py.
 #   5 Deploy                        without deploy-ok: says so and stops, successfully.
 #                                   With it: switches from /workspace/site_switches, then
-#                                   the update of $_SERVICE_NAME.
+#                                   the update of $_SERVICE_NAME. Ticket INV1: the same command
+#                                   also states the investors settings Sidha set by hand on
+#                                   20 Dec 2026 (moonlight-00487-tbn): second generation, the
+#                                   read-only Cloud Storage volume investors-private (bucket
+#                                   moonlight-investors-private) mounted at /investors-private,
+#                                   and three Secret Manager references at :latest. Each flag
+#                                   adds or replaces by name, so a deploy that finds them in place
+#                                   changes nothing and one that finds them gone puts them back.
+#                                   The investors page switch is never set here; a person turns it on.
 #   6 MCP                           the same guard, then moonlight-mcp gets the same image
 #                                   and switches from /workspace/mcp_switches.
 #   7 Alerts jobs (ALERTS4)         the same guard, then the Cloud Run jobs moonlight-alerts-daily and
@@ -81,7 +89,7 @@
       "entrypoint": "bash",
       "args": [
         "-c",
-        "set -euo pipefail\nif [ ! -f /workspace/deploy-ok ]; then echo \"Not deploying: a newer commit is on main.\"; exit 0; fi\nSWITCHES=$$(cat /workspace/site_switches)\ngcloud run services update $_SERVICE_NAME --platform=managed --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID --update-env-vars=\"$$SWITCHES\" --region=$_DEPLOY_REGION --quiet\n"
+        "set -euo pipefail\nif [ ! -f /workspace/deploy-ok ]; then echo \"Not deploying: a newer commit is on main.\"; exit 0; fi\nSWITCHES=$$(cat /workspace/site_switches)\ngcloud run services update $_SERVICE_NAME --platform=managed --image=$_AR_HOSTNAME/$_AR_PROJECT_ID/$_AR_REPOSITORY/$REPO_NAME/$_SERVICE_NAME:$COMMIT_SHA --labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID --update-env-vars=\"$$SWITCHES\" --execution-environment=gen2 --add-volume=name=investors-private,type=cloud-storage,bucket=moonlight-investors-private,readonly=true --add-volume-mount=volume=investors-private,mount-path=/investors-private --update-secrets=INVESTORS_PASSWORD_HASH=INVESTORS_PASSWORD_HASH:latest,INVESTORS_SESSION_SECRET=INVESTORS_SESSION_SECRET:latest,INVESTORS_BOOKING_URL=INVESTORS_BOOKING_URL:latest --region=$_DEPLOY_REGION --quiet\n"
       ]
     },
     {
