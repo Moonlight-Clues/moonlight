@@ -8986,6 +8986,20 @@
   "signed_on": "2026-12-20"
  },
  {
+  "key": "investors.PREVIEW_TITLE",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight · For investors",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.PREVIEW_DESCRIPTION",
+  "file": "moonlight/investors.py",
+  "text": "What is known about a medicine is scattered, and the sources disagree. Join us in building the open record that sorts it out.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
   "key": "investors.PROTEIN_LABEL",
   "file": "moonlight/investors.py",
   "text": "The protein",

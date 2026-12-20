@@ -10,6 +10,7 @@ No network.
 import base64
 import datetime
 import hashlib
+import html
 import json
 import os
 import pathlib
@@ -230,6 +231,108 @@ def test_gate_files_are_served_by_their_hashed_names_only(on):
         assert "immutable" in r.headers["cache-control"]
     for name in ("view.js", "still-erbb2.webp", "../investors.py", "%2e%2e%2fapi.py", "page.json", "deck.pdf"):
         assert on.get(investors.GATE_ROUTE + name).status_code == 404, name
+
+
+# ---- the link preview (on the gate only) ------------------------------------------------------------------------
+
+_META = re.compile(r'<meta (name|property)="([^"]+)" content="([^"]*)">')
+PREVIEW_KEYS = ("description", "og:", "twitter:")
+
+
+def _preview_meta(text):
+    return {k: html.unescape(v) for _, k, v in _META.findall(text) if k.startswith(PREVIEW_KEYS)}
+
+
+
+
+def _png_size(body):
+    assert body[:8] == b"\x89PNG\r\n\x1a\n" and body[12:16] == b"IHDR"
+    return int.from_bytes(body[16:20], "big"), int.from_bytes(body[20:24], "big")
+
+
+def test_link_preview_tags_are_on_the_gate_exactly(on):
+    wanted_words = {"PREVIEW_TITLE": "Moonlight \u00b7 For investors",
+                    "PREVIEW_DESCRIPTION": ("What is known about a medicine is scattered, and the sources disagree. "
+                                            "Join us in building the open record that sorts it out.")}
+    for name, text in wanted_words.items():
+        assert getattr(investors, name) == text, name
+    signed = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
+    for name, text in wanted_words.items():
+        row = signed["investors." + name]
+        assert (row["text"], row["signed_by"], row["signed_on"]) == (text, "Shreshth", "2026-12-20"), name
+    for r in (_get(on, investors.PATH), _enter(on, password="not it")):
+        tags = _preview_meta(r.text)
+        image = tags.get("og:image", "")
+        assert re.fullmatch(r"https://moonlightclues\.com/investors-gate/preview-[0-9a-f]{12}\.png", image), image
+        assert tags == {
+            "description": wanted_words["PREVIEW_DESCRIPTION"],
+            "og:type": "website", "og:site_name": "Moonlight", "og:url": "https://moonlightclues.com/investors",
+            "og:title": wanted_words["PREVIEW_TITLE"], "og:description": wanted_words["PREVIEW_DESCRIPTION"],
+            "og:image": image, "og:image:width": "1200", "og:image:height": "630",
+            "twitter:card": "summary_large_image", "twitter:title": wanted_words["PREVIEW_TITLE"],
+            "twitter:description": wanted_words["PREVIEW_DESCRIPTION"], "twitter:image": image}, tags
+        assert '<meta name="robots" content="noindex, nofollow">' in r.text
+        assert r.headers["x-robots-tag"] == "noindex, nofollow"
+        # The picture is public: a preview service fetches it with no session.
+        pic = _get(on, image[len("https://moonlightclues.com"):])
+        assert pic.status_code == 200 and pic.headers["content-type"] == "image/png"
+        assert _png_size(pic.content) == (1200, 630)
+
+
+def test_page_behind_the_password_has_no_preview_tags(on):
+    jar = _signed_in(on)
+    r = _get(on, investors.PATH, jar)
+    assert r.status_code == 200 and FAKE["cover"] in r.text
+    assert _preview_meta(r.text) == {}
+    assert "og:" not in r.text and "twitter:" not in r.text and "preview-" not in r.text
+    assert '<meta name="robots" content="noindex, nofollow">' in r.text
+    assert r.headers["x-robots-tag"] == "noindex, nofollow"
+
+
+def test_preview_tags_carry_nothing_from_behind_the_password(on):
+    tags = " ".join(_preview_meta(_get(on, investors.PATH).text).values())
+    assert tags == " ".join(_preview_meta(investors.gate_html()).values())  # the same with or without the folder
+
+    def strings(v):
+        if isinstance(v, str):
+            yield v
+        elif isinstance(v, list):
+            for x in v:
+                yield from strings(x)
+        elif isinstance(v, dict):
+            for x in v.values():
+                yield from strings(x)
+    for s in strings(FAKE):
+        if s not in ("Moonlight", "deck.pdf", "study.pdf") and len(s) > 3:
+            assert s not in tags, s
+    for leak in (BOOK, "deck.pdf", "study.pdf", investors.PRIVATE_DIR_SETTING, "/investors-private"):
+        assert leak not in tags, leak
+    assert not BOOKING_PATTERNS.search(tags)
+    # Built only from the gate's own words and fixed values.
+    source = (ROOT / "moonlight" / "investors.py").read_text(encoding="utf-8")
+    body = source[source.index("def preview_tags"):source.index("def _head")]
+    for name in ("page_words", "private_dir", "private_file", "booking_url", "environ", "session"):
+        assert name not in body, name
+
+
+def test_preview_picture_is_the_gate_hero_with_the_wordmark_1200_by_630():
+    from PIL import Image, ImageChops, ImageStat
+    import importlib.util
+    path = investors.GATE_DIR / investors.PREVIEW_IMAGE_FILE
+    assert _png_size(path.read_bytes()) == (1200, 630)
+    assert path.stat().st_size < 100_000
+    spec = importlib.util.spec_from_file_location("investors_preview", ROOT / "scripts" / "investors_preview.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    drawn = script.draw()
+    saved = Image.open(path).convert("RGB")
+    assert drawn.size == saved.size == (1200, 630)
+    diff = ImageStat.Stat(ImageChops.difference(drawn, saved)).mean
+    assert max(diff) < 2.0, diff  # the file is what the script draws from the gate's own hero
+    gold = investors.GOLD.lstrip("#")
+    gold = tuple(int(gold[i:i + 2], 16) for i in (0, 2, 4))
+    near_gold = sum(1 for px in saved.get_flattened_data() if all(abs(px[i] - gold[i]) < 12 for i in range(3)))
+    assert near_gold > 400, near_gold  # the active site and the wordmark's dot
 
 
 def test_hero_still_and_live_view_draw_erbb2_with_its_active_site_in_gold():

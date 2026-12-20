@@ -27,7 +27,6 @@ print, and the deck is no longer served.
 
 import base64
 import datetime
-import gzip
 import hashlib
 import hmac
 import html
@@ -78,6 +77,10 @@ DOOR_TITLE = "For investors"
 DOOR_LABEL = "Enter your password."
 DOOR_ASK = "To ask for one, write to {email}."
 DOOR_BUTTON = "Enter"
+# The link preview: what a shared /investors link shows in a chat or a post. On the gate only, never behind it.
+PREVIEW_TITLE = "Moonlight \u00b7 For investors"
+PREVIEW_DESCRIPTION = ("What is known about a medicine is scattered, and the sources disagree. "
+                       "Join us in building the open record that sorts it out.")
 CONTACT = "hello@moonlightclues.com"
 PROTEIN_LABEL = "The protein"
 PROTEIN_LINE = "A human protein in three dimensions. Turn it, and see where it does its work, marked in gold."
@@ -411,7 +414,7 @@ def backbone_data() -> str:
 # ---- the gate's own files --------------------------------------------------------------------------------------
 
 VIEW_JS_FILE = GATE_DIR / "view.js"
-_media_types = {".webp": "image/webp", ".js": "text/javascript; charset=utf-8"}
+_media_types = {".webp": "image/webp", ".png": "image/png", ".js": "text/javascript; charset=utf-8"}
 
 
 def _hashed(name: str, body: bytes) -> str:
@@ -421,9 +424,9 @@ def _hashed(name: str, body: bytes) -> str:
 
 def _assets() -> dict:
     found = {}
-    for path in sorted(GATE_DIR.glob("*.webp")):
+    for path in sorted(list(GATE_DIR.glob("*.webp")) + list(GATE_DIR.glob("*.png"))):
         body = path.read_bytes()
-        found[_hashed(path.name, body)] = (path, "image/webp")
+        found[_hashed(path.name, body)] = (path, _media_types[path.suffix])
     view = VIEW_JS_FILE.read_bytes()
     found[_hashed("view.js", view)] = (VIEW_JS_FILE, _media_types[".js"])
     found[shape3d.LIBRARY_FILE.name] = (shape3d.LIBRARY_FILE, _media_types[".js"])
@@ -462,6 +465,30 @@ FONT_FACE = ('@font-face{font-family:"Space Grotesk";font-style:normal;font-weig
 _csp = ("default-src 'self'; img-src 'self' data:; media-src https://storage.googleapis.com; "
        "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
        "font-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'")
+
+
+SITE = "https://moonlightclues.com"
+PREVIEW_URL = SITE + PATH
+PREVIEW_IMAGE_FILE = "preview.png"  # 1200 x 630, drawn by scripts/investors_preview.py from the gate's own hero
+
+
+def preview_tags() -> str:
+    """The link-preview tags, for the gate alone. Only the gate's public words and picture."""
+    image = SITE + asset_url(PREVIEW_IMAGE_FILE)
+    rows = [("name", "description", PREVIEW_DESCRIPTION),
+            ("property", "og:type", "website"),
+            ("property", "og:site_name", GATE_NAME),
+            ("property", "og:url", PREVIEW_URL),
+            ("property", "og:title", PREVIEW_TITLE),
+            ("property", "og:description", PREVIEW_DESCRIPTION),
+            ("property", "og:image", image),
+            ("property", "og:image:width", "1200"),
+            ("property", "og:image:height", "630"),
+            ("name", "twitter:card", "summary_large_image"),
+            ("name", "twitter:title", PREVIEW_TITLE),
+            ("name", "twitter:description", PREVIEW_DESCRIPTION),
+            ("name", "twitter:image", image)]
+    return "".join('<meta {}="{}" content="{}">\n'.format(a, k, _e(v)) for a, k, v in rows)
 
 
 def _head(title: str) -> str:
@@ -570,6 +597,7 @@ def gate_html(wrong: bool = False) -> str:
     """The gate. With wrong=True the field is marked invalid; no new words."""
     s = []
     s.append(_head("For investors \u00b7 Moonlight"))
+    s.append(preview_tags())
     s.append("<style>" + FONT_FACE + GATE_STYLE + "</style>\n</head>\n<body>\n")
     s.append('<div class="top" id="top">\n')
     s.append('<header class="band"><div class="mark"><h1>{}</h1><i aria-hidden="true"></i></div></header>\n'
