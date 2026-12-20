@@ -90,6 +90,13 @@ MCP_SWITCHES_CMD = ("python3 scripts/env_from_deploy.py deploy/mcp-service.yaml 
                     "/workspace/mcp_switches")
 LABELS = ("--labels=managed-by=gcp-cloud-build-deploy-cloud-run,commit-sha=$COMMIT_SHA,"
           "gcb-build-id=$BUILD_ID,gcb-trigger-id=$_TRIGGER_ID")
+# Ticket INV1: the investors settings set by hand on 20 Dec 2026, stated on every deploy.
+INVESTORS_SETTINGS = (
+    "--execution-environment=gen2"
+    " --add-volume=name=investors-private,type=cloud-storage,bucket=moonlight-investors-private,readonly=true"
+    " --add-volume-mount=volume=investors-private,mount-path=/investors-private"
+    " --update-secrets=INVESTORS_PASSWORD_HASH=INVESTORS_PASSWORD_HASH:latest,"
+    "INVESTORS_SESSION_SECRET=INVESTORS_SESSION_SECRET:latest,INVESTORS_BOOKING_URL=INVESTORS_BOOKING_URL:latest")
 
 
 def _build():
@@ -184,7 +191,8 @@ def test_deploy_is_the_triggers_command_with_the_websites_switches_in_it():
     assert lines[1] == GUARD
     assert lines[2] == "SWITCHES=$$(cat /workspace/site_switches)"
     assert lines[3] == ("gcloud run services update $_SERVICE_NAME --platform=managed --image=" + IMAGE_WORDS
-                        + " " + LABELS + ' --update-env-vars="$$SWITCHES" --region=$_DEPLOY_REGION --quiet')
+                        + " " + LABELS + ' --update-env-vars="$$SWITCHES" ' + INVESTORS_SETTINGS
+                        + ' --region=$_DEPLOY_REGION --quiet')
     assert len(lines) == 4  # one gcloud command: one revision, not two
     assert _as_cloud_build_fills_it(lines[3]).startswith("gcloud run services update moonlight --platform")
     assert "--region=asia-south1" in _as_cloud_build_fills_it(lines[3])
