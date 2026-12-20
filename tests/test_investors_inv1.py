@@ -171,8 +171,10 @@ def test_gate_words_are_the_tickets_words_exactly():
     assert investors.DOOR_ASK.format(email=investors.CONTACT) == "To ask for one, write to hello@moonlightclues.com."
     assert investors.RECORD_BIG + " " + investors.RECORD_REST == (
         "6,931 pages: 3,113 diseases \u00b7 2,820 medicines \u00b7 998 proteins.")
-    assert investors.READERS_BIG + " " + investors.READERS_REST == "1,187,793 requests from outside the team in 30 days."
-    assert investors.READERS_SMALL == "To 18 Dec 2026. Humans and automated traffic both included."
+    # MAIN 16 (20 Dec 2026, ticket INV4): the readers' two lines in new words, signed by Shreshth.
+    assert investors.READERS_BIG + " " + investors.READERS_REST == ("1,187,793 times in 30 days, someone outside our team"
+                                                                    " asked Moonlight for a page or for data.")
+    assert investors.READERS_SMALL == "Counted to 18 December 2026. That includes people and automated programs."
     assert investors.PROTEIN_CREDIT == ("Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. "
                                         "Active site from UniProt.")
     assert [s["href"] for s in investors.STILLS] == ["/disease/cystic-fibrosis", "/medicine/ivacaftor",
@@ -422,7 +424,8 @@ def test_live_view_is_the_protein_pages_own_drawing_of_erbb2_with_845_in_gold(tm
     assert got["finalSphere"] == {"resi": [investors.SITE_RESIDUE], "color": investors.LIVE_GOLD}
     assert got["ground"] == [investors.HERO_BG, 1]
     assert got["gold"] == str(investors.SITE_RESIDUE) and got["handed"] is True
-    assert got["spin"] == [["y", 0.35]]
+    # INV4 (MAIN 16, 20 Dec 2026): it turns by itself in the gate's own frame loop, no longer 3Dmol.js's spin().
+    assert got["spin"] == [] and len(got["views"]) > 10
     # One drawing: the gate's script carries the protein page's code, not a second one.
     view = investors.view_js()
     for part in ("function paint(v,g){", "function draw(", "function fit(v,sel,share){"):

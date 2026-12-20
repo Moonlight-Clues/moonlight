@@ -9107,14 +9107,14 @@
  {
   "key": "investors.READERS_REST",
   "file": "moonlight/investors.py",
-  "text": "requests from outside the team in 30 days.",
+  "text": "times in 30 days, someone outside our team asked Moonlight for a page or for data.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-20"
  },
  {
   "key": "investors.READERS_SMALL",
   "file": "moonlight/investors.py",
-  "text": "To 18 Dec 2026. Humans and automated traffic both included.",
+  "text": "Counted to 18 December 2026. That includes people and automated programs.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-20"
  },
