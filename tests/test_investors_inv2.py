@@ -6,7 +6,7 @@
 4. The protein's label and line on the picture, in a dark panel at its lower left; the credit below the hero, small.
 5-7. Desktop: one centred column of the site's width (1016 px, as /departments), the wordmark and the way back aligned
    to it, the hero a band of capped height, the door wholly inside the column, nothing over the gold.
-8. Phone order: catalog, record, readers, film.
+8. One order at every width (MAIN 16 decision): catalog, record, readers, film, for the eye, keys and screen readers.
 9. The wordmark links home, and "Back to Moonlight" at the top right, on the gate and on the page behind it.
 
 The browser test at the end opens the gate in Chromium at 360, 390, 1280, 1440 and 1920 (and 390 with reduced motion)
@@ -164,8 +164,10 @@ def test_caption_is_inside_the_hero_and_its_line_is_shown_once():
     text = _gate()
     hero = text[text.index('<div class="hero"'):text.index('<section class="door"')]
     cap = re.search(r'<div class="cap">(.*?)</div>', hero).group(1)
-    assert cap == '<p class="label">{}</p><p class="cap-line">{}</p>'.format(
-        html.escape(investors.PROTEIN_LABEL), html.escape(investors.PROTEIN_LINE))
+    assert cap == ('<p class="label">{}</p><p class="cap-line"><span class="cap-live">{}</span>'
+                   '<span class="cap-still">{}</span></p>').format(
+        html.escape(investors.PROTEIN_LABEL), html.escape(investors.PROTEIN_LINE),
+        html.escape(investors.PROTEIN_LINE_STILL))
     assert text.count(html.escape(investors.PROTEIN_LINE)) == 1
     assert text.count(html.escape(investors.PROTEIN_LABEL)) == 1
     credit = html.escape(investors.PROTEIN_CREDIT)
@@ -177,6 +179,14 @@ def test_caption_is_inside_the_hero_and_its_line_is_shown_once():
 
 
 # ---- 5-7. desktop column and door ----------------------------------------------------------------------------------
+
+def test_reduce_motion_caption_is_the_signed_still_line():
+    assert investors.PROTEIN_LINE_STILL == ("A human protein in three dimensions. See where it does its work, "
+                                            "marked in gold.")
+    css = investors.GATE_STYLE
+    assert ".cap-still{display:none}" in css
+    assert "@media (prefers-reduced-motion:reduce){.cap-live{display:none}.cap-still{display:inline}}" in css
+
 
 def test_desktop_uses_the_sites_own_column_and_a_capped_hero():
     css = investors.GATE_STYLE
@@ -228,7 +238,7 @@ const fs = require("fs");
 const [gateFile, assetsDir, cifFile] = process.argv.slice(1);
 const GATE = fs.readFileSync(gateFile, "utf8"), CIF = fs.readFileSync(cifFile, "utf8");
 const SITE = "https://moonlightclues.test";
-const SIZES = [[360, 780, false], [390, 844, false], [390, 844, true], [1280, 800, false], [1440, 900, false],
+const SIZES = [[360, 780, false], [360, 780, true], [390, 844, false], [390, 844, true], [1440, 900, true], [1280, 800, false], [1440, 900, false],
                [1920, 1080, false], [900, 800, false],
                // short phones: upright with the browser's bars, and on their side; and the narrowest phone
                [375, 553, false, "short-375x553"], [390, 600, false, "short-390x600"], [640, 360, false, "side-640x360"],
@@ -249,6 +259,7 @@ function measure() {
           order: [...document.querySelectorAll(".rows .cell")].map(e => [e.classList[e.classList.length - 1],
                   Math.round(e.getBoundingClientRect().top), Math.round(e.getBoundingClientRect().left)]),
           cells: [...document.querySelectorAll(".rows .cell")].map(e => R(e)),
+          capText: document.querySelector(".cap-line").innerText,
           handed: document.getElementById("inv-hero").classList.contains("handed"),
           liveChildren: document.getElementById("inv-live").children.length};
 }
@@ -327,6 +338,8 @@ def test_browser_still_is_there_from_the_first_frame(browser):
 
 def test_browser_live_view_hands_over_and_reduced_motion_keeps_the_still(browser):
     for key, got in browser.items():
+        assert got["first"]["capText"] == (investors.PROTEIN_LINE_STILL if key.startswith("reduce-")
+                                           else investors.PROTEIN_LINE), key
         if key.startswith("reduce-"):
             assert got["later"]["handed"] is False and got["later"]["liveChildren"] == 0
             assert got["alphafold"] == 0
@@ -359,10 +372,12 @@ def test_browser_desktop_column_lines_up(browser, width):
     assert m["docWidth"] == int(width)  # nothing runs off the side
     # Below the hero: the credit straight under it (under the hero's gold rule), with no hole where the caption was.
     assert 0 <= m["credit"]["t"] - m["hero"]["b"] <= 4 and m["cover"]["t"] - m["credit"]["b"] < 1
-    # The record and the stills, the catalog and the readers, the film: two even columns.
-    cells = m["cells"]
-    assert abs(cells[1]["t"] - cells[2]["t"]) < 1 and abs(cells[0]["t"] - cells[3]["t"]) < 1
-    assert cells[1]["t"] < cells[0]["t"] < cells[4]["t"]  # record row, then catalog and readers, then the film
+    # One order everywhere: catalog beside the record (its stills under it), then the readers beside the film.
+    catalog, record, stills, readers, filmhead, film = m["cells"]
+    assert abs(catalog["t"] - record["t"]) < 1 and catalog["r"] <= record["l"] + 1
+    assert stills["t"] >= record["b"] - 1 and abs(stills["l"] - record["l"]) < 1
+    assert abs(readers["t"] - filmhead["t"]) < 1 and readers["t"] >= stills["b"] - 1 and readers["r"] <= filmhead["l"] + 1
+    assert film["t"] >= filmhead["b"] - 1
 
 
 @pytest.mark.parametrize("width", ["360", "390", "narrow-320"])

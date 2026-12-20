@@ -85,6 +85,9 @@ PREVIEW_DESCRIPTION = ("What is known about a medicine is scattered, and the sou
 CONTACT = "hello@moonlightclues.com"
 PROTEIN_LABEL = "The protein"
 PROTEIN_LINE = "A human protein in three dimensions. Turn it, and see where it does its work, marked in gold."
+# Ticket INV2 (MAIN 16 decision, signed by Shreshth 2026-12-20): the line under Reduce Motion only, where the picture
+# does not turn. The live view keeps PROTEIN_LINE.
+PROTEIN_LINE_STILL = "A human protein in three dimensions. See where it does its work, marked in gold."
 PROTEIN_CREDIT = ("Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. "
                   "Active site from UniProt.")
 PROTEIN_ALT = ("Moonlight\u2019s 3D view of the protein ERBB2 in the night view: dark blue ribbons with one amino acid "
@@ -528,6 +531,8 @@ height:calc(100svh - 64px - var(--door));min-height:220px}
 display:flex;flex-direction:column;gap:4px;background:rgba(10,22,40,.74);border-radius:8px;pointer-events:none}
 .cap .label{font-size:12px;letter-spacing:1.3px}
 .cap-line{margin:0;font-size:14px;line-height:1.38;color:var(--text)}
+.cap-still{display:none}
+@media (prefers-reduced-motion:reduce){.cap-live{display:none}.cap-still{display:inline}}
 .door{padding:18px 20px;display:flex;flex-direction:column;gap:10px;background:var(--night);border-top:3px solid var(--gold)}
 .door h2{margin:0;font-family:var(--head);font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.15;color:var(--cream)}
 .door label{font-size:15px;line-height:1.35;color:var(--cream)}
@@ -604,10 +609,11 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .label{font-size:13px}
 .rows{padding:0 0 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .cell,.cell.follow{padding:40px 0;margin-top:0;border-top:1px solid var(--rule);align-self:stretch}
-.c-record,.c-catalog,.c-filmhead{padding-right:40px}
-.c-stills,.c-readers,.c-film{padding-left:40px}
-.c-record{grid-area:1/1}.c-stills{grid-area:1/2}.c-catalog{grid-area:2/1}.c-readers{grid-area:2/2}
-.c-filmhead{grid-area:3/1}.c-film{grid-area:3/2}
+.cell.follow{border-top:0;padding-top:0}.c-record,.c-filmhead{padding-bottom:24px}
+.c-catalog,.c-readers{padding-right:40px}
+.c-record,.c-stills,.c-filmhead,.c-film{padding-left:40px}
+.c-catalog{grid-area:1/1/3/2}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
+.c-readers{grid-area:3/1/5/2}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2}
 .big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
 .readers b{font-size:44px}.readers span{font-size:18px}
 .stills{gap:12px}.stills span{font-size:15px}
@@ -632,9 +638,10 @@ def _band(name: str, tag: str) -> str:
 def gate_html(wrong: bool = False) -> str:
     """The gate. With wrong=True the field is marked invalid; no new words.
 
-    Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left; the credit stays
-    below the hero, small. On a phone the sections run catalog, record, readers, film; on a desktop the record, the
-    catalog and the readers, then the film, in the centred column, as before."""
+    Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left (under Reduce
+    Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, record, readers,
+    film at every width, so the eye, the keyboard and screen readers agree: on a desktop, catalog beside the record,
+    then the readers beside the film."""
     s = []
     s.append(_head("For investors \u00b7 Moonlight", _gate_csp))
     s.append(preview_tags())
@@ -647,8 +654,9 @@ def gate_html(wrong: bool = False) -> str:
                  _e(model_base()), SITE_RESIDUE, _e(PROTEIN_ALT), gold, LIVE_RIBBON, LIVE_GOLD, HERO_BG))
     s.append('<div class="art"><div class="live" id="inv-live" aria-hidden="true"></div>{}</div>\n'.format(
         hero_picture()))
-    s.append('<div class="cap"><p class="label">{}</p><p class="cap-line">{}</p></div>\n</div>\n'.format(
-        _e(PROTEIN_LABEL), _e(PROTEIN_LINE)))
+    s.append('<div class="cap"><p class="label">{}</p><p class="cap-line"><span class="cap-live">{}</span>'
+             '<span class="cap-still">{}</span></p></div>\n</div>\n'.format(
+                 _e(PROTEIN_LABEL), _e(PROTEIN_LINE), _e(PROTEIN_LINE_STILL)))
     invalid = ' aria-invalid="true"' if wrong else ''
     ask = _e(DOOR_ASK).replace("{email}", '<a href="mailto:{0}">{0}</a>'.format(_e(CONTACT)))
     s.append('<section class="door" id="door" aria-labelledby="door-title">\n'

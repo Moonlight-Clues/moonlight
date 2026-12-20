@@ -9014,6 +9014,13 @@
   "signed_on": "2026-12-20"
  },
  {
+  "key": "investors.PROTEIN_LINE_STILL",
+  "file": "moonlight/investors.py",
+  "text": "A human protein in three dimensions. See where it does its work, marked in gold.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
+ },
+ {
   "key": "investors.PROTEIN_CREDIT",
   "file": "moonlight/investors.py",
   "text": "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. Active site from UniProt.",
