@@ -195,7 +195,7 @@ def test_gate_is_no_store_noindex_and_in_no_sitemap(on):
     assert r.headers["cache-control"] == "no-store"
     assert r.headers["x-robots-tag"] == "noindex, nofollow"
     assert '<meta name="robots" content="noindex, nofollow">' in r.text
-    assert '<meta name="referrer" content="no-referrer">' in r.text
+    assert '<meta name="referrer" content="same-origin">' in r.text
     for path in ("/sitemap.xml", "/robots.txt"):
         got = on.get(path)
         if got.status_code == 200:
@@ -502,6 +502,36 @@ def test_limiter_counts_per_address_and_in_all_and_forgets_after_15_minutes():
     lim.wrong("b", at=3)
     assert lim.blocked("c", at=4)  # three in all
     assert not lim.blocked("a", at=905) and not lim.blocked("c", at=905)
+
+
+def test_gate_referrer_lets_browsers_send_the_sites_own_origin(on):
+    # With "no-referrer", browsers send "Origin: null" on the form's POST and the strict check refuses every sign-in
+    # (Sidha found this on Android, iPhone and desktop Chrome, 20 Dec 2026). "same-origin" sends the site's own
+    # origin to the site and nothing to anyone else.
+    for text in (on.get(investors.PATH).text, _enter(on, password="not it").text):
+        policies = re.findall(r'<meta name="referrer" content="([^"]*)">', text)
+        assert policies == ["same-origin"], policies
+
+
+def test_a_form_with_a_null_origin_is_still_refused(on):
+    r = _enter(on, origin="null")
+    assert r.status_code == 403 and "set-cookie" not in r.headers
+
+
+def test_a_form_from_the_sites_own_origin_signs_in(on):
+    r = _enter(on, origin="https://moonlightclues.com", host="moonlightclues.com")
+    assert r.status_code == 303 and investors.COOKIE_NAME in r.headers["set-cookie"]
+
+
+def test_outside_links_still_send_no_referrer(on):
+    gate = on.get(investors.PATH).text
+    assert '<a class="catalog" href="{}" rel="noopener noreferrer">'.format(
+        html.escape(investors.CATALOG_URL, quote=True)) in gate
+    page = _get(on, investors.PATH, _signed_in(on)).text
+    for text in (gate, page):
+        for tag in re.findall(r'<a [^>]*href="https?://[^"]*"[^>]*>', text):
+            assert 'rel="noopener noreferrer"' in tag, tag
+    assert BOOK in page
 
 
 def test_a_form_from_another_site_or_too_big_is_refused(on):

@@ -469,7 +469,7 @@ def _head(title: str, csp: str = _csp) -> str:
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta name="robots" content="noindex, nofollow">\n'
-            '<meta name="referrer" content="no-referrer">\n'
+            '<meta name="referrer" content="same-origin">\n'
             '<meta http-equiv="Content-Security-Policy" content="{}">\n'
             '<meta name="color-scheme" content="dark light">\n'
             '<title>{}</title>\n').format(csp, _e(title))
