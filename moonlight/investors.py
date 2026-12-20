@@ -772,7 +772,7 @@ font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 @media (min-width:900px){
 :root{--edge:max(32px,calc((100% - 1016px) / 2))}
 .band{height:104px;padding:0 var(--edge)}
-.mark{font-size:44px}.mark i{width:8px;height:8px;margin-bottom:5px}.back{font-size:15px}
+.mark{font-size:35px}.mark i{width:7px;height:7px;margin-bottom:5px}.back{font-size:15px}
 .top{padding:64px var(--edge) 72px;border-radius:0 0 48px 48px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:end}
 .top .words{grid-column:span 8;display:flex;flex-direction:column;gap:20px}.top .act{grid-column:span 4}
 .top .when{font-size:18px}.top h1{font-size:40px;line-height:1.2;letter-spacing:-.5px}

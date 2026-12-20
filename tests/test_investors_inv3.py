@@ -7,7 +7,7 @@
 5. The round's lines all in one weight and size.
 6. Both "Book an investor call" buttons gold.
 7. On a desktop the page sits in the site's own centred column (1016 px), the wordmark and the back link aligned to
-   it (moved here from INV2 by MAIN 16).
+   it (moved here from INV2 by MAIN 16). The wordmark is 35 px on a desktop, as on the gate (MAIN 16).
 
 The page's words live only in the private page.json, never in this public repo (INV1). So the layout is tested with
 made-up words, and the exact new words are checked by their sha256 against a local copy of the private folder, when
@@ -103,6 +103,8 @@ def test_gap_rules_are_in_the_style():
 def test_desktop_column_rule_is_in_the_style():
     css = investors.PAGE_STYLE
     assert ":root{--edge:max(32px,calc((100% - 1016px) / 2))}" in css
+    assert ".mark{font-size:35px}.mark i{width:7px;height:7px;margin-bottom:5px}" in css
+    assert ".mark{font-size:44px}" not in css
     assert "80px 72px" not in css and "margin:0 80px" not in css and "padding:0 80px" not in css
 
 
@@ -126,7 +128,7 @@ const PAGE = fs.readFileSync(process.argv[1], "utf8");
       const rights = [".band .back", ".top .act .btn", ".today", ".money", ".fine"].map(s => Math.round(box(s).right));
       return {whenGap: box(".top h1").top - box(".top .when").bottom, labelGap,
               countsGap: box(".today .counts li").top - box(".today .say").bottom,
-              lefts, rights, scroll: document.documentElement.scrollWidth, vw: innerWidth};
+              lefts, rights, mark: parseFloat(getComputedStyle(document.querySelector(".band .mark")).fontSize), scroll: document.documentElement.scrollWidth, vw: innerWidth};
     });
     await page.close();
   }
@@ -167,6 +169,7 @@ def test_browser_desktop_column(width, tmp_path):
     edge = max(32, (w - 1016) / 2)
     assert all(abs(x - edge) <= 1 for x in got["lefts"]), got          # the wordmark and everything else start at the column
     assert all(abs(x - (w - edge)) <= 1 for x in got["rights"]), got   # and end at its right edge, the back link too
+    assert got["mark"] == 35, got                                       # the wordmark at the gate's size
 
 
 # ---- the exact new words, in the private page.json -----------------------------------------------------------
