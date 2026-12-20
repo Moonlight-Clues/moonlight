@@ -733,7 +733,6 @@ text-decoration:none;white-space:nowrap;flex:none}
 .btn{display:block;width:100%;min-height:56px;padding:14px 16px;text-align:center;border-radius:6px;font-family:var(--head);
 font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .btn.gold{background:var(--gold);color:var(--navy)}.btn.gold:hover{background:var(--gold-hi)}
-.btn.navy{background:var(--navy);border:2px solid var(--gold);color:var(--cream)}
 .btn.line{border:2px solid var(--navy);color:var(--navy)}
 .btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .sec{padding:32px 24px;display:flex;flex-direction:column;gap:16px;border-top:1px solid var(--line)}
@@ -747,9 +746,10 @@ font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .checked{display:flex;flex-direction:column;gap:4px}
 .checked b{font-family:var(--head);font-size:56px;font-weight:700;letter-spacing:-1px;line-height:1}
 .checked span{font-size:17px;line-height:1.4}
-.note{background:var(--card);border-left:4px solid var(--gold);padding:16px 18px}
-.note p{margin:0;font-size:17px;line-height:1.45}
-.note a{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.checked a,.study a{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.study{margin:0;font-size:17px;line-height:1.45}
+.top .words{display:flex;flex-direction:column;gap:16px}
+.today .counts{margin-top:12px}
 .card{background:var(--card)}
 .card.gold{border-top:2px solid var(--gold)}
 .raise{margin:0;font-family:var(--head);font-weight:700;line-height:1.1}
@@ -761,7 +761,6 @@ font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .pays span{font-size:16px;line-height:1.4}
 .round{margin:0;padding:0 0 0 22px;display:flex;flex-direction:column;gap:12px}
 .round li{font-size:17px;line-height:1.35}
-.round li.strong{font-size:20px;font-weight:600}.round li.last{font-weight:600}
 .under{margin:0;font-size:14px;line-height:1.4;color:var(--soft)}
 .gap{height:8px}
 .promise{margin:0;font-family:var(--head);font-size:22px;font-weight:700;line-height:1.3}
@@ -771,26 +770,27 @@ font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .sign{margin:0;font-family:var(--head);font-size:16px;font-weight:700}
 .sign a{color:var(--navy)}
 @media (min-width:900px){
-.band{height:104px;padding:0 80px}
+:root{--edge:max(32px,calc((100% - 1016px) / 2))}
+.band{height:104px;padding:0 var(--edge)}
 .mark{font-size:44px}.mark i{width:8px;height:8px;margin-bottom:5px}.back{font-size:15px}
-.top{padding:64px 80px 72px;border-radius:0 0 48px 48px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:end}
+.top{padding:64px var(--edge) 72px;border-radius:0 0 48px 48px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:end}
 .top .words{grid-column:span 8;display:flex;flex-direction:column;gap:20px}.top .act{grid-column:span 4}
 .top .when{font-size:18px}.top h1{font-size:40px;line-height:1.2;letter-spacing:-.5px}
-.today{margin:0 80px;padding:56px 0 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px}
+.today{margin:0 var(--edge);padding:56px 0 48px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px}
 .today>div{display:flex;flex-direction:column;gap:20px}
 .today .say{font-size:30px}
 .counts{grid-template-columns:repeat(4,minmax(0,1fr))}
-.sec{margin:0 80px;padding:40px 0}
-.money{margin:0 80px;border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:0 0 8px 8px;padding:48px;
+.sec{margin:0 var(--edge);padding:40px 0}
+.money{margin:0 var(--edge);border:1px solid var(--line);border-top:2px solid var(--gold);border-radius:0 0 8px 8px;padding:48px;
 display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px}
 .money>div{display:flex;flex-direction:column;gap:20px}
 .raise b{font-size:88px}
-.acts{padding:48px 80px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px}
+.acts{padding:48px var(--edge);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px}
 .acts>div{display:flex;flex-direction:column;gap:12px}
-.fine{margin:0 80px;padding:32px 0 48px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px;align-items:start}
+.fine{margin:0 var(--edge);padding:32px 0 48px;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px;align-items:start}
 .fine .sign{justify-self:end}
 }
-@media (max-width:899px){.today>div:last-child{display:flex;flex-direction:column;gap:16px}.today{padding:32px 24px;display:flex;flex-direction:column;gap:16px}
+@media (max-width:899px){.today>div{display:flex;flex-direction:column;gap:16px}.today{padding:32px 24px;display:flex;flex-direction:column;gap:16px}
 .money>div{display:flex;flex-direction:column;gap:16px}.money{padding:32px 24px;display:flex;flex-direction:column;gap:32px}
 .acts{padding:32px 24px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:20px}.acts>div{display:flex;flex-direction:column;gap:12px}
 .fine{padding:28px 24px 36px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
@@ -811,6 +811,20 @@ def _study_line(words: dict) -> str:
     return '{} <a href="{}/study.pdf">{}</a>{}'.format(_e(words["today_accuracy"]), PATH, _e(link), tail)
 
 
+_FIGURE = re.compile(r"\d[\d,.]*%?")
+
+
+def _accuracy(words: dict) -> str:
+    """Ticket INV3: the accuracy figure as a headline number, as the corrections figure above it: when today_accuracy
+    starts with a figure ("95% That's about ..."), the figure big and the rest under it with the study link; no shaded
+    box. Any other wording is one plain line with the link."""
+    head, rest = _split_first(words["today_accuracy"])
+    if _FIGURE.fullmatch(head) and rest:
+        line = _study_line(dict(words, today_accuracy=rest))
+        return '<div class="checked accuracy"><b>{}</b><span>{}</span></div>'.format(_e(head), line)
+    return '<p class="study">{}</p>'.format(_study_line(words))
+
+
 def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
     """The page behind the password, from page.json. Open, or closed from 7 February 2027."""
     w = {k: v for k, v in words.items()}
@@ -828,8 +842,8 @@ def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
     n, rest = _split_first(w["today_checked"])
     s.append('<section class="today sec first"><div><p class="label">{}</p><p class="say">{}</p>'
              '<ul class="counts">{}</ul></div><div><div class="checked"><b>{}</b><span>{}</span></div>'
-             '<div class="note"><p>{}</p></div></div></section>\n'.format(
-                 _e(w["today_heading"]), _e(w["today_live"]), counts, _e(n), _e(rest), _study_line(w)))
+             '{}</div></section>\n'.format(
+                 _e(w["today_heading"]), _e(w["today_live"]), counts, _e(n), _e(rest), _accuracy(w)))
     s.append('<section class="sec"><p class="label">{}</p><p class="say">{}</p></section>\n'.format(
         _e(w["who_heading"]), _e(w["who"])))
     if closed:
@@ -843,9 +857,8 @@ def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
     pays = "".join('<li><b>{}</b><span>{}</span></li>'.format(_e(a), _e(b))
                    for a, b in (_split_first(p) for p in w["pays"]))
     rounds = []
-    for i, line in enumerate(w["round"]):
-        cls = ' class="strong"' if i == 0 else (' class="last"' if i == len(w["round"]) - 1 else "")
-        rounds.append('<li{}>{}</li>'.format(cls, _e(line)))
+    for line in w["round"]:  # ticket INV3: every line in the same weight and size
+        rounds.append('<li>{}</li>'.format(_e(line)))
     s.append('<section class="money card gold"><div><p class="label">{}</p><p class="raise"><span>{}</span><br>'
              '<b>{}</b><br><em>{}</em></p><ul class="pays">{}</ul></div>'
              '<div><p class="label">{}</p><ul class="round">{}</ul></div></section>\n'.format(
@@ -853,7 +866,7 @@ def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
                  _e(w["round_heading"]), "".join(rounds)))
     s.append('<section class="acts">')
     if book:
-        s.append('<div><a class="btn navy" href="{}" target="_blank" rel="noopener noreferrer">{}</a>'
+        s.append('<div><a class="btn gold" href="{}" target="_blank" rel="noopener noreferrer">{}</a>'
                  '<p class="under">{}</p></div>'.format(_e(book), _e(w["book_button"]), _e(w["book_under"])))
     s.append('<div><a class="btn line" href="{}/deck.pdf">{}</a><p class="under">{}</p></div></section>\n'.format(
         PATH, _e(w["deck_button"]), _e(w["deck_under"])))
