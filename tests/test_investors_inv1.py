@@ -206,8 +206,10 @@ def test_gate_is_no_store_noindex_and_in_no_sitemap(on):
 
 def test_gate_loads_nothing_from_outside_and_no_tracking(on):
     text = on.get(investors.PATH).text
-    for src in re.findall(r'\ssrc="([^"]*)"', text):
-        assert src.startswith("/"), src
+    # INV2 (MAIN 16): the hero's two stills are in the page itself, as data: addresses, so they paint at once.
+    inline = {investors._data_uri(investors.HERO_PHONE), investors._data_uri(investors.HERO_DESKTOP)}
+    for src in re.findall(r'\ssrcs?e?t?="([^"]*)"', text):
+        assert src.startswith("/") or src in inline, src[:60]
     assert "<link" not in text and "@import" not in text and "<iframe" not in text
     for word in ("umami", "analytics", "gtag", "googletagmanager", "plausible", "segment", "hotjar"):
         assert word not in text.lower(), word
@@ -375,13 +377,22 @@ def test_hero_is_the_approved_still_for_phone_and_desktop(on):
     assert Image.open(investors.GATE_DIR / investors.HERO_DESKTOP).size == (1442, 721)
     text = on.get(investors.PATH).text
     hero = re.search(r'<picture class="still">(.*?)</picture>', text, re.S).group(1)
-    desktop = investors.asset_url(investors.HERO_DESKTOP)
-    phone = investors.asset_url(investors.HERO_PHONE)
-    assert '<source media="(min-width: 900px)" srcset="{}" width="1442" height="721">'.format(desktop) in hero
+    # INV2 (MAIN 16): the same approved files, carried in the page itself so the still paints with the page.
+    desktop = investors._data_uri(investors.HERO_DESKTOP)
+    phone = investors._data_uri(investors.HERO_PHONE)
+    # INV2: the wide still also on a phone held on its side, so the caption stays off the gold there.
+    assert ('<source media="(min-width: 900px), (orientation: landscape)" srcset="{}" width="1442" height="721">'
+            .format(desktop)) in hero
     assert '<img src="{}" alt="{}"'.format(phone, html.escape(investors.PROTEIN_ALT, quote=True)) in hero
     assert 'width="780" height="1040"' in hero
     assert "inv-still" not in text and "data-backbone" not in text  # no drawn still and no backbone line
     assert re.search(r'<div class="live" id="inv-live" aria-hidden="true"></div>', text)
+
+
+def _hero_attrs():
+    """The hero's data-* attributes as the gate draws them (INV2: the live view's colours and the gold's size)."""
+    tag = re.search(r'<div class="hero" id="inv-hero"([^>]*)>', investors.gate_html()).group(1)
+    return {k: html.unescape(v) for k, v in re.findall(r'\s(data-[a-z]+)="([^"]*)"', tag)}
 
 
 def _harness(mode, tmp_path):
@@ -391,7 +402,8 @@ def _harness(mode, tmp_path):
         pytest.skip("node is not installed")
     script = tmp_path / "view.js"
     script.write_text(investors.view_js(), encoding="utf-8")
-    run = subprocess.run([node, str(ROOT / "tests" / "investors_gate_harness.js"), str(script), mode],
+    run = subprocess.run([node, str(ROOT / "tests" / "investors_gate_harness.js"), str(script), mode,
+                          json.dumps(_hero_attrs())],
                          capture_output=True, text=True, timeout=60)
     assert run.returncode == 0, run.stderr
     return json.loads(run.stdout)
@@ -405,6 +417,10 @@ def test_live_view_is_the_protein_pages_own_drawing_of_erbb2_with_845_in_gold(tm
     assert got["format"] == "cif" and got["background"] == investors.HERO_BG
     assert got["cartoon"] == {"opacity": 0.55, "site": "#E9B45B", "rest": "#A7AFBA"}  # "Show on the shape"
     assert got["sphere"] == {"resi": [investors.SITE_RESIDUE], "color": "#E9B45B"}
+    # INV2 (MAIN 16): then the gate's own colours, as the approved still, solid: these are what the reader sees.
+    assert got["finalCartoon"] == {"color": investors.LIVE_RIBBON}
+    assert got["finalSphere"] == {"resi": [investors.SITE_RESIDUE], "color": investors.LIVE_GOLD}
+    assert got["ground"] == [investors.HERO_BG, 1]
     assert got["gold"] == str(investors.SITE_RESIDUE) and got["handed"] is True
     assert got["spin"] == [["y", 0.35]]
     # One drawing: the gate's script carries the protein page's code, not a second one.

@@ -85,6 +85,9 @@ PREVIEW_DESCRIPTION = ("What is known about a medicine is scattered, and the sou
 CONTACT = "hello@moonlightclues.com"
 PROTEIN_LABEL = "The protein"
 PROTEIN_LINE = "A human protein in three dimensions. Turn it, and see where it does its work, marked in gold."
+# Ticket INV2 (MAIN 16 decision, signed by Shreshth 2026-12-20): the line under Reduce Motion only, where the picture
+# does not turn. The live view keeps PROTEIN_LINE.
+PROTEIN_LINE_STILL = "A human protein in three dimensions. See where it does its work, marked in gold."
 PROTEIN_CREDIT = ("Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. "
                   "Active site from UniProt.")
 PROTEIN_ALT = ("Moonlight\u2019s 3D view of the protein ERBB2 in the night view: dark blue ribbons with one amino acid "
@@ -114,6 +117,9 @@ FOOT_LINK = "Enter your password"
 FOOT_LINE = "By invitation only."
 HIDDEN_CLOSE = "Close"
 HIDDEN_PAUSE = "Pause"
+# Ticket INV2 (MAIN 16, 20 Dec 2026): the one new word, a quiet way back to the site, top right on the gate and the page.
+BACK_LINK = "\u2190 Back to Moonlight"
+HOME = "/"
 
 # The protein in the hero: ERBB2 (UniProt P04626), its active site at amino acid 845 (UniProt).
 ACC = "P04626"
@@ -344,11 +350,29 @@ def model_base() -> str:
     return shape3d.model_base(ACC)
 
 
+# Ticket INV2: the size of the gold cluster in each still, in the still's own pixels (its widest side, measured from
+# the files), keyed by the still's width. The live view zooms its gold to the same size on screen, so the hand-over
+# from the still is hard to notice.
+HERO_GOLD = {1442: 304, 780: 325}
+# The live view's own colours, matched to the approved stills: night ground, slate ribbons, gold spheres. The gate
+# sets these itself after the protein page's paint(); the protein page's colours are not changed.
+LIVE_RIBBON = "#5A6884"
+LIVE_GOLD = "#F0B44E"
+
+
+def _data_uri(file_name: str) -> str:
+    body = (GATE_DIR / file_name).read_bytes()
+    return "data:image/webp;base64," + base64.b64encode(body).decode("ascii")
+
+
 def hero_picture() -> str:
-    """The still: a <picture> with the desktop file above HERO_WIDE and the phone file below."""
-    return ('<picture class="still"><source media="(min-width: {}px)" srcset="{}" width="1442" height="721">'
-            '<img src="{}" alt="{}" width="780" height="1040" fetchpriority="high" decoding="async"></picture>').format(
-                HERO_WIDE, asset_url(HERO_DESKTOP), asset_url(HERO_PHONE), _e(PROTEIN_ALT))
+    """The still: a <picture> with the desktop file above HERO_WIDE and the phone file below. Ticket INV2: both stills
+    are in the page itself (data: addresses, as the CSP allows), so the still paints with the page's first frame and
+    the hero is never empty while a file loads."""
+    return ('<picture class="still"><source media="(min-width: {}px), (orientation: landscape)" srcset="{}" '
+            'width="1442" height="721">'
+            '<img src="{}" alt="{}" width="780" height="1040" fetchpriority="high" decoding="sync"></picture>').format(
+                HERO_WIDE, _data_uri(HERO_DESKTOP), _data_uri(HERO_PHONE), _e(PROTEIN_ALT))
 
 
 # ---- the gate's own files --------------------------------------------------------------------------------------
@@ -485,18 +509,30 @@ body{margin:0;background:var(--night);color:var(--text);font-family:var(--sans);
 a{color:var(--gold)}a:hover{color:var(--gold-hi)}
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .band{height:64px;padding:0 20px 0 24px;display:flex;align-items:center;background:var(--night);position:relative;z-index:2}
-.mark{display:flex;align-items:flex-end;gap:4px}
-.mark h1{margin:0;font-family:var(--head);font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1;color:var(--text)}
-.mark i{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-bottom:4px}
+.band-in{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark{margin:0;font-family:var(--head);font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.mark a{display:inline-flex;align-items:flex-end;gap:4px;min-height:44px;padding:8px 0;color:var(--text);text-decoration:none}
+.mark a:hover{color:var(--text)}
+.mark i{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-bottom:4px;flex:none}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.2;color:var(--muted);
+text-decoration:none;white-space:nowrap;flex:none}
+.back:hover{color:var(--text);text-decoration:underline;text-underline-offset:3px}
+.mark a:focus-visible,.back:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .hero{position:relative;overflow:hidden;background:var(--hero);height:calc(100vh - 64px - var(--door));
 height:calc(100svh - 64px - var(--door));min-height:220px}
-.art{position:absolute;inset:0}
+.art{position:absolute;inset:0;background:var(--hero)}
 .still{position:absolute;inset:0;display:block;transition:opacity .8s ease}
 .still img{display:block;width:100%;height:100%;object-fit:cover}
-.live{position:absolute;inset:0;opacity:0}
+.live{position:absolute;inset:0;opacity:0;background:var(--hero)}
 .live .s3d-stage{position:absolute;inset:0}.live .s3d-gold{display:none}
-.handed .still{opacity:0;pointer-events:none}.handed .live{opacity:1}
+.handed .still{opacity:0;pointer-events:none}.handed .live{opacity:1}.hero.failed .still{transition:none}
 @media (pointer:coarse){.live{pointer-events:none}}
+.cap{position:absolute;left:12px;bottom:12px;z-index:2;width:min(300px,calc(100% - 24px));margin:0;padding:10px 12px 11px;
+display:flex;flex-direction:column;gap:4px;background:rgba(10,22,40,.74);border-radius:8px;pointer-events:none}
+.cap .label{font-size:12px;letter-spacing:1.3px}
+.cap-line{margin:0;font-size:14px;line-height:1.38;color:var(--text)}
+.cap-still{display:none}
+@media (prefers-reduced-motion:reduce){.cap-live{display:none}.cap-still{display:inline}}
 .door{padding:18px 20px;display:flex;flex-direction:column;gap:10px;background:var(--night);border-top:3px solid var(--gold)}
 .door h2{margin:0;font-family:var(--head);font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.15;color:var(--cream)}
 .door label{font-size:15px;line-height:1.35;color:var(--cream)}
@@ -506,20 +542,20 @@ color:var(--night);font-size:17px;padding:0 12px;font-family:var(--sans)}
 .door input:focus{outline:none;border:3px solid var(--gold)}
 .door input[aria-invalid=true]{border:3px solid var(--gold)}
 .door button{height:48px;padding:0 18px;border:0;border-radius:6px;background:var(--gold);color:var(--night);
-font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer}
+font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .door button:hover{background:var(--gold-hi)}
 .door button:focus-visible,.door a:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .door p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
 .door p a{font-weight:600}
 .label{margin:0;font-family:var(--head);font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
-.cover{padding:36px 24px;display:flex;flex-direction:column;gap:28px;border-top:1px solid var(--rule)}
+.credit{margin:0;padding:16px 24px 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.4;color:var(--muted)}
+.cover{padding:24px 24px 36px}
 .cover>p{margin:0;font-family:var(--head);font-size:24px;font-weight:500;line-height:1.25;letter-spacing:-.3px;color:var(--text)}
 .stack{display:flex;flex-direction:column;gap:14px}
-.lead{margin:0;font-size:18px;line-height:1.45;color:var(--text)}
 .small{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
-.credit{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
-.rows{padding:0 24px 40px}
-.row{padding:36px 0;border-top:1px solid var(--rule);display:flex;flex-direction:column;gap:28px}
+.rows{padding:0 24px 40px;display:flex;flex-direction:column}
+.cell{padding:36px 0;border-top:1px solid var(--rule)}
+.cell.follow{border-top:0;padding-top:0;margin-top:-8px}
 .big{margin:0;font-family:var(--head);font-weight:700;color:var(--text);line-height:1.05}
 .big b{font-size:52px;letter-spacing:-1.5px}.big span{font-size:19px;font-weight:500;line-height:1.5}
 .readers b{font-size:44px;letter-spacing:-1px}.readers span{font-size:17px;line-height:1.4}
@@ -546,41 +582,81 @@ border:2px solid var(--gold);display:flex;align-items:center;justify-content:cen
 .track{flex:1;height:4px;background:var(--rule);border-radius:2px}.track i{display:block;width:0;height:4px;background:var(--gold);border-radius:2px}
 .foot{padding:24px 24px 32px;background:var(--night)}
 .foot p{margin:0 0 4px}.foot a{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+/* INV2: a short phone hero still keeps the caption off the gold. Upright, the hero is never shorter than 250 px + 37vw (the gold sits higher as the still widens); on its side,
+the wide still is shown and the caption kept to the left of the gold. At 340 px and under, the wordmark one size down. */
+@media (max-width:899px) and (orientation:portrait){.hero{min-height:calc(250px + 37vw)}}
+@media (max-width:899px) and (orientation:landscape){.cap{width:min(300px,calc(50% - 100px))}}
+@media (max-width:340px){.band{padding:0 16px}.mark{font-size:24px}.back{font-size:13px}}
 @media (min-width:900px){
-.band{height:104px;padding:0 80px}
-.mark h1{font-size:44px}.mark i{width:8px;height:8px;margin-bottom:5px}
-.top{position:relative}
-.hero{height:616px;min-height:0}
-.door{position:absolute;right:80px;bottom:40px;width:420px;border:1px solid var(--rule);border-radius:8px;z-index:3}
-.cover{border-top:3px solid var(--gold);padding:56px 80px 64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:80px}
-.cover>p{font-size:40px;line-height:1.2;letter-spacing:-.5px}
-.stack{gap:16px}.lead{font-size:20px}
-.rows{padding:0 80px 72px}
-.row{padding:44px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:80px;align-items:start}
-.big b{font-size:84px;letter-spacing:-2px}.big span{font-size:24px;line-height:1.6}
-.readers b{font-size:54px}.readers span{font-size:19px}
+:root{--col:min(calc(100% - 64px),1016px);--edge:max(32px,calc((100% - 1016px) / 2));
+--side:min(340px,calc(min(50% - 32px,508px) - 150px))}
+.band{height:72px;padding:0}
+.band-in,.credit,.cover,.rows,.foot-in{width:var(--col);margin-left:auto;margin-right:auto}
+.mark{font-size:35px}.mark i{width:7px;height:7px;margin-bottom:5px}
+.back{font-size:15px}
+.top{position:relative;border-bottom:3px solid var(--gold)}
+.hero{height:560px;min-height:0}
+.art{left:50%;right:auto;width:min(100%,1120px);transform:translateX(-50%)}
+.cap{left:var(--edge);bottom:32px;width:var(--side);padding:14px 16px 15px;gap:6px}
+.cap .label{font-size:13px}.cap-line{font-size:15px;line-height:1.42}
+.door{position:absolute;right:var(--edge);bottom:32px;width:var(--side);min-width:268px;padding:16px 18px;gap:8px;
+border:1px solid var(--rule);border-radius:8px;z-index:3}
+.door h2{font-size:22px}.door label{font-size:14px}.door p{font-size:13px}
+.door input{height:44px;font-size:16px}.door button{height:44px;padding:0 16px}
+.credit{padding:14px 0 0;border-top:0}
+.cover{padding:40px 0 44px}
+.cover>p{font-size:30px;line-height:1.25;letter-spacing:-.4px}
+.label{font-size:13px}
+.rows{padding:0 0 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cell,.cell.follow{padding:40px 0;margin-top:0;border-top:1px solid var(--rule);align-self:stretch}
+.cell.follow{border-top:0;padding-top:0}.c-record,.c-filmhead{padding-bottom:24px}
+.c-catalog,.c-readers{padding-right:40px}
+.c-record,.c-stills,.c-filmhead,.c-film{padding-left:40px}
+.c-catalog{grid-area:1/1/3/2}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
+.c-readers{grid-area:3/1/5/2}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2}
+.big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
+.readers b{font-size:44px}.readers span{font-size:18px}
 .stills{gap:12px}.stills span{font-size:15px}
-.catalog{font-size:24px;line-height:1.28}
-.film-title{font-size:40px;letter-spacing:-.5px}
-.foot{padding:24px 80px 32px}
+.catalog{font-size:22px;line-height:1.3}
+.film-title{font-size:30px;letter-spacing:-.4px}
+.foot{padding:24px 0 32px}
 }
+@media (min-width:1121px){.art{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 96px,#000 calc(100% - 96px),transparent 100%);
+mask-image:linear-gradient(90deg,transparent 0,#000 96px,#000 calc(100% - 96px),transparent 100%)}}
 @media (prefers-reduced-motion:reduce){.still{transition:none}}
 """
 
 
+def _band(name: str, tag: str) -> str:
+    """Ticket INV2: the top band of the gate and of the page behind it. The wordmark links home, and one quiet link on
+    the same line, at the right, goes back to the site."""
+    return ('<header class="band"><div class="band-in"><{0} class="mark"><a href="{1}">{2}<i aria-hidden="true"></i>'
+            '</a></{0}><a class="back" href="{1}">{3}</a></div></header>\n').format(
+                tag, HOME, _e(name), _e(BACK_LINK))
+
+
 def gate_html(wrong: bool = False) -> str:
-    """The gate. With wrong=True the field is marked invalid; no new words."""
+    """The gate. With wrong=True the field is marked invalid; no new words.
+
+    Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left (under Reduce
+    Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, record, readers,
+    film at every width, so the eye, the keyboard and screen readers agree: on a desktop, catalog beside the record,
+    then the readers beside the film."""
     s = []
     s.append(_head("For investors \u00b7 Moonlight", _gate_csp))
     s.append(preview_tags())
     s.append("<style>" + FONT_FACE + GATE_STYLE + "</style>\n</head>\n<body>\n")
     s.append('<div class="top" id="top">\n')
-    s.append('<header class="band"><div class="mark"><h1>{}</h1><i aria-hidden="true"></i></div></header>\n'
-             .format(_e(GATE_NAME)))
-    s.append('<div class="hero" id="inv-hero" data-model="{}" data-site="{}" data-alt="{}">\n'.format(
-        _e(model_base()), SITE_RESIDUE, _e(PROTEIN_ALT)))
-    s.append('<div class="art"><div class="live" id="inv-live" aria-hidden="true"></div>{}</div>\n</div>\n'.format(
+    s.append(_band(GATE_NAME, "h1"))
+    gold = ",".join("{}:{}".format(w, g) for w, g in sorted(HERO_GOLD.items()))
+    s.append('<div class="hero" id="inv-hero" data-model="{}" data-site="{}" data-alt="{}" data-gold="{}" '
+             'data-ribbon="{}" data-sphere="{}" data-ground="{}">\n'.format(
+                 _e(model_base()), SITE_RESIDUE, _e(PROTEIN_ALT), gold, LIVE_RIBBON, LIVE_GOLD, HERO_BG))
+    s.append('<div class="art"><div class="live" id="inv-live" aria-hidden="true"></div>{}</div>\n'.format(
         hero_picture()))
+    s.append('<div class="cap"><p class="label">{}</p><p class="cap-line"><span class="cap-live">{}</span>'
+             '<span class="cap-still">{}</span></p></div>\n</div>\n'.format(
+                 _e(PROTEIN_LABEL), _e(PROTEIN_LINE), _e(PROTEIN_LINE_STILL)))
     invalid = ' aria-invalid="true"' if wrong else ''
     ask = _e(DOOR_ASK).replace("{email}", '<a href="mailto:{0}">{0}</a>'.format(_e(CONTACT)))
     s.append('<section class="door" id="door" aria-labelledby="door-title">\n'
@@ -591,26 +667,27 @@ def gate_html(wrong: bool = False) -> str:
              '<button type="submit">{}</button></form>\n'
              '<p>{}</p>\n</section>\n</div>\n'.format(
                  _e(DOOR_TITLE), _e(DOOR_LABEL), PATH, invalid, _e(DOOR_BUTTON), ask))
-    s.append('<main>\n<section class="cover"><p>{}</p><div class="stack"><p class="label">{}</p>'
-             '<p class="lead">{}</p><p class="credit">{}</p></div></section>\n'.format(
-                 _e(GATE_COVER), _e(PROTEIN_LABEL), _e(PROTEIN_LINE), _e(PROTEIN_CREDIT)))
+    s.append('<main>\n<p class="credit">{}</p>\n<section class="cover"><p>{}</p></section>\n'.format(
+        _e(PROTEIN_CREDIT), _e(GATE_COVER)))
     s.append('<div class="rows">\n')
+    s.append('<section class="cell c-catalog"><div class="stack"><p class="label">{}</p>'
+             '<a class="catalog" href="{}" rel="noopener noreferrer">{}</a></div></section>\n'.format(
+                 _e(CATALOG_LABEL), _e(CATALOG_URL), _e(CATALOG_LINE)))
     stills = "".join(
         '<a href="{}"><div class="frame"><img src="{}" alt="{}" width="300" loading="lazy" decoding="async"></div>'
         '<span>{}</span></a>'.format(st["href"], asset_url(st["file"]), _e(st["alt"]), _e(st["name"]))
         for st in STILLS)
-    s.append('<section class="row"><div class="stack"><p class="label">{}</p><p class="big"><b>{}</b><br>'
-             '<span>{}</span></p></div><div class="stills">{}</div></section>\n'.format(
+    s.append('<section class="cell c-record"><div class="stack"><p class="label">{}</p><p class="big"><b>{}</b><br>'
+             '<span>{}</span></p></div></section>\n'
+             '<div class="cell follow c-stills"><div class="stills">{}</div></div>\n'.format(
                  _e(RECORD_LABEL), _e(RECORD_BIG), _e(RECORD_REST), stills))
-    s.append('<section class="row"><div class="stack"><p class="label">{}</p>'
-             '<a class="catalog" href="{}" rel="noopener noreferrer">{}</a></div>'
-             '<div class="stack"><p class="label">{}</p><p class="big readers"><b>{}</b><br><span>{}</span></p>'
-             '<p class="small">{}</p></div></section>\n'.format(
-                 _e(CATALOG_LABEL), _e(CATALOG_URL), _e(CATALOG_LINE), _e(READERS_LABEL), _e(READERS_BIG),
-                 _e(READERS_REST), _e(READERS_SMALL)))
+    s.append('<section class="cell c-readers"><div class="stack"><p class="label">{}</p><p class="big readers"><b>{}</b>'
+             '<br><span>{}</span></p><p class="small">{}</p></div></section>\n'.format(
+                 _e(READERS_LABEL), _e(READERS_BIG), _e(READERS_REST), _e(READERS_SMALL)))
     urls = film_urls()
-    s.append('<section class="row"><div class="stack"><p class="label">{}</p><p class="film-title" id="film-title">{}</p>'
-             '</div><div class="film" id="inv-film" data-small="{}" data-large="{}">'
+    s.append('<section class="cell c-filmhead"><div class="stack"><p class="label">{}</p>'
+             '<p class="film-title" id="film-title">{}</p></div></section>\n'
+             '<div class="cell follow c-film"><div class="film" id="inv-film" data-small="{}" data-large="{}">'
              '<img src="{}" alt="{}" width="960" height="540" loading="lazy" decoding="async">'
              '<button type="button" class="play" aria-labelledby="film-title"><i aria-hidden="true">'
              '<svg width="24" height="24" viewBox="0 0 24 24" fill="#F5B942"><path d="M8 5l11 7-11 7z"/></svg></i>'
@@ -623,12 +700,12 @@ def gate_html(wrong: bool = False) -> str:
              '<button type="button" data-act="close"><span class="sr">{}</span>'
              '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="#F5B942" stroke-width="2.5" '
              'stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></template>'
-             '</div></section>\n'.format(
+             '</div></div>\n'.format(
                  _e(FILM_LABEL), _e(FILM_TITLE), _e(urls["720p"]), _e(urls["1080p"]),
                  asset_url("film-still.webp"), _e(FILM_ALT), _e(HIDDEN_PAUSE), _e(HIDDEN_CLOSE)))
     s.append('</div>\n</main>\n')
-    s.append('<footer class="foot"><p><a href="#top">{}</a></p><p class="small">{}</p></footer>\n'.format(
-        _e(FOOT_LINK), _e(FOOT_LINE)))
+    s.append('<footer class="foot"><div class="foot-in"><p><a href="#top">{}</a></p><p class="small">{}</p></div>'
+             '</footer>\n'.format(_e(FOOT_LINK), _e(FOOT_LINE)))
     s.append('<script src="{}" defer></script>\n</body>\n</html>\n'.format(_e(asset_url("view.js"))))
     return "".join(s)
 
@@ -641,12 +718,18 @@ PAGE_STYLE = """
 html{background:var(--cream)}
 body{margin:0;background:var(--cream);color:var(--navy);font-family:var(--sans);-webkit-text-size-adjust:100%}
 .band{height:64px;padding:0 24px;display:flex;align-items:center;background:var(--night);border-bottom:3px solid var(--gold)}
-.mark{display:flex;align-items:flex-end;gap:4px}
-.mark p{margin:0;font-family:var(--head);font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1;color:var(--cream)}
-.mark i{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-bottom:3px}
+.band-in{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mark{margin:0;font-family:var(--head);font-size:28px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.mark a{display:inline-flex;align-items:flex-end;gap:4px;min-height:44px;padding:8px 0;color:var(--cream);text-decoration:none}
+.mark i{width:6px;height:6px;border-radius:50%;background:var(--gold);margin-bottom:3px;flex:none}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.2;color:#C9D4E5;
+text-decoration:none;white-space:nowrap;flex:none}
+.back:hover{color:var(--cream);text-decoration:underline;text-underline-offset:3px}
+.mark a:focus-visible,.back:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .top{padding:28px 24px 36px;display:flex;flex-direction:column;gap:18px;background:var(--night);border-radius:0 0 28px 28px}
 .top .when{margin:0;font-family:var(--head);font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--gold)}
 .top h1{margin:0;font-family:var(--head);font-size:23px;font-weight:500;line-height:1.3;color:var(--cream)}
+@media (max-width:340px){.band{padding:0 16px}.mark{font-size:24px}.back{font-size:13px}}
 .btn{display:block;width:100%;min-height:56px;padding:14px 16px;text-align:center;border-radius:6px;font-family:var(--head);
 font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .btn.gold{background:var(--gold);color:var(--navy)}.btn.gold:hover{background:var(--gold-hi)}
@@ -689,7 +772,7 @@ font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .sign a{color:var(--navy)}
 @media (min-width:900px){
 .band{height:104px;padding:0 80px}
-.mark p{font-size:44px}.mark i{width:8px;height:8px;margin-bottom:5px}
+.mark{font-size:44px}.mark i{width:8px;height:8px;margin-bottom:5px}.back{font-size:15px}
 .top{padding:64px 80px 72px;border-radius:0 0 48px 48px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:32px;align-items:end}
 .top .words{grid-column:span 8;display:flex;flex-direction:column;gap:20px}.top .act{grid-column:span 4}
 .top .when{font-size:18px}.top h1{font-size:40px;line-height:1.2;letter-spacing:-.5px}
@@ -732,8 +815,7 @@ def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
     """The page behind the password, from page.json. Open, or closed from 7 February 2027."""
     w = {k: v for k, v in words.items()}
     s = [_head(w["name"]), "<style>" + FONT_FACE + PAGE_STYLE + "</style>\n</head>\n<body>\n"]
-    s.append('<header class="band"><div class="mark"><p>{}</p><i aria-hidden="true"></i></div></header>\n'.format(
-        _e(w["name"])))
+    s.append(_band(w["name"], "p"))  # ticket INV2: the wordmark links home, and the way back
     book = None if closed else booking
     s.append('<div class="top"><div class="words"><p class="when">{}</p><h1>{}</h1></div>'.format(
         _e(w["top_closed"] if closed else w["top_open"]), _e(w["cover"])))
