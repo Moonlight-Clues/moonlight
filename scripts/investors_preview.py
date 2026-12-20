@@ -1,8 +1,10 @@
 """Ticket INV1 (link preview). Draws moonlight/investors_gate/preview.png, the picture a shared /investors link shows.
 
-1200 x 630: the gate's hero still (ERBB2's backbone in four depth layers, its active site as a gold dot) on the
-hero colour, with the Moonlight wordmark in Space Grotesk 700 and its gold dot. Only public things are drawn: the
-same backbone the gate already shows and the site's name. Run it again after the hero changes:
+1200 x 630, from the approved hero's own source, moonlight/investors_gate/hero-desktop-source.jpg (Design Desk 2,
+1520 x 800): the close ribbon view of ERBB2 with its active site at amino acid 845 as gold spheres. The source's
+thin frame is cut off, the picture is cut to 1200 x 630 round the middle, and the Moonlight wordmark (Space Grotesk
+700, with its gold dot) is set at the bottom left on a soft shade of the hero colour, below the gold cluster and clear
+of it. Only public things are drawn: the gate's own hero and the site's name. Run it again after the hero changes:
 
     python3 scripts/investors_preview.py
 
@@ -19,9 +21,14 @@ sys.path.insert(0, str(ROOT))
 from moonlight import investors  # noqa: E402
 
 W, H = 1200, 630
-SCALE = 3  # drawn three times larger, then shrunk, for smooth lines
+SOURCE = investors.GATE_DIR / "hero-desktop-source.jpg"
+FRAME = (36, 0, 1484, 800)  # the source inside its thin frame lines (x 34-35 and 1484-1485)
 FONT = ROOT / "web" / "fonts" / "space-grotesk-latin-wght-normal.woff2"
 TEXT = (255, 253, 248)  # --text on the gate
+WORD_SIZE = 96
+WORD_LEFT = 60
+WORD_BASELINE = 570  # the wordmark's baseline; its top is about 70 px above
+SHADE_FROM = 430     # the shade starts here, under the gold cluster
 
 
 def _rgb(hex_colour):
@@ -29,65 +36,51 @@ def _rgb(hex_colour):
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-def draw() -> Image.Image:
-    pts = investors._hero_points()
-    if not pts:
-        raise SystemExit("ERBB2's backbone is not in the data; the preview needs it.")
-    big = Image.new("RGB", (W * SCALE, H * SCALE), _rgb(investors.HERO_BG))
-    d = ImageDraw.Draw(big)
+def picture() -> Image.Image:
+    """The hero alone, 1200 x 630: the source inside its frame, cut round the middle to 1200 x 630."""
+    src = Image.open(SOURCE).convert("RGB").crop(FRAME)
+    w, h = src.size
+    keep = round(w * H / W)
+    top = (h - keep) // 2
+    return src.crop((0, top, w, top + keep)).resize((W, H), Image.LANCZOS)
 
-    # The still sits in a square on the right, nearly as large as the picture is tall.
-    side = H * SCALE * 0.88
-    left = W * SCALE - side - 20 * SCALE
-    top = (H * SCALE - side) / 2
-    span = max(max(abs(p[1]), abs(p[2])) for p in pts) * 1.06
 
-    def xy(p):
-        return (left + side / 2 + p[1] / span * side / 2, top + side / 2 - p[2] / span * side / 2)
-
-    zs = [p[3] for p in pts]
-    lo, hi = min(zs), max(zs)
-    layers = 4
-    segs = [[] for _ in range(layers)]
-    for a, b in zip(pts, pts[1:]):
-        if b[0] != a[0] + 1:
-            continue
-        depth = ((a[3] + b[3]) / 2 - lo) / ((hi - lo) or 1)
-        segs[min(layers - 1, int(depth * layers))].append((xy(a), xy(b)))
-    unit = side / 600.0  # the still's own 600 box
-    for k, layer in enumerate(segs):
-        f = k / (layers - 1)
-        colour = tuple(round(investors.INK_FAR[i] + (investors.INK_NEAR[i] - investors.INK_FAR[i]) * f)
-                       for i in range(3))
-        width = max(1, round((2.2 + 1.4 * f) * unit))
-        r = width / 2
-        for (x1, y1), (x2, y2) in layer:
-            d.line((x1, y1, x2, y2), fill=colour, width=width)
-            d.ellipse((x2 - r, y2 - r, x2 + r, y2 + r), fill=colour)  # round joins
-    site = next(p for p in pts if p[0] == investors.SITE_RESIDUE)
-    gx, gy = xy(site)
-    gr = 9 * unit
-    d.ellipse((gx - gr, gy - gr, gx + gr, gy + gr), fill=_rgb(investors.GOLD))
-
-    # The wordmark on the left, as on the gate: the name, then a small gold dot.
-    font = ImageFont.truetype(str(FONT), 96 * SCALE)
-    font.set_variation_by_axes([700])
+def wordmark_box(d: ImageDraw.ImageDraw, font) -> tuple:
+    """(left, top, right, bottom) of the name and its dot."""
     name = investors.GATE_NAME
-    x0, y_mid = 60 * SCALE, H * SCALE / 2
-    box = d.textbbox((0, 0), name, font=font, anchor="ls")
-    baseline = y_mid + (box[3] - box[1]) / 2
-    d.text((x0, baseline), name, font=font, fill=TEXT, anchor="ls")
-    end = x0 + d.textlength(name, font=font)
-    dot = 11 * SCALE
-    d.ellipse((end + 8 * SCALE, baseline - 2 * dot, end + 8 * SCALE + 2 * dot, baseline),
-              fill=_rgb(investors.GOLD))
-    return big.resize((W, H), Image.LANCZOS)
+    box = d.textbbox((WORD_LEFT, WORD_BASELINE), name, font=font, anchor="ls")
+    end = WORD_LEFT + d.textlength(name, font=font)
+    return (box[0], box[1], end + 8 + 22, WORD_BASELINE)
+
+
+def _font():
+    font = ImageFont.truetype(str(FONT), WORD_SIZE)
+    font.set_variation_by_axes([700])
+    return font
+
+
+def draw() -> Image.Image:
+    img = picture()
+    # A soft shade of the hero colour from SHADE_FROM down, so the name reads over the ribbons.
+    bg = _rgb(investors.HERO_BG)
+    shade = Image.new("L", (W, H), 0)
+    sd = ImageDraw.Draw(shade)
+    for y in range(SHADE_FROM, H):
+        sd.line((0, y, W, y), fill=round(215 * min(1.0, (y - SHADE_FROM) / 110)))
+    img = Image.composite(Image.new("RGB", (W, H), bg), img, shade)
+    d = ImageDraw.Draw(img)
+    font = _font()
+    d.text((WORD_LEFT, WORD_BASELINE), investors.GATE_NAME, font=font, fill=TEXT, anchor="ls")
+    end = WORD_LEFT + d.textlength(investors.GATE_NAME, font=font)
+    dot = 11
+    d.ellipse((end + 8, WORD_BASELINE - 2 * dot, end + 8 + 2 * dot, WORD_BASELINE), fill=_rgb(investors.GOLD))
+    return img
 
 
 def main() -> int:
     out = investors.GATE_DIR / "preview.png"
-    # A 256-colour palette keeps the file small; the picture has few colours anyway.
-    draw().quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(out, "PNG", optimize=True)
+    draw().quantize(colors=256, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(
+        out, "PNG", optimize=True)
     print("{} ({} bytes)".format(out.relative_to(ROOT), out.stat().st_size))
     return 0
 

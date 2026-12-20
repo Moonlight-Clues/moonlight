@@ -1,16 +1,19 @@
-/* Ticket INV1. The /investors gate's own script, served by Moonlight at /investors-gate/view-<hash>.js. No outside
-   requests: the 3D library and the backbone come from Moonlight; only the film, on a tap, plays from Moonlight's
-   public bucket.
-   1. The hero: the still drawing shows first. After the page has loaded and the browser is idle, 3Dmol.js loads and
-      draws the same backbone live (ERBB2, its active site at amino acid 845 in gold), turning slowly, and crossfades
-      in. Dragging turns it and stops the turn (on a phone it only turns by itself, so the page still scrolls). It
-      stops turning while off screen. With reduced motion asked for, or on any failure, the still stays.
+/* Ticket INV1. The /investors gate's own script, served by Moonlight at /investors-gate/view-<hash>.js, made by
+   investors.view_js(): the part marked SHARED below is replaced by the protein page's own 3D code from
+   shape3d/view.js (loading 3Dmol.js from Moonlight and AlphaFold DB's .cif, reading the file's helices, drawing the
+   ribbons, fit(), and the gold view of "Show on the shape"), as it is. Nothing loads from outside until the page is
+   ready: only then the visitor's browser asks AlphaFold DB for ERBB2's model.
+   1. The hero: the approved still paints first. After the page has loaded and the browser is idle, the protein page's
+      code draws ERBB2 with its active site at amino acid 845 in gold (paint, as "Show on the shape"), turning slowly,
+      and it crossfades in. Dragging turns it and stops the turn (on a phone it only turns by itself, so the page still
+      scrolls). It stops turning while off screen. With reduced motion asked for, or on any failure, the still stays.
    2. The door: the hero takes the screen above the door, measured here. Focusing the password field brings the
       door into view above the keyboard.
    3. The film: a tap swaps the still for the video, 720p below 760px wide and 1080p above. Pause and Close sit
       under it; Close or Escape puts the still back. */
 (function(){
 "use strict";
+/*__SHARED__*/
 var doc=document,root=doc.documentElement;
 function door(){var d=doc.getElementById("door");if(d&&window.matchMedia("(max-width: 899px)").matches)
   root.style.setProperty("--door",Math.round(d.getBoundingClientRect().height)+"px")}
@@ -41,35 +44,24 @@ function film(){
   box.addEventListener("keydown",function(e){if(e.key==="Escape"&&video){e.preventDefault();close()}})}
 film();
 
-function pad(s,n,left){s=String(s);while(s.length<n)s=left?" "+s:s+" ";return s}
-function pdb(data){
-  var cut=data.indexOf(":"),res=+data.slice(0,cut),d=data.slice(cut+1).split(","),x=0,y=0,z=0,lines=[];
-  for(var i=0;i+2<d.length;i+=3){x+=+d[i];y+=+d[i+1];z+=+d[i+2];
-    lines.push("ATOM  "+pad(lines.length+1,5,true)+"  CA  ALA A"+pad(res,4,true)+"    "+pad((x/10).toFixed(3),8,true)+
-      pad((y/10).toFixed(3),8,true)+pad((z/10).toFixed(3),8,true)+"  1.00  0.00           C");res++}
-  return lines.join("\n")+"\nEND\n"}
 function live(){
-  var hero=doc.getElementById("inv-hero"),stage=doc.getElementById("inv-live");
-  if(!hero||!stage||!hero.getAttribute("data-xyz"))return;
+  var hero=doc.getElementById("inv-hero"),box=doc.getElementById("inv-live");
+  if(!hero||!box||!hero.getAttribute("data-model"))return;
   if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  var s=doc.createElement("script");s.src=hero.getAttribute("data-lib");s.async=true;
-  s.onload=function(){try{
-    var M=window.$3Dmol;if(!M)return;
-    var touch=window.matchMedia("(pointer: coarse)").matches;
-    var v=M.createViewer(stage,{backgroundColor:hero.getAttribute("data-bg"),antialias:true,nomouse:touch});
-    var m=v.addModel(pdb(hero.getAttribute("data-xyz")),"pdb");
-    var site=+hero.getAttribute("data-site");
-    m.setStyle({},{cartoon:{style:"trace",color:"#5B79B8",thickness:0.6}});
-    m.setStyle({resi:site},{cartoon:{style:"trace",color:"#5B79B8",thickness:0.6},sphere:{color:hero.getAttribute("data-gold"),radius:2.2}});
-    v.zoomTo();v.render();
-    var turning=true,seen=true,held=false;
-    function spin(){v.spin(turning&&seen&&!held?"y":false,0.35)}
+  var site=+hero.getAttribute("data-site"),base=hero.getAttribute("data-model"),stage=make("div","s3d-stage");
+  box.appendChild(stage);box.open=true;
+  var v={dialog:box,stage:stage,viewer:null};
+  function fail(){if(v.viewer)try{v.viewer.spin(false)}catch(e){}hero.classList.remove("handed");box.textContent=""}
+  Promise.all([loadLib(),model(base)]).then(function(got){return draw(got[0],v,got[1],base)}).then(function(){
+    paint(v,{from:site,to:site,caption:hero.getAttribute("data-alt")});
+    // Only a drawing with the active site in gold takes the still's place.
+    if(stage.getAttribute("data-gold")!==String(site))throw new Error("no gold");
+    var turning=true,seen=true;
+    function spin(){v.viewer.spin(turning&&seen?"y":false,0.35)}
     spin();
-    stage.addEventListener("pointerdown",function(){held=true;spin()});
+    stage.addEventListener("pointerdown",function(){turning=false;spin()});
     if("IntersectionObserver" in window)new IntersectionObserver(function(es){seen=es[0].isIntersecting;spin()}).observe(hero);
-    requestAnimationFrame(function(){hero.classList.add("handed")});
-  }catch(e){}};
-  doc.head.appendChild(s)}
+    requestAnimationFrame(function(){hero.classList.add("handed")})}).catch(fail)}
 function idle(){if(window.requestIdleCallback)requestIdleCallback(live,{timeout:2500});else setTimeout(live,600)}
 if(doc.readyState==="complete")idle();else window.addEventListener("load",idle);
 })();

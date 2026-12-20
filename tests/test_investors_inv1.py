@@ -212,24 +212,42 @@ def test_gate_loads_nothing_from_outside_and_no_tracking(on):
     for word in ("umami", "analytics", "gtag", "googletagmanager", "plausible", "segment", "hotjar"):
         assert word not in text.lower(), word
     assert "<video" not in text  # the film loads only on a tap
-    view = (investors.GATE_DIR / "view.js").read_text(encoding="utf-8")
-    assert "http://" not in view and "https://" not in view and "fetch(" not in view and "XMLHttpRequest" not in view
+    # The script names no address of its own. It asks for one thing from outside, ERBB2's model, at the address the
+    # gate carries in data-model, through the protein page's own get(), and only after the page has loaded.
+    view = investors.view_js()
+    assert "http://" not in view and "https://" not in view and "XMLHttpRequest" not in view
+    assert view.count("fetch(") == 1 and "function get(url){" in view
+    assert 'data-model="{}"'.format(investors.model_base()) in text
+    assert investors.model_base().startswith(investors.MODEL_HOST + "/files/AF-P04626-F1-model_v")
     assert "default-src 'self'" in text and "script-src 'self';" in text
+
+
+def test_only_the_gate_may_reach_alphafold_and_only_alphafold(on):
+    gate = on.get(investors.PATH).text
+    csp = re.search(r'<meta http-equiv="Content-Security-Policy" content="([^"]*)">', gate).group(1)
+    assert "connect-src 'self' https://alphafold.ebi.ac.uk;" in csp
+    assert re.findall(r"https://[^ ;]+", csp) == ["https://storage.googleapis.com", "https://alphafold.ebi.ac.uk"]
+    page = _get(on, investors.PATH, _signed_in(on)).text
+    assert FAKE["cover"] in page and "alphafold" not in page and "connect-src 'self';" in page
 
 
 def test_gate_pictures_are_under_100_kb_in_all():
     pictures = sum(p.stat().st_size for p in investors.GATE_DIR.glob("*.webp"))
-    still = len(investors.still_svg().encode("utf-8"))
-    assert pictures + still < 100_000, (pictures, still)
+    assert pictures < 100_000, pictures
 
 
 def test_gate_files_are_served_by_their_hashed_names_only(on):
-    for name, (path, media) in investors._found_assets.items():
+    for name, (file_name, media, body) in investors._found_assets.items():
         r = on.get(investors.GATE_ROUTE + name)
-        assert r.status_code == 200 and r.content == path.read_bytes() and r.headers["content-type"].startswith(
+        assert r.status_code == 200 and r.content == body and r.headers["content-type"].startswith(
             media.split(";")[0])
         assert "immutable" in r.headers["cache-control"]
-    for name in ("view.js", "still-erbb2.webp", "../investors.py", "%2e%2e%2fapi.py", "page.json", "deck.pdf"):
+        if file_name == investors.shape3d.LIBRARY_FILE.name:
+            assert body == investors.shape3d.LIBRARY_FILE.read_bytes()  # the protein page's own pinned copy
+        elif file_name != "view.js":
+            assert body == (investors.GATE_DIR / file_name).read_bytes()
+    for name in ("view.js", "still-erbb2.webp", "hero-desktop-source.jpg", "../investors.py", "%2e%2e%2fapi.py",
+                 "page.json", "deck.pdf"):
         assert on.get(investors.GATE_ROUTE + name).status_code == 404, name
 
 
@@ -329,20 +347,80 @@ def test_preview_picture_is_the_gate_hero_with_the_wordmark_1200_by_630():
     assert drawn.size == saved.size == (1200, 630)
     diff = ImageStat.Stat(ImageChops.difference(drawn, saved)).mean
     assert max(diff) < 2.0, diff  # the file is what the script draws from the gate's own hero
-    gold = investors.GOLD.lstrip("#")
-    gold = tuple(int(gold[i:i + 2], 16) for i in (0, 2, 4))
-    near_gold = sum(1 for px in saved.get_flattened_data() if all(abs(px[i] - gold[i]) < 12 for i in range(3)))
-    assert near_gold > 400, near_gold  # the active site and the wordmark's dot
+    # The gold cluster from the approved still is there, and clear of the wordmark.
+    from PIL import ImageDraw
+    left, top, right, bottom = script.wordmark_box(ImageDraw.Draw(drawn), script._font())
+    sphere = (237, 189, 107)  # the lit gold of the active site in the approved still
+    gold_rows = [y for y in range(630) for x in range(0, 1200, 3)
+                 if all(abs(saved.getpixel((x, y))[i] - sphere[i]) < 30 for i in range(3)) and not (
+                     left <= x <= right + 40 and top <= y <= bottom)]
+    assert len(gold_rows) > 600, len(gold_rows)
+    assert max(gold_rows) < top - 40, (max(gold_rows), top)
+    words = saved.crop((left, top, right, bottom)).convert("L")
+    assert ImageStat.Stat(words).extrema[0][1] > 240  # the wordmark is drawn in near-white
 
 
-def test_hero_still_and_live_view_draw_erbb2_with_its_active_site_in_gold():
-    svg = investors.still_svg()
-    assert svg.startswith('<svg class="inv-still"') and investors.GOLD in svg
-    data = investors.backbone_data()
-    first, steps = data.split(":")
-    assert first == "1" and len(steps.split(",")) == 3 * 1255
-    site = next(p for p in investors._hero() if p[0] == investors.SITE_RESIDUE)
-    assert site[1] < 0 < site[2]  # up and to the left, clear of the desktop door
+HERO_FILES = {  # MAIN 16's approved stills, 20 Dec 2026, with the sha256s that came with them
+    "hero-phone.webp": "04080100ae8364f03d4f2ac46af86d678d4ea2842b36002fd10b79ec2bdd6fbc",
+    "hero-desktop.webp": "4296ebb7037f7edbbae32497a56d84cdeef9b8cb3a85071638d813ab3e485e3c",
+    "hero-desktop-source.jpg": "cde946e8c9aede782c5c3f48cae027e2bf0955934a2f13bd0b770cc101b32a56",
+}
+
+
+def test_hero_is_the_approved_still_for_phone_and_desktop(on):
+    for name, digest in HERO_FILES.items():
+        assert hashlib.sha256((investors.GATE_DIR / name).read_bytes()).hexdigest() == digest, name
+    from PIL import Image
+    assert Image.open(investors.GATE_DIR / investors.HERO_PHONE).size == (780, 1040)
+    assert Image.open(investors.GATE_DIR / investors.HERO_DESKTOP).size == (1442, 721)
+    text = on.get(investors.PATH).text
+    hero = re.search(r'<picture class="still">(.*?)</picture>', text, re.S).group(1)
+    desktop = investors.asset_url(investors.HERO_DESKTOP)
+    phone = investors.asset_url(investors.HERO_PHONE)
+    assert '<source media="(min-width: 900px)" srcset="{}" width="1442" height="721">'.format(desktop) in hero
+    assert '<img src="{}" alt="{}"'.format(phone, html.escape(investors.PROTEIN_ALT, quote=True)) in hero
+    assert 'width="780" height="1040"' in hero
+    assert "inv-still" not in text and "data-backbone" not in text  # no drawn still and no backbone line
+    assert re.search(r'<div class="live" id="inv-live" aria-hidden="true"></div>', text)
+
+
+def _harness(mode, tmp_path):
+    import shutil
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("node is not installed")
+    script = tmp_path / "view.js"
+    script.write_text(investors.view_js(), encoding="utf-8")
+    run = subprocess.run([node, str(ROOT / "tests" / "investors_gate_harness.js"), str(script), mode],
+                         capture_output=True, text=True, timeout=60)
+    assert run.returncode == 0, run.stderr
+    return json.loads(run.stdout)
+
+
+def test_live_view_is_the_protein_pages_own_drawing_of_erbb2_with_845_in_gold(tmp_path):
+    got = _harness("ok", tmp_path)
+    assert got["beforeLoad"] == {"requests": 0, "scripts": 0}  # the still paints first; nothing outside before
+    assert got["requests"] == [investors.model_base() + ".cif"]
+    assert got["scripts"] == [investors.GATE_ROUTE + investors.shape3d.LIBRARY_FILE.name]
+    assert got["format"] == "cif" and got["background"] == investors.HERO_BG
+    assert got["cartoon"] == {"opacity": 0.55, "site": "#E9B45B", "rest": "#A7AFBA"}  # "Show on the shape"
+    assert got["sphere"] == {"resi": [investors.SITE_RESIDUE], "color": "#E9B45B"}
+    assert got["gold"] == str(investors.SITE_RESIDUE) and got["handed"] is True
+    assert got["spin"] == [["y", 0.35]]
+    # One drawing: the gate's script carries the protein page's code, not a second one.
+    view = investors.view_js()
+    for part in ("function paint(v,g){", "function draw(", "function fit(v,sel,share){"):
+        assert view.count(part) == 1 and part in investors.shape3d.VIEW_TEMPLATE.read_text(encoding="utf-8"), part
+
+
+def test_if_the_model_fails_the_still_stays(tmp_path):
+    got = _harness("fail", tmp_path)
+    assert got["handed"] is False and got["liveLeft"] == 0
+
+
+def test_reduced_motion_keeps_the_still_and_asks_for_nothing(tmp_path):
+    got = _harness("reduce", tmp_path)
+    assert got["requests"] == [] and got["scripts"] == [] and got["handed"] is False
 
 
 def test_film_is_served_from_the_public_bucket_with_the_pinned_files(on):

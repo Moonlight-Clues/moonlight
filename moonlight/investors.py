@@ -17,8 +17,10 @@ layout. Nothing behind the password is in the repo or the image. It is read at r
 A correct password sets a signed, HttpOnly, Secure, SameSite=Lax cookie for /investors. The cookie carries its own end
 and a fingerprint of the password hash, so a new password signs everyone out. Wrong attempts are limited per address
 and overall, before any hashing. Every answer here is no-store and noindex, and in no sitemap. No analytics, no
-tracking and no third-party script: the 3D library, the stills and the backbone come from Moonlight itself. Only the
-film, on a tap, plays from Moonlight's public bucket. Nothing here logs who opens the page; the limiter keeps an
+tracking and no third-party script: the 3D library and the stills come from Moonlight itself. The gate's hero paints
+its still first; after the page is ready, the visitor's browser asks AlphaFold DB for ERBB2's model and the protein
+page's own 3D code draws it, as "Show on the shape" does (the gate's connect-src allows that one host; the page
+behind the password does not). Only the film, on a tap, plays from Moonlight's public bucket. Nothing here logs who opens the page; the limiter keeps an
 address in memory for 15 minutes and nothing else.
 
 From 00:00 IST on 7 February 2027 the page shows its closed state by itself: no round, no terms, no buttons, no small
@@ -31,7 +33,6 @@ import hashlib
 import hmac
 import html
 import json
-import math
 import os
 import pathlib
 import re
@@ -39,7 +40,7 @@ import threading
 import time
 from typing import Optional
 
-from moonlight import protein_shape, shape3d
+from moonlight import shape3d
 
 SETTING = "INVESTORS_PAGE_ENABLED"
 PATH = "/investors"
@@ -324,96 +325,64 @@ def clear_cache():
     _page_cache.update(at=0.0, dir=None, words=None)
 
 
-# ---- the protein: a still drawn here, and the backbone for the live view ---------------------------------------
+# ---- the protein: the approved stills, then the protein page's own live view -------------------------------------
 
-def _hero_points():
-    """ERBB2's backbone, centred, its widest side across, then turned in the picture's plane so the active site sits
-    up and to the left (clear of the desktop door). y is up. [(residue, x, y, z)]."""
-    rows = protein_shape.load(ACC)
-    if not rows:
-        return None
-    pts = protein_shape.orient(rows)
-    residues = [r[0] for r in rows]
-    if SITE_RESIDUE not in residues:
-        return None
-    sx, sy, _ = pts[residues.index(SITE_RESIDUE)]
-    want = math.atan2(0.55, -0.85)  # up and to the left
-    turn = want - math.atan2(sy, sx)
-    c, s = math.cos(turn), math.sin(turn)
-    return [(res, x * c - y * s, x * s + y * c, z) for res, (x, y, z) in zip(residues, pts)]
-
-
-_hero_cache = {"points": None, "svg": None, "data": None}
-
-INK_FAR = (52, 71, 110)    # the ribbon far away, on #1B2A45
-INK_NEAR = (120, 145, 196)  # the ribbon near the reader
+# The stills (Design Desk 2, approved): the close ribbon view of ERBB2 with the active site at 845 as gold spheres.
+# The phone one below 900 px wide, the desktop one above.
+HERO_PHONE = "hero-phone.webp"      # 780 x 1040
+HERO_DESKTOP = "hero-desktop.webp"  # 1442 x 721
+HERO_WIDE = 900
 GOLD = "#F5B942"
 HERO_BG = "#1B2A45"
 
-
-def _hero():
-    if _hero_cache["points"] is None:
-        _hero_cache["points"] = _hero_points() or []
-    return _hero_cache["points"]
+# The live view loads ERBB2's model from AlphaFold DB in the visitor's browser, as the protein page does, and only
+# after the page is ready. The gate allows that one host in connect-src; the page behind the password does not.
+MODEL_HOST = "https://alphafold.ebi.ac.uk"
 
 
-def still_svg() -> str:
-    """The still: the backbone in four depth layers, far to near, and the active site as a gold dot."""
-    if _hero_cache["svg"] is not None:
-        return _hero_cache["svg"]
-    pts = _hero()
-    if not pts:
-        _hero_cache["svg"] = ""
-        return ""
-    span = max(max(abs(p[1]), abs(p[2])) for p in pts) * 1.06
-    box = 600.0
-
-    def xy(p):
-        return (box / 2 + p[1] / span * box / 2, box / 2 - p[2] / span * box / 2)
-    zs = [p[3] for p in pts]
-    lo, hi = min(zs), max(zs)
-    layers = 4
-    paths = [[] for _ in range(layers)]
-    for a, b in zip(pts, pts[1:]):
-        if b[0] != a[0] + 1:
-            continue
-        depth = ((a[3] + b[3]) / 2 - lo) / ((hi - lo) or 1)
-        k = min(layers - 1, int(depth * layers))
-        (x1, y1), (x2, y2) = xy(a), xy(b)
-        paths[k].append("M{:.1f} {:.1f}L{:.1f} {:.1f}".format(x1, y1, x2, y2))
-    parts = []
-    for k, segs in enumerate(paths):
-        f = k / (layers - 1)
-        rgb = tuple(round(INK_FAR[i] + (INK_NEAR[i] - INK_FAR[i]) * f) for i in range(3))
-        width = 2.2 + 1.4 * f
-        parts.append('<path d="{}" stroke="#{:02x}{:02x}{:02x}" stroke-width="{:.1f}" fill="none" '
-                     'stroke-linecap="round" stroke-linejoin="round"/>'.format("".join(segs), *rgb, width))
-    site = next(p for p in pts if p[0] == SITE_RESIDUE)
-    gx, gy = xy(site)
-    parts.append('<circle cx="{:.1f}" cy="{:.1f}" r="9" fill="{}"/>'.format(gx, gy, GOLD))
-    _hero_cache["svg"] = ('<svg class="inv-still" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" role="img" '
-                    'aria-label="{}" xmlns="http://www.w3.org/2000/svg">{}</svg>').format(
-                        html.escape(PROTEIN_ALT), "".join(parts))
-    return _hero_cache["svg"]
+def model_base() -> str:
+    return shape3d.model_base(ACC)
 
 
-def backbone_data() -> str:
-    """The same points for the live view: tenths of an Å, each point as a step from the one before."""
-    if _hero_cache["data"] is None:
-        pts = _hero()
-        out, prev = [], (0, 0, 0)
-        for p in pts:
-            q = tuple(round(v * 10) for v in p[1:])
-            out.extend(str(q[k] - prev[k]) for k in range(3))
-            prev = q
-        first = pts[0][0] if pts else 1
-        _hero_cache["data"] = "{}:{}".format(first, ",".join(out)) if pts else ""
-    return _hero_cache["data"]
+def hero_picture() -> str:
+    """The still: a <picture> with the desktop file above HERO_WIDE and the phone file below."""
+    return ('<picture class="still"><source media="(min-width: {}px)" srcset="{}" width="1442" height="721">'
+            '<img src="{}" alt="{}" width="780" height="1040" fetchpriority="high" decoding="async"></picture>').format(
+                HERO_WIDE, asset_url(HERO_DESKTOP), asset_url(HERO_PHONE), _e(PROTEIN_ALT))
 
 
 # ---- the gate's own files --------------------------------------------------------------------------------------
 
 VIEW_JS_FILE = GATE_DIR / "view.js"
+
+
+def _shared_parts() -> str:
+    """The protein page's own view code (shape3d/view.js), the parts that load and draw the model, as they are: from
+    its first line of code to its dialog (build), its fit and its gold view (paint, with the /*+gold*/ marks taken
+    out, as shape3d.view_js(gold=True) does), and from its keys to its own entry point. So the gate loads, reads and
+    draws ERBB2 exactly as "Show on the shape" does on the protein page."""
+    text = shape3d.VIEW_TEMPLATE.read_text(encoding="utf-8")
+    start = text.index('"use strict";\n') + len('"use strict";\n')
+    first = text[start:text.index("function build(symbol){")]
+    gold = shape3d._GOLD_MARK.sub("", text[text.index("function fit(v,sel,share){"):text.index("function keys(v){")])
+    second = text[text.index("function keys(v){"):text.index("window.Moonlight3D=")]
+    return first + gold + second
+
+
+def view_js() -> str:
+    """The gate's script: investors_gate/view.js with the protein page's own 3D code put in where it says SHARED."""
+    text = VIEW_JS_FILE.read_text(encoding="utf-8")
+    assert text.count("/*__SHARED__*/") == 1
+    text = text.replace("/*__SHARED__*/", _shared_parts(), 1)
+    for name, value in (("__WORDS__", {}), ("__LIB__", GATE_ROUTE + shape3d.LIBRARY_FILE.name),
+                        ("__BANDS__", [{"key": b["key"], "above": b["above"], "colour": b["colour"]}
+                                       for b in shape3d.BANDS]),
+                        ("__CSS__", "")):
+        assert text.count(name) == 1, name
+        text = text.replace(name, shape3d._js_value(value))
+    return text
+
+
 _media_types = {".webp": "image/webp", ".png": "image/png", ".js": "text/javascript; charset=utf-8"}
 
 
@@ -423,18 +392,21 @@ def _hashed(name: str, body: bytes) -> str:
 
 
 def _assets() -> dict:
+    """{served name: (file name, media type, bytes)}. The pictures and view.js go by hashed names; the library by its own
+    pinned, versioned name."""
     found = {}
     for path in sorted(list(GATE_DIR.glob("*.webp")) + list(GATE_DIR.glob("*.png"))):
         body = path.read_bytes()
-        found[_hashed(path.name, body)] = (path, _media_types[path.suffix])
-    view = VIEW_JS_FILE.read_bytes()
-    found[_hashed("view.js", view)] = (VIEW_JS_FILE, _media_types[".js"])
-    found[shape3d.LIBRARY_FILE.name] = (shape3d.LIBRARY_FILE, _media_types[".js"])
+        found[_hashed(path.name, body)] = (path.name, _media_types[path.suffix], body)
+    view = view_js().encode("utf-8")
+    found[_hashed("view.js", view)] = ("view.js", _media_types[".js"], view)
+    found[shape3d.LIBRARY_FILE.name] = (shape3d.LIBRARY_FILE.name, _media_types[".js"],
+                                        shape3d.LIBRARY_FILE.read_bytes())
     return found
 
 
 _found_assets = _assets()
-_by_file = {path.name: name for name, (path, _) in _found_assets.items()}
+_by_file = {file_name: name for name, (file_name, _, _) in _found_assets.items()}
 
 
 def asset_url(file_name: str) -> str:
@@ -446,8 +418,8 @@ def asset(name: str):
     found = _found_assets.get(name)
     if found is None:
         return None
-    path, media = found
-    return path.read_bytes(), media
+    _, media, body = found
+    return body, media
 
 
 def film_urls() -> dict:
@@ -465,6 +437,8 @@ FONT_FACE = ('@font-face{font-family:"Space Grotesk";font-style:normal;font-weig
 _csp = ("default-src 'self'; img-src 'self' data:; media-src https://storage.googleapis.com; "
        "style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; "
        "font-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'")
+# The gate alone may ask AlphaFold DB for ERBB2's model (the live view, after the page is ready).
+_gate_csp = _csp.replace("connect-src 'self';", "connect-src 'self' {};".format(MODEL_HOST))
 
 
 SITE = "https://moonlightclues.com"
@@ -491,18 +465,18 @@ def preview_tags() -> str:
     return "".join('<meta {}="{}" content="{}">\n'.format(a, k, _e(v)) for a, k, v in rows)
 
 
-def _head(title: str) -> str:
+def _head(title: str, csp: str = _csp) -> str:
     return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
             '<meta name="robots" content="noindex, nofollow">\n'
             '<meta name="referrer" content="no-referrer">\n'
             '<meta http-equiv="Content-Security-Policy" content="{}">\n'
             '<meta name="color-scheme" content="dark light">\n'
-            '<title>{}</title>\n').format(_csp, _e(title))
+            '<title>{}</title>\n').format(csp, _e(title))
 
 
 GATE_STYLE = """
-:root{--night:#0A1628;--hero:#1B2A45;--gold:#F5B942;--gold-hi:#FFD27A;--cream:#F5F0E8;--text:#FFFDF8;--muted:#C9D4E5;
+:root{--night:#0A1628;--hero:#1B2A45;--paper:#1B2A45;--gold:#F5B942;--gold-hi:#FFD27A;--cream:#F5F0E8;--text:#FFFDF8;--muted:#C9D4E5;
 --rule:#2A3B5C;--door:212px;--sans:Inter,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --head:"Space Grotesk",Inter,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
@@ -517,10 +491,12 @@ a{color:var(--gold)}a:hover{color:var(--gold-hi)}
 .hero{position:relative;overflow:hidden;background:var(--hero);height:calc(100vh - 64px - var(--door));
 height:calc(100svh - 64px - var(--door));min-height:220px}
 .art{position:absolute;inset:0}
-.art svg,.art canvas{display:block;width:100%;height:100%}
+.still{position:absolute;inset:0;display:block;transition:opacity .8s ease}
+.still img{display:block;width:100%;height:100%;object-fit:cover}
 .live{position:absolute;inset:0;opacity:0}
-.still{position:absolute;inset:0;transition:opacity .8s ease}
+.live .s3d-stage{position:absolute;inset:0}.live .s3d-gold{display:none}
 .handed .still{opacity:0;pointer-events:none}.handed .live{opacity:1}
+@media (pointer:coarse){.live{pointer-events:none}}
 .door{padding:18px 20px;display:flex;flex-direction:column;gap:10px;background:var(--night);border-top:3px solid var(--gold)}
 .door h2{margin:0;font-family:var(--head);font-size:26px;font-weight:700;letter-spacing:-.4px;line-height:1.15;color:var(--cream)}
 .door label{font-size:15px;line-height:1.35;color:var(--cream)}
@@ -575,7 +551,6 @@ border:2px solid var(--gold);display:flex;align-items:center;justify-content:cen
 .mark h1{font-size:44px}.mark i{width:8px;height:8px;margin-bottom:5px}
 .top{position:relative}
 .hero{height:616px;min-height:0}
-.art{right:500px}
 .door{position:absolute;right:80px;bottom:40px;width:420px;border:1px solid var(--rule);border-radius:8px;z-index:3}
 .cover{border-top:3px solid var(--gold);padding:56px 80px 64px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:80px}
 .cover>p{font-size:40px;line-height:1.2;letter-spacing:-.5px}
@@ -596,18 +571,16 @@ border:2px solid var(--gold);display:flex;align-items:center;justify-content:cen
 def gate_html(wrong: bool = False) -> str:
     """The gate. With wrong=True the field is marked invalid; no new words."""
     s = []
-    s.append(_head("For investors \u00b7 Moonlight"))
+    s.append(_head("For investors \u00b7 Moonlight", _gate_csp))
     s.append(preview_tags())
     s.append("<style>" + FONT_FACE + GATE_STYLE + "</style>\n</head>\n<body>\n")
     s.append('<div class="top" id="top">\n')
     s.append('<header class="band"><div class="mark"><h1>{}</h1><i aria-hidden="true"></i></div></header>\n'
              .format(_e(GATE_NAME)))
-    s.append('<div class="hero" id="inv-hero" data-bg="{}" data-gold="{}" data-site="{}" data-xyz="{}" '
-             'data-lib="{}" data-view="{}">\n'.format(
-                 HERO_BG, GOLD, SITE_RESIDUE, backbone_data(), _e(asset_url(shape3d.LIBRARY_FILE.name)),
-                 _e(asset_url("view.js"))))
-    s.append('<div class="art"><div class="live" id="inv-live" aria-hidden="true"></div>'
-             '<div class="still">{}</div></div>\n</div>\n'.format(still_svg()))
+    s.append('<div class="hero" id="inv-hero" data-model="{}" data-site="{}" data-alt="{}">\n'.format(
+        _e(model_base()), SITE_RESIDUE, _e(PROTEIN_ALT)))
+    s.append('<div class="art"><div class="live" id="inv-live" aria-hidden="true"></div>{}</div>\n</div>\n'.format(
+        hero_picture()))
     invalid = ' aria-invalid="true"' if wrong else ''
     ask = _e(DOOR_ASK).replace("{email}", '<a href="mailto:{0}">{0}</a>'.format(_e(CONTACT)))
     s.append('<section class="door" id="door" aria-labelledby="door-title">\n'
