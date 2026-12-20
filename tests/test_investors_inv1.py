@@ -21,6 +21,8 @@ from fastapi.testclient import TestClient
 
 from moonlight import api, investors
 
+import chrome  # noqa: E402,F401  (the footer-link tests reach the site's footer, so chrome-check runs this file)
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PASSWORD = "a made-up password for tests only"
 SECRET = "s" * 48
