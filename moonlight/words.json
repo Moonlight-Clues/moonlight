@@ -9166,5 +9166,12 @@
   "text": "For investors",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.BACK_LINK",
+  "file": "moonlight/investors.py",
+  "text": "← Back to Moonlight",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-20"
  }
 ]
