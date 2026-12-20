@@ -108,8 +108,8 @@ STILLS = (
 )
 READERS_LABEL = "The readers"
 READERS_BIG = "1,187,793"
-READERS_REST = "requests from outside the team in 30 days."
-READERS_SMALL = "To 18 Dec 2026. Humans and automated traffic both included."
+READERS_REST = "times in 30 days, someone outside our team asked Moonlight for a page or for data."
+READERS_SMALL = "Counted to 18 December 2026. That includes people and automated programs."
 FILM_LABEL = "The film"
 FILM_TITLE = "Moonlight for scientists."
 FILM_ALT = "A frame from the film: a crescent moon drawn over a human protein in dark blue ribbons."
@@ -358,6 +358,9 @@ HERO_GOLD = {1442: 304, 780: 325}
 # sets these itself after the protein page's paint(); the protein page's colours are not changed.
 LIVE_RIBBON = "#5A6884"
 LIVE_GOLD = "#F0B44E"
+# Ticket INV4: the live view's ribbon quality (3Dmol.js's cartoonQuality, its own default 10): the cheapest that still
+# matches the still at the hero's zoom (compared side by side, 20 Dec 2026).
+LIVE_QUALITY = 6
 
 
 def _data_uri(file_name: str) -> str:
@@ -401,7 +404,7 @@ def view_js() -> str:
     for name, value in (("__WORDS__", {}), ("__LIB__", GATE_ROUTE + shape3d.LIBRARY_FILE.name),
                         ("__BANDS__", [{"key": b["key"], "above": b["above"], "colour": b["colour"]}
                                        for b in shape3d.BANDS]),
-                        ("__CSS__", "")):
+                        ("__CSS__", ""), ("__QUALITY__", LIVE_QUALITY)):
         assert text.count(name) == 1, name
         text = text.replace(name, shape3d._js_value(value))
     return text
@@ -524,9 +527,9 @@ height:calc(100svh - 64px - var(--door));min-height:220px}
 .still{position:absolute;inset:0;display:block;transition:opacity .8s ease}
 .still img{display:block;width:100%;height:100%;object-fit:cover}
 .live{position:absolute;inset:0;opacity:0;background:var(--hero)}
-.live .s3d-stage{position:absolute;inset:0}.live .s3d-gold{display:none}
+.live .s3d-stage{position:absolute;inset:0;touch-action:pan-y pinch-zoom}.live .s3d-gold{display:none}
 .handed .still{opacity:0;pointer-events:none}.handed .live{opacity:1}.hero.failed .still{transition:none}
-@media (pointer:coarse){.live{pointer-events:none}}
+
 .cap{position:absolute;left:12px;bottom:12px;z-index:2;width:min(300px,calc(100% - 24px));margin:0;padding:10px 12px 11px;
 display:flex;flex-direction:column;gap:4px;background:rgba(10,22,40,.74);border-radius:8px;pointer-events:none}
 .cap .label{font-size:12px;letter-spacing:1.3px}
@@ -558,7 +561,7 @@ font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .cell.follow{border-top:0;padding-top:0;margin-top:-8px}
 .big{margin:0;font-family:var(--head);font-weight:700;color:var(--text);line-height:1.05}
 .big b{font-size:52px;letter-spacing:-1.5px}.big span{font-size:19px;font-weight:500;line-height:1.5}
-.readers b{font-size:44px;letter-spacing:-1px}.readers span{font-size:17px;line-height:1.4}
+.readers b{font-size:44px;letter-spacing:-1px}.readers span{font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.4}
 .stills{display:flex;gap:10px}
 .stills a{flex:1;min-width:0;text-decoration:none;display:flex;flex-direction:column;gap:8px}
 .stills .frame{width:100%;aspect-ratio:39/50;background:#101f31;border:1px solid var(--muted);overflow:hidden}

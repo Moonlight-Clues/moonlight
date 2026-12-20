@@ -270,6 +270,11 @@ function measure() {
   for (const [w, h, reduce, name] of SIZES) {
     const context = await browser.newContext({viewport: {width: w, height: h},
                                               reducedMotion: reduce ? "reduce" : "no-preference"});
+    // INV4 (MAIN 16): the gate keeps the still on a device that cannot turn the protein smoothly, and this browser draws
+    // WebGL in software, far slower than any phone's GPU. So its animation frames report a steady 60 a second: this
+    // test is about the hand-over; tests/test_investors_inv4.py checks the slow device.
+    await context.addInitScript(() => { const raf = window.requestAnimationFrame.bind(window); let clock = 0;
+      window.requestAnimationFrame = f => raf(() => { clock += 1000 / 60; f(clock); }); });
     const page = await context.newPage();
     const errors = [], asked = [];
     page.on("pageerror", e => errors.push(String(e)));
