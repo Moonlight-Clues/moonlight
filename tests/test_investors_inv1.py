@@ -486,7 +486,7 @@ def test_right_password_sets_a_signed_http_only_secure_cookie(on):
     assert r.status_code == 303 and r.headers["location"] == investors.PATH
     cookie = r.headers["set-cookie"]
     assert cookie.startswith("__Secure-moonlight-investors=v1.")
-    for part in ("HttpOnly", "Secure", "SameSite=Lax", "Path=/investors", "Max-Age=604800"):
+    for part in ("HttpOnly", "Secure", "SameSite=Lax", "Path=/investors"):  # INV3: no Max-Age, a session cookie
         assert part in cookie, part
     assert r.headers["cache-control"] == "no-store"
     assert PASSWORD not in r.text and PASSWORD not in str(r.headers)
@@ -577,13 +577,13 @@ def test_page_shows_only_with_a_good_session(on):
         assert FAKE["cover"] not in _get(on, investors.PATH, {investors.COOKIE_NAME: bad}).text
 
 
-def test_session_ends_after_seven_days():
+def test_session_ends_after_one_hour():  # INV3 (MAIN 16): one hour, was seven days
     os.environ[investors.SECRET_SETTING] = SECRET
     os.environ[investors.HASH_SETTING] = investors.make_hash(PASSWORD, salt=SALT)
     try:
         value = investors.new_session(at=1_000_000_000)
-        assert investors.session_ok(value, at=1_000_000_000 + 6 * 86400)
-        assert not investors.session_ok(value, at=1_000_000_000 + 7 * 86400)
+        assert investors.session_ok(value, at=1_000_000_000 + 59 * 60)
+        assert not investors.session_ok(value, at=1_000_000_000 + 60 * 60)
     finally:
         del os.environ[investors.SECRET_SETTING], os.environ[investors.HASH_SETTING]
 

@@ -59,7 +59,7 @@ _film_pin = json.loads((HERE / "investors_film_pin.json").read_text(encoding="ut
 CLOSES_AT = datetime.datetime(2027, 2, 6, 18, 30, tzinfo=datetime.timezone.utc)
 
 COOKIE_NAME = "__Secure-moonlight-investors"
-SESSION_SECONDS = 7 * 24 * 3600
+SESSION_SECONDS = 60 * 60  # ticket INV3: the signed value ends one hour after sign-in
 NO_STORE = "no-store"
 robots_header = "noindex, nofollow"
 
@@ -232,8 +232,8 @@ def session_ok(value: Optional[str], at: Optional[float] = None) -> bool:
 
 
 def cookie_header(value: str) -> str:
-    return "{}={}; Max-Age={}; Path={}; HttpOnly; Secure; SameSite=Lax".format(
-        COOKIE_NAME, value, SESSION_SECONDS, PATH)
+    """Ticket INV3: a session cookie, with no Max-Age or Expires, so the sign-in also ends when the browser closes."""
+    return "{}={}; Path={}; HttpOnly; Secure; SameSite=Lax".format(COOKIE_NAME, value, PATH)
 
 
 # ---- wrong attempts --------------------------------------------------------------------------------------------
