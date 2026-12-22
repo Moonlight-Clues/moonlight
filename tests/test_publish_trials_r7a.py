@@ -5,6 +5,7 @@ unittest.mock.patch. The files checked are moonlight/trials.sqlite and copies
 of it made in a temporary folder.
 """
 
+import http.client
 import importlib.util
 import json
 import pathlib
@@ -325,6 +326,15 @@ def test_download_asks_for_ot_source_and_retries_a_reset(tmp_path):
     with mock.patch.object(pub, "http_get", get):
         size = pub.download(tmp_path / "p.parquet", sleep=lambda s: None)
     assert asked == [pub.build_trials.OT_SOURCE] * 3
+    assert size == 14 and (tmp_path / "p.parquet").read_bytes() == b"PAR1 data PAR1"
+
+
+def test_download_retries_a_download_cut_off_partway(tmp_path):
+    """Ticket RETRY1: IncompleteRead is neither a URLError nor an OSError (run 50928985627)."""
+    get = mock.Mock(side_effect=[http.client.IncompleteRead(b"PAR1 half", 5), (200, b"PAR1 data PAR1")])
+    with mock.patch.object(pub, "http_get", get):
+        size = pub.download(tmp_path / "p.parquet", sleep=lambda s: None)
+    assert get.call_count == 2
     assert size == 14 and (tmp_path / "p.parquet").read_bytes() == b"PAR1 data PAR1"
 
 

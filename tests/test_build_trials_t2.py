@@ -9,6 +9,7 @@ and the Open Targets rows are fixtures/trials_t2/ot_clinical_report_rows.json
 import copy
 import gzip
 import hashlib
+import http.client
 import importlib.util
 import json
 import pathlib
@@ -293,6 +294,22 @@ def test_gap_between_calls():
 def test_429_waits_then_succeeds():
     net = FakeNet([(429, b"slow down"), (200, {"studies": []})])
     fetcher = _fetcher(net)
+    assert fetcher.json("u") == {"studies": []}
+    assert 1 in net.slept and fetcher.refusals == 1 and fetcher.calls == 2
+
+
+def test_an_answer_cut_off_partway_waits_then_succeeds():
+    """Ticket RETRY1: IncompleteRead is neither a URLError nor an OSError."""
+    answers = [http.client.IncompleteRead(b'{"stud', 10), (200, b'{"studies": []}')]
+    net = FakeNet([])
+
+    def get(url):
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+
+    fetcher = bt.Fetcher(get=get, sleep=net.sleep, clock=net.clock, gap=2.0, backoff=(1, 2))
     assert fetcher.json("u") == {"studies": []}
     assert 1 in net.slept and fetcher.refusals == 1 and fetcher.calls == 2
 

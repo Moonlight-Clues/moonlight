@@ -55,6 +55,7 @@ only, so tests replace those two functions.
 import argparse
 import datetime
 import hashlib
+import http.client
 import json
 import os
 import pathlib
@@ -146,7 +147,7 @@ def download(out: pathlib.Path, get: Callable[[str], Tuple[int, bytes]] = None,
     for attempt in range(tries):
         try:
             status, body = get(url)
-        except (urllib.error.URLError, OSError) as error:
+        except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
             status, body = 0, str(error).encode()
         if status == 200:
             if body[:4] != b"PAR1" or body[-4:] != b"PAR1":
