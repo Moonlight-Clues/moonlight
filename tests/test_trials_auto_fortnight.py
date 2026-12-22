@@ -68,9 +68,10 @@ def test_due_writes_run_false_and_exits_cleanly_6_days_on(tmp_path):
     assert out.read_text(encoding="utf-8").splitlines()[-1] == "run=true"
 
 
-def test_the_real_pin_runs_next_on_monday_21_december():
-    assert trials_pin_pr.due(REAL_PIN, datetime.date(2026, 12, 20), "schedule")[0] is False
-    assert trials_pin_pr.due(REAL_PIN, datetime.date(2026, 12, 21), "schedule")[0] is True
+def test_the_real_pin_is_due_again_seven_days_after_its_run_date():
+    run_date = datetime.date.fromisoformat(trials_fetch.read_pin(REAL_PIN)["run_date"])
+    assert trials_pin_pr.due(REAL_PIN, run_date + datetime.timedelta(days=6), "schedule")[0] is False
+    assert trials_pin_pr.due(REAL_PIN, run_date + datetime.timedelta(days=7), "schedule")[0] is True
 
 
 def test_no_word_says_14_days_or_fortnight_for_the_refresh():
@@ -145,8 +146,8 @@ def repo(tmp_path):
     sh(["git", "config", "user.name", "t"], work)
     sh(["git", "config", "user.email", "t@example.invalid"], work)
     (work / "moonlight").mkdir()
-    (work / "moonlight" / "trials_pin.json").write_text(REAL_PIN.read_text(encoding="utf-8"),
-                                                        encoding="utf-8")
+    (work / "moonlight" / "trials_pin.json").write_text(
+        pin_file(tmp_path, "2026-12-14").read_text(encoding="utf-8"), encoding="utf-8")
     sh(["git", "add", "."], work)
     sh(["git", "commit", "-q", "-m", "start"], work)
     sh(["git", "remote", "add", "origin", str(origin)], work)
@@ -161,7 +162,7 @@ def repo(tmp_path):
            "GITHUB_OUTPUT": str(tmp_path / "github_output"),
            "GITHUB_STEP_SUMMARY": str(tmp_path / "summary.md")}
     (work / "moonlight" / "trials_pin.json").write_text(
-        REAL_PIN.read_text(encoding="utf-8").replace("2026-12-14", "2026-12-28"), encoding="utf-8")
+        pin_file(tmp_path, "2026-12-28").read_text(encoding="utf-8"), encoding="utf-8")
     return work, origin, bin_dir, env
 
 
