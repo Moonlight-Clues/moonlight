@@ -592,6 +592,8 @@ def test_the_real_left_out_file_holds_the_four_for_addisons_and_nothing_else():
     for known in ["medicine_id", "disease_id", "date", "source", ADDISON, TODAY, "2026-11-24",
                   *sorted(ADDISON_FOUR | others | clue1 | {"CHEMBL1276308"}, key=len, reverse=True)]:
         text = text.replace(f'"{known}"', "")
+    # Ticket CLUE1: a source link (the ticket's own sources) may stand on a row, as a quoted URL.
+    text = re.sub(r'"https?://[^"\s]+"', "", text)
     assert re.sub(r"[\s\[\]{}:,]", "", text) == ""
 
 
