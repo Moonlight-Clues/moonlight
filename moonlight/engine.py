@@ -91,7 +91,7 @@ with no entry keeps JAPAN_LINE.
 
 Ticket 2.18, a second red warning, and clues left out by hand. A
 corrections entry's note is one of two sentences (CORRECTION_NOTES);
-ticket 2.55 added a third, THIRD_NOTE, and ticket CORR7 a fourth, COMBINATION_NOTE.
+ticket 2.55 added a third, THIRD_NOTE, and ticket CORR7 a fourth, COMBINATION_NOTE, and ticket SAFE4 a fifth, MEDICINE_NOTE.
 warning_words(disease_id) says which red words each listed card shows: its
 own entry's. pushes_wrong_way(disease_id) reads moonlight/left_out.json, a
 list written by hand: for that disease those medicines are not shown in
@@ -326,8 +326,13 @@ COMBINATION_NOTE = (
     "combination or kit, and another medicine in it treats this disease."
 )
 # An entry's note is exactly one of these. Note -> the red words on the card.
+# Ticket SAFE4 (MAIN 17, 22 Dec 2026), Shreshth's sentence, exactly. Changing it needs approval.
+MEDICINE_NOTE = (
+    "This looks like a mistake in the database. The official label is for "
+    "a different medicine."
+)
 RED_WORDS = {CORRECTION_NOTE: WRONG_WARNING, SECOND_NOTE: SECOND_NOTE, THIRD_NOTE: THIRD_NOTE,
-             COMBINATION_NOTE: COMBINATION_NOTE}
+             COMBINATION_NOTE: COMBINATION_NOTE, MEDICINE_NOTE: MEDICINE_NOTE}
 CORRECTION_NOTES = tuple(RED_WORDS)
 # Ticket 2.21, Kashish's words of 22 Nov, exactly. The label of the folded
 # box under the In trials list. Changing them needs her approval.

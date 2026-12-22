@@ -361,7 +361,8 @@ def test_every_entry_in_the_real_file_has_the_four_things_and_names_no_doctor():
         assert isinstance(entry.get("label", ""), str)
         # One of the two (ticket 2.18), or the third (ticket 2.55, Kashish's signed Q10), or the fourth
         # (ticket CORR7, the combination sentence, approved by Shreshth on 12 Dec 2026).
-        assert entry["note"] in (NOTE, SECOND_NOTE, engine.THIRD_NOTE, engine.COMBINATION_NOTE)
+        assert entry["note"] in (NOTE, SECOND_NOTE, engine.THIRD_NOTE, engine.COMBINATION_NOTE,
+                                 engine.MEDICINE_NOTE)  # ticket SAFE4
     assert len(engine.corrections()) == len(REAL_READ_CORRECTIONS())
 
 

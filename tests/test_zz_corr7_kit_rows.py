@@ -79,7 +79,7 @@ def _corr5_narrower_pairs():
 
 def test_the_combination_sentence_is_the_approved_words_exactly():
     assert engine.COMBINATION_NOTE == COMBINATION
-    assert engine.CORRECTION_NOTES[-1] == COMBINATION
+    assert engine.CORRECTION_NOTES[3] == COMBINATION  # SAFE4's sentence follows it
     assert engine.RED_WORDS[COMBINATION] == COMBINATION  # the card shows the note itself
     assert "doctor" not in COMBINATION.lower()
 

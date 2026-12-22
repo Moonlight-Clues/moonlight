@@ -91,8 +91,8 @@ def _added(disease):
 
 def test_corrections_c603_to_c607_end_the_file():
     rows = _rows("corrections")
-    assert [row["id"] for row in rows[-5:]] == list(CORRECTIONS)
-    for row, (cid, (medicine, disease, note, label)) in zip(rows[-5:], CORRECTIONS.items()):
+    assert [row["id"] for row in rows[-13:-8]] == list(CORRECTIONS)  # SAFE4's eight follow them
+    for row, (cid, (medicine, disease, note, label)) in zip(rows[-13:-8], CORRECTIONS.items()):
         assert row == {"id": cid, "medicine_id": medicine, "disease_id": disease, "date": THE_DAY,
                        "note": note, "label": label}
 
@@ -110,8 +110,8 @@ def test_approvals_c608_and_c609_end_the_file():
 
 def test_limits_c610_to_c613_end_the_file():
     rows = _rows("limits")
-    assert [row["id"] for row in rows[-4:]] == list(LIMITS)
-    for row, (cid, (medicine, disease, label)) in zip(rows[-4:], LIMITS.items()):
+    assert [row["id"] for row in rows[-6:-2]] == list(LIMITS)  # SAFE4's two follow them
+    for row, (cid, (medicine, disease, label)) in zip(rows[-6:-2], LIMITS.items()):
         assert row == {"id": cid, "medicine_id": medicine, "disease_id": disease, "date": THE_DAY,
                        "label": label}
 

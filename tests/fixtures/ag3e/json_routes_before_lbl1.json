@@ -573,7 +573,7 @@
  ],
  "/disease/pneumonia.json": [
   200,
-  "42790e14cb6966819407d8ef8a2bf908fd00ef0a61b1c5fe39ecb63b3fc68daf"
+  "5c4f975c9e1863dab14ef7ea7530e34ceeb9420b8a07ba404fa660417f42b744"
  ],
  "/disease/pneumonia.json?detail=full": [
   200,
@@ -581,39 +581,39 @@
  ],
  "/disease/pneumonia.json?section=approved": [
   200,
-  "62045fb142082bb7b33e73f9a1adbdfab0bd2626633db2db1a5cfb3da717bda3"
+  "b0e0a78600ed9b0ddae72f8f18d6042e4ebcaf32754d61699e31a0fbd320f428"
  ],
  "/disease/pneumonia.json?section=approved&cursor=25": [
   200,
-  "24201eef7a33eff757fb359f1bd9edade9c70e10ba9a7f5c6bbf63b4d3690a0b"
+  "e978eee80c2706bdee996fb26297c1034849fc5fd70e5cb46cac1317c313c284"
  ],
  "/disease/pneumonia.json?section=approved&detail=full&cursor=200": [
   200,
-  "3770bc53bc14377fd0d84ce55f14947a939a61cc0049e49787b15af14f897b81"
+  "aec7fa8ca203d6318155d12da7ff59bef3efc0c10bc508885b749eff0f6f1e76"
  ],
  "/disease/pneumonia.json?section=in_trials": [
   200,
-  "44649880b2a4f67f07d1575fee938e1f35f6e95b8dbc6c6e9a839e26abb56945"
+  "7cd7e40d85ffd8f31818e288e9621d8939a3c4ff5b630a8b2f8bdbbd37dc5476"
  ],
  "/disease/pneumonia.json?section=in_trials&cursor=25": [
   200,
-  "c6cd5ef950cbb7524c7fda229a84214ac5747018b5f0b8a6743f98fce80d421d"
+  "481fb0404cb366d0f61ffee8b5730672c23f5cde29b5c5df9391a5a8e89a008c"
  ],
  "/disease/pneumonia.json?section=in_trials&detail=full&cursor=200": [
   200,
-  "b5545f90ddce16dc422aa4918f795bbf8e3c19a4914868ae9ba5d83d9e5b0ffb"
+  "27b8ed1e3716fc1dafaefb7e36e86c872a5d2d8b905c1905760758771ea7942f"
  ],
  "/disease/pneumonia.json?section=new_clues": [
   200,
-  "9210083474cee1f3a0400270537fa2233e142cfc7b15ecb074f0f08777911d5f"
+  "107d53a12ff67452cd437bad631d24733deace788920eb31fb6f1eb046b081da"
  ],
  "/disease/pneumonia.json?section=new_clues&cursor=25": [
   200,
-  "9210083474cee1f3a0400270537fa2233e142cfc7b15ecb074f0f08777911d5f"
+  "107d53a12ff67452cd437bad631d24733deace788920eb31fb6f1eb046b081da"
  ],
  "/disease/pneumonia.json?section=new_clues&detail=full&cursor=200": [
   200,
-  "9210083474cee1f3a0400270537fa2233e142cfc7b15ecb074f0f08777911d5f"
+  "107d53a12ff67452cd437bad631d24733deace788920eb31fb6f1eb046b081da"
  ],
  "/disease/pulmonary-arterial-hypertension.json": [
   200,
