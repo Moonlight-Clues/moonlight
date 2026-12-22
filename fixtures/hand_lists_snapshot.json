@@ -362,7 +362,12 @@
     {"id": "C-599"},
     {"id": "C-600"},
     {"id": "C-601"},
-    {"id": "C-602"}
+    {"id": "C-602"},
+    {"id": "C-603"},
+    {"id": "C-604"},
+    {"id": "C-605"},
+    {"id": "C-606"},
+    {"id": "C-607"}
   ],
   "approvals": [
     {"id": "C-025"},
@@ -403,7 +408,9 @@
     {"id": "C-293"},
     {"id": "C-294"},
     {"id": "C-295"},
-    {"id": "C-306"}
+    {"id": "C-306"},
+    {"id": "C-608"},
+    {"id": "C-609"}
   ],
   "limits": [
     {"id": "C-062"},
@@ -412,7 +419,11 @@
     {"id": "C-154"},
     {"id": "C-155"},
     {"id": "C-217"},
-    {"id": "C-218"}
+    {"id": "C-218"},
+    {"id": "C-610"},
+    {"id": "C-611"},
+    {"id": "C-612"},
+    {"id": "C-613"}
   ],
   "confirmed": [
     {"id": "C-063"},
@@ -1523,7 +1534,9 @@
     {"medicine_id": "CHEMBL1162", "disease_id": "MONDO_0011438"},
     {"medicine_id": "CHEMBL1200934", "disease_id": "MONDO_0011438"},
     {"medicine_id": "CHEMBL689", "disease_id": "MONDO_0004979"},
-    {"medicine_id": "CHEMBL978", "disease_id": "MONDO_0004979"}
+    {"medicine_id": "CHEMBL978", "disease_id": "MONDO_0004979"},
+    {"medicine_id": "CHEMBL715", "disease_id": "MONDO_0002009"},
+    {"medicine_id": "CHEMBL21536", "disease_id": "MONDO_0005090"}
   ],
   "narrower_hand": [
     {"medicine_id": "CHEMBL1201823", "disease_id": "MONDO_0011429"},
