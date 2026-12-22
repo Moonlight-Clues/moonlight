@@ -10,6 +10,7 @@ Both lines only when DOCTOR_VIEW_ENABLED is on; off, both pages are byte for byt
 No network. The disease lines are drawn from a view DOCTOR1c's builder makes here from small records.
 """
 
+import datetime
 import pathlib
 import re
 import sys
@@ -89,6 +90,7 @@ def site(tmp_path, monkeypatch):
     helper.write_pages(pages)
     monkeypatch.setattr(version, "FINGERPRINT", "abcdef012345")
     monkeypatch.setattr(api, "_trials", trials.Trials.open(file))
+    monkeypatch.setattr(api, "_today", lambda: datetime.date(2026, 12, 8))
     opened = disease_page.Pages.open(pages)
     monkeypatch.setattr(api, "_pages", opened)
     monkeypatch.setattr(api, "_old_search", one_search.Names.build(opened, None, None, ()))
