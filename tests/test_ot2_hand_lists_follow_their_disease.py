@@ -84,7 +84,11 @@ def test_c_296_marks_a_main_approved_tafamidis_card_on_the_successor_page_as_con
 
 # ------------------------------------------------------------------ corrections.json (C-195)
 
-def test_c_195_on_the_measurement_applies_nowhere():
+def test_c_195_on_the_measurement_applies_nowhere(monkeypatch):
+    # Ticket SAFE4 wrote its own row, C-616, for this very pair on the disease id. Leave it out here,
+    # so the check is still that C-195 itself does not follow.
+    rows = [row for row in engine._read_corrections() if row.get("id") != "C-616"]
+    monkeypatch.setattr(engine, "_read_corrections", lambda: rows)
     notes = engine._corrections_with_notes()
     assert ("CHEMBL1447", "MONDO_0005301") not in notes  # a measurement's entry does not follow its address
     addresses = json.loads((HERE / "addresses.json").read_text(encoding="utf-8"))

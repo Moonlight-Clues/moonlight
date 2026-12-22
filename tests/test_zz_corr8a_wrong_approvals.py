@@ -49,11 +49,15 @@ def test_every_csv_pair_is_one_correction_with_c434_through_c580():
     csv_rows = _csv_rows()
     assert len(csv_rows) == 147
     ours = _ours()
-    assert [row["id"] for row in ours] == [f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1)]
-    assert len(ours) == 147
+    # Ticket SAFE4 (MAIN 17) removed C-537, idelalisib on indolent lymphoma; the number is not used again.
+    assert [row["id"] for row in ours] == [f"C-{n}" for n in range(FIRST_ID, LAST_ID + 1) if n != 537]
+    assert len(ours) == 146
     by_pair = {(row["medicine_id"], row["disease_id"]): row for row in ours}
     for row in csv_rows:
         pair = (row["medicine_id"], row["disease_id"])
+        if pair == ("CHEMBL2216870", "MONDO_0017594"):  # SAFE4: C-537 removed
+            assert pair not in by_pair
+            continue
         assert pair in by_pair
         entry = by_pair[pair]
         assert set(entry) == {"id", "medicine_id", "disease_id", "date", "note", "label"}
@@ -68,7 +72,7 @@ def test_every_csv_pair_is_one_correction_with_c434_through_c580():
 def test_older_tests_see_the_list_without_corr8as_rows():
     kept = corr8_restore.without_corr8(_load(CORRECTIONS))
     assert not any(row.get("id") in corr8_restore.CORR8_IDS for row in kept)
-    assert len(_load(CORRECTIONS)) - len(kept) == 147
+    assert len(_load(CORRECTIONS)) - len(kept) == 146  # SAFE4 removed C-537
 
 
 def test_no_other_hand_list_file_changed_except_corrections_and_names():
