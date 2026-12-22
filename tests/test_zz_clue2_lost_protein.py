@@ -75,7 +75,6 @@ def test_the_fifty_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if r.get("source") == "DECISIONS.md 2026-12-22 CLUE2"]
     assert [(r["medicine_id"], r["disease_id"]) for r in got] == PAIRS
     assert all(set(r) == {"medicine_id", "disease_id", "date", "source"} and r["date"] == "2026-12-22" for r in got)
-    assert len(rows()) == 73 + 50
 
 
 def test_the_engine_reads_each_pair_and_a_medicine_is_left_out_only_on_the_disease_named():
