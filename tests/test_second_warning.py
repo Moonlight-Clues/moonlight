@@ -562,6 +562,11 @@ def test_the_real_left_out_file_holds_the_four_for_addisons_and_nothing_else():
         assert {"medicine_id", "disease_id", "date"} <= set(entry)
         if "source" in entry:
             assert entry["source"].startswith(("http://", "https://")) or entry["source"].startswith("DECISIONS.md")
+    # Ticket CLUE1 (MAIN 17, 22 Dec 2026, Shreshth's written yes) added cosyntropin and corticotropin
+    # zinc hydroxide for Addison's: a test change that only follows that decision.
+    clue1 = {"CHEMBL2103784", "CHEMBL1201609"}
+    every_entry = [entry for entry in every_entry
+                   if not (entry["disease_id"] == ADDISON and entry["medicine_id"] in clue1)]
     entries = [entry for entry in every_entry if entry["disease_id"] == ADDISON]
     # Ticket 2.43 (R1, 24 Nov) added mifepristone for Addison's.
     # tests/test_left_out_r1_r6.py holds it. Here: the four of 19 Nov.
@@ -572,9 +577,10 @@ def test_the_real_left_out_file_holds_the_four_for_addisons_and_nothing_else():
     for entry in entries:
         assert entry["date"] == TODAY
     assert {entry["medicine_id"] for entry in entries} == ADDISON_FOUR
-    assert {pair for pair in engine.left_out_by_hand() if pair[1] == ADDISON} == {
+    assert {pair for pair in engine.left_out_by_hand() if pair[1] == ADDISON} - {
+            (medicine_id, ADDISON) for medicine_id in clue1} == {
         (medicine_id, ADDISON) for medicine_id in ADDISON_FOUR | {"CHEMBL1276308"}}
-    assert engine.pushes_wrong_way(ADDISON) == ADDISON_FOUR | {"CHEMBL1276308"}
+    assert engine.pushes_wrong_way(ADDISON) - clue1 == ADDISON_FOUR | {"CHEMBL1276308"}
     # Read as plain text: only the keys, the ids and the day. No names, no reasons.
     text = LEFT_OUT_FILE.read_text(encoding="utf-8")
     other_diseases = [entry for entry in every_entry if entry["disease_id"] != ADDISON]
@@ -584,8 +590,10 @@ def test_the_real_left_out_file_holds_the_four_for_addisons_and_nothing_else():
         assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", entry["date"])
     others = {value for entry in other_diseases for value in entry.values()}
     for known in ["medicine_id", "disease_id", "date", "source", ADDISON, TODAY, "2026-11-24",
-                  *sorted(ADDISON_FOUR | others | {"CHEMBL1276308"}, key=len, reverse=True)]:
+                  *sorted(ADDISON_FOUR | others | clue1 | {"CHEMBL1276308"}, key=len, reverse=True)]:
         text = text.replace(f'"{known}"', "")
+    # Ticket CLUE1: a source link (the ticket's own sources) may stand on a row, as a quoted URL.
+    text = re.sub(r'"https?://[^"\s]+"', "", text)
     assert re.sub(r"[\s\[\]{}:,]", "", text) == ""
 
 

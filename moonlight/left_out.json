@@ -62,5 +62,14 @@
   {"medicine_id": "CHEMBL1431", "disease_id": "MONDO_0009723", "date": "2026-12-01"},
   {"medicine_id": "CHEMBL408701", "disease_id": "MONDO_0004979", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT03878654"},
   {"medicine_id": "CHEMBL123558", "disease_id": "MONDO_0005310", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT00035464"},
-  {"medicine_id": "CHEMBL4650331", "disease_id": "MONDO_0010150", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT05060432"}
+  {"medicine_id": "CHEMBL4650331", "disease_id": "MONDO_0010150", "date": "2026-12-10", "source": "https://clinicaltrials.gov/study/NCT05060432"},
+  {"medicine_id": "CHEMBL3833321", "disease_id": "MONDO_0005620", "date": "2026-12-22", "source": "https://www.frontiersin.org/journals/neurology/articles/10.3389/fneur.2025.1663456/full"},
+  {"medicine_id": "CHEMBL2109624", "disease_id": "MONDO_0015629", "date": "2026-12-22", "source": "https://www.ncbi.nlm.nih.gov/books/NBK7014/"},
+  {"medicine_id": "CHEMBL4298185", "disease_id": "MONDO_0009877", "date": "2026-12-22", "source": "https://omim.org/entry/262500"},
+  {"medicine_id": "CHEMBL3707290", "disease_id": "MONDO_0009877", "date": "2026-12-22", "source": "https://omim.org/entry/262500"},
+  {"medicine_id": "CHEMBL4297830", "disease_id": "MONDO_0009877", "date": "2026-12-22", "source": "https://omim.org/entry/262500"},
+  {"medicine_id": "CHEMBL1200585", "disease_id": "MONDO_0021023", "date": "2026-12-22", "source": "https://www.ncbi.nlm.nih.gov/books/NBK1429/"},
+  {"medicine_id": "CHEMBL2103784", "disease_id": "MONDO_0015129", "date": "2026-12-22", "source": "https://omim.org/entry/202200"},
+  {"medicine_id": "CHEMBL1201609", "disease_id": "MONDO_0015129", "date": "2026-12-22", "source": "https://omim.org/entry/202200"},
+  {"medicine_id": "CHEMBL1201533", "disease_id": "MONDO_0018612", "date": "2026-12-22", "source": "https://omim.org/entry/275200"}
 ]
