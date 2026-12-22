@@ -38,6 +38,7 @@ OLD_WIDER = re.compile(r"Approved for (?P<group>.+), a wider group the database 
 OLD_WITHDRAWAL = "The database records a withdrawal for this medicine in some country or region."
 OLD_WIDER_WORDS = "a wider group the database puts this disease in"
 BOXES = ("approved", "narrower", "wider_group")
+SAFE3_RED = {"CHEMBL231068": engine.SECOND_NOTE, "CHEMBL426084": engine.COMBINATION_NOTE}  # ticket SAFE3
 
 
 def before(disease_id):
@@ -233,6 +234,11 @@ def test_the_three_pages_differ_from_before_only_by_the_new_words_and_the_two_no
                         or one["id"] == LITHIUM_CITRATE
                         or (box == "wider_group" and disease_id == BIPOLAR_II and one["id"] == FLUOXETINE)):
                     one["hand_note"] = notes[one["id"]]
+                # Ticket SAFE3 (MAIN 17): C-604 and C-607 put two cards of the bipolar disorder page in the red box.
+                if disease_id == BIPOLAR and one["id"] in SAFE3_RED:
+                    one["warning"] = SAFE3_RED[one["id"]]
+        if disease_id == BIPOLAR:
+            rebuilt["wrong_approvals_box"] = sorted(SAFE3_RED)
         assert now == rebuilt, disease_id
     assert withdrawn, "none of the three pages has a card with the withdrawal line, so it was not checked"
 
