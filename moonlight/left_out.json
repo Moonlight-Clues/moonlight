@@ -121,5 +121,19 @@
   {"medicine_id": "CHEMBL1201515", "disease_id": "MONDO_0009877", "date": "2026-12-22", "source": "DECISIONS.md 2026-12-22 CLUE2"},
   {"medicine_id": "CHEMBL278623", "disease_id": "MONDO_0015892", "date": "2026-12-22", "source": "DECISIONS.md 2026-12-22 CLUE2"},
   {"medicine_id": "CHEMBL278623", "disease_id": "MONDO_0019992", "date": "2026-12-22", "source": "DECISIONS.md 2026-12-22 CLUE2"},
-  {"medicine_id": "CHEMBL1472", "disease_id": "MONDO_0018612", "date": "2026-12-22", "source": "DECISIONS.md 2026-12-22 CLUE2"}
+  {"medicine_id": "CHEMBL1472", "disease_id": "MONDO_0018612", "date": "2026-12-22", "source": "DECISIONS.md 2026-12-22 CLUE2"},
+  {"medicine_id": "CHEMBL181", "disease_id": "MONDO_0100164", "date": "2026-12-22", "source": "https://www.ncbi.nlm.nih.gov/books/NBK1447/"},
+  {"medicine_id": "CHEMBL802", "disease_id": "MONDO_0100164", "date": "2026-12-22", "source": "https://www.ncbi.nlm.nih.gov/books/NBK1447/"},
+  {"medicine_id": "CHEMBL1159", "disease_id": "MONDO_0100164", "date": "2026-12-22", "source": "https://www.ncbi.nlm.nih.gov/books/NBK1447/"},
+  {"medicine_id": "CHEMBL1589", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL498", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL427216", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL1481", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL1073", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL472", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL471498", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL783", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL1272", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL817", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"},
+  {"medicine_id": "CHEMBL782", "disease_id": "MONDO_0019010", "date": "2026-12-22", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3659902/"}
 ]
