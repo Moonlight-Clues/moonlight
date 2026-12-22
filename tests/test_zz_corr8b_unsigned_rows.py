@@ -85,7 +85,7 @@ def test_seven_hand_list_pairs_and_c590_appear_once():
 
 
 def test_two_signed_diagnostic_card_notes_are_appended():
-    tail = _rows("card_notes")[-2:]
+    tail = _rows("card_notes")[-4:-2]  # SAFE3's two notes follow them (MAIN 17)
     assert [(row["medicine_id"], row["disease_id"], row["source"], row["note"]) for row in tail] == list(
         DIAGNOSTIC_NOTES)
     for row in tail:
