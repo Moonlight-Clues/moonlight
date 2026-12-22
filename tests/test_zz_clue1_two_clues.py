@@ -4,6 +4,8 @@ Shreshth's written yes under the V2.0 freeze, given in MAIN 17. Hand list and te
 
   Lecanemab CHEMBL3833321 on Cerebral amyloid angiopathy MONDO_0005620.
   Caplacizumab CHEMBL2109624 on Von Willebrand disease type 2B MONDO_0015629.
+  Second group (seven more, nine in all): three on Laron syndrome, one on complete androgen insensitivity,
+  two on chronic primary adrenal insufficiency, one on congenital hypothyroidism.
 
 No network. The page counts (group 1 before: 10 and 26, after: 9 and 25) are checked on the built pages, not here.
 """
@@ -33,7 +35,7 @@ def rows():
     return json.loads(LEFT_OUT.read_text(encoding="utf-8"))
 
 
-def test_the_two_rows_are_on_the_list_in_the_files_shape():
+def test_the_nine_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if r["date"] == "2026-12-22"]
     assert [{k: v for k, v in r.items() if k != "source"} for r in got] == NEW
     assert len(rows()) == 73
