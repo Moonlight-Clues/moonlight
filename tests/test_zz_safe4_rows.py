@@ -49,8 +49,10 @@ def _card(medicine_id):
                                    listed_sources=())
 
 
-def test_corrections_c614_to_c621_end_the_file():
-    rows = _rows("corrections")[-8:]
+def test_corrections_c614_to_c621_are_together():
+    every = _rows("corrections")
+    start = [row["id"] for row in every].index("C-614")
+    rows = every[start:start + 8]
     assert rows == [{"id": cid, "medicine_id": medicine, "disease_id": disease, "date": THE_DAY,
                      "note": note, "label": label}
                     for cid, (medicine, disease, note, label) in CORRECTIONS.items()]
