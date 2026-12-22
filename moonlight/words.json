@@ -4951,6 +4951,27 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "engine.MEDICINE_NOTE",
+  "file": "moonlight/engine.py",
+  "text": "This looks like a mistake in the database. The official label is for a different medicine.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-22"
+ },
+ {
+  "key": "engine.RED_WORDS/This looks like a mistake in the database. The official label is for a different medicine.",
+  "file": "moonlight/engine.py",
+  "text": "This looks like a mistake in the database. The official label is for a different medicine.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-22"
+ },
+ {
+  "key": "engine.CORRECTION_NOTES/4",
+  "file": "moonlight/engine.py",
+  "text": "This looks like a mistake in the database. The official label is for a different medicine.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-22"
+ },
+ {
   "key": "engine.CORRECTION_NOTES/0",
   "file": "moonlight/engine.py",
   "text": "A doctor confirmed this looks wrong.",

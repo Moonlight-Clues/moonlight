@@ -9,5 +9,7 @@
   {"id": "C-610", "medicine_id": "CHEMBL2105760", "disease_id": "MONDO_0002009", "date": "2026-12-22", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2d301358-6291-4ec1-bd87-37b4ad9bd850"},
   {"id": "C-611", "medicine_id": "CHEMBL1112", "disease_id": "MONDO_0002009", "date": "2026-12-22", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=0424faf3-202f-438a-b65e-2a228790b8f9"},
   {"id": "C-612", "medicine_id": "CHEMBL716", "disease_id": "MONDO_0002009", "date": "2026-12-22", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2a74e8a0-b2fd-4d7f-8bf8-72148b1d3ae7"},
-  {"id": "C-613", "medicine_id": "CHEMBL395091", "disease_id": "MONDO_0002009", "date": "2026-12-22", "label": "https://www.ema.europa.eu/en/medicines/human/EPAR/spravato"}
+  {"id": "C-613", "medicine_id": "CHEMBL395091", "disease_id": "MONDO_0002009", "date": "2026-12-22", "label": "https://www.ema.europa.eu/en/medicines/human/EPAR/spravato"},
+  {"id": "C-622", "medicine_id": "CHEMBL2216870", "disease_id": "MONDO_0017594", "date": "2026-12-22", "label": "https://www.ema.europa.eu/en/medicines/human/EPAR/zydelig"},
+  {"id": "C-623", "medicine_id": "CHEMBL2216870", "disease_id": "MONDO_0018908", "date": "2026-12-22", "label": "https://www.ema.europa.eu/en/medicines/human/EPAR/zydelig"}
 ]
