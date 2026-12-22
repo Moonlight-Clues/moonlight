@@ -36,9 +36,11 @@ def rows():
 
 
 def test_the_nine_rows_are_on_the_list_in_the_files_shape():
-    got = [r for r in rows() if r["date"] == "2026-12-22"]
+    # Ticket CLUE2 (same day) adds 50 rows of its own; this test counts CLUE1's rows only.
+    mine = [r for r in rows() if "CLUE2" not in r.get("source", "")]
+    got = [r for r in mine if r["date"] == "2026-12-22"]
     assert [{k: v for k, v in r.items() if k != "source"} for r in got] == NEW
-    assert len(rows()) == 73
+    assert len(mine) == 73
 
 
 def test_the_engine_reads_them_as_left_out_and_only_those_pairs():
