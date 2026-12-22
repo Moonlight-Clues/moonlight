@@ -987,6 +987,10 @@ def _in_lanes(count: int, work: Callable[[int], Answer]) -> List[Answer]:
         except BaseException:
             for answer in waiting:
                 answer.cancel()  # do not start the ones still in the queue
+            # A cancelled lane never sets the next one's start: set them all, or a
+            # running lane waits for ever and the pool never closes (ticket LANES1).
+            for start in go:
+                start.set()
             raise
 
 
