@@ -36,9 +36,10 @@ def rows():
 
 
 def test_the_nine_rows_are_on_the_list_in_the_files_shape():
-    got = [r for r in rows() if r["date"] == "2026-12-22"]
+    # Later tickets add rows on the same day; CLUE1's nine are picked by their pairs.
+    pairs = {(r["medicine_id"], r["disease_id"]) for r in NEW}
+    got = [r for r in rows() if (r["medicine_id"], r["disease_id"]) in pairs]
     assert [{k: v for k, v in r.items() if k != "source"} for r in got] == NEW
-    assert len(rows()) == 73
 
 
 def test_the_engine_reads_them_as_left_out_and_only_those_pairs():
