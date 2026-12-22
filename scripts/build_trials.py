@@ -127,6 +127,7 @@ refresh is a pull request a person reads.
 import argparse
 import datetime
 import gzip
+import http.client
 import json
 import os
 import pathlib
@@ -503,7 +504,7 @@ class Fetcher:
             self.calls += 1
             try:
                 status, body = self.get(url)
-            except (urllib.error.URLError, OSError) as error:
+            except (urllib.error.URLError, OSError, http.client.HTTPException) as error:
                 status, body = 0, str(error).encode()
             if status == 200:
                 return json.loads(body.decode("utf-8"))
