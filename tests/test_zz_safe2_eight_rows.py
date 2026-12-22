@@ -80,7 +80,7 @@ def _without_ours(monkeypatch):
 
 def test_the_eight_rows_are_c595_to_c602_at_the_end_of_the_file():
     rows = _rows()
-    assert [row["id"] for row in rows[-21:-13]] == list(NEW)  # SAFE3's five and SAFE4's eight follow them
+    assert [row["id"] for row in rows[-25:-17]] == list(NEW)  # SAFE3's five, SAFE4's eight and SAFE5's four follow them
     by_id = {row["id"]: row for row in rows}
     for cid, (medicine, disease, note, label) in NEW.items():
         assert by_id[cid] == {"id": cid, "medicine_id": medicine, "disease_id": disease,
@@ -91,8 +91,8 @@ def test_no_pair_is_written_twice_and_no_other_row_changed():
     rows = _rows()
     pairs = [(row["medicine_id"], row["disease_id"]) for row in rows]
     assert len(pairs) == len(set(pairs))
-    assert len(rows) == 375
-    assert [row["id"] for row in rows[:-21]][-1] == "C-594"  # SAFE1's last row, the file's last before ours
+    assert len(rows) == 379
+    assert [row["id"] for row in rows[:-25]][-1] == "C-594"  # SAFE1's last row, the file's last before ours
 
 
 def test_the_four_pairs_left_out_have_no_row():
