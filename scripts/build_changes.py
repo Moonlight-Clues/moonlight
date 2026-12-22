@@ -22,6 +22,10 @@ The lines are computed from the pages just built and the previous row file.
 The pin checks only that file's checksum. A mismatch fails the build, and
 nothing is written in place of the lines. Nothing is asked over the network.
 
+Ticket CHG3: a pair in moonlight/approvals.json is our own approval, not Open
+Targets'. It is never "newly listed as approved". It is not "no longer in
+trials" either, while the Open Targets copy still has a trial row for it.
+
     python scripts/build_changes.py \
         --pages moonlight/pages.sqlite --medicines moonlight/medicines.sqlite \
         --previous moonlight/release_rows_26_09.json.gz \
@@ -43,7 +47,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from moonlight import medicine_page, what_changed  # noqa: E402
+from moonlight import hand_list_moves, medicine_page, what_changed  # noqa: E402
+
+# Ticket CHG3. The copy the pages were built from.
+COPY = ROOT / "moonlight" / "moonlight_ot.sqlite"
 
 
 class ChangesError(RuntimeError):
@@ -166,6 +173,35 @@ def already_on_tab(page: Optional[dict]) -> set:
     return {key for key, _name in _side(page, "a") + _side(page, "b")}
 
 
+def hand_approvals() -> set:
+    """(disease id, medicine id) for every approval in approvals.json. A retired disease id's successor too."""
+    rows = json.loads((ROOT / "moonlight" / "approvals.json").read_text(encoding="utf-8"))
+    return {(disease_id, row["medicine_id"])
+            for row in rows for disease_id in hand_list_moves.applies_to(row["disease_id"])}
+
+
+def still_in_ot_trials(disease_id: str, medicine_id: str) -> bool:
+    """True while the copy has a trial-stage row for the pair, under the medicine or one of its forms."""
+    con = _open(COPY)
+    try:
+        stages = con.execute(
+            "select stage from indication where disease_id = ? and "
+            "(drug_id = ? or drug_id in (select id from drug where parent_id = ?))",
+            (disease_id, medicine_id, medicine_id)).fetchall()
+    finally:
+        con.close()
+    return any((row[0] or "").startswith(("PHASE_", "EARLY_PHASE_")) for row in stages)
+
+
+def without_our_trials(old_page: Optional[dict], ours: set, new_trials, pair_of) -> Optional[dict]:
+    """The previous page without the In trials rows that only our approval took away.
+    pair_of turns a row's id into (disease id, medicine id)."""
+    here = {key for key, _name in new_trials}
+    kept = [(key, name) for key, name in _side(old_page, "t")
+            if key in here or key not in ours or not still_in_ot_trials(*pair_of(key))]
+    return dict(old_page or {}, t=kept)
+
+
 def changes_for(old_page: dict, new_approved, new_trials, still_approved=(), already_approved=None) -> dict:
     return what_changed.list_changes(
         _side(old_page, "a"), _side(old_page, "t"), new_approved, new_trials,
@@ -201,6 +237,7 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
             raise ChangesError("pages.sqlite has no release or copy_built")
         old_diseases = known_ids(old, "diseases", "disease_ids")
         old_medicines = known_ids(old, "medicines", "medicine_ids")
+        added_by_us = hand_approvals()
         diseases_now: Dict[str, dict] = {}
         disease_ids: List[str] = []
         disease_changes: Dict[str, dict] = {}
@@ -217,8 +254,10 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
                 diseases_now[row["id"]] = snap
             if row["id"] not in old_diseases:
                 continue
-            changed = changes_for(old_page, approved, trials,
-                                  what_changed.disease_approved_tab_ids(facts), already_on_tab(old_page))
+            ours = {medicine for disease, medicine in added_by_us if disease == row["id"]}
+            changed = changes_for(
+                without_our_trials(old_page, ours, trials, lambda medicine: (row["id"], medicine)),
+                approved, trials, what_changed.disease_approved_tab_ids(facts), already_on_tab(old_page) | ours)
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=row["level"] == "listed")
                 disease_changes[row["id"]] = changed
@@ -242,8 +281,10 @@ def build(pages: pathlib.Path, medicines: pathlib.Path, previous: pathlib.Path) 
             # A short page, and a full page that draws no Approved or In trials list, says nothing.
             if not what_changed.medicine_shows_lists(parsed):
                 continue
-            changed = changes_for(old_page, approved, trials,
-                                  what_changed.medicine_approved_tab_ids(parsed), already_on_tab(old_page))
+            ours = {disease for disease, medicine in added_by_us if medicine == row["id"]}
+            changed = changes_for(
+                without_our_trials(old_page, ours, trials, lambda disease: (disease, row["id"])),
+                approved, trials, what_changed.medicine_approved_tab_ids(parsed), already_on_tab(old_page) | ours)
             if changed:
                 changed.update(slug=row["slug"], name=row["name"], listed=bool(medicine_page.is_listed(parsed)))
                 medicine_changes[row["id"]] = changed
