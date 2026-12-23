@@ -97,7 +97,7 @@ CATALOG_LINE = "Our dataset is listed in the U.S. National Library of Medicine's
 CATALOG_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
 # Ticket FTR3 (words signed by Shreshth 2026-12-23): both papers, by their DOIs.
 RESEARCH_LABEL = "Research"
-RESEARCH_CHECKED = "We checked 4,631 of Moonlight's \"Approved\" cards against official medicine labels."
+RESEARCH_CHECKED = "We checked 4,631 of Moonlight\u2019s \u201cApproved\u201d cards against official medicine labels."
 RESEARCH_CHECKED_URL = "https://doi.org/10.5281/zenodo.24549100"
 RESEARCH_RETRACED = "We retraced a 2006 treatment for a rare diabetes in babies through public data."
 RESEARCH_RETRACED_URL = "https://doi.org/10.5281/zenodo.25537562"
@@ -555,7 +555,7 @@ font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .door button:hover{background:var(--gold-hi)}
 .door button:focus-visible,.door a:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .door p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
-.door p a{font-weight:600;padding:6px 0 22px}
+.door p a{font-weight:600;padding:6px 0 26px}
 .label{margin:0;font-family:var(--head);font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
 .credit{margin:0;padding:16px 24px 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.4;color:var(--muted)}
 .cover{padding:24px 24px 36px}
@@ -593,7 +593,7 @@ border:2px solid var(--gold);display:flex;align-items:center;justify-content:cen
 .bar button:focus-visible{outline:2px solid var(--gold)}
 .track{flex:1;height:4px;background:var(--rule);border-radius:2px}.track i{display:block;width:0;height:4px;background:var(--gold);border-radius:2px}
 .foot{padding:24px 24px 32px;background:var(--night)}
-.foot p{margin:0 0 4px}.foot a{font-size:14px;font-weight:600;padding:14px 0;text-decoration:underline;text-underline-offset:3px}
+.foot p{margin:0 0 4px}.foot a{font-size:14px;font-weight:600;padding:16px 0;text-decoration:underline;text-underline-offset:3px}
 /* INV2: a short phone hero still keeps the caption off the gold. Upright, the hero is never shorter than 250 px + 37vw (the gold sits higher as the still widens); on its side,
 the wide still is shown and the caption kept to the left of the gold. At 340 px and under, the wordmark one size down. */
 @media (max-width:899px) and (orientation:portrait){.hero{min-height:calc(250px + 37vw)}}

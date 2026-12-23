@@ -27,7 +27,7 @@ pytestmark = home4.pytestmark
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATASET = "https://doi.org/10.5281/zenodo.25391311"
 LABEL = "Research"
-CHECKED = ('We checked 4,631 of Moonlight\'s "Approved" cards against official medicine labels.',
+CHECKED = ("We checked 4,631 of Moonlight’s “Approved” cards against official medicine labels.",
            "https://doi.org/10.5281/zenodo.24549100")
 RETRACED = ("We retraced a 2006 treatment for a rare diabetes in babies through public data.",
             "https://doi.org/10.5281/zenodo.25537562")
