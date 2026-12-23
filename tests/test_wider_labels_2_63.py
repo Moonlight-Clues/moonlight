@@ -209,9 +209,20 @@ def test_no_other_card_on_the_page_changes(pages, disease_id):
             back = [dict(c, source=was[c["id"]]) if c["id"] in japanese else c for c in after[key]]  # ticket 2.64
             assert [without_note(c) for c in back] == before[key], key  # ticket 2.64
         elif key in LISTS:
-            assert [without_note(c) for c in after[key]] == before[key], key
+            expected = before[key]
+            if disease_id == HAEMOPHILIA_A and key == "new_clues":
+                # Ticket CLUE6 (MAIN 17, 23 Dec 2026, safety fix under the V2.0 freeze) left
+                # caplacizumab and drotrecogin out of haemophilia A. A test change that only
+                # follows that decision.
+                gone = {"CHEMBL2109624", "CHEMBL2109065"}
+                expected = [c for c in expected if c["id"] not in gone]
+            assert [without_note(c) for c in after[key]] == expected, key
         else:
-            assert after[key] == before[key], key
+            if disease_id == HAEMOPHILIA_A and key == "wrong_way_line":
+                # Same CLUE6 decision: two more new clues taken out, so 10 becomes 12.
+                assert after[key] == engine.wrong_way_line(12)
+            else:
+                assert after[key] == before[key], key
 
 
 @pytest.mark.parametrize("disease_id", [T2D, HAEMOPHILIA_A])

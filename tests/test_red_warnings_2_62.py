@@ -327,8 +327,17 @@ def test_only_that_card_changes_on_a_limit_page(row, before, after):
 
 @pytest.mark.parametrize("disease", pages())
 def test_the_offline_before_is_the_live_answer_saved_at_recording(disease, before):
-    assert {k: v for k, v in before[disease].items() if k != "recruiting"} == straight(read(
-        SAVED / "before" / f"{disease}.clues.json"))  # ticket R2: recruiting is set aside
+    saved = straight(read(SAVED / "before" / f"{disease}.clues.json"))
+    now = {k: v for k, v in before[disease].items() if k != "recruiting"}  # ticket R2: recruiting is set aside
+    if disease == "MONDO_0010602":
+        # Ticket CLUE6 (MAIN 17, 23 Dec 2026, safety fix under the V2.0 freeze) left
+        # caplacizumab and drotrecogin out of haemophilia A. A test change that only
+        # follows that decision.
+        gone = {"CHEMBL2109624", "CHEMBL2109065"}
+        saved = dict(saved)
+        saved["new_clues"] = [c for c in saved["new_clues"] if c["id"] not in gone]
+        saved["wrong_way_line"] = engine.wrong_way_line(12)
+    assert now == saved
 
 
 # ---- part 3 row 8: daratumumab, marked in approvals.json (MAIN 4, 26 Nov) ----

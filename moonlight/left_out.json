@@ -192,5 +192,21 @@
   {"medicine_id": "CHEMBL1200436", "disease_id": "MONDO_0021023", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12188037/"},
   {"medicine_id": "CHEMBL2079587", "disease_id": "MONDO_0021023", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12188037/"},
   {"medicine_id": "CHEMBL386630", "disease_id": "MONDO_0021023", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12188037/"},
-  {"medicine_id": "CHEMBL3301581", "disease_id": "MONDO_0019992", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7305568/"}
+  {"medicine_id": "CHEMBL3301581", "disease_id": "MONDO_0019992", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7305568/"},
+  {"medicine_id": "CHEMBL473", "disease_id": "MONDO_0019171", "date": "2026-12-23", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02438044-d6a3-49e9-a1ac-3aad21ef2c8c"},
+  {"medicine_id": "CHEMBL533", "disease_id": "MONDO_0019171", "date": "2026-12-23", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2428969a-7431-4e94-9503-ad5c680e2ea4"},
+  {"medicine_id": "CHEMBL354077", "disease_id": "MONDO_0019171", "date": "2026-12-23", "source": "https://www.ema.europa.eu/en/documents/product-information/firdapse-epar-product-information_en.pdf"},
+  {"medicine_id": "CHEMBL488", "disease_id": "MONDO_0015129", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4880116/"},
+  {"medicine_id": "CHEMBL1200907", "disease_id": "MONDO_0015129", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4880116/"},
+  {"medicine_id": "CHEMBL4297185", "disease_id": "MONDO_0021023", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12188037/"},
+  {"medicine_id": "CHEMBL806", "disease_id": "MONDO_0021023", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12188037/"},
+  {"medicine_id": "CHEMBL1201505", "disease_id": "MONDO_0008737", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/congenital-afibrinogenemia/"},
+  {"medicine_id": "CHEMBL2109624", "disease_id": "MONDO_0018660", "date": "2026-12-23", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2348f06e-8004-4040-832e-e9e86a39f905"},
+  {"medicine_id": "CHEMBL2109624", "disease_id": "MONDO_0010602", "date": "2026-12-23", "source": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=2348f06e-8004-4040-832e-e9e86a39f905"},
+  {"medicine_id": "CHEMBL2109065", "disease_id": "MONDO_0010602", "date": "2026-12-23", "source": "https://www.ncbi.nlm.nih.gov/books/NBK1404/"},
+  {"medicine_id": "CHEMBL1046", "disease_id": "MONDO_0009009", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/congenital-plasminogen-deficiency/"},
+  {"medicine_id": "CHEMBL877", "disease_id": "MONDO_0009009", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/congenital-plasminogen-deficiency/"},
+  {"medicine_id": "CHEMBL2048028", "disease_id": "MONDO_0007293", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/leukocyte-adhesion-deficiency-type-1/"},
+  {"medicine_id": "CHEMBL2109624", "disease_id": "Orphanet_903", "date": "2026-12-23", "source": "https://www.ncbi.nlm.nih.gov/books/NBK7014/"},
+  {"medicine_id": "CHEMBL2109624", "disease_id": "MONDO_0008668", "date": "2026-12-23", "source": "https://www.ncbi.nlm.nih.gov/books/NBK7014/"}
 ]
