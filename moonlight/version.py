@@ -33,10 +33,10 @@ LENGTH = 12
 # Ticket 3.50. The published audit (the Zenodo DOI address in the README).
 PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"
 # Ticket FTR2. The footer's Dataset link and its MCP Server link (Shreshth's words, 8 Dec).
-# Ticket HOME4: the Dataset link goes to the NLM Dataset Catalog's record. Its readers are the footer
-# (site_chrome.py) and /api/version's data_url (api.py), which web/index.html's footer script uses. Nothing reads the
-# dataset's Zenodo DOI from here: the ZEN1 export and CITATION.cff keep their own DOIs.
-DATA_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
+# Ticket FTR3: the Dataset link goes to "Moonlight pages as data", version 2.0.0. Its readers are the footer
+# (site_chrome.py) and /api/version's data_url (api.py), which web/index.html's footer script uses. Nothing else reads
+# it: the ZEN1 export and CITATION.cff keep their own DOIs, and the /investors gate its own NLM catalog address.
+DATA_URL = "https://doi.org/10.5281/zenodo.25391311"
 MCP_PAGE_URL = "/add"
 
 
@@ -93,7 +93,7 @@ def release_info(root: pathlib.Path = ROOT) -> tuple:
 
 
 def paper_doi() -> str:
-    """Ticket ZEN1. The paper's DOI, read from PAPER_URL, the address the footer's Paper link uses."""
+    """Ticket ZEN1. The paper's DOI, read from PAPER_URL, the published audit's address."""
     return PAPER_URL.removeprefix("https://doi.org/")
 
 

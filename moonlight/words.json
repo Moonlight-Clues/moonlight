@@ -9070,6 +9070,27 @@
   "signed_on": "2026-12-20"
  },
  {
+  "key": "investors.RESEARCH_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "Research",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-23"
+ },
+ {
+  "key": "investors.RESEARCH_CHECKED",
+  "file": "moonlight/investors.py",
+  "text": "We checked 4,631 of Moonlight’s “Approved” cards against official medicine labels.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-23"
+ },
+ {
+  "key": "investors.RESEARCH_RETRACED",
+  "file": "moonlight/investors.py",
+  "text": "We retraced a 2006 treatment for a rare diabetes in babies through public data.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-23"
+ },
+ {
   "key": "investors.RECORD_LABEL",
   "file": "moonlight/investors.py",
   "text": "The record",

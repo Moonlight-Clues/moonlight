@@ -11,7 +11,7 @@ Where the pieces live
                     is the header with every switch off.
     this file       reads those pieces once and draws them for a page: the header with or without the
                     tagline (home only), the Guide link's address, and the search button when
-                    ONE_SEARCH_ENABLED is on; the footer with the build, Paper, trials and release lines.
+                    ONE_SEARCH_ENABLED is on; the footer with the build, Dataset, trials and release lines.
 
 The header: the wordmark (a link home), the "Guide" link (H7), the search icon (only with
 ONE_SEARCH_ENABLED on, and never on the home page, whose own box is the search; SRCH1: it opens a search box
@@ -170,16 +170,15 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
                 sources: str = OLD_GUIDE, omit_contact: bool = False) -> str:
     esc = html.escape
     note = found["footer_note"].replace(SOURCES_LINK, f'<a href="{esc(sources)}">Sources</a>', 1)
-    # FTR2: "Paper & Dataset", Shreshth's words; the word Zenodo is nowhere in the footer.
-    paper = (f' · <span class="paper-data"><a id="paper-link" href="{esc(paper_url)}" target="_blank" '
-             f'rel="noopener noreferrer">Paper</a> &amp; <a id="data-link" href="{esc(version.DATA_URL)}" '
-             f'target="_blank" rel="noopener noreferrer">Dataset</a></span>'
-             if paper_url else "")
+    # FTR3: "Dataset" alone, Shreshth's words. paper_url is one of the site's facts every page is drawn with; its
+    # address is not shown, and a page drawn without the facts has no Dataset link, as before.
+    data = (f' · <a id="data-link" href="{esc(version.DATA_URL)}" target="_blank" rel="noopener noreferrer">Dataset</a>'
+            if paper_url else "")
     build = f"Build {esc(fingerprint)}" if re.fullmatch(r"[0-9a-f]{12}", fingerprint or "") else ""
     release_words = RELEASE_LINE.format(release=esc(release)) if release else ""
-    if paper:  # FTR1: Paper joins the group of links, inside its span
+    if data:  # FTR1: Dataset joins the group of links, inside its span
         assert note.endswith("</span>"), "the footer note ends in its links' group"
-        note = note[:-len("</span>")] + paper + "</span>"
+        note = note[:-len("</span>")] + data + "</span>"
     row = "" if omit_contact else f'  {found["footer_row"]}\n'
     ai = f"  {found['footer_ai']}\n" if agents_page_on() else ""
     return (f'<footer class="site-footer"><div class="wrap">\n{row}'
@@ -191,7 +190,7 @@ def footer_from(found: Dict[str, str], fingerprint: str = "", paper_url: str = "
 
 
 def footer(fingerprint: str = "", paper_url: str = "", release: str = "", omit_contact: bool = False) -> str:
-    """The one footer: the contact line, the note (with Paper when there is a paper), the build line and the
+    """The one footer: the contact line, the note (with Dataset when the site's facts are given), the build line and the
     data line ("Data: Open Targets release ..."). The same three facts on every page make every footer the
     same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8).
     On /privacy alone the contact line is left out (ticket HUMAN1)."""
