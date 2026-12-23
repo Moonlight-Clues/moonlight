@@ -47,10 +47,12 @@ def _card(medicine_id):
 
 
 def test_the_four_rows_end_the_file():
-    assert _rows("corrections")[-4:] == [
+    rows = _rows("corrections")
+    start = [row["id"] for row in rows].index("C-624")
+    assert rows[start:start + 4] == [
         {"id": cid, "medicine_id": medicine, "disease_id": PAGET_CANCER, "date": THE_DAY,
          "note": engine.SECOND_NOTE, "label": label}
-        for cid, (medicine, label) in ROWS.items()]
+        for cid, (medicine, label) in ROWS.items()]  # SAFE6's eighteen follow them
 
 
 def test_the_cancer_page_puts_the_four_in_the_red_box_and_nothing_else():
