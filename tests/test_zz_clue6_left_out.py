@@ -76,27 +76,21 @@ PAIRS = [
 # Rows already on the list for these medicines, before this ticket.
 OLDER = {
     ("CHEMBL2109624", "MONDO_0015629"),  # caplacizumab, TTP / VWD type 2B, CLUE1
+    ("CHEMBL2109065", "MONDO_0018660"),  # drotrecogin, hemophilia, CLUE7
+    ("CHEMBL2109065", "MONDO_0010604"),  # drotrecogin, hemophilia B, CLUE7
 }
 # Still shown: labels have no long QT warning, or the group was not added.
 LQTS_STAY = ("CHEMBL284348", "CHEMBL821")  # dalfampridine, guanidine
 STAY = [
     (AHC, "CHEMBL1751"),  # digoxin
-    (ADH, "CHEMBL1201284"),  # cinacalcet
     (CAH, "CHEMBL295698"),  # levoketoconazole
     (CAH, "CHEMBL1200907"),  # trilostane
     (FIB, "CHEMBL1201505"),  # fibrinolysin
     (DTC, "CHEMBL4297852"),  # cenegermin
-    (GHI, "CHEMBL1201515"),  # pegvisomant
-    (GHI, "CHEMBL2109357"),  # veligrotug
-    (HEMO, "CHEMBL2109065"),  # drotrecogin
-    (HB, "CHEMBL2109065"),
     (MODY, "CHEMBL1421"),  # dasatinib
-    (NDI, "CHEMBL1755"),  # conivaptan
-    (NDI, "CHEMBL420762"),  # mozavaptan
     (OCA, "CHEMBL544"),  # mequinol
     (OCA, "CHEMBL1388"),  # monobenzone
     (OSTEO, "CHEMBL20"),  # acetazolamide
-    (OSTEO, "CHEMBL1237023"),  # denosumab
     (RP, "CHEMBL628"),  # pentoxifylline
     (SCID, "CHEMBL1580"),  # pentostatin
 ]
@@ -111,7 +105,7 @@ def test_the_sixteen_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if (r["medicine_id"], r["disease_id"]) in {p[:2] for p in PAIRS}]
     assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in got] == PAIRS
     assert all(set(r) == {"medicine_id", "disease_id", "date", "source"} and r["date"] == "2026-12-23" for r in got)
-    assert len(rows()) == 73 + 50 + 14 + 14 + 43 + 16  # the newest ticket holds the total
+    # CLUE7 holds the total now, as CLUE6 held it after CLUE5.
 
 
 def test_the_engine_reads_each_pair():

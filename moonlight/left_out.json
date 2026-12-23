@@ -208,5 +208,15 @@
   {"medicine_id": "CHEMBL877", "disease_id": "MONDO_0009009", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/congenital-plasminogen-deficiency/"},
   {"medicine_id": "CHEMBL2048028", "disease_id": "MONDO_0007293", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/leukocyte-adhesion-deficiency-type-1/"},
   {"medicine_id": "CHEMBL2109624", "disease_id": "Orphanet_903", "date": "2026-12-23", "source": "https://www.ncbi.nlm.nih.gov/books/NBK7014/"},
-  {"medicine_id": "CHEMBL2109624", "disease_id": "MONDO_0008668", "date": "2026-12-23", "source": "https://www.ncbi.nlm.nih.gov/books/NBK7014/"}
+  {"medicine_id": "CHEMBL2109624", "disease_id": "MONDO_0008668", "date": "2026-12-23", "source": "https://www.ncbi.nlm.nih.gov/books/NBK7014/"},
+  {"medicine_id": "CHEMBL1201284", "disease_id": "MONDO_0018543", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/autosomal-dominant-hypocalcemia/"},
+  {"medicine_id": "CHEMBL3545184", "disease_id": "MONDO_0018543", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/autosomal-dominant-hypocalcemia/"},
+  {"medicine_id": "CHEMBL4297621", "disease_id": "MONDO_0018543", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/autosomal-dominant-hypocalcemia/"},
+  {"medicine_id": "CHEMBL1755", "disease_id": "MONDO_0016383", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11750692/"},
+  {"medicine_id": "CHEMBL420762", "disease_id": "MONDO_0016383", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11750692/"},
+  {"medicine_id": "CHEMBL1237023", "disease_id": "MONDO_0017198", "date": "2026-12-23", "source": "https://medlineplus.gov/genetics/condition/osteopetrosis/"},
+  {"medicine_id": "CHEMBL1201515", "disease_id": "MONDO_0015892", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7979432/"},
+  {"medicine_id": "CHEMBL2109357", "disease_id": "MONDO_0015892", "date": "2026-12-23", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7979432/"},
+  {"medicine_id": "CHEMBL2109065", "disease_id": "MONDO_0018660", "date": "2026-12-23", "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2005/125029s065lbl.pdf"},
+  {"medicine_id": "CHEMBL2109065", "disease_id": "MONDO_0010604", "date": "2026-12-23", "source": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2005/125029s065lbl.pdf"}
 ]
