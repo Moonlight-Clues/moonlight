@@ -124,7 +124,7 @@ Where things really live today (the six steps above are the idea; this is the co
   off unless HOME_V2_ENABLED is set), investors.py (ticket INV1: the password gate at /investors and
   the investors page behind it; its words, both PDFs and the booking link are read at run time
   from the private folder /investors-private and three Secret Manager settings, never from the
-  repo; scripts/investors_hash.py makes the password hash; off unless INVESTORS_PAGE_ENABLED is set), home_v3.py and home3d/view.js (ticket HOME3: the new home page, off unless
+  repo; ticket FTR3: the public gate runs catalog, research (both papers by DOI), record, readers, film at every width; scripts/investors_hash.py makes the password hash; off unless INVESTORS_PAGE_ENABLED is set), home_v3.py and home3d/view.js (ticket HOME3: the new home page, off unless
   HOME_V3_ENABLED is set; ERBB2's 3D view opens in its card, loaded only on the tap, served at /home3d/; ticket HOME4,
   V2.0: browse tiles with 14 px corners and Space Grotesk names, 16 px, 650, and under 360 px six tiles in two even
   columns; while SCIENTIST_VIEW_ENABLED is on and ERBB2 has a science row, ERBB2's card has one text link after the 3D
@@ -142,9 +142,10 @@ Where things really live today (the six steps above are the idea; this is the co
   one_search.py (/search, one search for diseases and medicines, drawn on the server; off unless ONE_SEARCH_ENABLED is set),
   ot_copy.py and ot_fetch.py (Moonlight's own Open
   Targets copy and fetching it), protein.py (UniProt's sentence), site_chrome.py
-  (every page's one header and footer, ticket HP-1; ticket HOME4: the footer's "Dataset" link goes to
-  https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636, version.DATA_URL, read only by the footer and /api/version's
-  data_url; the Paper link and the Zenodo DOIs in the ZEN1 export and CITATION.cff are unchanged), reports.py
+  (every page's one header and footer, ticket HP-1; ticket FTR3: the footer's
+  links end in "Dataset" alone, no Paper link, to https://doi.org/10.5281/zenodo.25391311, the V2.0 dataset,
+  version.DATA_URL, read only by the footer and /api/version's data_url; version.PAPER_URL, the Zenodo DOIs in the ZEN1
+  export and CITATION.cff, and the NLM catalog line on the /investors gate are unchanged), reports.py
   (visitors' reports, in Firestore), trials.py and trials_fetch.py (the trials
   register file and fetching it; ticket TRIALS-AUTO: refreshed and pinned by itself every 7 days, docs/TRIALS_REFRESH.md), trial_synonyms.py (ticket TRIALSYN1: a recruiting or by-invitation trial already in the pinned trials file, linked to a listed disease through an Open Targets exact synonym that adds 20 new links or fewer, and only when that disease has an Orphanet cross-reference, dbXRefs "Orphanet:", in the pinned 26.12 disease data; synonyms in trial_synonym_blocks.json are never a link; a trial filed under more than 5 conditions is not linked; a link is shown only when it matches moonlight/trial_synonym_allow.json; off unless TRIALS_SYNONYMS_ENABLED is set; the links are moonlight/trial_synonym_links.json, made by scripts/build_trial_synonyms.py), trials_page.py (ticket TRIALS1: /trials, recruiting trials by disease
   and country, drawn on the server from the trials file; off unless TRIALS_PAGE_ENABLED is set, words

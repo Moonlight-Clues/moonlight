@@ -76,28 +76,22 @@ FOOTER_CSS = (
     '.site-footer .contact a,.site-footer .footer-ai a{display:inline;min-height:0;padding:16px 0;'
     'margin:-16px 0}.site-footer .footer-ai{margin-top:4px}\n'
     '.footer-note{margin-top:12px;color:var(--muted);font-size:11px}\n'
-    '#paper-link{display:inline-block;min-width:44px;text-align:center}  /* MAIN 8 (HP-1): a 44 px wide '
-    'tap area */\n'
     "/* Ticket FTR1 (screen only; print stays as it was). The footer's four links sit as one group on "
     'their own line under the note,\n'
     '   at every width, and wrap only as that group. One equal gap on each side of every dot: the dots '
     "are the flex gap's, and each link's\n"
-    "   44 px tap area is padding cancelled by a negative margin, so it adds no space (Paper's old "
-    'min-width did). Paper is centred in its 44 px like the others (it was inline-block, so its words '
-    'sat at the top). */\n'
+    "   44 px tap area is padding cancelled by a negative margin, so it adds no space. */\n"
     '@media screen{.footer-links{display:flex;align-items:center;gap:0 .45em;white-space:nowrap}'
-    '.footer-links a{padding:0 8px;margin:0 -8px}#paper-link{display:inline-flex;min-width:0;'
-    'text-align:start}}\n'
+    '.footer-links a{padding:0 8px;margin:0 -8px}}\n'
     '.build-line{margin-top:4px;color:var(--muted);font-size:11px;min-height:0}\n'
     '.trials-checked-line{margin-top:2px;color:var(--muted);font-size:11px}'
 )
 FOOTER_SCRIPT = (
     "  /* Ticket 3.21. The footer's build line, filled from /api/version after load.\n"
     '     If the call fails the line stays empty: no error text. */\n'
-    '  /* Ticket 3.50. The same answer carries the address of the published audit and the Open Targets '
-    'release.\n'
-    '     The "Paper" link is built here after "Corrections", the way the EU register link is (ticket '
-    '3.41): no\n'
+    '  /* Ticket 3.50. The same answer carries the address of the dataset and the Open Targets release.\n'
+    '     The "Dataset" link (ticket FTR3) is built here after "Privacy", the way the EU register link is '
+    '(ticket 3.41): no\n'
     '     address is written in this file. The release line (W35) shows on a disease page only, and only '
     'when a\n'
     '     release came; the home page shows nothing new. */\n'
@@ -105,29 +99,15 @@ FOOTER_SCRIPT = (
     '  return fetch("/api/version").then(r => r.ok ? r.json() : null).then(v => {\n'
     '    if (v && typeof v.fingerprint === "string" && /^[0-9a-f]{12}$/.test(v.fingerprint))\n'
     '      byId("build-line").textContent = "Build " + v.fingerprint;\n'
-    '    if (v && typeof v.paper_url === "string" && v.paper_url && !byId("paper-link")) {\n'
-    '      const paper = document.createElement("a");\n'
-    '      paper.id = "paper-link";\n'
-    '      paper.href = v.paper_url;\n'
-    '      paper.target = "_blank";\n'
-    '      paper.rel = "noopener noreferrer";\n'
-    '      paper.textContent = "Paper";\n'
-    '      /* Ticket FTR2: "Paper & Dataset", one group; the Dataset link only when the answer carries '
-    'its address. */\n'
-    '      const group = document.createElement("span");\n'
-    '      group.className = "paper-data";\n'
-    '      group.append(paper);\n'
-    '      if (typeof v.data_url === "string" && v.data_url) {\n'
-    '        const data = document.createElement("a");\n'
-    '        data.id = "data-link";\n'
-    '        data.href = v.data_url;\n'
-    '        data.target = "_blank";\n'
-    '        data.rel = "noopener noreferrer";\n'
-    '        data.textContent = "Dataset";\n'
-    '        group.append(" & ", data);\n'
-    '      }\n'
+    '    if (v && typeof v.data_url === "string" && v.data_url && !byId("data-link")) {\n'
+    '      const data = document.createElement("a");\n'
+    '      data.id = "data-link";\n'
+    '      data.href = v.data_url;\n'
+    '      data.target = "_blank";\n'
+    '      data.rel = "noopener noreferrer";\n'
+    '      data.textContent = "Dataset";\n'
     '      (document.querySelector(".footer-links") || document.querySelector(".footer-note")).append(" '
-    '· ", group);\n'
+    '· ", data);\n'
     '    }\n'
     '    if (v && typeof v.release === "string" && /^[0-9]{2}\\.[0-9]{2}$/.test(v.release)) '
     'openTargetsRelease = v.release;\n'
@@ -183,8 +163,7 @@ HEADER_PIECES = {
     "end": "\n</div></header>",
 }
 
-PAPER_URL = "https://doi.org/10.5281/zenodo.24549100"    # version.PAPER_URL: the study ("Paper")
-DATA_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"  # version.DATA_URL: the dataset ("Dataset"; ticket HOME4)
+DATA_URL = "https://doi.org/10.5281/zenodo.25391311"     # version.DATA_URL: the V2.0 dataset ("Dataset"; ticket FTR3)
 MCP_URL = "/add"                                         # version.MCP_PAGE_URL: "MCP Server"
 EMAIL = "hello@moonlightclues.com"
 
@@ -194,7 +173,7 @@ MAIL_LINK = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'                             
 NOTE_WORDS = ("Moonlight · Research exploration only · Not clinical findings · Data from Open Targets, "
               "ClinicalTrials.gov and other public sources:")                      # the note, before its links
 
-# The footer, piece by piece in page order. "paper" is there only when the page is drawn with a Paper address; each
+# The footer, piece by piece in page order. "dataset" is there only when the page is drawn with the site's facts; each
 # of the build and release lines is one of its two pieces (empty, or with the build's fingerprint or the release).
 FOOTER_PIECES = {
     "start": '<footer class="site-footer"><div class="wrap">\n',
@@ -203,9 +182,7 @@ FOOTER_PIECES = {
     "sources": '<a href="{sources}">Sources</a>',
     "corrections": ' · <a href="/corrections">Corrections</a>',
     "privacy": ' · <a href="/privacy">Privacy</a>',
-    "paper": (' · <span class="paper-data"><a id="paper-link" href="{paper}" target="_blank" rel="noopener noreferrer">'
-              f'Paper</a> &amp; <a id="data-link" href="{DATA_URL}" target="_blank" rel="noopener noreferrer">'
-              "Dataset</a></span>"),
+    "dataset": f' · <a id="data-link" href="{DATA_URL}" target="_blank" rel="noopener noreferrer">Dataset</a>',
     "note_end": "</span></div>\n",
     "ai": ('  <div class="footer-note footer-ai">For AI Assistants: '
            f'<a href="{MCP_URL}">MCP Server</a>.</div>\n'),
@@ -216,13 +193,13 @@ FOOTER_PIECES = {
     "end": "</div></footer>",
 }
 
-# The words a reader sees in the footer's links group and AI line (with a Paper address): what the browser checks read.
-FOOTER_LINKS_WORDS = "Sources · Corrections · Privacy · Paper & Dataset"
+# The words a reader sees in the footer's links group and AI line (with the Dataset link): what the browser checks read.
+FOOTER_LINKS_WORDS = "Sources · Corrections · Privacy · Dataset"
 FOOTER_AI_WORDS = "For AI Assistants: MCP Server."
-# Every outside address the chrome links to, as its exact anchor (the Paper link's address is the page's fact).
+# Every outside address the chrome links to, as its exact anchor.
 OUTSIDE_ANCHORS = ()  # ticket HUMAN1: the MCP Server link is /add on the same site
 
-# /api/version's keys: the build's fingerprint and revision, and the footer's Paper and Dataset addresses and release.
+# /api/version's keys: the build's fingerprint and revision, the paper's address, the footer's Dataset address and the release.
 VERSION_KEYS = frozenset({"fingerprint", "revision", "paper_url", "data_url", "release"})
 
 
@@ -246,8 +223,9 @@ def _agents_page_on() -> bool:
     return os.environ.get("AGENTS_PAGE_ENABLED", "").strip().lower() in ("1", "true", "on", "yes")
 
 
-def footer(fingerprint="", paper="", release="", sources=OLD_GUIDE, omit_contact=False, agents_page=None):
-    """The footer for a page's facts: the build's fingerprint, the Paper address, the release, the Sources address."""
+def footer(fingerprint="", dataset="", release="", sources=OLD_GUIDE, omit_contact=False, agents_page=None):
+    """The footer for a page's facts: the build's fingerprint, whether it has the Dataset link
+    (any true value: the page was drawn with the site's paper_url), the release, the Sources address."""
     skip = {"no_build" if fingerprint else "build", "no_release" if release else "release"}
     if omit_contact:
         skip.add("contact")
@@ -255,9 +233,9 @@ def footer(fingerprint="", paper="", release="", sources=OLD_GUIDE, omit_contact
         agents_page = _agents_page_on()
     if not agents_page:
         skip.add("ai")
-    if not paper:
-        skip.add("paper")
-    return "".join(piece.replace("{sources}", html.escape(sources)).replace("{paper}", html.escape(paper))
+    if not dataset:
+        skip.add("dataset")
+    return "".join(piece.replace("{sources}", html.escape(sources))
                    .replace("{fingerprint}", html.escape(fingerprint)).replace("{release}", html.escape(release))
                    for name, piece in FOOTER_PIECES.items() if name not in skip)
 
@@ -315,7 +293,7 @@ def facts_of(page):
     label = _found(r'aria-label=\\?"(Search [^"\\]*)\\?" placeholder', head, None) if 'class="search-btn"' in head else None
     return {"tagline": _found(r'<p class="tagline">([^<]*)</p>', head, None), "guide": _found(r'class="nav-link" href="([^"]*)"', head),
             "search": label, "fingerprint": _found(r'id="build-line">Build ([0-9a-f]{12})<', foot),
-            "paper": _found(r'id="paper-link" href="([^"]*)"', foot),
+            "dataset": _found(r'id="data-link" href="([^"]*)"', foot),
             "release": _found(r'id="release-line">Data: Open Targets release ([^<]*)<', foot),
             "sources": _found(r'<a href="([^"]*)">Sources</a>', foot)}
 
@@ -329,7 +307,7 @@ def check(page):
         "the header is not the pieces'"
     omit_contact = 'data-page="privacy"' in page
     agents_page = 'class="footer-note footer-ai"' in footer_of(page)
-    assert footer_of(page) == footer(facts["fingerprint"], facts["paper"], facts["release"], facts["sources"],
+    assert footer_of(page) == footer(facts["fingerprint"], facts["dataset"], facts["release"], facts["sources"],
                                     omit_contact=omit_contact, agents_page=agents_page), "the footer is not the pieces'"
     for name, piece, pattern in REGIONS:
         for found in pattern.findall(page):

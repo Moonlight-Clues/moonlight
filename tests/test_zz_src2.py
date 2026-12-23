@@ -34,7 +34,7 @@ import sys
 
 import pytest
 
-from moonlight import add_page, api, data_json, description_credits, guide_page, mcp_server, medicine_page, version
+from moonlight import add_page, api, data_json, description_credits, guide_page, mcp_server, medicine_page
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import src2_restore  # noqa: E402  (main's MCP sources)
@@ -75,21 +75,23 @@ LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 # credits switch off or on, and add_page.render(fingerprint="fp", paper_url="https://example.invalid/p",
 # release="26.12", proteins_on). Keyed (credits, medicines, proteins). Taken under pytest, where conftest's
 # approval_years.load() is {} (ticket 3.22), so the medicine example shows no first-approved year.
+# Ticket FTR3 (23 Dec 2026): all ten re-recorded for the footer alone (Dataset, no Paper link, and its CSS); with main's footer
+# pieces put back, each page's sha256 was the one pinned before.
 MAIN_GUIDE = {  # GROUP1 (15 Dec 2026): the medicines-on pins follow the medicine page's new protein box CSS.
     # EA4 (Kashish, 15 Dec 2026): every pin follows the guide card's badge, "Down" -> "Turns it down" (GROUP1's words,
     # signed Shreshth 15 Dec), read from web/index.html's "How to read a card" picture.
-    (False, False, False): "78c5a141fd102f88d53f6e112afc94e4cc21653b799d16cc7b6dc42f4f957cfa",
-    (False, False, True): "52670936bc46a64700ab41e4c86ee91cc5b4d83b7ac6491d68d0ccf9d81fca4f",
-    (False, True, False): "4a022e2519ca11076b8ea1dd07f853ef9e8bab0bae4c7f63bc1428dd6a11a244",
-    (False, True, True): "717ace72e0e1a2cd82751d9b705b74bece937a406c4a0107cc4c5b69dc738476",
-    (True, False, False): "c3c266796ac7989c604e8375cea9862d4ae40ec6e7dd2b985b488d6d6c216351",
-    (True, False, True): "e084e981ab4e029f32c1b58204c13b28a26d689d569e90fb3902dc6967692965",
-    (True, True, False): "cc8b0ac7c58232d56ed12b465e2328c88e1f0ecc8186e425bf29895b5566c1ba",
-    (True, True, True): "8c05b266947a61062b7613a1cad0ccdc4a4c3c7c6dffa17eab79bf2daa8c170e",
+    (False, False, False): "59bc3628ad6164662fa62a28e40b812844aead94a28307665b70bd23111bd6c1",
+    (False, False, True): "3899b2a6c30e5dc27234d52a48300761114a0b596188529b4bef8d90535e4655",
+    (False, True, False): "8bd43639bd58cb5b72286d18e7940c2c375fd3b5f7a1a8887213c0d1f8df7916",
+    (False, True, True): "6f73fff35d61daadc3ba2d326036bee50e0fd9502e65ade8c44bce7d8db1faec",
+    (True, False, False): "a33fa0cba89ea367359d24e29e4cc51eeee4434498728f5bb5d38b301fd2c364",
+    (True, False, True): "d3894bcd82c3c3290b1986a45c5284b89ea260c1843f239c79c80a11125ffe55",
+    (True, True, False): "f73ea6ad3add74ddbf0b6f8b63b8beb01b29ea1ddf1ef17433f336aefdcc7530",
+    (True, True, True): "a144bfa3e15501bd1a2c3b431e33048891ccbaec3ad1e4daedbe46ee40193cd4",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
-    False: "073c94ac81416c97803d7c17bba84d8673d334da7b18eb5105c5d39ff287a406",
-    True: "acbe9ba1ab8b3b770931720442b10ab183d2de3c1ec39af49d48f2d926351d79",
+    False: "dc73907621c4d991420c5e9635d4fe6c6a38193d9b09d56029397bfd1ba8d5cb",
+    True: "fa918ecda4419c9dac8908f213d7ea104f57de261987aa06e2e96b5445aacae4",
 }
 COMBOS = sorted(MAIN_GUIDE)
 
@@ -267,8 +269,7 @@ def test_add_outside_sources_is_byte_identical_to_main(monkeypatch, credits, pro
     now = _add(monkeypatch, credits, proteins)
     _as_main(monkeypatch)
     main = _add(monkeypatch, credits, proteins)
-    # Ticket HOME4 (item 8): the footer's Dataset link moved; main's page had the Zenodo address there.
-    assert sha(main.replace(version.DATA_URL, "https://doi.org/10.5281/zenodo.24960362")) == MAIN_ADD[proteins]
+    assert sha(main) == MAIN_ADD[proteins]
     assert now.replace(sources_ul(now, "add-sources"), sources_ul(main, "add-sources"), 1) == main
 
 

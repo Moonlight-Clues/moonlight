@@ -159,7 +159,8 @@ def test_footer_link_is_added_by_the_home_route_only():
 
 GATE_WORDS = [investors.GATE_NAME, investors.GATE_COVER, investors.DOOR_TITLE, investors.DOOR_LABEL,
               investors.DOOR_BUTTON, investors.PROTEIN_LABEL, investors.PROTEIN_LINE, investors.PROTEIN_CREDIT,
-              investors.PROTEIN_ALT, investors.CATALOG_LABEL, investors.CATALOG_LINE, investors.RECORD_LABEL,
+              investors.PROTEIN_ALT, investors.CATALOG_LABEL, investors.CATALOG_LINE, investors.RESEARCH_LABEL,
+              investors.RESEARCH_CHECKED, investors.RESEARCH_RETRACED, investors.RECORD_LABEL,
               investors.RECORD_BIG, investors.RECORD_REST, investors.READERS_LABEL, investors.READERS_BIG,
               investors.READERS_REST, investors.READERS_SMALL, investors.FILM_LABEL, investors.FILM_TITLE,
               investors.FILM_ALT, investors.FOOT_LINK, investors.FOOT_LINE, investors.HIDDEN_CLOSE,

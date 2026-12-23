@@ -65,7 +65,7 @@ const measure = () => {
     wordmarkFont: css(".site-header a.wordmark", "fontSize"), row, past: past.slice(0, 12) };
   const header = {
     header: box(headerWrap), footer: box(footerWrap), safety: box(safety), main: box(main), targets,
-    paper: box(document.querySelector(".site-footer #paper-link")), numbers,
+    dataset: box(document.querySelector(".site-footer #data-link")), numbers,
     headerCount: document.querySelectorAll("header.site-header").length,
     footerCount: document.querySelectorAll("footer.site-footer").length,
     brandFits: brand ? brand.scrollWidth <= brand.clientWidth + 1 : false, pageFits: fits,
@@ -82,12 +82,6 @@ const measure = () => {
   const group = note ? note.querySelector(".footer-links") : null;
   const links = { hasGroup: !!group, links: [], gaps: [], sentenceBottom: null, groupTop: null, groupWidth: null,
                   noteWidth: null, fits };
-  const unionOfWords = el => {
-    const boxes = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.textContent.trim()) boxes.push(range(t));
-    return { left: Math.min(...boxes.map(b => b.left)), right: Math.max(...boxes.map(b => b.right)),
-             top: Math.min(...boxes.map(b => b.top)), bottom: Math.max(...boxes.map(b => b.bottom)) };
-  };
   const first = note && note.firstChild;  // the sentence: the note's own text, before the group
   if (first && first.nodeType === 3) links.sentenceBottom = r2(range(first).bottom);
   if (group) {
@@ -96,10 +90,9 @@ const measure = () => {
     const pieces = [];  // every link's words and every dot, left to right
     for (const n of group.childNodes) {
       if (n.nodeType === 1) {
-        // "Paper & Dataset" is one span holding two links; its words are measured, not its links' 44 px tap areas.
-        const b = n.matches("span.paper-data") ? unionOfWords(n) : range(n), tapOf = n.matches("span.paper-data") ? n.querySelector("a") : n;
+        const b = range(n);
         pieces.push({ kind: "link", text: n.textContent, left: b.left, right: b.right, top: b.top, bottom: b.bottom,
-                      tap: (r => ({ width: r2(r.width), height: r2(r.height) }))(tapOf.getBoundingClientRect()) }); }
+                      tap: (r => ({ width: r2(r.width), height: r2(r.height) }))(n.getBoundingClientRect()) }); }
       else if (n.nodeType === 3 && n.textContent.includes("·")) {
         const rr = document.createRange(); const i = n.textContent.indexOf("·"); rr.setStart(n, i); rr.setEnd(n, i + 1);
         const b = rr.getBoundingClientRect(); pieces.push({ kind: "dot", left: b.left, right: b.right, top: b.top, bottom: b.bottom }); }

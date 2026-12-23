@@ -48,14 +48,14 @@ PROBE = ROOT / "tests" / "chrome1" / "probe.js"
 FIXED = hp1.med3_site.FIXED_FINGERPRINT
 SEARCH, GUIDE = site_chrome.ONE_SEARCH_SETTING, site_chrome.GUIDE_PAGE_SETTING
 
-# What a reader sees, in order: the footer with a build, a Paper address and a release (FTR2, AG7b, HP-1, 2.66).
+# What a reader sees, in order: the footer with a build, the Dataset link and a release (FTR3, FTR2, AG7b, HP-1, 2.66).
 FOOTER_WORDS = ("Found something wrong or have any feedback? Contact hello@moonlightclues.com "
                 "Moonlight · Research exploration only · Not clinical findings · Data from Open Targets, "
-                "ClinicalTrials.gov and other public sources: Sources · Corrections · Privacy · Paper & Dataset "
+                "ClinicalTrials.gov and other public sources: Sources · Corrections · Privacy · Dataset "
                 "For AI Assistants: MCP Server . Build 0123456789ab Data: Open Targets release 26.12")
 FOOTER_LINKS = [("hello@moonlightclues.com", "mailto:hello@moonlightclues.com"), ("Sources", "/?guide=1"),
-                ("Corrections", "/corrections"), ("Privacy", "/privacy"), ("Paper", "https://example.org/paper"),
-                ("Dataset", "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"), ("MCP Server", "/add")]
+                ("Corrections", "/corrections"), ("Privacy", "/privacy"),
+                ("Dataset", "https://doi.org/10.5281/zenodo.25391311"), ("MCP Server", "/add")]
 
 
 def _links(text):
@@ -69,10 +69,10 @@ def test_the_home_file_is_the_pieces():
     (FTR1's, SRCH1's and FTR2's "pieces in the live page file once each" checks)."""
     file = PAGE_FILE.read_text(encoding="utf-8")
     assert chrome.check(file) == {"tagline": chrome.TAGLINE, "guide": "/?guide=1", "search": None, "fingerprint": "",
-                                  "paper": "", "release": "", "sources": "/?guide=1"}
+                                  "dataset": "", "release": "", "sources": "/?guide=1"}
     for name, piece, pattern in chrome.REGIONS:
         assert pattern.findall(file) == [piece], name
-    assert file.count("SRCH1") == 1 and file.count("Ticket FTR1") == 1 and file.count("FTR2") == 2
+    assert file.count("SRCH1") == 1 and file.count("Ticket FTR1") == 1 and file.count("FTR2") == 1 and file.count("FTR3") == 1
     assert site_chrome.parts()["header"] == chrome.header(home=True)
     assert site_chrome.parts()["footer"] == chrome.footer(agents_page=True)
 
@@ -94,10 +94,10 @@ def test_site_chrome_draws_the_pieces_for_every_switch(switches, monkeypatch, on
 
 
 def test_the_addresses_are_the_dictated_ones():
-    """FTR2: Paper, Dataset and MCP Server go to Shreshth's addresses."""
-    assert version.DATA_URL == chrome.DATA_URL == "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"  # ticket HOME4
+    """FTR3, FTR2: Dataset and MCP Server go to Shreshth's addresses; the paper's address stays (no footer shows it)."""
+    assert version.DATA_URL == chrome.DATA_URL == "https://doi.org/10.5281/zenodo.25391311"  # ticket FTR3
     assert version.MCP_PAGE_URL == chrome.MCP_URL == "/add"
-    assert version.PAPER_URL == chrome.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
+    assert version.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
 
 
 # ---------------------------------------------------------------- every page carries them
@@ -163,7 +163,7 @@ def test_one_page_of_every_type_has_byte_identical_header_and_footer(switches, m
     assert chrome.TAGLINE in pages["home"] and chrome.TAGLINE not in pages["disease"]
 
 
-def test_the_corrections_page_has_the_build_line_and_paper_link_like_every_page(switches, monkeypatch):
+def test_the_corrections_page_has_the_build_line_and_dataset_link_like_every_page(switches, monkeypatch):
     monkeypatch.setattr(api.version, "FINGERPRINT", "0123456789ab")
     monkeypatch.setattr(api.version, "PAPER_URL", "https://example.org/paper")
     monkeypatch.setattr(api, "_corrections_page", None)
@@ -175,21 +175,21 @@ def test_the_corrections_page_has_the_build_line_and_paper_link_like_every_page(
 # ---------------------------------------------------------------- text, links and order
 
 def test_the_footer_reads_in_this_order_with_these_links():
-    """FTR2's dictated words ("Paper & Dataset", then "For AI Assistants: MCP Server." on the next line), AG7b's
+    """FTR3's and FTR2's dictated words ("Dataset", then "For AI Assistants: MCP Server." on the next line), AG7b's
     Privacy, HP-1's Sources and data line, 2.66's order: contact line, note, links, build line."""
     footer = chrome.footer("0123456789ab", "https://example.org/paper", "26.12", agents_page=True)
     assert chrome.plain(footer) == FOOTER_WORDS
     assert _links(footer) == FOOTER_LINKS
     group = re.search(r'<span class="footer-links">(.*?)</span></div>', footer, re.S).group(1)
-    assert chrome.plain(group) == chrome.FOOTER_LINKS_WORDS and group.count("<a ") == 5  # FTR1: one group
+    assert chrome.plain(group) == chrome.FOOTER_LINKS_WORDS and group.count("<a ") == 4  # FTR1: one group
     ai = re.search(r'<div class="footer-note footer-ai">(.*?)</div>', footer, re.S).group(1)
     assert chrome.plain(ai).replace(" .", ".") == chrome.FOOTER_AI_WORDS
     order = [footer.index('class="contact"'), footer.index('<div class="footer-note">'),
              footer.index('class="footer-note footer-ai"'), footer.index('id="build-line"'), footer.index('id="release-line"')]
     assert order == sorted(order)
-    assert ' &amp; <a id="data-link"' in footer and " & " not in footer  # " & " is plain text, written as HTML
+    assert ' · <a id="data-link"' in footer and "&amp;" not in footer and "Paper" not in footer  # FTR3
     without = chrome.footer(agents_page=True)
-    assert chrome.plain(without) == FOOTER_WORDS.replace(" · Paper & Dataset", "").replace(" Build 0123456789ab", "").replace(
+    assert chrome.plain(without) == FOOTER_WORDS.replace(" · Dataset", "").replace(" Build 0123456789ab", "").replace(
         " Data: Open Targets release 26.12", "")
     assert 'id="release-line" hidden></div>' in without and 'id="build-line"></div>' in without
 
@@ -206,14 +206,14 @@ def test_the_header_reads_wordmark_guide_search_and_theme_in_that_order():
 
 
 def test_the_chrome_links_outside_only_to_its_own_addresses():
-    """Paper and Dataset are outside links when a Paper address is given; the MCP Server link is /add (ticket HUMAN1).
+    """Dataset is the one outside link (FTR3), when the page has the site's facts; the MCP Server link is /add (ticket HUMAN1).
     Every other test checks pages without their chrome (tests/chrome.py)."""
     for text in (chrome.header(home=True), chrome.header(search="x"), chrome.footer(), chrome.footer(sources="/guide#sources")):
         assert re.findall(r'<a [^>]*href="https?:[^>]*>.*?</a>', text) == []
-    with_paper = chrome.footer(paper=chrome.PAPER_URL)
-    assert [h for _w, h in _links(with_paper) if h.startswith("http")] == [chrome.PAPER_URL, chrome.DATA_URL]
-    assert with_paper.count('target="_blank"') == 2 and with_paper.count('rel="noopener noreferrer"') == 2
-    assert f'<a href="{chrome.MCP_URL}">MCP Server</a>' in chrome.footer(paper=chrome.PAPER_URL, agents_page=True)
+    with_data = chrome.footer(dataset=True)
+    assert [h for _w, h in _links(with_data) if h.startswith("http")] == [chrome.DATA_URL]
+    assert with_data.count('target="_blank"') == 1 and with_data.count('rel="noopener noreferrer"') == 1
+    assert f'<a href="{chrome.MCP_URL}">MCP Server</a>' in chrome.footer(dataset=True, agents_page=True)
 
 
 def test_no_footer_says_zenodo_and_home1s_row_is_gone():
@@ -224,14 +224,14 @@ def test_no_footer_says_zenodo_and_home1s_row_is_gone():
     assert "Data (Zenodo)" not in file and "For AI assistants" not in file
 
 
-def test_the_footer_script_adds_paper_and_dataset_only_with_an_address():
-    """FTR2: the home page's script (used only when the server did not draw Paper) builds "Paper & Dataset" as one
-    group, the Dataset link only when /api/version carries its address."""
+def test_the_footer_script_adds_dataset_alone_and_only_with_an_address():
+    """FTR3: the home page's script (used only when the server did not draw it) builds the Dataset link, only when
+    /api/version carries its address."""
     script = chrome.FOOTER_SCRIPT
-    assert 'group.className = "paper-data"' in script
-    assert 'if (typeof v.data_url === "string" && v.data_url) {' in script
+    assert "paper" not in script.lower()
+    assert 'if (v && typeof v.data_url === "string" && v.data_url && !byId("data-link")) {' in script
     assert 'data.id = "data-link"' in script and 'data.textContent = "Dataset"' in script
-    assert 'group.append(" & ", data)' in script and '.append(" · ", group)' in script
+    assert '.append(" · ", data)' in script
     assert 'byId("build-line").textContent = "Build " + v.fingerprint' in script
 
 
@@ -389,9 +389,9 @@ def test_44_px_header_targets_one_line_and_one_left_edge(seen):
             assert box and box["shown"], (where, target)
             assert box["height"] >= 44 and box["width"] >= 44, (where, target, box)
         if name == "home":
-            assert m["paper"] and m["paper"]["shown"], where  # the real paper_url: the footer has Paper
-        if m["paper"]:
-            assert m["paper"]["width"] >= 44, (where, "paper", m["paper"])  # MAIN 8: 44 px wide
+            assert m["dataset"] and m["dataset"]["shown"], where  # the site's facts: the footer has Dataset
+        if m["dataset"]:
+            assert m["dataset"]["width"] >= 44 and m["dataset"]["height"] >= 44, (where, "dataset", m["dataset"])  # MAIN 8
         crowded = m["crowdedTheme"]  # MAIN 8: the theme button keeps its 44 x 44 when the row is full
         assert crowded["width"] >= 44 and crowded["height"] >= 44, (where, "crowded theme", crowded)
         lefts = {m["header"]["left"], m["safety"]["left"], m["footer"]["left"], m["textLeft"]}
@@ -400,7 +400,7 @@ def test_44_px_header_targets_one_line_and_one_left_edge(seen):
 
 
 def test_the_footer_links_share_one_line_under_the_sentence_and_the_dots_gaps_are_equal(seen):
-    """FTR1: "Sources · Corrections · Privacy · Paper & Dataset" are one group on one line under the sentence; the gap
+    """FTR1, FTR3: "Sources · Corrections · Privacy · Dataset" are one group on one line under the sentence; the gap
     around every dot is the same; the group fits the note."""
     for where, m in _each(seen, "ftr1:"):
         f = m["links"]

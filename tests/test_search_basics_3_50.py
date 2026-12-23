@@ -7,8 +7,8 @@
    number comes from /api/version (Kashish chose that over /api/clues, which
    sends no release). Nothing is written when it is missing. HP-1 (MAIN 8): the home
    page's footer shows it too, as every page's footer does.
-4. The footer has a "Paper" link after "Corrections". Its address comes from
-   /api/version as paper_url; the page script sets it as a property.
+4. The footer has a "Dataset" link after "Privacy" (ticket FTR3: it was "Paper"). Its address comes from
+   /api/version as data_url; the page script sets it as a property.
 
 Saved answers only: the browser never reaches the network.
 """
@@ -181,7 +181,7 @@ def test_index_html_has_no_http_and_no_target_attribute():
     assert page.count(mcp) == 1
     assert "http" not in page.replace("https://cloud.umami.is/script.js", "")
     assert "target=" not in page
-    assert "paper_url" in page  # it reads the address from /api/version
+    assert "data_url" in page and "paper_url" not in page  # ticket FTR3: it reads the address from /api/version
     assert 'rel="canonical" href="/"' in page  # the server fills this in
 
 
@@ -207,12 +207,12 @@ const { chromium } = require("playwright");
 const PAGE = fs.readFileSync(process.argv[2], "utf-8");
 const INPUT = JSON.parse(fs.readFileSync(process.argv[3], "utf-8"));
 const SITE = "http://moonlight.test";
-const PAPER = INPUT.paper;
+const DATA = INPUT.data;
 
 async function scene(browser, path, versionReply) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
-  const errors = [], papers = [];
+  const errors = [];
   page.on("pageerror", problem => errors.push(String(problem)));
   await context.route("**/*", route => {
     const url = route.request().url();
@@ -223,7 +223,7 @@ async function scene(browser, path, versionReply) {
         : route.fulfill({ contentType: "application/json", body: JSON.stringify(versionReply) });
     if (url.startsWith(SITE + "/api/clues?"))
       return route.fulfill({ contentType: "application/json", body: JSON.stringify(INPUT.answer) });
-    if (url.startsWith("https://doi.org")) { papers.push(url); return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Paper</title>" }); }
+    if (url.startsWith("https://doi.org")) return route.fulfill({ contentType: "text/html", body: "<!doctype html><title>Dataset</title>" });
     return route.abort();
   });
   await page.goto(SITE + path);
@@ -232,17 +232,17 @@ async function scene(browser, path, versionReply) {
     const note = document.querySelector(".footer-note");
     const release = document.getElementById("release-line");
     const links = [...note.querySelectorAll("a")];
-    const paper = links.find(a => a.textContent === "Paper");
+    const data = links.find(a => a.textContent === "Dataset");
     const shown = el => Boolean(el) && el.getClientRects().length > 0;
     return {
       releaseText: shown(release) ? release.textContent : null,
       releaseInDomText: release ? release.textContent : null,
       noteText: note.textContent,
       linkWords: links.map(a => a.textContent),
-      paperHref: paper ? paper.getAttribute("href") : null,
-      paperTarget: paper ? paper.getAttribute("target") : null,
-      paperRel: paper ? paper.getAttribute("rel") : null,
-      paperAfterCorrections: paper ? links.findIndex(a => a.textContent === "Privacy") + 1 === links.indexOf(paper) : false,
+      dataHref: data ? data.getAttribute("href") : null,
+      dataTarget: data ? data.getAttribute("target") : null,
+      dataRel: data ? data.getAttribute("rel") : null,
+      dataAfterPrivacy: data ? links.findIndex(a => a.textContent === "Privacy") + 1 === links.indexOf(data) : false,
       resultsShown: shown(document.getElementById("results")),
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
       footerRight: Math.max(...[...document.querySelectorAll(".site-footer *")].map(e => e.getBoundingClientRect().right)),
@@ -250,14 +250,13 @@ async function scene(browser, path, versionReply) {
     };
   });
   out.errors = errors;
-  out.papers = papers;
   await context.close();
   return out;
 }
 
 (async () => {
   const browser = await chromium.launch();
-  const full = { fingerprint: "abc123def456", revision: "local", paper_url: PAPER, release: "26.09" };
+  const full = { fingerprint: "abc123def456", revision: "local", paper_url: INPUT.paper, data_url: DATA, release: "26.09" };
   const result = {
     disease: await scene(browser, "/?disease=MONDO_0000001&tab=intrials&order=az", full),
     diseaseNoRelease: await scene(browser, "/?disease=MONDO_0000001", { ...full, release: null }),
@@ -279,7 +278,7 @@ def seen(tmp_path_factory):
     folder = tmp_path_factory.mktemp("search_basics_3_50")
     script, saved = folder / "run.js", folder / "input.json"
     script.write_text(BROWSER_SCRIPT, encoding="utf-8")
-    saved.write_text(json.dumps({"answer": answer("MONDO_0000001"), "paper": PAPER_URL}), encoding="utf-8")
+    saved.write_text(json.dumps({"answer": answer("MONDO_0000001"), "paper": PAPER_URL, "data": version.DATA_URL}), encoding="utf-8")
     run = subprocess.run([node, str(script), str(PAGE_FILE), str(saved)], capture_output=True, text=True,
                          timeout=240)
     assert run.returncode == 0, run.stderr
@@ -311,20 +310,21 @@ def test_the_home_page_shows_nothing_new(seen):
     assert "release" not in seen["home"]["noteText"].lower()
 
 
-def test_the_paper_link_comes_from_api_version_and_follows_corrections(seen):
+def test_the_dataset_link_comes_from_api_version_and_follows_privacy(seen):
     one = seen["disease"]
-    assert one["paperHref"] == PAPER_URL
-    assert one["linkWords"][-2:] == ["Privacy", "Paper"]  # AG7b: Privacy is the last footer link
-    assert one["paperAfterCorrections"] is True
-    assert one["paperTarget"] == "_blank"
-    assert one["paperRel"] == "noopener noreferrer"
-    assert seen["home"]["paperHref"] == PAPER_URL
+    assert one["dataHref"] == version.DATA_URL
+    assert one["linkWords"][-2:] == ["Privacy", "Dataset"]  # FTR3: Dataset alone, no Paper
+    assert one["dataAfterPrivacy"] is True
+    assert one["dataTarget"] == "_blank"
+    assert one["dataRel"] == "noopener noreferrer"
+    assert seen["home"]["dataHref"] == version.DATA_URL
+    assert "Paper" not in one["linkWords"] + seen["home"]["linkWords"]
 
 
-def test_no_paper_link_when_version_has_no_address(seen):
+def test_no_dataset_link_when_version_has_no_address(seen):
     for name in ("diseaseNoKey", "diseaseFail"):
-        assert seen[name]["paperHref"] is None
-        assert "Paper" not in seen[name]["linkWords"]
+        assert seen[name]["dataHref"] is None
+        assert "Dataset" not in seen[name]["linkWords"]
         assert seen[name]["noteText"].rstrip().endswith("Privacy")
 
 

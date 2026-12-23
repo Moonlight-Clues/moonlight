@@ -92,7 +92,7 @@ def test_with_no_pages_llms_txt_names_the_release_of_the_pin():
 
 
 # Ticket ZEN1: the cite block reads the release from CITATION.cff (shipped in the image, in the
-# fingerprint) and the paper DOI from version.PAPER_URL, the address the footer's Paper link uses.
+# fingerprint) and the paper DOI from version.PAPER_URL (the footer no longer links it: ticket FTR3).
 
 def test_cite_block_reads_version_and_date_from_citation_cff(monkeypatch):
     from moonlight import version

@@ -95,6 +95,12 @@ PROTEIN_ALT = ("Moonlight\u2019s 3D view of the protein ERBB2 in the night view:
 CATALOG_LABEL = "The catalog"
 CATALOG_LINE = "Our dataset is listed in the U.S. National Library of Medicine's Dataset Catalog."
 CATALOG_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
+# Ticket FTR3 (words signed by Shreshth 2026-12-23): both papers, by their DOIs.
+RESEARCH_LABEL = "Research"
+RESEARCH_CHECKED = "We checked 4,631 of Moonlight's \"Approved\" cards against official medicine labels."
+RESEARCH_CHECKED_URL = "https://doi.org/10.5281/zenodo.24549100"
+RESEARCH_RETRACED = "We retraced a 2006 treatment for a rare diabetes in babies through public data."
+RESEARCH_RETRACED_URL = "https://doi.org/10.5281/zenodo.25537562"
 RECORD_LABEL = "The record"
 RECORD_BIG = "6,931 pages:"
 RECORD_REST = "3,113 diseases \u00b7 2,820 medicines \u00b7 998 proteins."
@@ -549,7 +555,7 @@ font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .door button:hover{background:var(--gold-hi)}
 .door button:focus-visible,.door a:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
 .door p{margin:0;font-size:14px;line-height:1.4;color:var(--muted)}
-.door p a{font-weight:600}
+.door p a{font-weight:600;padding:6px 0 22px}
 .label{margin:0;font-family:var(--head);font-size:14px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold)}
 .credit{margin:0;padding:16px 24px 0;border-top:1px solid var(--rule);font-size:13px;line-height:1.4;color:var(--muted)}
 .cover{padding:24px 24px 36px}
@@ -569,6 +575,9 @@ font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .stills span{font-size:14px;font-weight:600;color:var(--text);text-decoration:underline;text-underline-offset:3px}
 .catalog{font-family:var(--head);font-size:21px;font-weight:500;line-height:1.3;color:var(--text);
 text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
+.catalog.paper{font-size:18px}.rows .catalog{min-height:44px}
+/* FTR3: every link is 44 px tall. The email's and the foot link's height is padding on inline text, so no line moves; the
+email's goes mostly down, away from the password field above it. */
 .catalog:hover{color:var(--text);text-decoration-color:var(--gold-hi)}
 .film-title{margin:0;font-family:var(--head);font-size:24px;font-weight:500;color:var(--text)}
 .film{position:relative;width:100%;aspect-ratio:16/9;border:1px solid var(--muted);overflow:hidden;background:var(--night)}
@@ -584,7 +593,7 @@ border:2px solid var(--gold);display:flex;align-items:center;justify-content:cen
 .bar button:focus-visible{outline:2px solid var(--gold)}
 .track{flex:1;height:4px;background:var(--rule);border-radius:2px}.track i{display:block;width:0;height:4px;background:var(--gold);border-radius:2px}
 .foot{padding:24px 24px 32px;background:var(--night)}
-.foot p{margin:0 0 4px}.foot a{font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.foot p{margin:0 0 4px}.foot a{font-size:14px;font-weight:600;padding:14px 0;text-decoration:underline;text-underline-offset:3px}
 /* INV2: a short phone hero still keeps the caption off the gold. Upright, the hero is never shorter than 250 px + 37vw (the gold sits higher as the still widens); on its side,
 the wide still is shown and the caption kept to the left of the gold. At 340 px and under, the wordmark one size down. */
 @media (max-width:899px) and (orientation:portrait){.hero{min-height:calc(250px + 37vw)}}
@@ -613,9 +622,9 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .rows{padding:0 0 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .cell,.cell.follow{padding:40px 0;margin-top:0;border-top:1px solid var(--rule);align-self:stretch}
 .cell.follow{border-top:0;padding-top:0}.c-record,.c-filmhead{padding-bottom:24px}
-.c-catalog,.c-readers{padding-right:40px}
+.c-catalog,.c-readers{padding-right:40px}.c-research{margin-right:40px}
 .c-record,.c-stills,.c-filmhead,.c-film{padding-left:40px}
-.c-catalog{grid-area:1/1/3/2}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
+.c-catalog{grid-area:1/1}.c-research{grid-area:2/1}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
 .c-readers{grid-area:3/1/5/2}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2}
 .big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
 .readers b{font-size:44px}.readers span{font-size:18px}
@@ -642,9 +651,9 @@ def gate_html(wrong: bool = False) -> str:
     """The gate. With wrong=True the field is marked invalid; no new words.
 
     Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left (under Reduce
-    Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, record, readers,
-    film at every width, so the eye, the keyboard and screen readers agree: on a desktop, catalog beside the record,
-    then the readers beside the film."""
+    Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, research,
+    record, readers, film at every width (ticket FTR3), so the eye, the keyboard and screen readers agree: on a desktop,
+    catalog and research beside the record and its stills, then the readers beside the film."""
     s = []
     s.append(_head("For investors \u00b7 Moonlight", _gate_csp))
     s.append(preview_tags())
@@ -676,6 +685,11 @@ def gate_html(wrong: bool = False) -> str:
     s.append('<section class="cell c-catalog"><div class="stack"><p class="label">{}</p>'
              '<a class="catalog" href="{}" rel="noopener noreferrer">{}</a></div></section>\n'.format(
                  _e(CATALOG_LABEL), _e(CATALOG_URL), _e(CATALOG_LINE)))
+    papers = "".join('<a class="catalog paper" href="{}" rel="noopener noreferrer">{}</a>'.format(_e(url), _e(line))
+                     for line, url in ((RESEARCH_CHECKED, RESEARCH_CHECKED_URL),
+                                       (RESEARCH_RETRACED, RESEARCH_RETRACED_URL)))
+    s.append('<section class="cell c-research"><div class="stack"><p class="label">{}</p>{}</div></section>\n'.format(
+        _e(RESEARCH_LABEL), papers))
     stills = "".join(
         '<a href="{}"><div class="frame"><img src="{}" alt="{}" width="300" loading="lazy" decoding="async"></div>'
         '<span>{}</span></a>'.format(st["href"], asset_url(st["file"]), _e(st["alt"]), _e(st["name"]))

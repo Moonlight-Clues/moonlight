@@ -44,16 +44,18 @@ HERE = ROOT / "tests" / "home4"
 PAGE_FILE = ROOT / "web" / "index.html"
 
 LINK = '<a class="h3-sci" href="/protein/erbb2?box=science#for-scientists">More for scientists</a>'
-DATA_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
+DATA_URL = "https://doi.org/10.5281/zenodo.25391311"  # ticket FTR3: the V2.0 dataset (HOME4 had the NLM record)
 OLD_DATA_URL = "https://doi.org/10.5281/zenodo.24960362"
 DATASET_DOI = "10.5281/zenodo.24960362"
 # /protein/erbb2 and /protein/htt drawn on main (791907a, after FIX2) in SCI1g's tiny site, with the footer's Dataset address
 # changed to DATA_URL (item 8) and nothing else: sha256 of the page.
+# Ticket FTR3: re-recorded for the footer alone (Dataset, no Paper link, and its CSS); with main's footer pieces put back, each
+# page's sha256 was the one pinned before.
 MAIN_PROTEIN = {
-    ("erbb2", False): "16039e99799fdf6ad0a514c52119a4db388839ce6c8bc9c5de5f4f0c2e99a3f8",
-    ("erbb2", True): "a79e3a0ca3112d660d109ccc3b89c1b9dc94b9e29809002756594ce005e1e252",
-    ("htt", False): "c1744214dbf00a171d2eff642a00ca7d2405a9a6feb597243cb324f4e22fc52f",
-    ("htt", True): "c1744214dbf00a171d2eff642a00ca7d2405a9a6feb597243cb324f4e22fc52f",
+    ("erbb2", False): "12705034d2edea96357575d2a9d58ea0fbf5bbac35510824d3ec0c977db9d52e",
+    ("erbb2", True): "1f35dea4a95227d1d07fefa884b9e65d8fc600e71dc639725067572e333e6e0b",
+    ("htt", False): "704ac80321e4ec033825726c8f348d3bb2677ed74b05e5fd7ad9b9487a3b572f",
+    ("htt", True): "704ac80321e4ec033825726c8f348d3bb2677ed74b05e5fd7ad9b9487a3b572f",
 }
 CLOSED_BOX = '<details class="sci" id="for-scientists">'
 OPEN_BOX = '<details class="sci" id="for-scientists" open>'
@@ -280,7 +282,7 @@ def test_e_the_script_steps_the_boxes_and_recruiting_now():
 
 # ------------------------------------------------------------------ f. the footer's Dataset link
 
-def test_f_the_address_is_the_catalogue_s_and_the_paper_is_unchanged():
+def test_f_the_address_is_the_v2_dataset_s_and_the_paper_is_unchanged():
     assert version.DATA_URL == DATA_URL
     assert version.PAPER_URL == "https://doi.org/10.5281/zenodo.24549100"
     # Nothing in the code reads the dataset's own DOI from DATA_URL: the footer and /api/version are its only readers.
