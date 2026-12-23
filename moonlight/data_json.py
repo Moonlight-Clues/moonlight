@@ -42,11 +42,13 @@ Left for other tickets (fields absent until they merge, never made up here): a m
 (CHEM1), a protein's AlphaFold file link (3D1's build step checks it) and an unlisted entry's kind (LIST1).
 """
 
+import contextlib
 import json
 import math
 import os
 import pathlib
-from typing import Dict, Iterable, List, Optional, Tuple
+from contextvars import ContextVar
+from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from moonlight import correction_ids, corrections_page, disease_page, engine, medicine_page, protein_page, version
 
@@ -270,11 +272,27 @@ def token_count(text: str) -> int:
     return math.ceil(len(text.encode("utf-8")) / 3)
 
 
+# Ticket MCPFIT1. The text an answer is counted on: body_of on the .json routes. The MCP server hands its answers out
+# indented, about half as long again, so while it builds one it says here how that text is written.
+_SENT_TEXT: ContextVar[Callable[[dict], str]] = ContextVar("moonlight_sent_text", default=body_of)
+
+
+@contextlib.contextmanager
+def sent_as(text_of: Callable[[dict], str]) -> Iterator[None]:
+    """Inside, "tokens" and TOKEN_CAP are measured on text_of(answer), the text that is really sent."""
+    kept = _SENT_TEXT.set(text_of)
+    try:
+        yield
+    finally:
+        _SENT_TEXT.reset(kept)
+
+
 def with_tokens(answer: dict) -> dict:
     """The answer with "tokens" (its own count, itself included) and how the count is made."""
+    text_of = _SENT_TEXT.get()
     answer = dict(answer, tokens=0, token_method=TOKEN_METHOD)
     for _ in range(5):
-        n = token_count(body_of(answer))
+        n = token_count(text_of(answer))
         if n == answer["tokens"]:
             break
         answer["tokens"] = n

@@ -32,10 +32,10 @@ ANSWER_SOURCES = {
     "corrections_answer": "9cf0de26ad3a3801696f026b5afb02428d2a1f63cc5d9caccba17acbc0f06523",  # SRC2: three regulators
     "trials_answer": "ffac5647a3d25838de5dac3d59cd981f4aac6fd0cfb8a6fbb3564f5d2159ad4d",
     "_safe": "56d5df637dcf8d513a4c622b5041722b4a2cd833cdd24aa1d8f8a96d44cc8574",
-    "_sized": "a503e54f6e77b6518938d9ff214539dea0470ee96cc3f23998890c5556b86584",
+    "_sized": "b27af77049f28eb12ddbacc33c19f6aa50f4b56960caaf6d6d9356568179e313",  # MCPFIT1: counted on the received text
     "_error": "ce989692bd5c12c1a29c41afedfaffb1fd2d11a4cfd7efaa9358da807c99bc3d",
-    "_page_answer": "393c6a544138534df2634931e4f72b81238bbbe6b68f3f57464864e1b00e6818",  # MCP2: no section is the Approved tab, and a disease carries the box count
-    "_body": "45228622de37a3f35c07e238e403b6a945d28b01fb7225b297fea112dacabf6e",  # MCP2: **more, the disease route's box_count
+    "_page_answer": "8223b33d0d909ec85d2798968fa2bbfc2a80433cfeace9cacbeb743b017254aa",  # MCP2: no section is the Approved tab, and a disease carries the box count; MCPFIT1: counted on the received text
+    "_body": "2ece2f81e48508ccee2d560352af4ad88ab25b214c31d6da364764b5d6d3605d",  # MCP2: **more, the disease route's box_count; MCPFIT1: counted on the received text
     "disease_answer": "a9430777d97fdd96aeb5c266e493d2868df1aa42fef9ef86bdc9473cf516d87f",
     "medicine_answer": "7d1043fc32966dda27a0fefd47bb80c983e7e0e8253b4b78ac526261afe33a5b",
     "protein_answer": "4e47aa86a78b017db405e7783c8af946971edb3c202c318d9d5051550a5ac841",  # SCI1f: section science while the switch is on

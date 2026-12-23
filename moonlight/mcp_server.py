@@ -136,6 +136,11 @@ text only again (no ui:// link, no panel data, no image, whatever the switches),
       or no_match_choices, as get_protein does.
     - With both shape switches off, tools/list and every answer are main's, byte for byte. moonlight_get_status
       names the tool under switched_off only while a shape switch is on and get_protein's own two are not.
+
+Ticket MCPFIT1 (the limit on the text that is sent). An answer goes out indented by 2, about half as long again as the
+compact form the .json routes send, and its size was taken on the compact form. Every size check and every "tokens" here
+is now taken on received_text, the text the client gets; an answer over TOKEN_CAP is cut to fewer rows, with next_cursor,
+as before. What is sent keeps its indentation and its words, and the .json routes still count their own compact text.
 """
 
 import argparse
@@ -152,6 +157,7 @@ import zlib
 from typing import Annotated, Any, Callable, List, Optional, Tuple
 
 import anyio
+import pydantic_core
 from fastapi import HTTPException
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.prompts.base import Prompt
@@ -323,14 +329,35 @@ def _bad_limit(limit: Any, tool: str) -> dict:
     return {**_error("bad_limit", typed=typed, tool=tool), "error": "bad_argument"}
 
 
+# ---------------------------------------------------------------- the size of what is sent (ticket MCPFIT1)
+
+def received_text(answer: dict) -> str:
+    """The text a client receives for this answer: the safety line and schema first, then written as the SDK writes a
+    tool's answer (mcp's func_metadata._convert_to_content: JSON indented by 2). A test holds the two equal."""
+    return pydantic_core.to_json(_safe(answer), fallback=str, indent=2).decode()
+
+
+def _measured(moved_from: Optional[str] = None):
+    """While an answer is built, "tokens" and TOKEN_CAP are measured on received_text (data_json.sent_as), with what is
+    put on the answer after its rows are cut: Orphanet's statement (DEF1) and moved_from (AG3b)."""
+    def text_of(answer: dict) -> str:
+        if moved_from:
+            answer = {**answer, "moved_from": moved_from}
+        return received_text(description_credits.attach(answer))
+    return data_json.sent_as(text_of)
+
+
 # ---------------------------------------------------------------- the answers
 
 def _body(route: Callable[..., Any], slug: str, section: str = "", detail: str = "",
-          cursor: str = "", rows: int = DEFAULT_ROWS, **more: Any) -> Tuple[int, Optional[dict]]:
+          cursor: str = "", rows: int = DEFAULT_ROWS, moved_from: Optional[str] = None,
+          **more: Any) -> Tuple[int, Optional[dict]]:
     """A .json route's own answer and status, called in this process with the same arguments (AG3b), and
-    rows a list (AG3e). (404, None) for its 404; (400, its refusal) for an argument it does not take."""
+    rows a list (AG3e). (404, None) for its 404; (400, its refusal) for an argument it does not take.
+    Ticket MCPFIT1: cut to TOKEN_CAP on the text this server sends, not on the route's compact body."""
     try:
-        answer = route(slug, section, detail, cursor, rows, **more)
+        with _measured(moved_from):
+            answer = route(slug, section, detail, cursor, rows, **more)
         return answer.status_code, json.loads(answer.body)  # AG1: its 404 and 400 are responses
     except HTTPException as refused:
         if refused.status_code != 404:
@@ -482,6 +509,7 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "", curso
     if slug is None:
         slug, candidates = _by_name(key, text)
     more = {"box_count": True} if key == "disease" else {}  # ticket MCP2: the folded box's own count
+    more["moved_from"] = moved[0] if moved is not None else None  # ticket MCPFIT1: counted before the rows are cut
     status, answer = 404, None
     if slug:
         # Ticket MCP2. No section is the counts and the Approved list; in_trials and new_clues by section. A page
@@ -497,7 +525,8 @@ def _page_answer(key: str, text: str, section: str = "", detail: str = "", curso
         answer = None
     if answer is not None and moved is not None:  # the page it moved to, saying where from (AG3b)
         rest = {k: v for k, v in answer.items() if k != "safety"}
-        answer = data_json.with_tokens({"safety": answer["safety"], "moved_from": moved[0], **rest})
+        with _measured():
+            answer = data_json.with_tokens({"safety": answer["safety"], "moved_from": moved[0], **rest})
     if answer is None:
         if candidates:
             return {**_error("no_match_choices", kind=key, typed=text, tool=kind.tool), "matches": candidates}, None
@@ -523,10 +552,12 @@ def _ea_section_answer(key: str, text: str, detail: str = "", cursor: str = "", 
         return _error("bad_argument", words=data_json.BAD_DETAIL, tool=kind.tool)
     if cursor and not cursor.isdigit():
         return _error("bad_argument", words=data_json.BAD_CURSOR, tool=kind.tool)
-    answer = expanded_access_mcp.answer(head, key, int(cursor) if cursor else 0, _rows(limit))
+    with _measured(head.get("moved_from")):
+        answer = expanded_access_mcp.answer(head, key, int(cursor) if cursor else 0, _rows(limit))
     if "moved_from" in head:
         rest = {k: v for k, v in answer.items() if k not in ("safety", "tokens", "token_method")}
-        answer = data_json.with_tokens({"safety": answer["safety"], "moved_from": head["moved_from"], **rest})
+        with _measured():
+            answer = data_json.with_tokens({"safety": answer["safety"], "moved_from": head["moved_from"], **rest})
     return answer
 
 
@@ -565,12 +596,15 @@ def _science_section_answer(symbol: str, detail: str = "", cursor: str = "",
         return _error("bad_argument", words=data_json.BAD_DETAIL, tool="moonlight_get_protein")
     if cursor and not str(cursor).isdigit():
         return _error("bad_argument", words=data_json.BAD_CURSOR, tool="moonlight_get_protein")
-    return protein_science_mcp.answer(head, slug)
+    with _measured():
+        return protein_science_mcp.answer(head, slug)
 
 
 def _sized(answer: dict) -> dict:
-    """The answer as the tool serves it (safety, schema, the rest), with its own token count (D3)."""
-    return data_json.with_tokens(_safe(answer))
+    """The answer as the tool serves it (safety, schema, the rest), with its own token count (D3), counted on the
+    text the client receives (ticket MCPFIT1)."""
+    with _measured():
+        return data_json.with_tokens(_safe(answer))
 
 
 def _search_row(hit: one_search.Hit, exact: bool) -> dict:

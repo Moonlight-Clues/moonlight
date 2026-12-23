@@ -254,7 +254,7 @@ def test_existing_tool_answers_stay_the_same_as_the_json_routes(site, built):
     assert status == 200 and ag3.plain(got_med) == ag3.plain(want_med)
     got_prot = call("moonlight_get_protein", {"symbol": protein, "limit": ag3.ROUTE_ROWS})
     status, want_prot = ag3.route(site, f"/protein/{protein}.json?detail=full")
-    assert status == 200 and got_prot == want_prot
+    assert status == 200 and ag3.same_as_route(got_prot, want_prot)
     search = call("moonlight_search", {"q": "arthritis"})
     assert search["safety"] == SAFETY and "results" in search
     corrections = call("moonlight_list_corrections", {})

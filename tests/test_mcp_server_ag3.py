@@ -196,6 +196,30 @@ def plain(answer):
     return out
 
 
+def received_tokens(answer):
+    """Ticket MCPFIT1. The size of the text a client receives for this answer (indented by 2), by TOKEN_METHOD."""
+    answer = {"safety": answer["safety"], "schema": mcp_server.SCHEMA, **answer}
+    return data_json.token_count(json.dumps(answer, ensure_ascii=False, indent=2))
+
+
+def same_as_route(got, want):
+    """Ticket MCPFIT1. The MCP answer is its .json route's own, but for "tokens" (each counts the text it sends) and,
+    when the MCP's longer text would pass the cap, a list cut at an earlier row, with next_cursor to read on."""
+    got, want = plain(got), plain(want)
+    assert {k: v for k, v in got.items() if k != "tabs"} == {k: v for k, v in want.items() if k != "tabs"}
+    assert list(got.get("tabs") or {}) == list(want.get("tabs") or {})
+    for name, tab in (got.get("tabs") or {}).items():
+        full = want["tabs"][name]
+        if tab is None or len(tab["rows"]) == len(full["rows"]):
+            assert tab == full, name
+            continue
+        n = len(tab["rows"])
+        assert 0 < n < len(full["rows"]) and tab["rows"] == full["rows"][:n], name
+        assert (tab["rows_total"], tab["cursor"]) == (full["rows_total"], full["cursor"]), name
+        assert tab["next_cursor"] == str(int(tab["cursor"]) + n), name
+    return True
+
+
 def default_route(site, path):
     """Ticket MCP2. The route's answer for what the MCP gives with no section: the counts and the Approved tab."""
     status, answer = route(site, path + ("&" if "?" in path else "?") + "section=approved")
@@ -428,7 +452,7 @@ def test_every_protein_is_the_same_answer_as_its_json_route_clues_and_all(site, 
     for (slug, protein_id, _symbol), by_slug, by_id in zip(proteins, got[0::2], got[1::2]):
         status, want = route(site, f"/protein/{slug}.json?detail=full")
         assert status == 200
-        assert as_route(by_slug) == want, slug
+        assert same_as_route(by_slug, want), slug
         assert by_id == by_slug, slug
         # the clues are /api/protein-clues' own rows, as the page's script draws them
         clues = site.get("/api/protein-clues", params={"id": protein_id}).json()["rows"]
@@ -444,8 +468,8 @@ def test_a_protein_by_its_symbol_is_the_same_answer(site, built):
     slug, symbol = rows_of(built, "proteins", "select slug, symbol from protein where slug = lower(symbol) "
                                                "order by slug")[0]
     _status, want = route(site, f"/protein/{slug}.json?detail=full")
-    assert as_route(one("moonlight_get_protein", symbol, limit=ROUTE_ROWS)) == want
-    assert as_route(one("moonlight_get_protein", symbol.lower(), limit=ROUTE_ROWS)) == want
+    assert same_as_route(one("moonlight_get_protein", symbol, limit=ROUTE_ROWS), want)
+    assert same_as_route(one("moonlight_get_protein", symbol.lower(), limit=ROUTE_ROWS), want)
 
 
 # ------------------------------------------------------------------ D5: errors say how to fix the call
