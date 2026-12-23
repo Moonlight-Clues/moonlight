@@ -75,6 +75,13 @@ LATER_2_54 = {
 # Ticket CLUE1 (MAIN 17, 22 Dec 2026, Shreshth's written yes) left two more out of the Addison page:
 # cosyntropin and corticotropin zinc hydroxide. A test change that only follows that decision.
 LATER_CLUE1 = {ADDISON: ["CHEMBL2103784", "CHEMBL1201609"]}
+# Ticket CLUE6 (MAIN 17, 23 Dec 2026, safety fix under the V2.0 freeze) left two more out of
+# haemophilia A (caplacizumab, drotrecogin) and two more out of Addison (aminoglutethimide,
+# trilostane). A test change that only follows that decision.
+LATER_CLUE6 = {
+    HAEMOPHILIA_A: ["CHEMBL2109624", "CHEMBL2109065"],
+    ADDISON: ["CHEMBL488", "CHEMBL1200907"],
+}
 NEW_ENTRIES = [{"medicine_id": medicine_id, "disease_id": disease_id, "date": THE_DAY}
                for disease_id, ids in NEW.items() for medicine_id in ids]
 
@@ -175,8 +182,9 @@ def test_no_pair_is_written_twice():
 
 
 def test_the_engine_reads_each_pages_new_entries():
-    assert engine.pushes_wrong_way(HAEMOPHILIA_A) == set(NEW[HAEMOPHILIA_A])
-    assert engine.pushes_wrong_way(ADDISON) == ADDISON_ALREADY | set(NEW[ADDISON]) | set(LATER_CLUE1[ADDISON])
+    assert engine.pushes_wrong_way(HAEMOPHILIA_A) == set(NEW[HAEMOPHILIA_A]) | set(LATER_CLUE6[HAEMOPHILIA_A])
+    assert engine.pushes_wrong_way(ADDISON) == (
+        ADDISON_ALREADY | set(NEW[ADDISON]) | set(LATER_CLUE1[ADDISON]) | set(LATER_CLUE6[ADDISON]))
     assert engine.pushes_wrong_way(PROSTATE) == set(NEW[PROSTATE]) | set(LATER_2_54[PROSTATE])
     assert engine.pushes_wrong_way(SPINAL_CORD) == set()
     assert engine.pushes_wrong_way(GRAVES) == set(LATER_2_54[GRAVES])
@@ -243,7 +251,8 @@ def test_now_they_are_gone_from_new_clues_and_both_trials_boxes(disease_id):
 def test_every_other_card_stays_in_its_order(disease_id):
     cards = saved(disease_id)
     answer = page(disease_id)
-    gone = set(NEW[disease_id]) | set(LATER_2_54.get(disease_id, [])) | set(LATER_CLUE1.get(disease_id, []))  # Ticket 2.54, Q5; CLUE1
+    gone = (set(NEW[disease_id]) | set(LATER_2_54.get(disease_id, []))
+            | set(LATER_CLUE1.get(disease_id, [])) | set(LATER_CLUE6.get(disease_id, [])))  # Ticket 2.54, Q5; CLUE1; CLUE6
     for tab in CLUE_TABS + TRIAL_BOXES:
         expected = [i for i in ids(cards, (tab,)) if i not in gone]
         assert sorted(shown(answer, (tab,))) == sorted(expected)
@@ -253,7 +262,7 @@ def test_every_other_card_stays_in_its_order(disease_id):
 
 # Ticket 2.54, signed answer Q5: the prostate page now has two more taken out
 # (testosterone propionate and methyltestosterone, both new clues), so 2, not 0.
-@pytest.mark.parametrize("disease_id, count", [(HAEMOPHILIA_A, 10), (ADDISON, 3),
+@pytest.mark.parametrize("disease_id, count", [(HAEMOPHILIA_A, 12), (ADDISON, 5),
                                                (PROSTATE, 2)])
 def test_the_wrong_way_line_counts_only_the_new_clues_taken_out(disease_id, count):
     """The line counts new clues only. Mifepristone is the one new clue on
