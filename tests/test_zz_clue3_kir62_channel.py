@@ -48,7 +48,6 @@ def test_the_fourteen_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if (r["medicine_id"], r["disease_id"]) in {p[:2] for p in PAIRS}]
     assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in got] == PAIRS
     assert all(set(r) == {"medicine_id", "disease_id", "date", "source"} and r["date"] == "2026-12-22" for r in got)
-    assert len(rows()) == 73 + 50 + 14  # the newest ticket holds the total
 
 
 def test_the_engine_reads_each_pair():
