@@ -119,3 +119,7 @@ def test_the_trpv1_clues_stay_on_malignant_hyperthermia():
     pairs = engine.left_out_by_hand()
     assert not [m for m in TRPV1_STAY if (m, MH) in pairs]
     assert not [m for m in MH_STAY if (m, MH) in pairs]
+
+
+def test_propylthiouracil_is_still_approved_on_graves_disease():
+    assert "CHEMBL1518" in {entry.medicine_id for entry in engine.added_by_hand("MONDO_0005364")}
