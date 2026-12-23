@@ -137,7 +137,7 @@ def test_limit_200_is_the_json_routes_own_answer_and_stays_under_the_cap(site, b
     # MCP2: no section is the Approved list only; the cut list, In trials, is asked for by its section.
     _status, want = route(site, "/disease/asthma.json?section=in_trials")
     got = ask("moonlight_get_disease", name_or_id="asthma", section="in_trials", limit=200)
-    assert ag3.plain(got) == ag3.plain(want)
+    assert ag3.same_as_route(got, want)  # MCPFIT1: the MCP's longer text is cut at an earlier row
     assert got["tabs"]["in_trials"]["rows_total"] > len(got["tabs"]["in_trials"]["rows"]) > 25  # the cap cut it
     assert got["tokens"] <= data_json.TOKEN_CAP
     medicine = first_of(built, "medicine")
@@ -145,7 +145,7 @@ def test_limit_200_is_the_json_routes_own_answer_and_stays_under_the_cap(site, b
     assert ag3.plain(ask("moonlight_get_medicine", name=medicine, limit=200)) == ag3.plain(want)
     protein = first_of(built, "protein")
     _status, want = route(site, f"/protein/{protein}.json?detail=full")
-    assert ask("moonlight_get_protein", symbol=protein, limit=200) == want
+    assert ag3.same_as_route(ask("moonlight_get_protein", symbol=protein, limit=200), want)
     corrections = ask("moonlight_list_corrections", limit=200)
     assert 25 < len(corrections["rows"]) <= 200 and corrections["tokens"] <= data_json.TOKEN_CAP
     assert corrections["shown"] == f"shown {len(corrections['rows'])} of {corrections['rows_total']}"

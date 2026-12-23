@@ -170,7 +170,7 @@ def test_the_largest_disease_is_read_to_its_last_row_by_following_next_cursor(si
             cursor = ""
             for answer in answers:
                 _status, want = route(site, f"/disease/{slug}.json?section={section}&detail={detail}&cursor={cursor}")
-                assert ag3.plain(answer) == ag3.plain(want)
+                assert ag3.same_as_route(answer, want)
                 cursor = answer["tabs"][section]["next_cursor"]
             _status, last = route(site, f"/disease/{slug}.json?section={section}&detail={detail}"
                                         f"&cursor={total - 1}")
@@ -193,11 +193,11 @@ def test_medicine_and_protein_take_section_detail_and_cursor_as_their_routes(sit
         for detail in ("", "full"):
             got = ask("moonlight_get_medicine", name=medicine, section=section, detail=detail, cursor="0")
             _status, want = route(site, f"/medicine/{medicine}.json?section={section}&detail={detail}&cursor=0")
-            assert got == want, (section, detail)
+            assert ag3.same_as_route(got, want), (section, detail)
     for section in ("medicines", "diseases", "new_clues"):
         got = ask("moonlight_get_protein", symbol=protein, section=section, cursor="0")
         _status, want = route(site, f"/protein/{protein}.json?section={section}&detail=full&cursor=0")
-        assert got == want, section  # a protein's rows always keep their direction (detail=full)
+        assert ag3.same_as_route(got, want), section  # a protein's rows always keep their direction (detail=full)
 
 
 def test_a_bad_section_detail_or_cursor_answers_the_routes_words_and_how_to_fix(site, built):
@@ -227,7 +227,7 @@ def test_corrections_is_cut_at_the_token_cap_and_read_to_the_end_newest_first(si
         got = one("moonlight_list_corrections", cursor=cursor) if cursor else first
         raw = call([("moonlight_list_corrections", {"cursor": cursor} if cursor else {})], raw=True)[0]
         assert raw["tokens"] <= data_json.TOKEN_CAP
-        assert raw["tokens"] == data_json.token_count(data_json.body_of({**raw}))  # its own count, itself included
+        assert raw["tokens"] == ag3.received_tokens(raw)  # its own count, itself included (MCPFIT1: as received)
         assert raw["token_method"] == data_json.TOKEN_METHOD
         assert got["cursor"] == (cursor or "0")
         rows += got["rows"]
@@ -260,7 +260,7 @@ def test_search_says_its_tokens_and_token_method_and_stays_under_the_cap(site):
     for q in ("insulin", "arthritis", "disease", "zzqx"):
         raw = call([("moonlight_search", {"q": q})], raw=True)[0]
         assert raw["token_method"] == data_json.TOKEN_METHOD
-        assert raw["tokens"] == data_json.token_count(data_json.body_of(raw)) <= data_json.TOKEN_CAP
+        assert raw["tokens"] == ag3.received_tokens(raw) <= data_json.TOKEN_CAP  # MCPFIT1: as received
 
 
 # ------------------------------------------------------------------ 4. old ids
@@ -284,7 +284,7 @@ def test_an_old_id_goes_to_its_page_as_the_disease_address_does_and_says_where_f
             assert list(got)[:2] == ["safety", "moved_from"]
             rest = ag3.plain({k: v for k, v in got.items() if k != "moved_from"})
             assert rest == ag3.plain(want)
-            assert got["tokens"] == data_json.token_count(data_json.body_of(got)) <= data_json.TOKEN_CAP
+            assert got["tokens"] == ag3.received_tokens(got) <= data_json.TOKEN_CAP  # MCPFIT1: as received
 
 
 def test_a_retired_id_of_moved_addresses_is_followed_as_the_address_does(site, built, monkeypatch):

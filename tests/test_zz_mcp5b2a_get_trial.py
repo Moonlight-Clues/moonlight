@@ -60,7 +60,8 @@ def _row():
     return (NUMBER, body, ["United States", "France"], [helper.MS, helper.NOPAGE, helper.BREAST], "2024-01-15")
 
 
-# The whole answer. tokens is the server's own count of this JSON (UTF-8 bytes / 3, rounded up).
+# The whole answer. tokens is the server's own count of this JSON as a client receives
+# it, indented (UTF-8 bytes / 3, rounded up; ticket MCPFIT1).
 BODY = {
     "safety": SAFETY,
     "schema": "1",
@@ -82,7 +83,7 @@ BODY = {
     "checked_on": helper.CHECKED,
     "who_can_join": JOIN,
     "next_cursor": None,
-    "tokens": 300,
+    "tokens": 359,
     "token_method": "Estimated: the answer's UTF-8 bytes divided by 3, rounded up.",
 }
 

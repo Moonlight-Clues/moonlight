@@ -101,7 +101,7 @@ def test_a_section_cut_short_says_shown_n_of_total_with_next_cursor_and_the_cut_
         got = ask("moonlight_get_disease", name_or_id=slug, section="in_trials", cursor=cursor, limit=ag3.ROUTE_ROWS)
         check_tab("in_trials", got["tabs"]["in_trials"])
         _status, want = route(site, f"/disease/{slug}.json?section=in_trials&cursor={cursor}")
-        assert ag3.plain(got) == ag3.plain(want)  # MCP2: the MCP's disease answer holds one more count
+        assert ag3.same_as_route(got, want)  # MCP2: the MCP's disease answer holds one more count
         last, cursor = got["tabs"]["in_trials"], got["tabs"]["in_trials"]["next_cursor"]
     assert last["cut_short"].startswith("Cut short: this is the last part of a longer list")
     past = ask("moonlight_get_disease", name_or_id=slug, section="in_trials", cursor=str(total + 5))

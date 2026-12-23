@@ -279,14 +279,14 @@ def _main_sources(monkeypatch):
     monkeypatch.setattr(data_json, "SOURCES", src2_restore.main_source_lists())
 
 
-def _same_but_sources(now: dict, main: dict):
+def _same_but_sources(now: dict, main: dict, counted=data_json.with_tokens):
     assert set(now) == set(main)
     for key in now:
         if key in ("sources", "tokens"):
             continue
         assert now[key] == main[key], key
     # The token count is the answer measuring itself: it moves only by what the sources moved.
-    assert now["tokens"] == data_json.with_tokens(copy.deepcopy({k: v for k, v in now.items() if k != "tokens"}))[
+    assert now["tokens"] == counted(copy.deepcopy({k: v for k, v in now.items() if k != "tokens"}))[
         "tokens"]
 
 
@@ -308,7 +308,7 @@ def test_mcp_answers_change_only_in_their_sources(site, built, monkeypatch):
         _same_but_sources(now[path], main[path])
     for kind in tools:
         assert "sources" in tools[kind], kind
-        _same_but_sources(tools[kind], main_tools[kind])
+        _same_but_sources(tools[kind], main_tools[kind], mcp_server._sized)  # MCPFIT1: counted as received
 
 
 def test_the_corrections_answer_changes_only_in_its_sources(monkeypatch):
@@ -317,7 +317,7 @@ def test_the_corrections_answer_changes_only_in_its_sources(monkeypatch):
     main = mcp_server.corrections_answer()
     assert [s["name"] for s in now["sources"]] == ["Open Targets", "FDA", "EMA", "PMDA"]
     assert [s["name"] for s in main["sources"]] == ["Open Targets", "FDA, EMA, PMDA"]
-    _same_but_sources(now, main)
+    _same_but_sources(now, main, mcp_server._sized)  # MCPFIT1: counted as received
 
 
 # ------------------------------------------------------------------ in a real browser
