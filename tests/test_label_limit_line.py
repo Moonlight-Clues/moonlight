@@ -321,9 +321,11 @@ def test_neither_is_hidden_by_the_older_withdrawn_flag(entry, warnings):
 
 
 def test_the_new_entries_clash_with_no_existing_rule():
-    ids = {IMATINIB, IMATINIB_TABLET, PROPYLTHIOURACIL}
+    # CLUE5, 23 Dec 2026: checks the pair, not the medicine alone; propylthiouracil is left out on MONDO_0018612.
+    pairs = {(entry["medicine_id"], entry["disease_id"]) for entry in NEW_TWO} | {
+        (IMATINIB_TABLET, NEW_TWO[0]["disease_id"])}
     for file in (CORRECTIONS_FILE, LEFT_OUT_FILE):
-        assert not [one for one in load(file) if one["medicine_id"] in ids]
+        assert not [one for one in load(file) if (one["medicine_id"], one["disease_id"]) in pairs]
     assert engine.approvals_left_out() == []
 
 
