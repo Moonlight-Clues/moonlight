@@ -56,6 +56,7 @@ PAIRS = [
 OLDER = {
     ("CHEMBL1201515", "MONDO_0009877"),  # pegvisomant, CLUE2
     ("CHEMBL2109065", HA),  # drotrecogin, CLUE6
+    ("CHEMBL2109065", "MONDO_0002243"),  # drotrecogin, hemorrhagic disease, CLUE10
 }
 # Carbonic anhydrase inhibitors stay on osteopetrosis. Other CLUE6 not-added pairs stay too.
 CA_STAY = ("CHEMBL20", "CHEMBL220491", "CHEMBL17", "CHEMBL218490", "CHEMBL18", "CHEMBL220492")

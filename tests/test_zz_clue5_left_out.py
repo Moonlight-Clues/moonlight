@@ -81,6 +81,9 @@ OLDER = {
     ("CHEMBL1200585", CAIS),  # oxymetholone, CLUE1
     ("CHEMBL1008", "MONDO_0007163"),  # bepridil, CLUE2
     ("CHEMBL473159", "MONDO_0007163"),  # phloroglucinol, CLUE2
+    ("CHEMBL1008", "MONDO_0008457"),  # bepridil, SCA6, CLUE10
+    ("CHEMBL508102", "MONDO_0005420"),  # carbimazole, hypothyroidism, CLUE10
+    ("CHEMBL1515", "MONDO_0005420"),  # methimazole, hypothyroidism, CLUE10
 }
 # Still shown on MONDO_0018493 (23 Dec 2026 live /api/clues): TRPV1, and the three CACNA1S
 # gabapentinoids whose direction is unknown, so they were not in the twenty.
