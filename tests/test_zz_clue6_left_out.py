@@ -78,6 +78,7 @@ OLDER = {
     ("CHEMBL2109624", "MONDO_0015629"),  # caplacizumab, TTP / VWD type 2B, CLUE1
     ("CHEMBL2109065", "MONDO_0018660"),  # drotrecogin, hemophilia, CLUE7
     ("CHEMBL2109065", "MONDO_0010604"),  # drotrecogin, hemophilia B, CLUE7
+    ("CHEMBL1201505", "HP_0011900"),  # fibrinolysin, hypofibrinogenemia, CLUE8
 }
 # Still shown: labels have no long QT warning, or the group was not added.
 LQTS_STAY = ("CHEMBL284348", "CHEMBL821")  # dalfampridine, guanidine
