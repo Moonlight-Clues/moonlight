@@ -53,7 +53,8 @@ SLUGS = {**p6.SLUGS, T2D: "type-2-diabetes-mellitus", AML: "acute-myeloid-leukem
 
 # The Approved tab's number on each page: the main list only (the ticket's "Expected").
 # FOLD1 (MAIN 8): RA 51 -> 48 and asthma 48 -> 42, salt and ester cards folded into their parents' cards
-APPROVED = {FRAGILE_X: 0, HPAH: 0, PAH: 11, RA: 48, T2D: 44, AML: 15, CUSHING: 4, EPILEPSY: 23, ASTHMA: 42,
+# SAFE7 (MAIN 17): asthma 42 -> 41. C-649 moves aclidinium into the red box, off the main list.
+APPROVED = {FRAGILE_X: 0, HPAH: 0, PAH: 11, RA: 48, T2D: 44, AML: 15, CUSHING: 4, EPILEPSY: 23, ASTHMA: 41,
             C3G: 2}
 WIDER_TITLE = "Approved for a wider group"
 OPPOSITE_TITLE = "These push the opposite way to the approved medicines for this disease."
