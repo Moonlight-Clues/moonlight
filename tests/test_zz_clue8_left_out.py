@@ -56,11 +56,17 @@ OLDER = {
     ("CHEMBL231779", "MONDO_0010602"),  # apixaban, hemophilia A, 24 Nov
     ("CHEMBL1269025", "MONDO_0010602"),  # edoxaban, hemophilia A, 24 Nov
     ("CHEMBL1201505", "MONDO_0008737"),  # fibrinolysin, afibrinogenemia, CLUE6
+    ("CHEMBL198362", "MONDO_0002243"),  # rivaroxaban, hemorrhagic disease, CLUE10
+    ("CHEMBL231779", "MONDO_0002243"),  # apixaban, hemorrhagic disease, CLUE10
+    ("CHEMBL1269025", "MONDO_0002243"),  # edoxaban, hemorrhagic disease, CLUE10
+    ("CHEMBL512351", "MONDO_0002243"),  # betrixaban, hemorrhagic disease, CLUE10
+    ("CHEMBL1201584", "MONDO_0002243"),  # abciximab, hemorrhagic disease, CLUE10
+    ("CHEMBL1174", "MONDO_0002243"),  # eptifibatide, hemorrhagic disease, CLUE10
+    ("CHEMBL916", "MONDO_0002243"),  # tirofiban, hemorrhagic disease, CLUE10
 }
 # Parent pages the source does not name, siblings, and CLUE6's fibrinogen-deficiency stay.
 STAY = [
     ("MONDO_0002242", "CHEMBL231779"),  # apixaban, coagulation protein disease
-    ("MONDO_0002243", "CHEMBL231779"),  # apixaban, hemorrhagic disease
     ("MONDO_0031009", "CHEMBL916"),  # tirofiban, Glanzmann thrombasthenia 2
     ("HP_0001928", "CHEMBL1201505"),  # fibrinolysin, abnormality of coagulation
     ("MONDO_0018060", "CHEMBL1201505"),  # fibrinolysin, congenital fibrinogen deficiency
