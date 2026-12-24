@@ -90,7 +90,7 @@ RED_2_45 = {
     # Ticket 3.10 (MAIN 4, 25 Nov, Q14): mannitol's red entry on asthma was deleted, so it is
     # a plain card again (with the DIAGNOSTIC tag). It was CHEMBL689 here.
     # Ticket 2.58 (25N-13): ipratropium (CHEMBL1621597) lost its red note too.
-    ASTHMA: {"CHEMBL1512"},  # flunisolide
+    ASTHMA: {"CHEMBL1512", "CHEMBL1194325"},  # flunisolide; SAFE7 C-649 aclidinium
     AML: {"CHEMBL4297573"},  # tagraxofusp
     "MONDO_0002050": {"CHEMBL49"},  # buspirone, depressive disorder
     # Ticket 2.52 put the red warning on six cards of type 2 diabetes (biotin,

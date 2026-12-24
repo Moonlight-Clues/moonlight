@@ -115,11 +115,15 @@ def test_b_on_the_link_is_after_the_note_outside_the_3d_block(site):
     note = card.index('<p class="s3d-note" id="home-3d-note">')
     block_end = card.index("</div>", note)  # the end of the 3D block (.h3-3d), which scripts off and paper hide
     assert note < block_end < card.index(LINK) < card.index("<noscript>")
+    # SAFE7 C-649: aclidinium's page on the proof site. Asthma was its only card
+    # there, so the home count is 456. On the live site aclidinium keeps its other
+    # approvals, so its page stays.
     main = (HERE / "home_section_main.html").read_text(encoding="utf-8")
     assert home.replace(f'<p class="h3-sci-line">{LINK}</p>', "", 1) == main
 
 
 def test_b_off_or_no_row_no_link_and_the_section_is_as_on_main(site, monkeypatch):
+    # SAFE7 C-649: the same proof-site count, 456. See the comment above.
     main = (HERE / "home_section_main.html").read_text(encoding="utf-8")
     assert home3._home(site(science=False).get("/").text) == main
     monkeypatch.setattr(protein_science, "row_for_slug", lambda slug: None)

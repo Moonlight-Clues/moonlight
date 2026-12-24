@@ -337,6 +337,21 @@ def test_the_offline_before_is_the_live_answer_saved_at_recording(disease, befor
         saved = dict(saved)
         saved["new_clues"] = [c for c in saved["new_clues"] if c["id"] not in gone]
         saved["wrong_way_line"] = engine.wrong_way_line(12)
+    if disease == "MONDO_0004979":
+        # Ticket SAFE7 (MAIN 17, 24 Dec 2026): C-649 puts aclidinium in the red box.
+        # The card keeps its place and gains the warning. A test change that only
+        # follows that decision.
+        saved = dict(saved)
+        saved["approved"] = [
+            dict(card, warning=engine.SECOND_NOTE) if card["id"] == "CHEMBL1194325" else card
+            for card in saved["approved"]]
+        saved["wrong_approvals_box"] = ["CHEMBL1194325"] + list(saved.get("wrong_approvals_box", []))
+    if disease == "MONDO_0010200":
+        # Ticket SAFE7: C-657. Zinc gluconate's trial card on Wilson disease goes,
+        # the same way an earlier correction hides a trial of a false approval.
+        saved = dict(saved)
+        saved["more_in_trials"] = [card for card in saved["more_in_trials"]
+                                   if card["id"] != "CHEMBL3833377"]
     assert now == saved
 
 

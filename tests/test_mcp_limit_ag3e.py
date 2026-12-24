@@ -313,6 +313,8 @@ def test_remap1_breast_cancer_json_route_digests(site):
 
 def test_the_json_routes_are_byte_identical_to_before_and_take_no_limit(site):
     # Ticket SAFE4 (MAIN 17) re-recorded the 11 pneumonia digests: C-620 moves hydrocortisone to the red box.
+    # SAFE7 C-649: asthma's 11 digests follow aclidinium into the red box. On the proof site
+    # aclidinium's page is gone, so its 11 routes answer 404. On the live site the page stays.
     before = json.loads(BEFORE.read_text(encoding="utf-8"))
     assert len(before) > 1000
     import count1_restore  # ticket COUNT1: draw without approved_tab (the only thing COUNT1 changed in a route)
