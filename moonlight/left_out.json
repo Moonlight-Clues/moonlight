@@ -285,5 +285,11 @@
   {"medicine_id": "CHEMBL2108594", "disease_id": "MONDO_0007606", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/fibrodysplasia-ossificans-progressiva/"},
   {"medicine_id": "CHEMBL254328", "disease_id": "MONDO_0015128", "date": "2026-12-24", "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4880116/"},
   {"medicine_id": "CHEMBL1008", "disease_id": "MONDO_0008457", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/spinocerebellar-ataxia-type-6/"},
-  {"medicine_id": "CHEMBL1027", "disease_id": "MONDO_0014633", "date": "2026-12-24", "source": "https://www.ebi.ac.uk/gene2phenotype/lgd/G2P00319"}
+  {"medicine_id": "CHEMBL1027", "disease_id": "MONDO_0014633", "date": "2026-12-24", "source": "https://www.ebi.ac.uk/gene2phenotype/lgd/G2P00319"},
+  {"medicine_id": "CHEMBL1082407", "disease_id": "MONDO_0021023", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/androgen-insensitivity-syndrome/"},
+  {"medicine_id": "CHEMBL254328", "disease_id": "MONDO_0021023", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/androgen-insensitivity-syndrome/"},
+  {"medicine_id": "CHEMBL3183409", "disease_id": "MONDO_0021023", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/androgen-insensitivity-syndrome/"},
+  {"medicine_id": "CHEMBL409", "disease_id": "MONDO_0021023", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/androgen-insensitivity-syndrome/"},
+  {"medicine_id": "CHEMBL3590187", "disease_id": "MONDO_0021023", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/androgen-insensitivity-syndrome/"},
+  {"medicine_id": "CHEMBL1274", "disease_id": "MONDO_0021023", "date": "2026-12-24", "source": "https://medlineplus.gov/genetics/condition/androgen-insensitivity-syndrome/"}
 ]
