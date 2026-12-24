@@ -169,6 +169,10 @@ def test_example_2_the_real_file_warns_under_the_three_diseases_only():
             # Ticket 2.52 (25 Nov): nitric oxide, whose label is for newborns, a
             # different disease than pulmonary arterial hypertension.
             assert engine.looks_wrong(other) == {"CHEMBL1200689"}
+        elif other == "MONDO_0005271":
+            # SAFE7 C-648: glycerin on allergic disease. The proof files hold that
+            # disease as a parent of atopic eczema, so looks_wrong names CHEMBL692.
+            assert engine.looks_wrong(other) == {"CHEMBL692"}
         else:
             assert engine.looks_wrong(other) == set()
 

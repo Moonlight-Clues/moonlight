@@ -45,47 +45,47 @@
  ],
  "/disease/asthma.json": [
   200,
-  "b38d04701042d391454cea544e525015a650e6073b5a061ac0491a359367033a"
+  "21fc1ac2dc860d9a19efe0d025167cf16d97c623b4b152081bd191b876db828a"
  ],
  "/disease/asthma.json?detail=full": [
   200,
-  "a87faa1908f51e15f3644b8f523cd122b70a0bdf2cdc1327956ed1ac19a57cc9"
+  "9481ae2344ad87fb117d320c7792af0bb6055553695d33e5c8ed03ab66136a4f"
  ],
  "/disease/asthma.json?section=approved": [
   200,
-  "280f83e5dff0bf6e0f7cd2f11b937356c2fb9670ca86c15d14c253df1dd0b75d"
+  "cdd1e6400cfd2387bfc41bdd19db6a7e92c9428a03731a00287e03a8e2cd222e"
  ],
  "/disease/asthma.json?section=approved&cursor=25": [
   200,
-  "89e1d00502975680323dfb1ddb4f11149d53484bcee20d93784c29c8f5abd142"
+  "1a4c246e15e42e912df46afb379b01ada951d6a11add9aeeffdabbca320afaf6"
  ],
  "/disease/asthma.json?section=approved&detail=full&cursor=200": [
   200,
-  "59b28ca4dc29ea7b14317e1d0622d719ae81e527c1b866a8509abee10f2fe37e"
+  "1409f4a64c8cee38675dd41d08bb6584fbd52c3a5a84c777016f013a707e5843"
  ],
  "/disease/asthma.json?section=in_trials": [
   200,
-  "125e529f237b660d3797863052a0a0f89e6eea0f2b184d1635cd9565f5087522"
+  "2eb4aa131c1788a0b419baa0a2abc6e7f42da2bd243eab4a759b80c684a2e441"
  ],
  "/disease/asthma.json?section=in_trials&cursor=25": [
   200,
-  "48bf9bdc9d3fd631a17566f03d0696391c7984868889aed253dd731039ac69f4"
+  "b81cf966459706754c01ece9b7451a4f188ba22a6eae2873c7462e71ce6dbff9"
  ],
  "/disease/asthma.json?section=in_trials&detail=full&cursor=200": [
   200,
-  "d82c19ecae4ba4c8ef3fa8b0a544856eb358ea279122b1d41e9c3ed15d806d50"
+  "b1174442c1f470c00d5833a9fcd0491139e7373b90d969857f5a5c42e4ffcd36"
  ],
  "/disease/asthma.json?section=new_clues": [
   200,
-  "2991a4c2d54a517f1afbaaa13d08eac832306dd5849b67f899f7f7b6e7fbd2ba"
+  "8134e56b8e33f88c98261d1548cacb6f6e36f6dd461b486c760dc269d46174d9"
  ],
  "/disease/asthma.json?section=new_clues&cursor=25": [
   200,
-  "2991a4c2d54a517f1afbaaa13d08eac832306dd5849b67f899f7f7b6e7fbd2ba"
+  "8134e56b8e33f88c98261d1548cacb6f6e36f6dd461b486c760dc269d46174d9"
  ],
  "/disease/asthma.json?section=new_clues&detail=full&cursor=200": [
   200,
-  "2991a4c2d54a517f1afbaaa13d08eac832306dd5849b67f899f7f7b6e7fbd2ba"
+  "8134e56b8e33f88c98261d1548cacb6f6e36f6dd461b486c760dc269d46174d9"
  ],
  "/disease/breast-cancer.json": [
   200,
@@ -1452,48 +1452,48 @@
   "439384497abb2f0b5848474eb44edc7694813a2c3bb2ca4dcaaf61149a0d2c5a"
  ],
  "/medicine/aclidinium.json": [
-  200,
-  "b08bc8a077e2199693091f1882395e68f4dcd9e766272bd73bdad455d27fef68"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?detail=full": [
-  200,
-  "498a6f5409809ddb933c3d86e43c4433b3e8d2bde07d59960cbe86f065859f0b"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=approved": [
-  200,
-  "973ae16c951e0f10dbb48bd80c6cf15e2efee1be2a52c529d45dff452cfc455a"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=approved&cursor=25": [
-  200,
-  "124849b5c2e099cff118cba1ddf0fbfae6b65dc57c5fcf4ced5546d8919201c5"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=approved&detail=full&cursor=200": [
-  200,
-  "655ed767b847b7790d7ec79639fa594b5014828c6c8ab12a163daf081cae45c4"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=in_trials": [
-  200,
-  "70cd1682d739878c24ce3477c80bdd54359e49e7216025fd0bf5d91e020222ae"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=in_trials&cursor=25": [
-  200,
-  "e77156597b2e1de26d0bea8821de34925cff5b237271acc8b1de36667401e97a"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=in_trials&detail=full&cursor=200": [
-  200,
-  "b89b162b087d6302b55f597dc2fd237ecb32a4e19989619c57d38fcd6edcb825"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=new_clues": [
-  200,
-  "c9efda1786a14e175e6cbea3a6da918ff288762bb7acab7def00809d1eb7a530"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=new_clues&cursor=25": [
-  200,
-  "056439577f60bf29329aee2eaa06c37156d6ebba5a525690f3e6df5f3a5535a4"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/aclidinium.json?section=new_clues&detail=full&cursor=200": [
-  200,
-  "fcda5d682f45f5bdbdf1e7573442b4ecdc6024ab1ac9622c2e94972fc6b92115"
+  404,
+  "5334b5622b1fafe6c5ff7d844822075c47529085b9b9db858b5ab132c126c405"
  ],
  "/medicine/adagrasib.json": [
   200,
