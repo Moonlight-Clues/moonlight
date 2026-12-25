@@ -82,7 +82,7 @@ def test_the_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if (r["medicine_id"], r["disease_id"]) in {p[:2] for p in PAIRS}]
     assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in got] == PAIRS
     assert all(set(r) == {"medicine_id", "disease_id", "date", "source"} and r["date"] == "2026-12-25" for r in got)
-    assert len(rows()) == 73 + 50 + 14 + 14 + 43 + 16 + 10 + 23 + 21 + 22 + 1 + 6 + 25  # the newest ticket holds the total
+    # CLUE15 holds the total now, as CLUE13 held it after CLUE12B.
 
 
 def test_the_engine_reads_each_pair():
@@ -100,6 +100,8 @@ def test_none_of_these_medicines_is_left_out_on_any_other_disease_by_this_ticket
 def test_the_groups_this_ticket_did_not_add_stay_shown():
     pairs = engine.left_out_by_hand()
     stay = [(d, m) for d in PAGES for m in NO_LABEL + UNTOUCHED]
+    # CLUE15 left thyrotropin out on hyperthyroidism; it still stays on the other pages.
+    stay = [pair for pair in stay if pair != (HYPERTHYROID, "CHEMBL1201532")]
     assert not [pair for pair in stay if (pair[1], pair[0]) in pairs]
 
 
@@ -127,5 +129,5 @@ def test_hyperinsulinism_page():
 def test_hyperthyroidism_page():
     pairs = engine.left_out_by_hand()
     assert ("CHEMBL1201533", HYPERTHYROID) in pairs
-    assert ("CHEMBL1201532", HYPERTHYROID) not in pairs
+    assert ("CHEMBL1201532", HYPERTHYROID) in pairs  # CLUE15
     assert not [(m, HYPERTHYROID) in pairs for m in INSULIN + UNTOUCHED if (m, HYPERTHYROID) in pairs]
