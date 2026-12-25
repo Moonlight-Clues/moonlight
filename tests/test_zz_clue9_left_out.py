@@ -60,6 +60,8 @@ PAIRS = (
 # Rows already on the list for these medicines, before this ticket.
 OLDER = {
     ("CHEMBL631", "MONDO_0100053"),  # propafenone, anaphylaxis, 22 Nov
+    ("CHEMBL4085457", "MONDO_0019088"),  # ritlecitinib, PTLD, CLUE15
+    ("CHEMBL4085457", "MONDO_0007964"),  # ritlecitinib, melanoma susceptibility 2, CLUE15
 }
 # Parent pages the source does not name as BTK loss, numbered Brugada pages, quinidine, and
 # SCN5A-down New clues that no opened label or avoid list names.
