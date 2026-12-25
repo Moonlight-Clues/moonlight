@@ -377,6 +377,14 @@ LIMITED_LINE = "The label covers only some people with this disease."
 # {group} is the label's own words, from wider_labels.json. Words signed by
 # Kashish on 26 Nov; changing them needs her approval.
 WIDER_LABEL_LINE = "The label names {group}, which includes this disease."
+# Ticket SAFE8. The two lines and the box heading, signed by Shreshth on 25 Dec 2026, exactly.
+# RETIRED_LINE: a grey line on a main-list card whose use a label once named and no label names
+# now. SUPPORTING_LINE: on a card whose label is for a medicine given beside the treatment;
+# such a card sits in its own folded box, headed SUPPORTING_BOX_LABEL, not on the main list.
+# Changing them needs a signature.
+RETIRED_LINE = "No longer on the label."
+SUPPORTING_LINE = "Supports the treatment. It is not the treatment."
+SUPPORTING_BOX_LABEL = "Not a treatment for this disease."
 # Ticket 2.51. One more grey line, in the place and style of WITHDRAWAL_LINE,
 # on a card the hand-written withdrawals list names. Proposed by MAIN 3;
 # Kashish signs or changes these words. Changing them needs her approval.
@@ -449,6 +457,14 @@ APPROVAL_EXTRA_KEY = "limited"
 # writes here.
 LIMITS_FILE = pathlib.Path(__file__).resolve().parent / "limits.json"
 LIMIT_KEYS = {"medicine_id", "disease_id", "date", "label"}
+# Ticket SAFE8. The cards whose label does not make the medicine a treatment for the disease
+# today, written by hand after a person read the label. kind is a key of LABEL_LINES. label is
+# the link to the label that was read: the page links it and never copies its words.
+# Append-only. Nothing in Moonlight writes here.
+LABEL_LINES_FILE = pathlib.Path(__file__).resolve().parent / "label_lines.json"
+LABEL_LINE_KEYS = {"medicine_id", "disease_id", "date", "kind", "label"}
+RETIRED, SUPPORTING = "retired", "supporting"
+LABEL_LINES = {RETIRED: RETIRED_LINE, SUPPORTING: SUPPORTING_LINE}  # kind -> the card's grey line
 # Ticket 2.51. The medicines their maker or a regulator has withdrawn, written
 # by hand. Nothing in Moonlight writes here.
 WITHDRAWALS_FILE = pathlib.Path(__file__).resolve().parent / "withdrawals.json"
@@ -533,6 +549,20 @@ HIDDEN_DESCRIPTION_KEYS = {"id", "disease_id", "reason", "date"}
 # writes here.
 WIDER_LABELS_FILE = pathlib.Path(__file__).resolve().parent / "wider_labels.json"
 WIDER_LABEL_KEYS = {"medicine_id", "disease_id", "group", "date", "label"}
+
+
+@dataclass(frozen=True)
+class HandLabelLine:
+    """One entry of the hand-written list of label lines (ticket SAFE8)."""
+
+    medicine_id: str  # the card's id, or the id of one of its forms
+    disease_id: str  # the one disease the entry works for
+    kind: str  # RETIRED or SUPPORTING
+    label: str  # the official label that was read by hand
+
+    @property
+    def line(self) -> str:
+        return LABEL_LINES[self.kind]
 
 
 @dataclass(frozen=True)
@@ -2503,6 +2533,66 @@ def limit_notes(
     wanted = {entry.medicine_id for entry in limits_by_hand() if entry.disease_id == disease_id}
     return {medicine_id: LIMITED_LINE
             for medicine_id in _main_cards_named(wanted, tabs, listed, on_list)}
+
+
+def _read_label_lines() -> list:
+    """The one place the label lines file is read. Tests replace this."""
+    return json.loads(LABEL_LINES_FILE.read_text(encoding="utf-8"))
+
+
+def label_lines_by_hand() -> List[HandLabelLine]:
+    """The hand-written list of label lines, in the file's order (ticket SAFE8).
+
+    Each entry holds exactly five things: the medicine's id, the disease's id, the date, the
+    kind (a key of LABEL_LINES) and the label, an https link to the official label a person
+    read. Checked the way limits.json is: an entry not written this way raises ValueError, and
+    the list is never half read. The same pair twice is refused, and so is a pair that
+    corrections.json also holds: that card already says it is a mistake.
+    """
+    entries = _read_label_lines()
+    if not isinstance(entries, list):
+        raise ValueError("label_lines.json must hold a list.")
+    found: Dict[Tuple[str, str], HandLabelLine] = {}
+    for entry in entries:
+        pair = _checked_pair(entry, LABEL_LINE_KEYS, "A label line")
+        kind, label = entry["kind"], entry["label"]
+        if not isinstance(kind, str) or kind not in LABEL_LINES:
+            raise ValueError(f"A label line's kind is one of {sorted(LABEL_LINES)}: {entry!r}")
+        if not isinstance(label, str) or not label.startswith("https://"):
+            raise ValueError(f"A label line needs an https link to its label: {entry!r}")
+        if pair in found:
+            raise ValueError(f"A label line is written twice: {entry!r}")
+        found[pair] = HandLabelLine(pair[0], pair[1], kind, label)
+    both = sorted(set(found) & corrections()) if found else []
+    if both:
+        raise ValueError(f"{both[0]} is in both label_lines.json and corrections.json.")
+    return list(found.values())
+
+
+def label_lines(
+    tabs: Tabs, disease_id: str, listed: Iterable[Listed] = (), on_list: Iterable[OnList] = ()
+) -> Dict[str, HandLabelLine]:
+    """Card id -> its label line, for the cards of the main Approved list that label_lines.json
+    names for this disease (ticket SAFE8). tabs is only read; a card matches as in limit_notes.
+    If two entries name one card (two of its forms), the first in the file's order gives the line."""
+    listed, on_list = list(listed), list(on_list)
+    found: Dict[str, HandLabelLine] = {}
+    for entry in label_lines_by_hand():
+        if entry.disease_id == disease_id:
+            for medicine_id in _main_cards_named({entry.medicine_id}, tabs, listed, on_list):
+                found.setdefault(medicine_id, entry)
+    return found
+
+
+def supporting_box(approved: Iterable[ApprovedMedicine], disease_id: str,
+                   lines: Dict[str, HandLabelLine]) -> List[ApprovedMedicine]:
+    """The main Approved list's cards that go in the box "Not a treatment for this disease."
+    (ticket SAFE8): those whose label line is SUPPORTING, in the list's own order. Nothing is
+    taken off the list and no card is changed. The red box wins, as over every other box."""
+    approved = list(approved)
+    red = {medicine.id for medicine in wrong_approvals_box(approved, disease_id)}
+    return [medicine for medicine in approved
+            if medicine.id in lines and lines[medicine.id].kind == SUPPORTING and medicine.id not in red]
 
 
 def _main_cards_named(

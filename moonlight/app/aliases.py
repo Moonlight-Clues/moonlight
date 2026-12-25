@@ -16,12 +16,13 @@ APP = "ui://moonlight/app/"
 
 EVER: Dict[str, Tuple[str, ...]] = {
     "moonlight_get_disease": (APP + "disease.html", APP + "disease-2.html", APP + "disease-3.html",
-                              APP + "disease-4.html"),
+                              APP + "disease-4.html", APP + "disease-5.html", APP + "disease-6.html"),  # SAFE8
     "moonlight_get_medicine": (APP + "medicine.html", APP + "medicine-2.html", APP + "medicine-3.html",
                                APP + "medicine-4.html"),
     "moonlight_show_protein_shape": ("ui://moonlight/shape3d.html", APP + "protein.html", APP + "protein-2.html",
                                      APP + "protein-3.html"),
-    "moonlight_check_claim": (APP + "claim.html", APP + "claim-2.html", APP + "claim-3.html"),
+    "moonlight_check_claim": (APP + "claim.html", APP + "claim-2.html", APP + "claim-3.html",
+                              APP + "claim-4.html"),  # SAFE8
     "moonlight_find_trials": (APP + "trials.html", APP + "trials-2.html", APP + "trials-3.html"),
     "moonlight_get_protein": (APP + "science-1.html",),  # ticket SCI1g
 }

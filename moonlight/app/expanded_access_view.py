@@ -1,7 +1,7 @@
 """Ticket EA3. The expanded access view inside the disease and medicine panels, behind EXPANDED_ACCESS_ENABLED.
 
 Off (the default), nothing here is used: hook.attach serves the disease and medicine panels exactly as they were,
-at their APP9 addresses (disease-3, medicine-3), and every resource is byte for byte what it was.
+at their own addresses (disease-5, medicine-3), and every resource is byte for byte what it was.
 
 On, hook.attach serves each of the two panels at a new address (URIS: hosts cache a panel by its address), with
 this view added beside the panel's own body. A tool result whose answer holds the expanded_access section (asked for
@@ -28,7 +28,7 @@ from typing import Optional
 from moonlight import expanded_access_mcp, expanded_access_page, medicine_page
 from moonlight.app import frame
 
-URIS = {"moonlight_get_disease": "ui://moonlight/app/disease-4.html",
+URIS = {"moonlight_get_disease": "ui://moonlight/app/disease-6.html",
         "moonlight_get_medicine": "ui://moonlight/app/medicine-4.html"}
 FIRST = 3   # rows in the first view (at most frame.FIRST_VIEW px at 390, both hosts, both fonts)
 MOST = 10   # rows Show all opens, and the rows the panel's data carries

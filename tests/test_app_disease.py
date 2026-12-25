@@ -2,7 +2,7 @@
 MCP_APP_ENABLED).
 
 Behaviour:
-    - switch on: moonlight_get_disease names the panel (ui://moonlight/app/disease-3.html, no outside origin), and
+    - switch on: moonlight_get_disease names the panel (ui://moonlight/app/disease-5.html, no outside origin), and
       every answer's content and structuredContent are the same bytes as with the switch off; the panel's data is in
       _meta only;
     - the data is the same whatever section or limit the call asked for: the first 10 rows of Approved and of In
@@ -110,7 +110,7 @@ def test_the_panel_is_found_by_scanning_and_reaches_nothing():
     assert "disease" in panels.names()
     assert disease.PANEL in panels.all_panels()
     assert disease.PANEL.tool == TOOL == disease.TOOL
-    assert disease.PANEL.uri == "ui://moonlight/app/disease-3.html"
+    assert disease.PANEL.uri == "ui://moonlight/app/disease-5.html"
     assert disease.PANEL.csp == {}
     assert disease.PANEL.words == "disease.json"
     assert "const PANEL=" in disease.PANEL.script

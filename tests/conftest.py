@@ -126,6 +126,9 @@ def pytest_configure(config):
         "markers", "card_notes: use the real moonlight/card_notes.json "
                    "(ticket LBL1). Without it the list is empty.")
     config.addinivalue_line(
+        "markers", "label_lines: use the real moonlight/label_lines.json "
+                   "(ticket SAFE8). Without it the list is empty.")
+    config.addinivalue_line(
         "markers", "corr5: use CORR5's rows of moonlight/corrections.json and the real "
                    "moonlight/source_unlinks.json (ticket CORR5). Without it they are set aside.")
     config.addinivalue_line(
@@ -218,6 +221,15 @@ def pytest_runtest_setup(item):
     if not item.get_closest_marker("card_notes"):
         from moonlight import engine
         started = patch.object(engine, "_read_card_notes", return_value=[])
+        started.start()
+        _salt_parents_patch.append(started)
+    # Ticket SAFE8. The same for the hand-written label lines
+    # (moonlight/label_lines.json): EMPTY for every test, so every older test
+    # sees the cards as they were before the list existed. A test that needs
+    # the real list opts in with @pytest.mark.label_lines.
+    if not item.get_closest_marker("label_lines"):
+        from moonlight import engine
+        started = patch.object(engine, "_read_label_lines", return_value=[])
         started.start()
         _salt_parents_patch.append(started)
     # Ticket CORR5 (MAIN 13) and CORR8a (MAIN 13). CORR5's rows and source_unlinks.json,

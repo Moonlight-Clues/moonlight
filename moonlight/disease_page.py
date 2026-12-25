@@ -48,6 +48,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
+from moonlight.label_line_page import SUPPORTING_TITLE, has_lines, label_note, script_with_lines  # ticket SAFE8
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "pages.sqlite"
@@ -953,6 +954,7 @@ def approved_card(card: dict, disease_name: str, with_year: bool = False) -> str
                       ("hand_note", "hand-note")):
         if card.get(key):
             lines += f'<p class="proof-note" data-slot="{slot}">{esc(card[key])}</p>'
+    lines += label_note(card)
     if card.get("warning"):
         lines += (f'<p class="wrong-warning" data-slot="warning">{live_parts()["warning_svg"]}'
                   f'<span data-part="warning-words">{esc(card["warning"])}</span></p>')
@@ -1039,6 +1041,7 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
     approved = facts.get("approved") or []
     wrong_ids = facts.get("wrong_approvals_box") or []
     not_wrong, _ = _above_and_box(approved, wrong_ids)
+    not_wrong, supporting = _above_and_box(not_wrong, facts.get("supporting_box"))  # ticket SAFE8
     main, no_regulator = _above_and_box(not_wrong, facts.get("no_regulator_box"))
     narrower, _ = _above_and_box(facts.get("narrower") or [], wrong_ids)
     wider, _ = _above_and_box(facts.get("wider_group") or [], wrong_ids)
@@ -1071,8 +1074,9 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
     more = ("1 more approved medicine is in the folded box below." if boxed == 1
             else f"{boxed} more approved medicines are in the folded boxes below.")
     # Ticket G16 (decisions 12 A and 13 A): an empty main list shows its words, then the boxes. Not
-    # above a red or no-regulator card: the database lists those as approved here (tickets 2.27, 2.42).
-    empty = not main and not wrong and not no_regulator
+    # above a red, no-regulator or supporting card: the database lists those as approved here (tickets 2.27, 2.42,
+    # SAFE8).
+    empty = not main and not wrong and not no_regulator and not supporting
     cards = "".join(approved_card(item, disease_name, with_years) for item in shown_main)
     doctor = f'<p class="doctor-line">{DOCTOR_LINE}</p>'
     parts = [
@@ -1083,6 +1087,10 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
         f'<div class="cards" id="approved-cards">{cards}</div></div>',
         f'<div class="state-box empty-box" id="approved-empty"{_hidden(not empty)}><h3>{APPROVED_EMPTY}</h3></div>',
     ]
+    if supporting:  # ticket SAFE8: straight under the main list, always folded, like the no-regulator box
+        parts.append(_box("supporting-box", SUPPORTING_TITLE, len(supporting),
+                          "".join(approved_card(i, disease_name) for i in supporting), False,
+                          count_id="supporting-count"))
     if narrower:
         parts.append(_box("narrower-box", NARROWER_TITLE, len(narrower),
                           "".join(approved_card(i, disease_name) for i in narrower), not main, doctor,
@@ -1098,7 +1106,10 @@ def approved_panel(facts: dict, disease_name: str, order: str, shown: bool) -> T
         parts.append(_box("wrong-box", WRONG_TITLE, len(wrong),
                           "".join(approved_card(i, disease_name) for i in wrong), False, count_id="wrong-count"))
     # The boxes the page's script looks up by id are always there, empty and hidden when not used.
-    for box_id, title, count_id, caution in (("narrower-box", NARROWER_TITLE, "narrower-count", doctor),
+    # Ticket SAFE8. A page with a label line has the script that draws the supporting box, so its place is there too.
+    beside = (("supporting-box", SUPPORTING_TITLE, "supporting-count", ""),) if has_lines(facts) else ()
+    for box_id, title, count_id, caution in (*beside,
+                                             ("narrower-box", NARROWER_TITLE, "narrower-count", doctor),
                                              ("wider-box", WIDER_TITLE, "wider-count", doctor),
                                              ("no-regulator-box", NO_REGULATOR_TITLE, "no-regulator-count", ""),
                                              ("wrong-box", WRONG_TITLE, "wrong-count", "")):
@@ -1276,10 +1287,12 @@ def recruiting_panel(recruiting: Optional[dict], shown: bool, trials_href: str =
 
 def opens_on_trials(row: dict) -> bool:
     """Ticket FIRST1. A listed page with nothing on its main Approved list and 1 or more in trials
-    opens on the In trials tab. Only where W203 is true: a card in the red box or the no-regulator box
-    is one the database lists as approved (D-1, ticket D2-I), so those pages keep Approved first."""
+    opens on the In trials tab. Only where W203 is true: a card in the red box, the no-regulator box or
+    (ticket SAFE8) the supporting box is one the database lists as approved (D-1, ticket D2-I), so those pages
+    keep Approved first."""
     return (row["level"] == LISTED and row["approved_main"] == 0 and row["trials_tab"] >= 1
-            and not row["approved_red"] and not row["approved_no_regulator"])
+            and not row["approved_red"] and not row["approved_no_regulator"]
+            and not row.get("approved_supporting"))
 
 
 def first_tab(row: dict) -> str:
@@ -1906,8 +1919,11 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
                  share=True, feed_href=feed_href)
     footer = _footer(fingerprint, paper_url, release or row["release"])
     attrs = (f' data-page="disease" data-drawn-id="{esc(row["id"])}" data-release="{esc(row["release"])}"')
+    tail = _script_opening_on(live_parts()["tail"], opening)
+    if has_lines(facts):  # ticket SAFE8: this page's own copy of the script; no other page's changes
+        tail = script_with_lines(tail)
     return _shell(head, main, footer, attrs,
-                  _clue_parts() + _script_opening_on(live_parts()["tail"], opening)
+                  _clue_parts() + tail
                   + (link_script() if linked else "") + share_script() + DA2_SCRIPT + r2_style.script())
 
 

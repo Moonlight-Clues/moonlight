@@ -170,6 +170,7 @@ MEDS2_DESCRIPTION_MAX = 155  # characters; a description must be shorter than th
 # chose option A on 24 Nov), used as it is. That box has no first line of its own: each card in it
 # carries its own grey line (NO_REGULATOR_LINE or Japan's), drawn by disease_card as on the disease page.
 NO_REGULATOR_TITLE = disease_page.NO_REGULATOR_TITLE
+SUPPORTING_TITLE = disease_page.SUPPORTING_TITLE  # ticket SAFE8: the same box, turned around
 # Ticket LBL1 (9 Dec 2026): new words, UNSIGNED until Kashish signs them. The same sentence as engine.WITHDRAWAL_LINE.
 WITHDRAWAL_LINE = ("The database records a withdrawal of this medicine in at least one country or region. "
                    "That does not mean it is withdrawn everywhere.")
@@ -654,6 +655,13 @@ def no_regulator_rows(diseases: dict) -> List[dict]:
     return [e for e in diseases.get("no_regulator") or [] if e.get("disease_slug")]
 
 
+def supporting_rows(diseases: dict) -> List[dict]:
+    """Ticket SAFE8. The diseases whose own page shows this medicine in the folded box "Not a treatment for this
+    disease.", A to Z as the build stored them, wide groups too. Counted nowhere under Approved, the tile included.
+    A disease with no address cannot be linked, so it is not drawn."""
+    return [e for e in diseases.get("supporting") or [] if e.get("disease_slug")]
+
+
 def shows_something(row: dict) -> bool:
     """Ticket EMP1. False for a full page that would have nothing at all to show: no disease on
     its Approved tab, in either of its folded boxes or on its In trials tab, and no New clue row.
@@ -662,7 +670,7 @@ def shows_something(row: dict) -> bool:
         return bool(row.get("page"))
     numbers = numbers_of(row)
     return bool(numbers["approved"] or numbers["wide"] or numbers["trials"]
-                or no_regulator_rows(row["diseases"])
+                or no_regulator_rows(row["diseases"]) or supporting_rows(row["diseases"])
                 or any(c.get("disease_slug") for c in row.get("clues") or []))
 
 
@@ -755,6 +763,7 @@ def disease_card(entry: dict) -> str:
                       ("hand_note", "hand-note")):
         if card.get(key):
             lines += f'<p class="proof-note" data-slot="{slot}">{esc(card[key])}</p>'
+    lines += disease_page.label_note(card)  # ticket SAFE8
     if card.get("warning"):
         lines += (f'<p class="wrong-warning" data-slot="warning">{disease_page.live_parts()["warning_svg"]}'
                   f'<span data-part="warning-words">{esc(card["warning"])}</span></p>')
@@ -790,6 +799,14 @@ def approved_panel(row: dict, shown: bool) -> str:
     if rest:  # R2-STYLE: the shared "Show {k} more" steps
         parts.append(r2_style.more_steps("approved-cards", [disease_card(e) for e in rest], "div", "cards",
                                          rest_id="approved-rest"))
+    supporting = supporting_rows(row["diseases"])
+    if supporting:  # ticket SAFE8: straight under the main list. Open when that list is empty, as the box below
+        opened = not main
+        parts.append(f'<details class="wider-box" id="supporting-box"{" open" if opened else ""}><summary>{disease_page.TRIANGLE_SVG}'
+                     f'{SUPPORTING_TITLE} <span id="supporting-count">({len(supporting)})</span> '
+                     f'<span data-part="tap">{TAP_CLOSE if opened else TAP_OPEN}</span></summary>'
+                     f'<div class="cards" id="supporting-cards">'
+                     f'{"".join(disease_card(e) for e in supporting)}</div></details>')
     if wide:
         parts.append(f'<details class="wider-box" id="wider-box"><summary>{disease_page.TRIANGLE_SVG}{WIDER_TITLE} '
                      f'<span id="wider-count">({len(wide)})</span> <span data-part="tap">{TAP_OPEN}</span></summary>'
@@ -1064,13 +1081,14 @@ def _kind_label() -> str:
 
 def is_listed(row: dict) -> bool:
     """K7 A, and ticket EMP1b (MAIN 8, 5 Dec): a full page with at least one card on its main
-    Approved list, or at least one disease in its no-regulator box that is not a wide group (K1 A:
-    a wide group never counts toward listing)."""
+    Approved list, or at least one disease in its no-regulator box or (ticket SAFE8) its supporting
+    box that is not a wide group (K1 A: a wide group never counts toward listing)."""
     if row.get("page") != FULL:
         return False
     wide = set(row["extra"].get("wide_groups") or ())
     return (numbers_of(row)["approved"] >= 1
-            or any(e["disease_id"] not in wide for e in no_regulator_rows(row["diseases"])))
+            or any(e["disease_id"] not in wide
+                   for e in no_regulator_rows(row["diseases"]) + supporting_rows(row["diseases"])))
 
 
 def group_of(row: dict) -> str:
@@ -1099,6 +1117,10 @@ def first_line(row: dict) -> str:
     numbers = numbers_of(row)
     t, group = numbers["trials"], group_of(row)
     trials = dict(t=num(t), t_diseases=_diseases(t))
+    if group in ("C", "D") and supporting_rows(row["diseases"]):
+        # Ticket SAFE8: "Not listed as approved for any disease" would be untrue above a supporting card, which the
+        # database lists as approved. Only the trials sentence is left, or no line.
+        return MEDS2_TRIALS.format(**trials) if t else ""
     if group == "A":
         n = numbers["approved"]
         return (MEDS2_A + (MEDS2_A_TRIALS if t else ".")).format(n=num(n), diseases=_diseases(n), **trials)
@@ -1173,8 +1195,11 @@ def page_script(row: dict) -> str:
              "tapOpen": TAP_OPEN, "tapClose": TAP_CLOSE, "problem": disease_page.PROBLEM,
              "problemText": disease_page.PROBLEM_TEXT, "glyph": DISEASE_GLYPH,
              "badges": {k: parts["direction-" + k] for k in ("up", "down", "mixed", "unknown")}}
+    script = _SCRIPT
+    if supporting_rows(row["diseases"]):  # ticket SAFE8: the box's Tap words, only on a page that has the box
+        script = script.replace('["wider-box",', '["supporting-box","wider-box",', 1)
     blob = json.dumps(words, ensure_ascii=False).replace("<", "\\u003c").replace(">", "\\u003e")
-    return "<script>\n(function(){\n\"use strict\";\nvar W=" + blob + ";\n" + _SCRIPT + "})();\n</script>\n"
+    return "<script>\n(function(){\n\"use strict\";\nvar W=" + blob + ";\n" + script + "})();\n</script>\n"
 
 
 _SCRIPT = r"""
@@ -1296,7 +1321,8 @@ def withdrawal_on_a_card(row: dict) -> bool:
     back on regulator evidence), and medicines.sqlite's database_withdrawal is the same family's withdrawn flag.
     Then the note shows once, on the card, and the page's own line is not drawn."""
     main, wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
-    return any(e["card"].get("withdrawal_note") for e in main + wide + no_regulator_rows(row["diseases"]))
+    return any(e["card"].get("withdrawal_note")
+               for e in main + wide + no_regulator_rows(row["diseases"]) + supporting_rows(row["diseases"]))
 
 
 def boxed_warning_html(row: dict) -> str:
@@ -1355,7 +1381,8 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
         # AND the no-regulator box is empty (that box starts open on the Approved tab), then on New
         # clues when In trials is 0 too.
         # Ticket PMFIX1 (R06): the Approved tab has content when its wider-group box holds a disease too.
-        on_approved = numbers["approved"] or numbers["wide"] or no_regulator_rows(row["diseases"])
+        on_approved = (numbers["approved"] or numbers["wide"] or no_regulator_rows(row["diseases"])
+                       or supporting_rows(row["diseases"]))  # ticket SAFE8
         tab = FIRST_TAB if on_approved else "trials" if numbers["trials"] else "clues"
     title, description = title_and_description(row)
     listed_page = is_listed(row)

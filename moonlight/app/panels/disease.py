@@ -30,7 +30,7 @@ from moonlight import api, data_json, disease_page, medicine_page
 from moonlight.app import frame
 
 TOOL = "moonlight_get_disease"
-URI = "ui://moonlight/app/disease-3.html"  # APP9: a new address, since hosts cache by URI
+URI = "ui://moonlight/app/disease-5.html"  # SAFE8 (one more box title): a new address, since hosts cache by URI
 CSP: dict = {}  # it reaches nothing: every row comes in the result's _meta
 WORDS_FILE = "disease.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -63,7 +63,8 @@ SCRIPT_WORDS = {
     "approved_empty": disease_page.APPROVED_EMPTY,
     "clues": CLUES_LINE, "clues_one": WORDS["new_clues_one"], "clues_many": WORDS["new_clues_many"],
     "show_all": medicine_page.SHOW_ALL, "sources": frame.WORDS["sources"],
-    "boxes": {"narrower": disease_page.NARROWER_TITLE, "wider_group": disease_page.WIDER_TITLE,
+    "boxes": {"supports_the_treatment": disease_page.SUPPORTING_TITLE,  # ticket SAFE8
+              "narrower": disease_page.NARROWER_TITLE, "wider_group": disease_page.WIDER_TITLE,
               "no_regulator_record": disease_page.NO_REGULATOR_TITLE,
               "looks_like_a_mistake": disease_page.WRONG_TITLE,
               "more_in_trials": disease_page.MORE_TRIALS_TITLE, "new_in_trials": disease_page.NEW_TRIALS_TITLE,
@@ -286,7 +287,7 @@ def data(answer: dict) -> Optional[dict]:
         "open": opened,
         "approved": {"main": main, "counted": COUNTED["approved"],
                      "empty": not main and not _n(counts, "looks_like_a_mistake")
-                     and not _n(counts, "no_regulator_record"),
+                     and not _n(counts, "no_regulator_record") and not _n(counts, "supports_the_treatment"),
                      "total": approved["rows_total"], "rows": _rows(approved), "page": page},
         "in_trials": {"count": _n(counts, "in_trials"), "counted": COUNTED["in_trials"],
                       "total": trials["rows_total"], "rows": _rows(trials), "page": page + "?tab=trials"},

@@ -49,6 +49,7 @@ def study(disease_id):
     api.forget_answers()
     page = TestClient(api.app).get("/api/clues", params={"disease_id": disease_id}).json()
     boxed = set(page.get("no_regulator_box", [])) | set(page.get("wrong_approvals_box", []))
+    boxed |= set(page.get("supporting_box", []))  # ticket SAFE8
     rows = []
     for card in page.get("approved", []):
         if card["id"] in boxed:

@@ -318,14 +318,15 @@ def test_switch_off_tools_and_resources_are_unchanged(small, monkeypatch):
     for app in (False, True):
         tools, resources, read = lists(server(monkeypatch, False, app))
         text = json.dumps([tools, resources, read])
-        assert '\\"expanded_access\\"' not in text and 'class=\\"eav' not in text and "-4.html" not in text
+        assert '\\"expanded_access\\"' not in text and 'class=\\"eav' not in text and "disease-6.html" not in text \
+            and "medicine-4.html" not in text  # SAFE8: claim-4 is the claim panel's own
         assert eam.section_argument().strip() not in text
         if not app:
             assert resources == []
             continue
         own = {p.uri: frame.html_text(p) for p in panels.all_panels()}
         named = {t["name"]: t["_meta"]["ui"]["resourceUri"] for t in tools if (t.get("_meta") or {}).get("ui")}
-        assert named["moonlight_get_disease"] == "ui://moonlight/app/disease-3.html"
+        assert named["moonlight_get_disease"] == "ui://moonlight/app/disease-5.html"
         assert named["moonlight_get_medicine"] == "ui://moonlight/app/medicine-3.html"
         for uri, contents in read.items():
             if uri in own:
@@ -390,13 +391,13 @@ def test_find_trials_is_unchanged():
 def test_switch_on_the_two_panels_move_to_new_addresses(small, monkeypatch):
     tools, resources, read = lists(server(monkeypatch, True, app=True))
     named = {t["name"]: (t.get("_meta") or {}).get("ui", {}).get("resourceUri") for t in tools}
-    assert named["moonlight_get_disease"] == "ui://moonlight/app/disease-4.html"
+    assert named["moonlight_get_disease"] == "ui://moonlight/app/disease-6.html"
     assert named["moonlight_get_medicine"] == "ui://moonlight/app/medicine-4.html"
     uris = [r["uri"] for r in resources]
-    assert "ui://moonlight/app/disease-3.html" not in uris and "ui://moonlight/app/disease-4.html" in uris
+    assert "ui://moonlight/app/disease-5.html" not in uris and "ui://moonlight/app/disease-6.html" in uris
     off = lists(server(monkeypatch, False, app=True))
-    others_on = {u: v for u, v in read.items() if "-4.html" not in u}
-    others_off = {u: v for u, v in off[2].items() if u not in ("ui://moonlight/app/disease-3.html",
+    others_on = {u: v for u, v in read.items() if not u.endswith(("disease-6.html", "medicine-4.html"))}
+    others_off = {u: v for u, v in off[2].items() if u not in ("ui://moonlight/app/disease-5.html",
                                                                  "ui://moonlight/app/medicine-3.html")}
     assert others_on == others_off  # every other panel byte for byte
 

@@ -17,6 +17,7 @@ The boxes, as web/index.html draw() sorts a page's cards (the same piles its
 Report link names):
 
     approved        the main Approved list
+    supporting      the folded "Not a treatment for this disease." box (ticket SAFE8)
     no_regulator    the folded "no regulator record" box
     narrower        approved for a narrower disease (folded box)
     wider_group     approved for a wider group (folded box)
@@ -80,8 +81,8 @@ Nothing MP2 wrote changes its meaning; these are new columns and tables:
                  gets "" instead. So no disease page links to it, its address
                  answers 404, and it is counted in the record (pages_empty).
     page_listed  1 when a full page has at least one card on its main Approved
-                 list (K7 A), or (ticket EMP1b) at least one disease in its
-                 no-regulator box that is not a wide group: medicine_page.is_listed.
+                 list (K7 A), or (tickets EMP1b, SAFE8) at least one disease in its
+                 no-regulator or supporting box that is not a wide group: medicine_page.is_listed.
                  Not MP2's "listed", which is kept as it was.
     extra        the page's other facts: the kind of medicine and whether it has
                  a SMILES, the boxed-warning link (the label checked, only for a "yes" in
@@ -145,7 +146,7 @@ DEFAULT_CHECKS = ROOT / "moonlight" / "boxed_warning_checks.json"  # MP2c (BW1/B
 LABEL_LINK = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
 DEFAULT_ADDRESSES = ROOT / "moonlight" / "medicine_addresses.json"  # MED3: the pinned slugs
 
-BOXES = ("approved", "no_regulator", "narrower", "wider_group", "red",
+BOXES = ("approved", "supporting", "no_regulator", "narrower", "wider_group", "red",
          "in_trials", "more_in_trials", "new_in_trials")
 TRIAL_BOXES = ("in_trials", "more_in_trials", "new_in_trials")
 WITHDRAWN = "withdrawn"  # fetch.WITHDRAWN: the warning type, in small letters
@@ -162,6 +163,7 @@ create table medicine(
     type              text,
     n_diseases        integer not null,
     n_approved        integer not null,
+    n_supporting      integer not null,
     n_no_regulator    integer not null,
     n_narrower        integer not null,
     n_wider_group     integer not null,
@@ -202,13 +204,15 @@ def piles(facts: dict) -> List[Tuple[str, dict]]:
     wrong = list(facts.get("wrong_approvals_box") or [])
     wrong_ids = set(wrong)
     no_record = set(facts.get("no_regulator_box") or [])
+    beside = set(facts.get("supporting_box") or [])  # ticket SAFE8
     approved = facts.get("approved") or []
     narrower = facts.get("narrower") or []
     wider = facts.get("wider_group") or []
     found: List[Tuple[str, dict]] = []
     for card in approved:
         if card["id"] not in wrong_ids:
-            found.append(("no_regulator" if card["id"] in no_record else "approved", card))
+            found.append(("supporting" if card["id"] in beside else
+                          "no_regulator" if card["id"] in no_record else "approved", card))
     found += [("narrower", c) for c in narrower if c["id"] not in wrong_ids]
     found += [("wider_group", c) for c in wider if c["id"] not in wrong_ids]
     card_of: Dict[str, dict] = {}
@@ -449,9 +453,10 @@ def _read_list(name: str) -> list:
 
 
 def _hand_corrections() -> list:
-    """The entries a medicine page counts as "Hand corrections on this page": corrections.json, and
-    (ticket CORR3) source_overrides.json and card_notes.json. Each entry names its medicine."""
-    return _read_list("corrections") + _read_list("source_overrides") + _read_list("card_notes")
+    """The entries a medicine page counts as "Hand corrections on this page": corrections.json,
+    label_lines.json (ticket SAFE8), and (ticket CORR3) source_overrides.json and card_notes.json. Each entry names its medicine."""
+    return (_read_list("corrections") + _read_list("source_overrides") + _read_list("card_notes")
+            + _read_list("label_lines"))
 
 
 def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
@@ -522,7 +527,7 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
         fact = facts.get(medicine_id) or {}
         approved_anywhere = bool(family and family["best_stage"] == "APPROVAL")
         diseases = {box: boxes[box] for box in BOXES if box in boxes}
-        wide_here = sorted({e["disease_id"] for box in ("approved", "no_regulator")  # EMP1b: both boxes
+        wide_here = sorted({e["disease_id"] for box in ("approved", "supporting", "no_regulator")  # EMP1b, SAFE8
                             for e in diseases.get(box, []) if e["disease_id"] in wide})
         if not approved_anywhere or (addresses is not None and medicine_id not in addresses):
             page = ""
@@ -556,7 +561,7 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             page, clues_here = "", []
         rows[medicine_id] = {
             "id": medicine_id, "name": name,
-            "listed": int(bool(counts["n_approved"] or any(counts[f"n_{b}"] for b in TRIAL_BOXES))),
+            "listed": int(bool(counts["n_approved"] or counts["n_supporting"] or any(counts[f"n_{b}"] for b in TRIAL_BOXES))),
             "approved_anywhere": int(approved_anywhere),
             "withdrawn": int(database or bool(hand) or bool(gone)),
             "type": fact.get("drugType"),
@@ -676,7 +681,7 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str],
     lite = sqlite3.connect(temporary)
     lite.executescript(SCHEMA)
     for row in rows.values():
-        lite.execute("insert into medicine values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into medicine values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             row["id"], row["slug"], row["name"], row["listed"], row["approved_anywhere"], row["withdrawn"],
             row["type"], row["n_diseases"], *[row[f"n_{box}"] for box in BOXES],
             _dumps(row["forms"]), _dumps(row["proteins"]), _dumps(row["withdrawal"]), _dumps(row["diseases"]),

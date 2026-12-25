@@ -17,13 +17,14 @@ from moonlight import mcp_server
 # Every ui:// address in git history (git log --all -p -G'ui://'), by the tool its panel belongs to.
 EVER = {
     "moonlight_get_disease": ["ui://moonlight/app/disease.html", "ui://moonlight/app/disease-2.html",
-                              "ui://moonlight/app/disease-3.html", "ui://moonlight/app/disease-4.html"],
+                              "ui://moonlight/app/disease-3.html", "ui://moonlight/app/disease-4.html",
+                              "ui://moonlight/app/disease-5.html", "ui://moonlight/app/disease-6.html"],  # SAFE8
     "moonlight_get_medicine": ["ui://moonlight/app/medicine.html", "ui://moonlight/app/medicine-2.html",
                                "ui://moonlight/app/medicine-3.html", "ui://moonlight/app/medicine-4.html"],
     "moonlight_show_protein_shape": ["ui://moonlight/shape3d.html", "ui://moonlight/app/protein.html",
                                      "ui://moonlight/app/protein-2.html", "ui://moonlight/app/protein-3.html"],
     "moonlight_check_claim": ["ui://moonlight/app/claim.html", "ui://moonlight/app/claim-2.html",
-                              "ui://moonlight/app/claim-3.html"],
+                              "ui://moonlight/app/claim-3.html", "ui://moonlight/app/claim-4.html"],  # SAFE8
     "moonlight_find_trials": ["ui://moonlight/app/trials.html", "ui://moonlight/app/trials-2.html",
                               "ui://moonlight/app/trials-3.html"],
     "moonlight_get_protein": ["ui://moonlight/app/science-1.html"],
@@ -89,9 +90,9 @@ def test_each_old_address_returns_the_same_body_as_the_current_one(monkeypatch, 
         for uri in uris:
             assert read[uri] == body, (tool, uri)
     if ea:
-        assert tools["moonlight_get_disease"].endswith("disease-4.html")
+        assert tools["moonlight_get_disease"].endswith("disease-6.html")  # SAFE8
     else:
-        assert tools["moonlight_get_disease"].endswith("disease-3.html")
+        assert tools["moonlight_get_disease"].endswith("disease-5.html")  # SAFE8
 
 
 @pytest.mark.parametrize("ea", [False, True])

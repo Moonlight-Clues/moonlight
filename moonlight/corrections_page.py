@@ -24,6 +24,7 @@ What each list's row says it shows (Kashish, 27 Nov, decision C):
     approvals       engine.ADDED_LINE, and engine.LIMITED_LINE under it when the
                     entry says "limited": both lines, as the card shows them
     limits          engine.LIMITED_LINE
+    label_lines     engine.RETIRED_LINE or engine.SUPPORTING_LINE, by its kind (ticket SAFE8)
     confirmed       CONFIRMED_LINE (new words, for Kashish's sheet)
     withdrawals     the card's withdrawal line (W4): REGION_LINES or HAND_WITHDRAWAL_LINE;
                     an entry with a region shows on every page, so ALL_PAGES
@@ -57,12 +58,12 @@ HERE = pathlib.Path(__file__).resolve().parent
 # follows this order, then the entry's place in its file.
 LISTS = ("corrections", "approvals", "limits", "confirmed", "withdrawals",
          "salt_parents", "discontinued", "pmda_summaries", "source_overrides", "card_notes",
-         "trial_remaps", "trial_drops", "tree_cuts")
+         "trial_remaps", "trial_drops", "tree_cuts", "label_lines")
 LINK_FIELD = {"corrections": "label", "approvals": "label", "limits": "label",
               "confirmed": "label", "withdrawals": "source", "salt_parents": "source",
               "discontinued": "source", "pmda_summaries": "link",
               "source_overrides": "url", "card_notes": "source", "trial_remaps": "source",
-              "trial_drops": "source"}
+              "trial_drops": "source", "label_lines": "label"}
 
 # Kashish's signed words (ticket 2.66). Changing them needs her approval.
 HEADING = ("Every change we made by hand to the database's list, with the label we "
@@ -208,6 +209,8 @@ def _one_line(name: str, entry: dict, medicine: str, names: Dict[str, str]) -> s
         return engine.ADDED_LINE
     if name == "limits":
         return engine.LIMITED_LINE
+    if name == "label_lines":
+        return engine.LABEL_LINES[entry["kind"]]  # the card's own grey line (ticket SAFE8)
     if name == "confirmed":
         return CONFIRMED_LINE
     if name == "withdrawals":

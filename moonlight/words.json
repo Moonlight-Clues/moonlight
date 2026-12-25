@@ -5182,6 +5182,41 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "engine.RETIRED_LINE",
+  "file": "moonlight/engine.py",
+  "text": "No longer on the label.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "engine.SUPPORTING_LINE",
+  "file": "moonlight/engine.py",
+  "text": "Supports the treatment. It is not the treatment.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "engine.SUPPORTING_BOX_LABEL",
+  "file": "moonlight/engine.py",
+  "text": "Not a treatment for this disease.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "engine.LABEL_LINES/retired",
+  "file": "moonlight/engine.py",
+  "text": "No longer on the label.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "engine.LABEL_LINES/supporting",
+  "file": "moonlight/engine.py",
+  "text": "Supports the treatment. It is not the treatment.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
   "key": "data_json.SAFETY_LINE",
   "file": "moonlight/data_json.py",
   "text": "For learning and research exploration, not medical advice. Never start, stop or change any medicine without a doctor.",
@@ -5762,6 +5797,20 @@
   "text": "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
+ },
+ {
+  "key": "data_json.DISEASE_COUNTS/supports_the_treatment",
+  "file": "moonlight/data_json.py",
+  "text": "Supports the treatment. It is not the treatment.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "data_json.MEDICINE_COUNTS/supports_the_treatment",
+  "file": "moonlight/data_json.py",
+  "text": "Supports the treatment. It is not the treatment.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
  },
  {
   "key": "description_credits.ORPHANET_LINE",
@@ -7698,9 +7747,9 @@
  {
   "key": "mcp_words.json/claim_check/output/standing",
   "file": "moonlight/mcp_words.json",
-  "text": "value is one of approved, approved_narrower, approved_wider_group, no_regulator_record, looks_like_a_mistake, in_trials, new_clue, left_out or not_on_page: the first place the disease page shows this medicine. means says what it means, in the page's own words.",
-  "signed_by": "baseline",
-  "signed_on": "2026-12-14"
+  "text": "value is one of approved, supports_the_treatment, approved_narrower, approved_wider_group, no_regulator_record, looks_like_a_mistake, in_trials, new_clue, left_out or not_on_page: the first place the disease page shows this medicine. means says what it means, in the page's own words.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
  },
  {
   "key": "mcp_words.json/claim_check/output/evidence",
@@ -8891,6 +8940,13 @@
   "signed_by": "Shreshth",
   "signed_on": "2026-12-17",
   "log": "L24"
+ },
+ {
+  "key": "medicine_page.SUPPORTING_TITLE",
+  "file": "moonlight/medicine_page.py",
+  "text": "Not a treatment for this disease.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
  },
  {
   "key": "trials_page.STARTS",
