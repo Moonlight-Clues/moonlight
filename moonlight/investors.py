@@ -101,6 +101,15 @@ RESEARCH_CHECKED = "We checked 4,631 of Moonlight\u2019s \u201cApproved\u201d ca
 RESEARCH_CHECKED_URL = "https://doi.org/10.5281/zenodo.24549100"
 RESEARCH_RETRACED = "We retraced a 2006 treatment for a rare diabetes in babies through public data."
 RESEARCH_RETRACED_URL = "https://doi.org/10.5281/zenodo.25537562"
+# Ticket ENG1 (signed by Shreshth, 25 Dec 2026): the Engineering section on the public gate, after The readers.
+ENGINEERING_LABEL = "Engineering"
+ENGINEERING_TESTS = "12,100 automated tests pass before any change is merged."
+ENGINEERING_RUST = ("Moonlight is being rewritten in Rust. Each Rust answer is checked against the old one, "
+                    "letter for letter, before it is accepted.")
+ENGINEERING_OT = "Our tech lead's reports to Open Targets led to a fix in its 26.12 release."
+ENGINEERING_OT_URL = "https://community.opentargets.org/t/2106/6"
+ENGINEERING_LANG = "Our tech lead is also designing her own programming language, tungsten.w."
+ENGINEERING_LANG_URL = "https://github.com/kashishdugar2017/tungsten-w"
 RECORD_LABEL = "The record"
 RECORD_BIG = "6,931 pages:"
 RECORD_REST = "3,113 diseases \u00b7 2,820 medicines \u00b7 998 proteins."
@@ -576,6 +585,8 @@ font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .catalog{font-family:var(--head);font-size:21px;font-weight:500;line-height:1.3;color:var(--text);
 text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:5px}
 .catalog.paper{font-size:18px}.rows .catalog{min-height:44px}
+/* ENG1: the two plain Engineering lines use the Research lines' type, with no underline (they are not links). */
+.eng-line{margin:0;font-family:var(--head);font-size:18px;font-weight:500;line-height:1.3;color:var(--text)}
 /* FTR3: every link is 44 px tall. The email's and the foot link's height is padding on inline text, so no line moves; the
 email's goes mostly down, away from the password field above it. */
 .catalog:hover{color:var(--text);text-decoration-color:var(--gold-hi)}
@@ -622,10 +633,10 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .rows{padding:0 0 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .cell,.cell.follow{padding:40px 0;margin-top:0;border-top:1px solid var(--rule);align-self:stretch}
 .cell.follow{border-top:0;padding-top:0}.c-record,.c-filmhead{padding-bottom:24px}
-.c-catalog,.c-readers{padding-right:40px}.c-research{margin-right:40px}
+.c-catalog,.c-readers,.c-engineering{padding-right:40px}.c-research{margin-right:40px}
 .c-record,.c-stills,.c-filmhead,.c-film{padding-left:40px}
 .c-catalog{grid-area:1/1}.c-research{grid-area:2/1}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
-.c-readers{grid-area:3/1/5/2}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2}
+.c-readers{grid-area:3/1}.c-engineering{grid-area:4/1}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2}
 .big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
 .readers b{font-size:44px}.readers span{font-size:18px}
 .stills{gap:12px}.stills span{font-size:15px}
@@ -652,8 +663,9 @@ def gate_html(wrong: bool = False) -> str:
 
     Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left (under Reduce
     Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, research,
-    record, readers, film at every width (ticket FTR3), so the eye, the keyboard and screen readers agree: on a desktop,
-    catalog and research beside the record and its stills, then the readers beside the film."""
+    record, readers, engineering, film at every width (tickets FTR3 and ENG1), so the eye, the keyboard and screen
+    readers agree: on a desktop, catalog and research beside the record and its stills, then the readers and
+    engineering beside the film."""
     s = []
     s.append(_head("For investors \u00b7 Moonlight", _gate_csp))
     s.append(preview_tags())
@@ -701,6 +713,13 @@ def gate_html(wrong: bool = False) -> str:
     s.append('<section class="cell c-readers"><div class="stack"><p class="label">{}</p><p class="big readers"><b>{}</b>'
              '<br><span>{}</span></p><p class="small">{}</p></div></section>\n'.format(
                  _e(READERS_LABEL), _e(READERS_BIG), _e(READERS_REST), _e(READERS_SMALL)))
+    plain = "".join('<p class="eng-line">{}</p>'.format(_e(line))
+                    for line in (ENGINEERING_TESTS, ENGINEERING_RUST))
+    links = "".join('<a class="catalog paper" href="{}" rel="noopener noreferrer">{}</a>'.format(_e(url), _e(line))
+                    for line, url in ((ENGINEERING_OT, ENGINEERING_OT_URL),
+                                      (ENGINEERING_LANG, ENGINEERING_LANG_URL)))
+    s.append('<section class="cell c-engineering"><div class="stack"><p class="label">{}</p>{}{}</div></section>\n'.format(
+        _e(ENGINEERING_LABEL), plain, links))
     urls = film_urls()
     s.append('<section class="cell c-filmhead"><div class="stack"><p class="label">{}</p>'
              '<p class="film-title" id="film-title">{}</p></div></section>\n'

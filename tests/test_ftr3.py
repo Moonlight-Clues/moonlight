@@ -31,7 +31,7 @@ CHECKED = ("We checked 4,631 of Moonlight’s “Approved” cards against offic
            "https://doi.org/10.5281/zenodo.24549100")
 RETRACED = ("We retraced a 2006 treatment for a rare diabetes in babies through public data.",
             "https://doi.org/10.5281/zenodo.25537562")
-CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "c-filmhead", "c-film"]
+CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "c-engineering", "c-filmhead", "c-film"]
 
 
 # ---- A. the footer -------------------------------------------------------------------------------------------------
@@ -145,7 +145,7 @@ def test_browser_links_are_44_px_tall_and_nothing_scrolls_sideways(gate, width):
             assert (link["b"] <= field["t"] or link["t"] >= field["b"] or link["r"] <= field["l"]
                     or link["l"] >= field["r"]), (link, field)
     assert m["papers"] == [{"size": "18px", "same": True}] * 2
-    assert m["keys"] == ["c-catalog", "c-research", "c-stills", "c-film"]  # the keyboard's order
+    assert m["keys"] == ["c-catalog", "c-research", "c-stills", "c-engineering", "c-film"]  # the keyboard's order
 
 
 @pytest.mark.parametrize("width", ["320", "390", "899"])
