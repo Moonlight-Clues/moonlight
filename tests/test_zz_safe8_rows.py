@@ -286,6 +286,8 @@ const read = () => {
     out[name] = { ...await page.evaluate(read), errors };
     if (js) {
       await page.click("#supporting-box summary");
+      // the words follow the fold's own toggle event, which the browser sends a moment after the tap
+      await page.waitForFunction(() => document.querySelector("#supporting-box summary").textContent.includes("Tap to close"));
       out[name].tapped = await page.evaluate(() => document.querySelector("#supporting-box summary").textContent.replace(/\s+/g, " ").trim());
     }
     await context.close();

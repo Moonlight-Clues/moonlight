@@ -8,6 +8,7 @@ is byte for byte what it was. A place in web/index.html that is not there exactl
 """
 
 import html
+import json
 from typing import Tuple
 
 from moonlight.engine import SUPPORTING_BOX_LABEL as SUPPORTING_TITLE  # signed Shreshth 2026-12-25
@@ -38,7 +39,10 @@ def has_lines(facts: dict) -> bool:
 
 def has_supporting(row: dict) -> bool:
     """True when the page has a card in the box "Not a treatment for this disease."."""
-    return bool((row.get("facts") or {}).get("supporting_box"))
+    facts = row.get("facts") or {}
+    if isinstance(facts, str):  # as it is stored in pages.sqlite
+        facts = json.loads(facts)
+    return bool(facts.get("supporting_box"))
 
 
 # (what web/index.html says, how often, what a page with a label line says there instead)
