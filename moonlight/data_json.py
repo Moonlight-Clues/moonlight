@@ -104,8 +104,6 @@ DISEASE_COUNTS = {
                             "gives no regulator record for them. Not counted under approved."),
     "looks_like_a_mistake": ("Listed as approved for this disease, according to the database. They look like "
                              "mistakes. Not counted under approved."),
-    # Ticket SAFE8: engine.SUPPORTING_LINE, word for word. Counted only when the box holds something: see optional().
-    "supports_the_treatment": "Supports the treatment. It is not the treatment.",
     # disease_page.TRIALS_WORDS, first two sentences
     "in_trials": ("Medicines being tested for this disease. A separate research category, not a prediction of "
                   "effectiveness."),
@@ -124,6 +122,8 @@ BOX_COUNT_WORDS = engine.OPPOSITE_BOX_LABEL
 
 # Ticket SAFE8. A row's box, and the count, of the folded box "Not a treatment for this disease."
 SUPPORTING_KEY = "supports_the_treatment"
+# Its count and meaning, engine.SUPPORTING_LINE word for word: see with_supporting().
+SUPPORTING_COUNT = {"supports_the_treatment": "Supports the treatment. It is not the treatment."}
 
 MEDICINE_COUNTS = {
     "approved": "Diseases it is approved for in at least one country, according to the database.",
@@ -134,8 +134,6 @@ MEDICINE_COUNTS = {
                              "under approved."),
     "no_regulator_record": ("Diseases it is listed as approved for, according to the database, with no regulator "
                             "record. Not counted under approved."),
-    # Ticket SAFE8, as in DISEASE_COUNTS
-    "supports_the_treatment": "Supports the treatment. It is not the treatment.",
     "in_trials": ("Diseases it is being tested for, leaving out those it is approved for, according to the "
                   "database. Not a prediction of effectiveness."),
     "proteins": "Proteins it acts on. Proteins that work as one count once.",
@@ -406,12 +404,12 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
             "left_out_no_test_in_people": int(left_out.get("unclear_link", 0) or 0)}
 
 
-def optional(words: dict, numbers: dict) -> Tuple[dict, dict]:
-    """Ticket SAFE8. The count of the supporting box is in an answer only when that box holds something, so the
+def with_supporting(words: dict, numbers: dict) -> Tuple[dict, dict]:
+    """Ticket SAFE8. The count of the supporting box joins an answer only when that box holds something, so the
     answer of a page with no such box is what it was."""
     if numbers.get(SUPPORTING_KEY):
-        return words, numbers
-    return tuple({k: v for k, v in one.items() if k != SUPPORTING_KEY} for one in (words, numbers))
+        return {**words, **SUPPORTING_COUNT}, numbers
+    return words, {k: v for k, v in numbers.items() if k != SUPPORTING_KEY}
 
 
 NOTE_KEYS = ("proof_note", "limit_note", "withdrawal_note", "wider_label_note", "hand_note",
@@ -564,7 +562,7 @@ def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict
                  ((key, text),) + (((BOX_COUNT_KEY, BOX_COUNT_WORDS),) if key == "new_clues" else ())}
     else:
         numbers.pop(BOX_COUNT_KEY, None)
-    words, numbers = optional(words, numbers)
+    words, numbers = with_supporting(words, numbers)
     answer = _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
                      f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
                      _counts(words, numbers), read_on)
@@ -584,7 +582,7 @@ def medicine_answer(row: dict, record: dict) -> dict:
         warning = None
     else:
         numbers = medicine_page.numbers_of(row)
-        counts = _counts(*optional(MEDICINE_COUNTS, {
+        counts = _counts(*with_supporting(MEDICINE_COUNTS, {
             "approved": numbers["approved"], "approved_tab": numbers["approved_tab"],
             "approved_wider_group": numbers["wide"],
             "no_regulator_record": len(medicine_page.no_regulator_rows(row["diseases"])),

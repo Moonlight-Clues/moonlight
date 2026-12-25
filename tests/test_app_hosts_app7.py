@@ -49,8 +49,9 @@ def modules():
 def test_every_panel_has_a_new_address():
     _frame, _hook, panels = modules()
     found = {p.name: p.uri for p in panels.all_panels()}
+    number = {"claim": 4, "disease": 5}  # ticket SAFE8: one more box, so a new address
     for name in ("claim", "disease", "medicine", "protein", "trials"):
-        assert found["moonlight_app_" + name] == f"ui://moonlight/app/{name}-3.html"
+        assert found["moonlight_app_" + name] == f"ui://moonlight/app/{name}-{number.get(name, 3)}.html"
 
 
 def test_attach_names_the_panel_for_chatgpt_too(monkeypatch):
@@ -209,7 +210,7 @@ def claim_answer(standing):
 
 
 STANDINGS = ("approved", "approved_narrower", "approved_wider_group", "no_regulator_record", "looks_like_a_mistake",
-             "in_trials", "new_clue", "left_out", "not_on_page", "no_match")
+             "in_trials", "new_clue", "left_out", "not_on_page", "no_match", "supports_the_treatment")  # SAFE8: the last
 # Each standing's headline and small line (APP9), and its sources' names
 EXPECT = {
     "approved": ("Approved", "in at least one country", ["FDA", "DailyMed"]),
@@ -223,6 +224,7 @@ EXPECT = {
     "left_out": ("Left out of this page", "", []),
     "not_on_page": ("Not on this page", "no tab or box lists this medicine", []),
     "no_match": ("No match", "Moonlight could not find that medicine or disease", []),
+    "supports_the_treatment": (disease_page.SUPPORTING_TITLE, "Supports the treatment. It is not the treatment.", []),
 }
 
 
@@ -824,6 +826,7 @@ def test_the_claim_marks_differ_as_the_mock_says():
     assert marks["approved_narrower"] == marks["approved_wider_group"] != marks["approved"]
     assert marks["looks_like_a_mistake"] == marks["no_regulator_record"]
     assert marks["not_on_page"] == marks["no_match"]
+    assert marks["supports_the_treatment"] == marks["left_out"]  # ticket SAFE8: the same grey bar
     distinct = {marks[s] for s in ("approved", "approved_narrower", "in_trials", "new_clue", "looks_like_a_mistake",
                                    "left_out", "not_on_page")}
     assert len(distinct) == 7

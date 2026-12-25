@@ -116,7 +116,8 @@ def test_a_disease_pages_count_adds_both_lists(tmp_path):
              "source_overrides": [{"disease_id": "MONDO_1", "medicine_id": "CHEMBL2"},
                                   {"disease_id": "MONDO_2", "medicine_id": "CHEMBL2"}],
              "card_notes": [{"disease_id": "MONDO_1", "medicine_id": "CHEMBL3"},
-                            {"disease_id": "*", "medicine_id": "CHEMBL4"}]}
+                            {"disease_id": "*", "medicine_id": "CHEMBL4"}],
+             "label_lines": []}  # ticket SAFE8: a fourth list is counted
     with patch.object(pages, "_read_list", side_effect=files.__getitem__):
         counts = pages._corrections_by_disease()
         assert counts == {"MONDO_1": 3, "MONDO_2": 1}
@@ -130,7 +131,8 @@ def test_a_medicine_pages_count_adds_both_lists():
     medicines = _script("build_medicines")
     held = [{"medicine_id": "CHEMBL1"}, {"medicine_id": "CHEMBL2"}]
     files = {"corrections": [held[0]], "source_overrides": [held[0], held[1]],
-             "card_notes": [{"medicine_id": "CHEMBL1", "disease_id": "*"}]}
+             "card_notes": [{"medicine_id": "CHEMBL1", "disease_id": "*"}],
+             "label_lines": []}  # ticket SAFE8: a fourth list is counted
     with patch.object(medicines, "_read_list", side_effect=files.__getitem__):
         every = medicines._hand_corrections()
     assert sum(1 for c in every if c["medicine_id"] == "CHEMBL1") == 3

@@ -29,7 +29,7 @@ EVER = {
                               "ui://moonlight/app/trials-3.html"],
     "moonlight_get_protein": ["ui://moonlight/app/science-1.html"],
 }
-NEVER = ["ui://moonlight/app/disease-1.html", "ui://moonlight/app/disease-5.html", "ui://moonlight/app/nope.html",
+NEVER = ["ui://moonlight/app/disease-1.html", "ui://moonlight/app/disease-7.html", "ui://moonlight/app/nope.html",
          "ui://moonlight/app/protein-4.html", "ui://moonlight/other.html"]
 SWITCHES = ("MCP_APP_ENABLED", "MCP_CLAIM_CHECK_ENABLED", "MCP_TRIALS_TOOL_ENABLED", "MCP_SHAPE_IMAGE_ENABLED",
             "PROTEIN_PAGES_ENABLED", "DATA_JSON_ENABLED", "SCIENTIST_VIEW_ENABLED")

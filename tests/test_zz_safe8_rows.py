@@ -78,8 +78,7 @@ def test_the_cards_left_as_they_are_have_no_row():
 def test_the_words_are_the_signed_ones_and_only_the_engine_holds_them():
     assert (engine.RETIRED_LINE, engine.SUPPORTING_LINE, engine.SUPPORTING_BOX_LABEL) == (R_LINE, S_LINE, S_BOX)
     assert disease_page.SUPPORTING_TITLE == medicine_page.SUPPORTING_TITLE == S_BOX
-    assert data_json.DISEASE_COUNTS["supports_the_treatment"] == S_LINE
-    assert data_json.MEDICINE_COUNTS["supports_the_treatment"] == S_LINE
+    assert data_json.SUPPORTING_COUNT == {"supports_the_treatment": S_LINE}
 
 
 @pytest.mark.parametrize("change", [{"kind": "other"}, {"label": "http://x"}, {"label": ""}, {"date": "soon"},
@@ -122,7 +121,7 @@ def _facts(n=3, **boxes):
 def test_a_supporting_card_is_not_counted_under_approved():
     facts = _facts(supporting_box=["M0", "M1"])
     counts = P4.counts_of(facts)
-    assert counts["approved_main"] == 1 and counts["approved_supporting"] == 2 and counts["approved_rows"] == 3
+    assert counts["approved_main"] == 1 and counts["approved_rows"] == 3
     assert [one.id for one in alerts_job.main_approved(facts)] == ["M2"]
 
 
@@ -130,14 +129,14 @@ def test_a_page_is_not_unlisted_because_its_cards_moved_to_the_box():
     """Check 1. A page whose every Approved card moved is still listed, so it stays in the sitemap and A to Z."""
     all_moved = P4.counts_of(_facts(supporting_box=["M0", "M1", "M2"]))
     assert all_moved["approved_main"] == 0 and all_moved["trials_tab"] == 0
-    assert P4.level_of(CATARACT, all_moved) == "listed"
+    assert P4.level_of(CATARACT, all_moved, 3) == "listed"
     assert P4.level_of(CATARACT, P4.counts_of(_facts(0))) == "unlisted"
 
 
 def test_a_page_with_only_the_box_does_not_claim_trials_in_its_title():
     """Hernia: its one Approved card moved to the box and it has no trials."""
     row = {"id": "HP_0100790", "name": "Hernia", "level": "listed", "approved_main": 0, "trials_tab": 0,
-           "approved_supporting": 1}
+           "facts": {"supporting_box": ["CHEMBL1098"]}}
     assert disease_page.title_and_description(row) == ("Hernia | Moonlight",
                                                        disease_page.SEO4_NONE.format(name="Hernia"))
     assert disease_page.title_and_description({**row, "trials_tab": 2})[0].startswith(
@@ -167,7 +166,7 @@ def _page_with(retired=1, supporting=2):
     row = {**saved, "facts": facts, "corrections": 0, "release": "26.09", "proteins": [], "proteins_total": 0,
            **P4.counts_of(facts)}
     row.setdefault("clues_main", 0)
-    row["level"] = P4.level_of(row["id"], row)
+    row["level"] = P4.level_of(row["id"], row, len(facts.get("supporting_box") or ()))
     return row, main[:retired], beside, main[retired + supporting:]
 
 
@@ -191,7 +190,7 @@ def test_the_disease_page_keeps_r_in_place_and_folds_s_under_the_main_list(tmp_p
         assert disease_page.esc(card["medicine"]) in box
     assert box.count(S_LINE) == 2 and 'href="https://example.org/label">Source record</a>' in box
     assert page.index('id="approved-cards"') < page.index('id="supporting-box"') < page.index('id="narrower-box"')
-    assert stored["approved_main"] == len(retired) + len(rest) and stored["approved_supporting"] == 2
+    assert stored["approved_main"] == len(retired) + len(rest)
 
 
 def test_a_page_with_no_label_line_has_none_of_this(tmp_path):

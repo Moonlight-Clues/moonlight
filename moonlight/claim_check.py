@@ -101,6 +101,8 @@ def words() -> dict:
 
 def means(standing: str) -> str:
     """The sentence that says what a standing means: get_disease's own count sentence where there is one."""
+    if standing in data_json.SUPPORTING_COUNT:  # ticket SAFE8
+        return data_json.SUPPORTING_COUNT[standing]
     if standing in data_json.DISEASE_COUNTS:
         return data_json.DISEASE_COUNTS[standing]
     if standing == "new_clue":

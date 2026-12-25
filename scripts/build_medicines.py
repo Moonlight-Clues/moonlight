@@ -146,7 +146,7 @@ DEFAULT_CHECKS = ROOT / "moonlight" / "boxed_warning_checks.json"  # MP2c (BW1/B
 LABEL_LINK = "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid="
 DEFAULT_ADDRESSES = ROOT / "moonlight" / "medicine_addresses.json"  # MED3: the pinned slugs
 
-BOXES = ("approved", "supporting", "no_regulator", "narrower", "wider_group", "red",
+BOXES = ("approved", "no_regulator", "narrower", "wider_group", "red",
          "in_trials", "more_in_trials", "new_in_trials")
 TRIAL_BOXES = ("in_trials", "more_in_trials", "new_in_trials")
 WITHDRAWN = "withdrawn"  # fetch.WITHDRAWN: the warning type, in small letters
@@ -163,7 +163,6 @@ create table medicine(
     type              text,
     n_diseases        integer not null,
     n_approved        integer not null,
-    n_supporting      integer not null,
     n_no_regulator    integer not null,
     n_narrower        integer not null,
     n_wider_group     integer not null,
@@ -526,7 +525,7 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
         form_ids = family["form_ids"] if family else [medicine_id]
         fact = facts.get(medicine_id) or {}
         approved_anywhere = bool(family and family["best_stage"] == "APPROVAL")
-        diseases = {box: boxes[box] for box in BOXES if box in boxes}
+        diseases = {box: boxes[box] for box in (*BOXES, "supporting") if box in boxes}  # SAFE8: named, with no count column
         wide_here = sorted({e["disease_id"] for box in ("approved", "supporting", "no_regulator")  # EMP1b, SAFE8
                             for e in diseases.get(box, []) if e["disease_id"] in wide})
         if not approved_anywhere or (addresses is not None and medicine_id not in addresses):
@@ -561,7 +560,7 @@ def rows_for(found: Inverted, copy: ot_copy.Copy, withdrawals: Sequence[dict],
             page, clues_here = "", []
         rows[medicine_id] = {
             "id": medicine_id, "name": name,
-            "listed": int(bool(counts["n_approved"] or counts["n_supporting"] or any(counts[f"n_{b}"] for b in TRIAL_BOXES))),
+            "listed": int(bool(counts["n_approved"] or boxes.get("supporting") or any(counts[f"n_{b}"] for b in TRIAL_BOXES))),
             "approved_anywhere": int(approved_anywhere),
             "withdrawn": int(database or bool(hand) or bool(gone)),
             "type": fact.get("drugType"),
@@ -681,7 +680,7 @@ def write_rows(out: pathlib.Path, rows: Dict[str, dict], record: Dict[str, str],
     lite = sqlite3.connect(temporary)
     lite.executescript(SCHEMA)
     for row in rows.values():
-        lite.execute("insert into medicine values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into medicine values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             row["id"], row["slug"], row["name"], row["listed"], row["approved_anywhere"], row["withdrawn"],
             row["type"], row["n_diseases"], *[row[f"n_{box}"] for box in BOXES],
             _dumps(row["forms"]), _dumps(row["proteins"]), _dumps(row["withdrawal"]), _dumps(row["diseases"]),

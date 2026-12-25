@@ -36,6 +36,11 @@ def has_lines(facts: dict) -> bool:
     return any(card.get("label_note") for card in facts.get("approved") or [])
 
 
+def has_supporting(row: dict) -> bool:
+    """True when the page has a card in the box "Not a treatment for this disease."."""
+    return bool((row.get("facts") or {}).get("supporting_box"))
+
+
 # (what web/index.html says, how often, what a page with a label line says there instead)
 _CHANGES: Tuple[Tuple[str, int, str], ...] = (
     ('''    byId("narrower-cards").replaceChildren();

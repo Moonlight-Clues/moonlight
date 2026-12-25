@@ -41,8 +41,7 @@ noRegulatorCards, and the tab counts):
 
     approved_rows        rows in the answer's "approved" list (PAH: 13). They
                          are approved_main + approved_red_main +
-                         approved_no_regulator + approved_supporting: the
-                         red, no-regulator and supporting cards are drawn in their own folded boxes.
+                         approved_no_regulator + the supporting box: those cards are drawn in their own folded boxes.
     approved_main        cards on the main Approved list (PAH: 11). Tile 1,
                          the title and the description use this one.
     approved_red_main    red cards that came from the "approved" list
@@ -50,7 +49,6 @@ noRegulatorCards, and the tab counts):
     approved_wider       the wider-group box, without its red cards
     approved_red         the red "look like mistakes" box
     approved_no_regulator  the no-regulator box
-    approved_supporting  (ticket SAFE8) the box "Not a treatment for this disease."
     trials_tab           the In trials tab's number (the list, both boxes,
                          and the ClinicalTrials.gov-only box)
     clues_main           the New clues tab's number (ticket D2-I): the main
@@ -59,7 +57,7 @@ noRegulatorCards, and the tab counts):
                          numbers are all that is stored. No clue, name or point is.
 
 Level (D-1 section 4, Q2 A): "listed" when approved_main >= 1 or
-trials_tab >= 1 or (ticket SAFE8) approved_supporting >= 1, so a page is not
+trials_tab >= 1 or (ticket SAFE8) its supporting box holds a card, so a page is not
 lost because its cards moved to that box; otherwise "unlisted" (kept but unlisted). The ids on
 addresses.json's skip list are always "unlisted".
 
@@ -125,7 +123,6 @@ create table page(
     approved_wider        integer not null,
     approved_red          integer not null,
     approved_no_regulator integer not null,
-    approved_supporting   integer not null,
     trials_tab            integer not null,
     clues_main            integer not null,
     clues_opposite        integer not null,
@@ -246,7 +243,6 @@ def counts_of(facts: dict) -> Dict[str, int]:
             "approved_narrower": len(narrower),
             "approved_wider": len(wider), "approved_red": len(red),
             "approved_no_regulator": len(boxed),
-            "approved_supporting": len([c for c in not_wrong if c["id"] in beside]),
             "trials_tab": trials}
 
 
@@ -264,11 +260,11 @@ def clues_opposite_of(answer: dict) -> int:
     return len([clue for clue in answer.get("new_clues") or [] if clue["id"] in boxed])
 
 
-def level_of(disease_id: str, counts: Dict[str, int]) -> str:
+def level_of(disease_id: str, counts: Dict[str, int], supporting: int = 0) -> str:
     """D-1 section 4 (Q2 A). Ticket LIST1: a process, trait or broad label on
     moonlight/not_diseases.json is unlisted, unless it has a main Approved card.
-    Ticket SAFE8: a card in the supporting box counts here as one on the main list does."""
-    approved = counts["approved_main"] + counts.get("approved_supporting", 0)
+    Ticket SAFE8: a card in the supporting box (supporting is how many) counts here as one on the main list does."""
+    approved = counts["approved_main"] + supporting
     if disease_id in SKIPPED or not_diseases.unlists(disease_id, approved):
         return UNLISTED
     return LISTED if approved >= 1 or counts["trials_tab"] >= 1 else UNLISTED
@@ -292,7 +288,8 @@ def _read_list(name: str) -> list:
 
 def _corrections_by_disease() -> Dict[str, int]:
     """Hand corrections per disease page: corrections.json, (ticket SAFE8) label_lines.json, and (ticket CORR3)
-    source_overrides.json and the card_notes.json entries that name a disease. A note for "*" is counted by _corrections_here."""
+    source_overrides.json and the card_notes.json entries that name a disease. A note for "*" is counted by
+    _corrections_here."""
     counted: Dict[str, int] = {}
     for name in ("corrections", "source_overrides", "card_notes", "label_lines"):
         for row in _read_list(name):
@@ -334,7 +331,8 @@ def _row_and_answer(disease_id: str, slug: Optional[str]) -> Tuple[dict, dict]:
     counts["clues_opposite"] = clues_opposite_of(answer)
     disease = Disease(id=facts["disease"]["id"], name=facts["disease"]["name"])
     proteins, total = proteins_of(disease)
-    return {"id": disease_id, "slug": slug, "level": level_of(disease_id, counts),
+    level = level_of(disease_id, counts, len(facts.get("supporting_box") or ()))
+    return {"id": disease_id, "slug": slug, "level": level,
             "name": disease.name, "release": facts["release"],
             "corrections": _corrections_here(disease_id, facts, _CORRECTIONS), **counts,
             "proteins_total": total, "facts": facts, "proteins": proteins}, answer
@@ -454,10 +452,10 @@ def write_rows(out: pathlib.Path, rows: Iterable[dict], record: Dict[str, str]) 
     levels = {LISTED: 0, UNLISTED: 0}
     for row in rows:
         levels[row["level"]] += 1
-        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
+        lite.execute("insert into page values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)", (
             row["id"], row["slug"], row["level"], row["name"], row["release"], row["corrections"],
             row["approved_rows"], row["approved_main"], row["approved_red_main"], row["approved_narrower"], row["approved_wider"], row["approved_red"],
-            row["approved_no_regulator"], row.get("approved_supporting", 0), row["trials_tab"], row["clues_main"], row.get("clues_opposite", 0),
+            row["approved_no_regulator"], row["trials_tab"], row["clues_main"], row.get("clues_opposite", 0),
             row["proteins_total"],
             json.dumps(row["facts"], ensure_ascii=False, separators=(",", ":")),
             json.dumps(row["proteins"], ensure_ascii=False, separators=(",", ":"))))
@@ -639,8 +637,7 @@ def compare(row: dict, page: dict) -> dict:
             "approved_narrower": row["approved_narrower"],
             "approved_main": row["approved_main"],
             "approved_wider": row["approved_wider"], "approved_red": row["approved_red"],
-            "approved_no_regulator": row["approved_no_regulator"],
-            "approved_supporting": row["approved_supporting"], "trials_tab": row["trials_tab"],
+            "approved_no_regulator": row["approved_no_regulator"], "trials_tab": row["trials_tab"],
             "cards": sum(len(row["facts"].get(k) or []) for k in (
                 "approved", "narrower", "wider_group", "being_studied", "more_in_trials", "new_in_trials")),
             "warnings": sum(1 for k in ("approved", "narrower", "wider_group")

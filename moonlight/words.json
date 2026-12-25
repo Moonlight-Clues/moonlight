@@ -5799,14 +5799,7 @@
   "signed_on": "2026-12-14"
  },
  {
-  "key": "data_json.DISEASE_COUNTS/supports_the_treatment",
-  "file": "moonlight/data_json.py",
-  "text": "Supports the treatment. It is not the treatment.",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-25"
- },
- {
-  "key": "data_json.MEDICINE_COUNTS/supports_the_treatment",
+  "key": "data_json.SUPPORTING_COUNT/supports_the_treatment",
   "file": "moonlight/data_json.py",
   "text": "Supports the treatment. It is not the treatment.",
   "signed_by": "Shreshth",

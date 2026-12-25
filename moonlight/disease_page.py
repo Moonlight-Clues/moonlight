@@ -48,7 +48,8 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
-from moonlight.label_line_page import CSS as LABEL_LINE_CSS, SUPPORTING_TITLE, has_lines, label_note, script_with_lines  # SAFE8
+from moonlight.label_line_page import CSS as LABEL_LINE_CSS, SUPPORTING_TITLE  # ticket SAFE8
+from moonlight.label_line_page import has_lines, has_supporting, label_note, script_with_lines
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "pages.sqlite"
@@ -1292,7 +1293,7 @@ def opens_on_trials(row: dict) -> bool:
     keep Approved first."""
     return (row["level"] == LISTED and row["approved_main"] == 0 and row["trials_tab"] >= 1
             and not row["approved_red"] and not row["approved_no_regulator"]
-            and not row.get("approved_supporting"))
+            and not has_supporting(row))
 
 
 def first_tab(row: dict) -> str:
@@ -1574,7 +1575,7 @@ def recruiting_words(row: dict, shown: str, recruiting: Optional[dict]) -> Optio
 def _standard_title(row: dict, shown: str) -> str:
     """W137, or W205 with no main Approved card. Ticket SAFE8: a page listed only for its supporting box has nothing
     approved and nothing in trials, so neither is true there; its title is the name alone, as on an unlisted page."""
-    if row["approved_main"] < 1 and row["trials_tab"] < 1 and row.get("approved_supporting"):
+    if row["approved_main"] < 1 and row["trials_tab"] < 1 and has_supporting(row):
         return shorten_title(f"{shown} | {BRAND}", shown)
     return shorten_title((W137 if row["approved_main"] >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
 
