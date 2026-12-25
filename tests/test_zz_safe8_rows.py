@@ -7,9 +7,10 @@ Shreshth's written yes under the V2.0 freeze and the words, both given with the 
   folded box under the main list, headed "Not a treatment for this disease.", and is not counted under Approved.
 
 R is used only when the medicine has at least one current US, EU or Japanese label and none names the use (MAIN 17,
-rulings v2, 25 Dec 2026). Eight rows came out by that rule; their numbers are not used again.
+rulings v2, 25 Dec 2026). A label for a discontinued product is not a current label. Nine rows came out by that rule;
+their numbers are not used again.
 
-The rows are moonlight/label_lines.json, 30 rows from C-661 to C-698. Each label was opened on 25 Dec 2026. No network.
+The rows are moonlight/label_lines.json, 29 rows from C-661 to C-698. Each label was opened on 25 Dec 2026. No network.
 """
 
 import copy
@@ -41,13 +42,14 @@ CATARACT = "MONDO_0005129"
 RECORD = {"release": "26.09", "copy_built": "2026-11-20T00:00:00Z", "trials_checked": "2026-12-03"}
 
 RETIRED = {("CHEMBL419", "MONDO_0005113"), ("CHEMBL163", "MONDO_0005354"), ("CHEMBL163", "MONDO_0005231"),
-           ("CHEMBL485", "HP_0003394"), ("CHEMBL1200558", "MONDO_0005249"), ("CHEMBL2368925", "EFO_0004888"),
+           ("CHEMBL485", "HP_0003394"), ("CHEMBL1200558", "MONDO_0005249"),
            ("CHEMBL1201621", "EFO_0700081"), ("CHEMBL1201621", "MONDO_0015183")}
-TAKEN_OUT = {663, 664, 666, 667, 669, 673, 674, 675}  # numbers never used again
+TAKEN_OUT = {663, 664, 666, 667, 669, 671, 673, 674, 675}  # numbers never used again
 NO_ROW = {("CHEMBL36", "MONDO_0005136"), ("CHEMBL717", "MONDO_0005206"),  # a current EU label names the use
           # held: only an old or discontinued label names the use, or there is no current label anywhere
           ("CHEMBL118", "MONDO_0021055"), ("CHEMBL3039502", "MONDO_0018906"), ("CHEMBL19019", "HP_0012531"),
           ("CHEMBL1201255", "MONDO_0008315"), ("CHEMBL1201561", "MONDO_0005105"), ("CHEMBL41355", "HP_0001250"),
+          ("CHEMBL2368925", "EFO_0004888"),
           ("CHEMBL1201836", "MONDO_0004948")}  # the last one is ofatumumab, CLL
 SUPPORTING = {("CHEMBL1738", "MONDO_0007254"), ("CHEMBL1467", "MONDO_0004992"), ("CHEMBL1201568", "MONDO_0004992"),
               ("CHEMBL667", CATARACT), ("CHEMBL1077", CATARACT), ("CHEMBL139", CATARACT), ("CHEMBL469", CATARACT),
@@ -66,11 +68,11 @@ def _rows():
 
 def test_the_rows_are_the_ones_whose_label_was_opened():
     rows = _rows()
-    assert [r["id"] for r in rows[:30]] == [f"C-{n}" for n in range(661, 699) if n not in TAKEN_OUT]
-    assert (len(RETIRED), len(SUPPORTING)) == (8, 22)
+    assert [r["id"] for r in rows[:29]] == [f"C-{n}" for n in range(661, 699) if n not in TAKEN_OUT]
+    assert (len(RETIRED), len(SUPPORTING)) == (7, 22)
     assert not {r["id"] for r in rows} & {f"C-{n}" for n in TAKEN_OUT}
-    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:30] if r["kind"] == "retired"} == RETIRED
-    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:30] if r["kind"] == "supporting"} == SUPPORTING
+    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:29] if r["kind"] == "retired"} == RETIRED
+    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:29] if r["kind"] == "supporting"} == SUPPORTING
     for r in rows:
         assert set(r) == {"id", "medicine_id", "disease_id", "date", "kind", "label"}  # a link, never label text
 
