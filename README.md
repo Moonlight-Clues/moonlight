@@ -77,6 +77,6 @@ The agent service counts each call by tool and country, and whether it succeeded
 
 **The SMAKS Project**, Kochi: Kashish Dugar (product lead), Shreshth Dugar (co-founder and maintainer), Sidha Mogha (design).
 
-Licence: [MIT](LICENSE) © 2026 The SMAKS Project. An application to Open Source Collective for fiscal hosting is pending.
+Licence: [MIT](LICENSE) © 2026 The SMAKS Project.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CONDUCT.md) and [GOVERNANCE.md](GOVERNANCE.md).
