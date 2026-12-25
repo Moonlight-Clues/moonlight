@@ -102,13 +102,18 @@ def test_the_groups_this_ticket_did_not_add_stay_shown():
     stay = [(d, m) for d in PAGES for m in NO_LABEL + UNTOUCHED]
     # CLUE15 left thyrotropin out on hyperthyroidism; it still stays on the other pages.
     stay = [pair for pair in stay if pair != (HYPERTHYROID, "CHEMBL1201532")]
+    # CLUE18 left the three no-label tablets out on familial hyperinsulinism.
+    stay = [pair for pair in stay if pair not in {
+        (FAMILIAL, "CHEMBL1589"), (FAMILIAL, "CHEMBL498"), (FAMILIAL, "CHEMBL782")}]
     assert not [pair for pair in stay if (pair[1], pair[0]) in pairs]
 
 
 def test_familial_hyperinsulinism_page():
     pairs = engine.left_out_by_hand()
     assert all((m, FAMILIAL) in pairs for m in INSULIN)
-    assert not [(m, FAMILIAL) in pairs for m in NO_LABEL + UNTOUCHED if (m, FAMILIAL) in pairs]
+    # CLUE18 left acetohexamide, chlorpropamide and tolbutamide out here.
+    assert all((m, FAMILIAL) in pairs for m in ("CHEMBL1589", "CHEMBL498", "CHEMBL782"))
+    assert not [(m, FAMILIAL) in pairs for m in UNTOUCHED + ["CHEMBL1201532"] if (m, FAMILIAL) in pairs]
     assert ("CHEMBL1201533", FAMILIAL) not in pairs
 
 

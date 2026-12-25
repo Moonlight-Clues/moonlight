@@ -20,9 +20,9 @@ on melanoma susceptibility 2.
   The same JAK inhibitors except delgocitinib, on melanoma susceptibility 2
     MONDO_0007964.
 
-Left shown: delgocitinib CHEMBL4297507 on MONDO_0007964, and every other
-New clue on these pages. Digoxin stays shown on alternating hemiplegia
-MONDO_0016241.
+Left shown: every other New clue on these pages. Digoxin stays shown on
+alternating hemiplegia MONDO_0016241. CLUE18 later left delgocitinib
+CHEMBL4297507 out on MONDO_0007964.
 """
 
 import json
@@ -89,6 +89,7 @@ PAIRS = (
 OLDER = {
     ("CHEMBL1201532", "MONDO_0005364"),  # thyrotropin, Graves disease, 25 Nov
     ("CHEMBL4085457", "MONDO_0010421"),  # ritlecitinib, X-linked agammaglobulinemia, CLUE9
+    ("CHEMBL4297507", "MONDO_0007964"),  # delgocitinib, melanoma susceptibility 2, CLUE18
 }
 PAGES = (DEAFNESS, OPTIC_NERVE, OPTIC_ATROPHY, HYPERTHYROID, PTLD, MELANOMA)
 KEYS = {"medicine_id", "disease_id", "date", "source"}
@@ -103,10 +104,7 @@ def test_the_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if (r["medicine_id"], r["disease_id"]) in {p[:2] for p in PAIRS}]
     assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in got] == PAIRS
     assert all(set(r) == KEYS and r["date"] == "2026-12-25" for r in got)
-    assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in rows()[-31:]] == PAIRS
-    assert (rows()[-32]["medicine_id"], rows()[-32]["disease_id"]) == ("CHEMBL1201533", HYPERTHYROID)
-    assert len(rows()) == 349  # the newest ticket holds the total
-    assert (DELGOCITINIB, MELANOMA) not in {(r["medicine_id"], r["disease_id"]) for r in rows()}
+    # CLUE18 holds the total now, as CLUE15 held it after CLUE13.
 
 
 def test_the_engine_reads_each_pair():
@@ -130,10 +128,11 @@ def test_none_of_these_medicines_is_left_out_on_any_other_disease_by_this_ticket
     assert extra == []
 
 
-def test_delgocitinib_stays_shown_on_melanoma_susceptibility_2():
+def test_delgocitinib_is_left_out_on_melanoma_susceptibility_2_by_clue18():
     pairs = engine.left_out_by_hand()
-    assert (DELGOCITINIB, MELANOMA) not in pairs
-    assert DELGOCITINIB not in engine.pushes_wrong_way(MELANOMA)
+    # CLUE18 left delgocitinib out on melanoma susceptibility 2.
+    assert (DELGOCITINIB, MELANOMA) in pairs
+    assert DELGOCITINIB in engine.pushes_wrong_way(MELANOMA)
     assert (DELGOCITINIB, PTLD) in pairs
 
 
@@ -146,6 +145,9 @@ def test_digoxin_stays_shown_on_alternating_hemiplegia():
 def test_each_named_page_holds_only_this_ticket_s_new_pairs():
     pairs = engine.left_out_by_hand()
     named = {p[:2] for p in PAIRS}
-    older_on_pages = {("CHEMBL1201533", HYPERTHYROID)}  # CLUE13
+    older_on_pages = {
+        ("CHEMBL1201533", HYPERTHYROID),  # CLUE13
+        ("CHEMBL4297507", MELANOMA),  # CLUE18
+    }
     extra = [(m, d) for m, d in pairs if d in PAGES and (m, d) not in named and (m, d) not in older_on_pages]
     assert extra == []
