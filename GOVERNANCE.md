@@ -1,6 +1,6 @@
 # Governance
 
-Moonlight is an open-source project of The SMAKS Project, Kochi, India.
+Moonlight is an open-source project of The SMAKS Project.
 The software is released under the MIT Licence, copyright 2026 The SMAKS
 Project. The live site is [moonlightclues.com](https://www.moonlightclues.com).
 The code is at [github.com/Moonlight-Clues/moonlight](https://github.com/Moonlight-Clues/moonlight).
