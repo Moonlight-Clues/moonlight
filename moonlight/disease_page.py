@@ -1571,6 +1571,14 @@ def recruiting_words(row: dict, shown: str, recruiting: Optional[dict]) -> Optio
     return title, description or search_description(row, recruiting, label=shown)
 
 
+def _standard_title(row: dict, shown: str) -> str:
+    """W137, or W205 with no main Approved card. Ticket SAFE8: a page listed only for its supporting box has nothing
+    approved and nothing in trials, so neither is true there; its title is the name alone, as on an unlisted page."""
+    if row["approved_main"] < 1 and row["trials_tab"] < 1 and row.get("approved_supporting"):
+        return shorten_title(f"{shown} | {BRAND}", shown)
+    return shorten_title((W137 if row["approved_main"] >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
+
+
 def title_and_description(row: dict, recruiting: Optional[dict] = None) -> Tuple[str, Optional[str]]:
     """D-1 section 7. Built only from the row's own numbers; never a clue.
     Ticket SEO4: listed meta descriptions are one SEO4 sentence from A/T/R; recruiting comes from the
@@ -1579,7 +1587,6 @@ def title_and_description(row: dict, recruiting: Optional[dict] = None) -> Tuple
     Ticket TITLE3 and TITLE4: a listed page whose id is in moonlight/title_overrides.json gets
     its title from the file and the same SEO4 description as other listed pages (see override_words)."""
     shown = display_name(row["id"], row["name"])
-    main = row["approved_main"]
     if row["level"] != LISTED:
         return shorten_title(f"{shown} | {BRAND}", shown), None
     found = recruiting_words(row, shown, recruiting)  # ticket TITLE5: wins over an override when R is true
@@ -1587,12 +1594,12 @@ def title_and_description(row: dict, recruiting: Optional[dict] = None) -> Tuple
         title5, description5 = found
         if title5 is None:
             title5 = (override_words(row, shown, recruiting) or (
-                shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown),))[0]
+                _standard_title(row, shown),))[0]
         return title5, description5
     words = override_words(row, shown, recruiting)  # ticket TITLE3/TITLE4: only the pages with an entry
     if words is not None:
         return words
-    title = shorten_title((W137 if main >= 1 else W205).format(name=shown) + f" | {BRAND}", shown)
+    title = _standard_title(row, shown)
     return title, search_description(row, recruiting, label=shown)
 
 

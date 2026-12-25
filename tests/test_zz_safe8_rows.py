@@ -134,6 +134,16 @@ def test_a_page_is_not_unlisted_because_its_cards_moved_to_the_box():
     assert P4.level_of(CATARACT, P4.counts_of(_facts(0))) == "unlisted"
 
 
+def test_a_page_with_only_the_box_does_not_claim_trials_in_its_title():
+    """Hernia: its one Approved card moved to the box and it has no trials."""
+    row = {"id": "HP_0100790", "name": "Hernia", "level": "listed", "approved_main": 0, "trials_tab": 0,
+           "approved_supporting": 1}
+    assert disease_page.title_and_description(row) == ("Hernia | Moonlight",
+                                                       disease_page.SEO4_NONE.format(name="Hernia"))
+    assert disease_page.title_and_description({**row, "trials_tab": 2})[0].startswith(
+        "Hernia: medicines in clinical trials")
+
+
 # ------------------------------------------------------------------ the pages, from a real saved page
 
 FIX = ROOT / "tests" / "fixtures" / "emp1" / "hypertensive_disorder_page.json.gz"
