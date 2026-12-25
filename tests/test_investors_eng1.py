@@ -9,6 +9,10 @@ import html
 import json
 import pathlib
 import re
+import shutil
+import subprocess
+
+import pytest
 
 from moonlight import investors
 
@@ -19,7 +23,7 @@ LABEL = "Engineering"
 LINE1 = "12,100 automated tests pass before any change is merged."
 LINE2 = ("Moonlight is being rewritten in Rust. Each Rust answer is checked against the old one, "
          "letter for letter, before it is accepted.")
-LINE3 = "Our tech lead's reports to Open Targets led to a fix in its 26.12 release."
+LINE3 = "Our tech lead\u2019s reports to Open Targets led to a fix in its 26.12 release."
 LINE3_URL = "https://community.opentargets.org/t/2106/6"
 LINE4 = "Our tech lead is also designing her own programming language, tungsten.w."
 LINE4_URL = "https://github.com/kashishdugar2017/tungsten-w"
@@ -183,3 +187,59 @@ def test_the_page_behind_the_password_is_unchanged():
         assert LINE3 not in page and LINE4 not in page
         assert LINE3_URL not in page and LINE4_URL not in page
         assert "c-engineering" not in page
+
+
+# ---- desktop: the film title sits on the video, as on main -------------------------------------------------------
+
+BROWSER = r"""
+const {chromium} = require("playwright");
+const GATE = require("fs").readFileSync(process.argv[1], "utf8");
+(async () => {
+  const browser = await chromium.launch(), out = {};
+  for (const w of [1280, 1440, 1920]) {
+    const page = await browser.newPage({viewport: {width: w, height: 900}});
+    await page.route("**/*", r => r.request().url() === "https://moonlightclues.test/investors"
+      ? r.fulfill({contentType: "text/html; charset=utf-8", body: GATE}) : r.abort());
+    await page.goto("https://moonlightclues.test/investors", {waitUntil: "domcontentloaded"});
+    out[w] = await page.evaluate(() => {
+      const filmhead = document.querySelector(".c-filmhead").getBoundingClientRect();
+      const title = document.querySelector(".film-title").getBoundingClientRect();
+      const video = document.querySelector(".c-film .film").getBoundingClientRect();
+      const readers = document.querySelector(".c-readers").getBoundingClientRect();
+      const engineering = document.querySelector(".c-engineering").getBoundingClientRect();
+      return {filmheadBottom: filmhead.bottom, videoTop: video.top, titleBottom: title.bottom,
+              gap: video.top - filmhead.bottom,
+              readersLeft: readers.left, engineeringLeft: engineering.left,
+              engineeringTop: engineering.top, readersBottom: readers.bottom,
+              docWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth};
+    });
+    await page.close();
+  }
+  await browser.close();
+  console.log(JSON.stringify(out));
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+
+
+@pytest.fixture(scope="module")
+def desktop(tmp_path_factory):
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    file = tmp_path_factory.mktemp("eng1") / "gate.html"
+    file.write_text(investors.gate_html(), encoding="utf-8")
+    run = subprocess.run([node, "-e", BROWSER, str(file)], capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stderr[-3000:]
+    return json.loads(run.stdout)
+
+
+@pytest.mark.parametrize("width", ["1280", "1440", "1920"])
+def test_browser_desktop_film_title_sits_on_the_video(desktop, width):
+    m = desktop[width]
+    assert abs(m["videoTop"] - m["filmheadBottom"]) <= 1, m
+    # The title itself sits on the video: a stretched filmhead cell would hide a 150 px hole under the words.
+    assert m["videoTop"] - m["titleBottom"] <= 40, m
+    assert m["docWidth"] <= m["innerWidth"]
+    assert abs(m["engineeringLeft"] - m["readersLeft"]) < 1
+    assert m["engineeringTop"] >= m["readersBottom"] - 1
+

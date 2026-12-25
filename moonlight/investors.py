@@ -106,7 +106,7 @@ ENGINEERING_LABEL = "Engineering"
 ENGINEERING_TESTS = "12,100 automated tests pass before any change is merged."
 ENGINEERING_RUST = ("Moonlight is being rewritten in Rust. Each Rust answer is checked against the old one, "
                     "letter for letter, before it is accepted.")
-ENGINEERING_OT = "Our tech lead's reports to Open Targets led to a fix in its 26.12 release."
+ENGINEERING_OT = "Our tech lead\u2019s reports to Open Targets led to a fix in its 26.12 release."
 ENGINEERING_OT_URL = "https://community.opentargets.org/t/2106/6"
 ENGINEERING_LANG = "Our tech lead is also designing her own programming language, tungsten.w."
 ENGINEERING_LANG_URL = "https://github.com/kashishdugar2017/tungsten-w"
@@ -636,7 +636,7 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .c-catalog,.c-readers,.c-engineering{padding-right:40px}.c-research{margin-right:40px}
 .c-record,.c-stills,.c-filmhead,.c-film{padding-left:40px}
 .c-catalog{grid-area:1/1}.c-research{grid-area:2/1}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
-.c-readers{grid-area:3/1}.c-engineering{grid-area:4/1}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2}
+.c-readers{grid-area:3/1/5/2}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2/6/3}.c-engineering{grid-area:5/1}
 .big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
 .readers b{font-size:44px}.readers span{font-size:18px}
 .stills{gap:12px}.stills span{font-size:15px}
