@@ -108,6 +108,7 @@ OLDER = {
     ("CHEMBL1201584", "MONDO_0100326"),  # abciximab, Glanzmann, CLUE8
     ("CHEMBL1174", "MONDO_0100326"),  # eptifibatide, Glanzmann, CLUE8
     ("CHEMBL916", "MONDO_0100326"),  # tirofiban, Glanzmann, CLUE8
+    ("CHEMBL254328", "MONDO_0021023"),  # abiraterone, complete androgen insensitivity, CLUE12B
 }
 # Mixed parent pages, medicines left shown, and the four PAI medicines the older test pins.
 STAY = [
