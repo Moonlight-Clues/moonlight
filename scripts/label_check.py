@@ -445,6 +445,7 @@ def read_first(path: Optional[pathlib.Path]) -> List[str]:
 def approved_rows(facts: dict) -> List[Tuple[str, dict]]:
     """(box, card) for the Approved tab: main list, narrower box, wider-group box."""
     boxed = set(facts.get("no_regulator_box", [])) | set(facts.get("wrong_approvals_box", []))
+    boxed |= set(facts.get("supporting_box", []))  # ticket SAFE8
     return ([("main", c) for c in facts.get("approved", []) if c["id"] not in boxed]
             + [("narrower", c) for c in facts.get("narrower", [])]
             + [("wider", c) for c in facts.get("wider_group", [])])

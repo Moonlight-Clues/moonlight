@@ -65,13 +65,15 @@ def handed(a):
 HEADLINES = {"approved": "Approved", "approved_narrower": "Approved for a narrower disease",
              "approved_wider_group": "Approved for a wider group", "in_trials": "In trials", "new_clue": "New clue",
              "looks_like_a_mistake": "Looks like a mistake", "no_regulator_record": "No regulator record",
-             "left_out": "Left out of this page", "not_on_page": "Not on this page", "no_match": "No match"}
+             "left_out": "Left out of this page", "not_on_page": "Not on this page", "no_match": "No match",
+             "supports_the_treatment": "Not a treatment for this disease."}  # SAFE8
 SMALL = {"approved": "in at least one country", "approved_narrower": "", "approved_wider_group": "",
          "in_trials": "", "new_clue": "approved for another disease, no recorded link to this one",
          "looks_like_a_mistake": "in the database; the official label is for a different disease",
          "no_regulator_record": "the database lists it as approved", "left_out": "",
          "not_on_page": "no tab or box lists this medicine",
-         "no_match": "Moonlight could not find that medicine or disease"}
+         "no_match": "Moonlight could not find that medicine or disease",
+         "supports_the_treatment": "Supports the treatment. It is not the treatment."}  # SAFE8
 
 
 def test_the_panel_is_found_and_is_the_claim_tool_s():
@@ -79,7 +81,7 @@ def test_the_panel_is_found_and_is_the_claim_tool_s():
     from moonlight.app import panels
     assert "claim" in panels.names()
     assert claim.PANEL.tool == claim_check.TOOL == "moonlight_check_claim"
-    assert claim.PANEL.uri == "ui://moonlight/app/claim-3.html" and claim.PANEL.csp == {}
+    assert claim.PANEL.uri == "ui://moonlight/app/claim-4.html" and claim.PANEL.csp == {}
     assert "const PANEL=" in claim.PANEL.script
     text = frame.html_text(claim.PANEL)
     assert data_json.SAFETY_LINE not in text and "https://cdn" not in text  # APP9: no safety line in the panel

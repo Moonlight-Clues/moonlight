@@ -58,6 +58,7 @@ HAND_LISTS = (
     "trial_remaps",
     "trial_drops",  # ticket OBS34
     "tree_cuts",  # ticket CORR8c
+    "label_lines",  # ticket SAFE8
 )
 
 

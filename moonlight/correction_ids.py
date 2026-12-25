@@ -30,6 +30,7 @@ HAND_LISTS = (
     "trial_remaps",
     "trial_drops",  # ticket OBS34
     "tree_cuts",  # ticket CORR8c
+    "label_lines",  # ticket SAFE8
 )
 
 # At least three digits: C-001, and C-1000 when the sequence passes 999.

@@ -315,7 +315,7 @@ def _medicine_approved_parts(row: dict):
     """(own list, the other rows on the Approved tab), or None when this page draws none.
 
     A short page draws neither list. On a full page the own list is the main list.
-    The wider box and the no-regulator box are also on the Approved tab.
+    The wider box, the no-regulator box and the supporting box (ticket SAFE8) are also on the Approved tab.
     """
     if not row or row.get("page") != "full":
         return None
@@ -323,7 +323,8 @@ def _medicine_approved_parts(row: dict):
     diseases = row.get("diseases") or {}
     extra = row.get("extra") or {}
     main, wide = medicine_page.split_approved(diseases, extra.get("wide_groups"))
-    rest = list(wide) + list(medicine_page.no_regulator_rows(diseases))
+    rest = (list(wide) + list(medicine_page.no_regulator_rows(diseases))
+            + list(medicine_page.supporting_rows(diseases)))
     return main, rest
 
 

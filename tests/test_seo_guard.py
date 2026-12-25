@@ -160,7 +160,10 @@ def test_indexable_pages_have_canonical_title_and_description(client, built):
         assert title not in titles, (path, titles[title])
         titles[title] = path
         description = _meta(html, "description")
-        if _expects_meta_description(path):
+        # Ticket SAFE8, as EMP1b: a medicine page with nothing on its main list has no description; here its one
+        # approved disease is in the supporting box. No new words are signed for it.
+        only_box = path.startswith("/medicine/") and 'id="supporting-box" open' in html
+        if _expects_meta_description(path) and not only_box:
             assert description, path
         if path.startswith("/disease/"):
             slug = path.removeprefix("/disease/")

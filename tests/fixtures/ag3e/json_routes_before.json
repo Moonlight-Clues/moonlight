@@ -89,19 +89,19 @@
  ],
  "/disease/breast-cancer.json": [
   200,
-  "c006118c54da97fb16b7d3ee3105baa0094dd5a14db456781f05ef1d9a990ec1"
+  "112b1448a084ca80cbcda6f44d0641151768ac6e9fc6b7a0febecbd572906132"
  ],
  "/disease/breast-cancer.json?detail=full": [
   200,
-  "0750adc70353d3afe3756779a0f3bea601ec42ad18b880e58f1dc15333292383"
+  "25112f969af384540feb80d5d40ff8d491fd1c748ffbb3f706fbccf3710ee9d2"
  ],
  "/disease/breast-cancer.json?section=approved": [
   200,
-  "0ad4bc397cd5cba7da530caa6a97ec3a87a11d0879472bea726d39b863faccef"
+  "e0a775e0791f7812555cb8a2ad871d0257de1310bff05b06c6016e6787289c2c"
  ],
  "/disease/breast-cancer.json?section=approved&cursor=25": [
   200,
-  "88be6ac2c6d90807096aaeea93ce8b2470507163c9113ae5a407d74ccdefb485"
+  "33067e74dcd6dd3c00e30770fde79f47cbe31a38054c51962235b9c611f116d2"
  ],
  "/disease/breast-cancer.json?section=approved&detail=full&cursor=200": [
   200,
@@ -573,19 +573,19 @@
  ],
  "/disease/pneumonia.json": [
   200,
-  "5c4f975c9e1863dab14ef7ea7530e34ceeb9420b8a07ba404fa660417f42b744"
+  "d78a7ea014b43ce9747ec38e418790d32fd56c32119af3bc4418e9100f285903"
  ],
  "/disease/pneumonia.json?detail=full": [
   200,
-  "1c162b9cdce75eb1539039a05f48d0b61fa82b3b97cb244fbe71566aac90c4f5"
+  "1182bcd768bac99d16d89fc298edfe909a486966891adb254803da096c5bb3fc"
  ],
  "/disease/pneumonia.json?section=approved": [
   200,
-  "b0e0a78600ed9b0ddae72f8f18d6042e4ebcaf32754d61699e31a0fbd320f428"
+  "99d5e38795a1a7a567d7fde9b59dc4708bffd38c703fd205583734410ebcdc71"
  ],
  "/disease/pneumonia.json?section=approved&cursor=25": [
   200,
-  "e978eee80c2706bdee996fb26297c1034849fc5fd70e5cb46cac1317c313c284"
+  "c21c52b24532ec696d68ac2382c29b2c36eda090df1c33c35ebd631a7c8edc16"
  ],
  "/disease/pneumonia.json?section=approved&detail=full&cursor=200": [
   200,

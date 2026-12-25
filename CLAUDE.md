@@ -100,6 +100,16 @@ Where things really live today (the six steps above are the idea; this is the co
   NCT02428881, a urinary retention trial, off Fowler syndrome MONDO_0009168 and keeps it on HP_0000016;
   medicine_id names the medicine the trial tests; a signed row is listed on /corrections like a trial_remaps
   row, with the line "Trial taken off this disease" (signed by Shreshth 13 Dec 2026) and the row's reason; an unsigned row is not),
+  label_lines.json (ticket SAFE8: a C-numbered hand list, 29 rows from C-661 to C-698 (C-663, C-664,
+  C-666, C-667, C-669, C-671 and C-673 to C-675 were taken out by MAIN 17's rulings and are not used again), words signed by Shreshth 2026-12-25;
+  kind "retired" keeps a main Approved card in its place with "No longer on the label." and a link to the older label,
+  only when the medicine has a current US, EU or Japanese label and none names the use;
+  kind "supporting" moves it to the folded box "Not a treatment for this disease." under the main list, with
+  "Supports the treatment. It is not the treatment."; that box is never counted under Approved, but it counts toward
+  keeping a disease page and a medicine page listed; its value and count in the .json and MCP answers is
+  supports_the_treatment, there only when it holds something; engine.label_lines and engine.supporting_box),
+  label_line_page.py (ticket SAFE8: the grey line on a page, and the page script's share of it, put into the page's own
+  copy of web/index.html's script only on a page that has a label line, since web/index.html is frozen),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images

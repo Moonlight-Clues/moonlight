@@ -6,7 +6,7 @@ Shows, from the claim answer's own fields and no others:
                     line under it. The mark's aria-label is the headline. Marks: approved, a solid teal tick;
                     approved_narrower and approved_wider_group, a teal ring tick; in_trials, half gold; new_clue, a
                     gold dot in a ring; looks_like_a_mistake and no_regulator_record, a red triangle (and a red
-                    headline); left_out, a grey bar; not_on_page and no_match, a dashed ring.
+                    headline); left_out and supports_the_treatment, a grey bar; not_on_page and no_match, a dashed ring.
     three rows      Medicine and Disease (each a link where it has a page), then Sources: the row's evidence links
                     (and, in trials, its trials' records) on one line, each named by its signed short name (FDA,
                     DailyMed, EMA, PMDA), else its trial number, else its link's host; past SHOWN_LINKS the rest
@@ -26,11 +26,11 @@ import html
 from typing import Optional
 from urllib.parse import urlparse
 
-from moonlight import claim_check, data_json, disease_page, medicine_page
+from moonlight import claim_check, data_json, disease_page, engine, medicine_page
 from moonlight.app import frame
 
 TOOL = claim_check.TOOL  # moonlight_check_claim
-URI = "ui://moonlight/app/claim-3.html"  # APP9: a new address, since hosts cache by URI
+URI = "ui://moonlight/app/claim-4.html"  # SAFE8 (one more mark): a new address, since hosts cache by URI
 CSP: dict = {}  # the panel asks no one: every link opens through the host
 WORDS_FILE = "claim.json"
 WORDS = frame.load_words(WORDS_FILE)
@@ -43,11 +43,12 @@ HEADLINES = {"approved": disease_page.TAB_NAMES["approved"], "approved_narrower"
              "approved_wider_group": disease_page.WIDER_TITLE, "in_trials": disease_page.TAB_NAMES["trials"],
              "new_clue": WORDS["head_new_clue"], "looks_like_a_mistake": WORDS["head_looks_like_a_mistake"],
              "no_regulator_record": WORDS["head_no_regulator_record"], "left_out": WORDS["head_left_out"],
+             "supports_the_treatment": disease_page.SUPPORTING_TITLE,  # ticket SAFE8, as SMALL's line
              "not_on_page": WORDS["head_not_on_page"], NO_MATCH: WORDS["empty_title"]}
 SMALL = {"approved": WORDS["small_approved"], "new_clue": WORDS["small_new_clue"],
          "looks_like_a_mistake": WORDS["small_looks_like_a_mistake"],
          "no_regulator_record": WORDS["small_no_regulator_record"], "not_on_page": WORDS["small_not_on_page"],
-         NO_MATCH: WORDS["small_no_match"]}  # in_trials' is the answer's phase; the other three have none
+         "supports_the_treatment": engine.SUPPORTING_LINE, NO_MATCH: WORDS["small_no_match"]}  # in_trials' is the answer's phase; the other three have none
 
 # The marks (app9-mock.html), 44px. Colours from the frame's palettes: --teal-text (approved), --tick (the solid
 # mark's tick), --mark-gold, --red, --muted.
@@ -57,6 +58,8 @@ _RING = '<circle cx="22" cy="22" r="19.5" style="fill:none;stroke:var({c});strok
 _TRIANGLE = ('<path d="M22 4l19 34H3z" style="fill:none;stroke:var(--red);stroke-width:3;stroke-linejoin:round"/>'
              '<path d="M22 16v11M22 32v.5" style="fill:none;stroke:var(--red);stroke-width:3.5;stroke-linecap:round"/>')
 _DASHED = _RING.format(c="--muted", dash=";stroke-dasharray:5 5")
+_BAR = (_RING.format(c="--muted", dash="")
+        + '<path d="M13 22h18" style="fill:none;stroke:var(--muted);stroke-width:3.5;stroke-linecap:round"/>')
 MARK_SHAPES = {
     "approved": '<circle cx="22" cy="22" r="21" style="fill:var(--teal-text)"/>' + _TICK.format(c="--tick"),
     "approved_narrower": _RING.format(c="--teal-text", dash="") + _TICK.format(c="--teal-text"),
@@ -67,8 +70,8 @@ MARK_SHAPES = {
     + '<circle cx="22" cy="22" r="6" style="fill:var(--mark-gold)"/>',
     "looks_like_a_mistake": _TRIANGLE,
     "no_regulator_record": _TRIANGLE,
-    "left_out": _RING.format(c="--muted", dash="")
-    + '<path d="M13 22h18" style="fill:none;stroke:var(--muted);stroke-width:3.5;stroke-linecap:round"/>',
+    "left_out": _BAR,
+    "supports_the_treatment": _BAR,
     "not_on_page": _DASHED,
     NO_MATCH: _DASHED,
 }

@@ -57,9 +57,9 @@ class Medicine:
 
 def main_approved(facts: dict) -> Tuple[Medicine, ...]:
     """The disease page's main Approved list, counted as scripts/build_pages.py counts approved_main: the approved
-    cards less the wrong-approvals box and the no-regulator box."""
+    cards less the wrong-approvals box, the no-regulator box and (ticket SAFE8) the supporting box."""
     wrong = set(facts.get("wrong_approvals_box") or [])
-    no_record = set(facts.get("no_regulator_box") or [])
+    no_record = set(facts.get("no_regulator_box") or []) | set(facts.get("supporting_box") or [])
     found = []
     for card in facts.get("approved") or []:
         cid = card.get("id")

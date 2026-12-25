@@ -8,8 +8,9 @@ says which part of that page holds the medicine. It reports what the page and it
 
 The standing is exactly one of STANDINGS, taken in this order, so it is always the first place the page shows
 the medicine:
-    approved, approved_narrower, approved_wider_group, no_regulator_record, looks_like_a_mistake
-                    the Approved tab: its main list, then its four folded boxes, as the tab orders its rows
+    approved, supports_the_treatment, approved_narrower, approved_wider_group, no_regulator_record,
+    looks_like_a_mistake
+                    the Approved tab: its main list, then its five folded boxes, as the tab orders its rows
     in_trials       any box of the In trials tab
     new_clue        any box of the New clues tab
     left_out        on no tab, and left out by hand for this disease (engine.pushes_wrong_way, the list the
@@ -59,21 +60,23 @@ NEEDS = (data_json.SETTING, api.MEDICINE_PAGES_SETTING, api.ONE_SEARCH_SETTING)
 TOOL = "moonlight_check_claim"
 HERE = pathlib.Path(__file__).resolve().parent
 
-STANDINGS = ("approved", "approved_narrower", "approved_wider_group", "no_regulator_record",
+STANDINGS = ("approved", "supports_the_treatment", "approved_narrower", "approved_wider_group", "no_regulator_record",
              "looks_like_a_mistake", "in_trials", "new_clue", "left_out", "not_on_page")
 # An Approved tab row's box -> its standing (data_json.disease_tabs' boxes).
-APPROVED_BOXES = {"main": "approved", "narrower": "approved_narrower", "wider_group": "approved_wider_group",
+APPROVED_BOXES = {"main": "approved", "supports_the_treatment": "supports_the_treatment",  # ticket SAFE8
+                  "narrower": "approved_narrower", "wider_group": "approved_wider_group",
                   "no_regulator_record": "no_regulator_record", "looks_like_a_mistake": "looks_like_a_mistake"}
 TAB_OF = {"in_trials": "trials", "new_clue": "clues"}  # the page's ?tab= for a standing; the Approved tab is the page
 
 # Every hand list that holds pairs, in this order (the ticket's eleven, then the two other C-id lists).
 HAND_LISTS = ("corrections", "confirmed", "source_overrides", "narrower_hand", "limits", "wider_labels",
               "withdrawals", "left_out", "card_notes", "trialgap_allow", "trial_synonym_allow",
-              "approvals", "pmda_summaries")
+              "approvals", "pmda_summaries", "label_lines")
 MOVES_WITH_DISEASE = ("corrections", "confirmed")  # hand_list_moves.LISTS, the ones among these
 LINK_KEY = {"corrections": "label", "confirmed": "label", "source_overrides": "url", "narrower_hand": "source",
             "limits": "label", "wider_labels": "label", "withdrawals": "source", "left_out": "source",
-            "card_notes": "source", "approvals": "label", "pmda_summaries": "link"}
+            "card_notes": "source", "approvals": "label", "pmda_summaries": "link",
+            "label_lines": "label"}
 QUOTE_KEY = {"source_overrides": "note", "narrower_hand": "quote"}
 BANNED = ("verified", "safe", "correct", "confirmed true", "recommended", "free", "only", "broadest")
 BANNED_RE = re.compile(r"(?i)\b(" + "|".join(re.escape(word) for word in BANNED) + r")\b")
@@ -98,6 +101,8 @@ def words() -> dict:
 
 def means(standing: str) -> str:
     """The sentence that says what a standing means: get_disease's own count sentence where there is one."""
+    if standing in data_json.SUPPORTING_COUNT:  # ticket SAFE8
+        return data_json.SUPPORTING_COUNT[standing]
     if standing in data_json.DISEASE_COUNTS:
         return data_json.DISEASE_COUNTS[standing]
     if standing == "new_clue":

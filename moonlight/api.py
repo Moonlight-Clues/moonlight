@@ -42,6 +42,12 @@
                                             there is no regulator record, or
                                             only Japan's general list (ticket
                                             2.42). They are still in "approved"
+                                            Also "supporting_box": the ids of
+                                            the Approved cards the page shows
+                                            in the folded box "Not a treatment
+                                            for this disease.", straight under
+                                            the main list (ticket SAFE8). They
+                                            are still in "approved"
                                             Also, on every card of the In trials
                                             list and of the two boxes under it
                                             (ticket T3): "studies", up to 3
@@ -188,6 +194,7 @@ from moonlight.engine import (hidden_description_ids, wider_label_notes, wider_l
 from moonlight.engine import withdrawals_by_hand
 from moonlight.engine import discontinued_by_hand, discontinued_notes  # ticket 2.65
 from moonlight.engine import card_notes, card_notes_by_hand  # ticket LBL1
+from moonlight.engine import HandLabelLine, label_lines, label_lines_by_hand, supporting_box  # ticket SAFE8
 from moonlight.engine import move_to_narrower, narrower_by_hand, narrower_hand_on  # ticket NARROW1
 from moonlight.engine import DIAGNOSTIC_TAG, diagnostic_ids
 from moonlight.engine import evidence_ids
@@ -303,7 +310,7 @@ REPORT_NAME_LIMIT = 200  # medicine_name
 # (None: the tab's own list). Anything else is refused, so no free words
 # reach the database except the note.
 REPORT_TABS = ("approved", "trials", "clues")
-REPORT_BOXES = (None, "narrower", "wider", "no_regulator", "wrong",
+REPORT_BOXES = (None, "narrower", "wider", "no_regulator", "wrong", "supporting",
                 "more_in_trials", "new_in_trials", "opposite_way")
 # The address -> the times of its kept reports, oldest first.
 _reports_sent: Dict[str, Deque[float]] = {}
@@ -431,6 +438,7 @@ async def _check_hand_lists(_app: FastAPI):
     # also on corrections.json stops the app here.
     wider_labels_by_hand()
     card_notes_by_hand()  # ticket LBL1: the hand-written card notes
+    label_lines_by_hand()  # ticket SAFE8: a pair that is also on corrections.json stops the app here
     if narrower_hand_on():
         narrower_by_hand()  # ticket NARROW1: read while its switch is on, never otherwise
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
@@ -901,6 +909,9 @@ class _Found:
         # wider-label line because wider_labels.json names them: card id ->
         # the engine's words, with the label's group. Nothing moves.
         self.wider_label_notes = wider_label_notes(tabs, disease.id, listed, on_list)
+        # Ticket SAFE8. Which cards of the main Approved list label_lines.json
+        # names: card id -> its entry (the grey line and its label link).
+        self.label_lines = label_lines(tabs, disease.id, listed, on_list)
         # Ticket LBL1. Which Approved-tab cards (main list and both folded
         # boxes) carry a hand note from card_notes.json: card id -> the file's
         # words. Worked out from the same lists, with the Source records as
@@ -1147,7 +1158,8 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
                    limits: Optional[Dict[str, str]] = None,
                    diagnostic: Iterable[str] = (),
                    wider: Optional[Dict[str, str]] = None,
-                   hand_notes: Optional[Dict[str, str]] = None) -> dict:
+                   hand_notes: Optional[Dict[str, str]] = None,
+                   lines: Optional[Dict[str, HandLabelLine]] = None) -> dict:
     """One medicine already approved for the disease. It is not a clue, so
     it has no rank, no explanation and no ending.
 
@@ -1203,6 +1215,11 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
     boxes) carry a hand note (engine.card_notes): card id -> the words in
     card_notes.json. Such a card gains the key hand_note, last. Every other
     card has no such key.
+
+    Ticket SAFE8. lines says which cards of the main Approved list label_lines.json
+    names (engine.label_lines): card id -> its entry. Such a card gains two keys,
+    after hand_note: label_note, the engine's line, and label_note_url, the link
+    to the label that was read. Every other card has neither.
     """
     # explain.py's own way of writing a name, so "SILDENAFIL" is written
     # "Sildenafil" here exactly as a clue's name is.
@@ -1233,6 +1250,9 @@ def _approved_json(medicine: ApprovedMedicine, wrong: Iterable[str] = (),
         item["wider_label_note"] = wider[medicine.id]  # the engine's words, never typed here
     if medicine.id in (hand_notes or {}):
         item["hand_note"] = hand_notes[medicine.id]  # the file's words, never typed here
+    if medicine.id in (lines or {}):
+        item["label_note"] = lines[medicine.id].line  # the engine's words, never typed here
+        item["label_note_url"] = lines[medicine.id].label
     return item
 
 
@@ -3748,7 +3768,7 @@ def _build_clues(disease_id: str) -> dict:
         # Ticket 2.39: only the main list is handed the limit notes.
         # Ticket 2.63: and the wider-label notes.
         "approved": [_approved_json(medicine, wrong, words, notes, found.limit_notes, scans,
-                                    found.wider_label_notes, found.card_notes)
+                                    found.wider_label_notes, found.card_notes, found.label_lines)
                      for medicine in found.approved],
         # Ticket 3.11: a trial card opens a study for this disease first.
         "being_studied": [_clue_json(clue, disease, one_way, found.studies)
@@ -3816,7 +3836,16 @@ def _build_clues(disease_id: str) -> dict:
     # the Japan line, in the list's own order. The red box wins: a card in
     # it is not named here. The cards stay in "approved", each as it was.
     # The page leaves them out of the main list and out of the tab's number.
-    no_record_box = no_regulator_box(found.approved, disease.id)
+    # Ticket SAFE8. The folded box straight under the main list: the ids of the cards
+    # whose label is for a medicine given beside the treatment. They stay in "approved".
+    # A card is in one box only: red first, then this one, then the no-regulator box.
+    beside = supporting_box(found.approved, disease.id, found.label_lines)
+    beside_ids = {medicine.id for medicine in beside}
+    if beside:
+        # Only there when it holds something, like the other boxes.
+        answer["supporting_box"] = [medicine.id for medicine in beside]
+    no_record_box = [medicine for medicine in no_regulator_box(found.approved, disease.id)
+                     if medicine.id not in beside_ids]
     if no_record_box:
         # Only there when it holds something, like the other boxes.
         answer["no_regulator_box"] = [medicine.id for medicine in no_record_box]

@@ -120,6 +120,11 @@ DISEASE_COUNTS = {
 BOX_COUNT_KEY = "new_clues_opposite_way"
 BOX_COUNT_WORDS = engine.OPPOSITE_BOX_LABEL
 
+# Ticket SAFE8. A row's box, and the count, of the folded box "Not a treatment for this disease."
+SUPPORTING_KEY = "supports_the_treatment"
+# Its count and meaning, engine.SUPPORTING_LINE word for word: see with_supporting().
+SUPPORTING_COUNT = {"supports_the_treatment": "Supports the treatment. It is not the treatment."}
+
 MEDICINE_COUNTS = {
     "approved": "Diseases it is approved for in at least one country, according to the database.",
     # Ticket COUNT1, word L35 (signed Shreshth 2026-12-17): the medicine page's Approved tile, every row of its Approved tab.
@@ -380,6 +385,7 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
     approved = facts.get("approved") or []
     wrong_ids = facts.get("wrong_approvals_box") or []
     not_wrong, _ = disease_page._above_and_box(approved, wrong_ids)
+    not_wrong, supporting = disease_page._above_and_box(not_wrong, facts.get("supporting_box"))
     main, no_regulator = disease_page._above_and_box(not_wrong, facts.get("no_regulator_box"))
     narrower, _ = disease_page._above_and_box(facts.get("narrower") or [], wrong_ids)
     wider, _ = disease_page._above_and_box(facts.get("wider_group") or [], wrong_ids)
@@ -391,13 +397,23 @@ def disease_numbers(row: dict) -> Dict[str, Optional[int]]:
     left_out = facts.get("left_out") or {}
     return {"approved": len(main), "approved_narrower": len(narrower), "approved_wider_group": len(wider),
             "no_regulator_record": len(no_regulator), "looks_like_a_mistake": len(wrong),
+            SUPPORTING_KEY: len(supporting),
             "in_trials": in_trials, "new_clues": row.get("clues_main"),
             BOX_COUNT_KEY: row.get("clues_opposite"),  # None on a pages.sqlite built before MCP2
             "left_out_not_approved": int(left_out.get("not_approved", 0) or 0),
             "left_out_no_test_in_people": int(left_out.get("unclear_link", 0) or 0)}
 
 
-NOTE_KEYS = ("proof_note", "limit_note", "withdrawal_note", "wider_label_note", "hand_note")  # approved_card's order
+def with_supporting(words: dict, numbers: dict) -> Tuple[dict, dict]:
+    """Ticket SAFE8. The count of the supporting box joins an answer only when that box holds something, so the
+    answer of a page with no such box is what it was."""
+    if numbers.get(SUPPORTING_KEY):
+        return {**words, **SUPPORTING_COUNT}, numbers
+    return words, {k: v for k, v in numbers.items() if k != SUPPORTING_KEY}
+
+
+NOTE_KEYS = ("proof_note", "limit_note", "withdrawal_note", "wider_label_note", "hand_note",
+             "label_note")  # approved_card's order
 
 
 def _medicine_url(card: dict, links: Optional[Dict[str, str]]) -> Optional[str]:
@@ -421,6 +437,12 @@ def _source_link(card: dict, rows: list) -> List[str]:
     return []
 
 
+def _with_label(sources: List[str], card: dict) -> List[str]:
+    """Ticket SAFE8. The links, then the one beside the card's label line when it is not among them."""
+    link = card.get("label_note_url")
+    return sources + [link] if link and link not in sources else sources
+
+
 def _opposite_lines(card: dict) -> List[str]:
     return [p["opposite_way"] for p in card.get("proteins") or [] if p.get("opposite_way")]
 
@@ -438,6 +460,7 @@ def approved_row(card: dict, disease_id: str, box: str, with_year: bool,
         first = card["first_approved"].get("source")
         if isinstance(first, str) and first:
             sources = [first] + sources  # the year's link sits above the foot
+    sources = _with_label(sources, card)
     grey = [card["ctgov_note"]] if card.get("ctgov_note") else []
     grey += [card[key] for key in NOTE_KEYS if card.get(key)]
     grey += _opposite_lines(card)
@@ -478,6 +501,7 @@ def disease_tabs(row: dict, clues: Optional[dict], links: Optional[Dict[str, str
     approved = facts.get("approved") or []
     wrong_ids = facts.get("wrong_approvals_box") or []
     not_wrong, _ = disease_page._above_and_box(approved, wrong_ids)
+    not_wrong, supporting = disease_page._above_and_box(not_wrong, facts.get("supporting_box"))
     main, no_regulator = disease_page._above_and_box(not_wrong, facts.get("no_regulator_box"))
     narrower, _ = disease_page._above_and_box(facts.get("narrower") or [], wrong_ids)
     wider, _ = disease_page._above_and_box(facts.get("wider_group") or [], wrong_ids)
@@ -488,8 +512,8 @@ def disease_tabs(row: dict, clues: Optional[dict], links: Optional[Dict[str, str
     with_years = any(disease_page._year_of(item) is not None for item in main)
     shown_main = disease_page._newest_first(main) if with_years else main  # the page's first order
     approved_rows = [approved_row(c, disease_id, "main", with_years, links) for c in shown_main]
-    for box, cards in (("narrower", narrower), ("wider_group", wider), ("no_regulator_record", no_regulator),
-                       ("looks_like_a_mistake", wrong)):
+    for box, cards in ((SUPPORTING_KEY, supporting), ("narrower", narrower), ("wider_group", wider),
+                       ("no_regulator_record", no_regulator), ("looks_like_a_mistake", wrong)):
         approved_rows += [approved_row(c, disease_id, box, False, links) for c in cards]
 
     trial_rows = [trial_row(c, disease_id, "main", links) for c in facts.get("being_studied") or []]
@@ -538,6 +562,7 @@ def disease_answer(row: dict, clues: Optional[dict] = None, links: Optional[Dict
                  ((key, text),) + (((BOX_COUNT_KEY, BOX_COUNT_WORDS),) if key == "new_clues" else ())}
     else:
         numbers.pop(BOX_COUNT_KEY, None)
+    words, numbers = with_supporting(words, numbers)
     answer = _answer("disease", row["id"], disease_page.display_name(row["id"], row["facts"]["disease"]["name"]),
                      f"/disease/{row['slug']}", row["level"] == disease_page.LISTED, row.get("release") or "",
                      _counts(words, numbers), read_on)
@@ -557,11 +582,12 @@ def medicine_answer(row: dict, record: dict) -> dict:
         warning = None
     else:
         numbers = medicine_page.numbers_of(row)
-        counts = _counts(MEDICINE_COUNTS, {
+        counts = _counts(*with_supporting(MEDICINE_COUNTS, {
             "approved": numbers["approved"], "approved_tab": numbers["approved_tab"],
             "approved_wider_group": numbers["wide"],
             "no_regulator_record": len(medicine_page.no_regulator_rows(row["diseases"])),
-            "in_trials": numbers["trials"], "proteins": numbers["proteins"]})
+            SUPPORTING_KEY: len(medicine_page.supporting_rows(row["diseases"])),
+            "in_trials": numbers["trials"], "proteins": numbers["proteins"]}))
         withdrawal = medicine_page.WITHDRAWAL_LINE if extra.get("database_withdrawal") else None
         warning = medicine_page.BOXED_WARNING_LINE if extra.get("boxed_warning_source") else None
     answer = _answer("medicine", row["id"], row["name"], f"/medicine/{row['slug']}", medicine_page.is_listed(row),
@@ -594,7 +620,7 @@ def medicine_disease_row(entry: dict, medicine_id: str, box: str) -> dict:
     if not card.get("source"):
         grey.append(disease_page.NO_SOURCE)
     return _row(medicine_page._disease_shown(entry), entry["disease_id"], _linked_disease_url(entry),
-                _source_link(card, []), card.get("warning") or None, grey,
+                _with_label(_source_link(card, []), card), card.get("warning") or None, grey,
                 hand_entries(medicine_id, entry["disease_id"]), box=box)
 
 
@@ -603,6 +629,8 @@ def medicine_tabs(row: dict) -> dict:
     page = f"/medicine/{row['slug']}"
     main, wide = medicine_page.split_approved(row["diseases"], row["extra"].get("wide_groups"))
     approved = [medicine_disease_row(e, row["id"], "main") for e in main]
+    approved += [medicine_disease_row(e, row["id"], SUPPORTING_KEY)
+                 for e in medicine_page.supporting_rows(row["diseases"])]
     approved += [medicine_disease_row(e, row["id"], "wider_group") for e in wide]
     approved += [medicine_disease_row(e, row["id"], "no_regulator_record")
                  for e in medicine_page.no_regulator_rows(row["diseases"])]

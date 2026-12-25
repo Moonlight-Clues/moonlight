@@ -492,7 +492,7 @@
       "medicine": "The medicine as found: id, name and its page address (url).",
       "disease": "The disease as found: id, name and its page address (url).",
       "moved_from": "moved_from names the retired disease id that was asked.",
-      "standing": "value is one of approved, approved_narrower, approved_wider_group, no_regulator_record, looks_like_a_mistake, in_trials, new_clue, left_out or not_on_page: the first place the disease page shows this medicine. means says what it means, in the page's own words.",
+      "standing": "value is one of approved, supports_the_treatment, approved_narrower, approved_wider_group, no_regulator_record, looks_like_a_mistake, in_trials, new_clue, left_out or not_on_page: the first place the disease page shows this medicine. means says what it means, in the page's own words.",
       "evidence": "page is the tab that shows the row, box its folded box, links the row's source links; for in_trials, phase and each trial's NCT number and ClinicalTrials.gov link.",
       "hand_checks": "Every hand-list row for this pair: list, id where the list has one, date read, link, and quote where the list holds a label quote.",
       "hand_checks_note": "Set when hand_checks is empty.",

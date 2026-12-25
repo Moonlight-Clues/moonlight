@@ -41,8 +41,7 @@ noRegulatorCards, and the tab counts):
 
     approved_rows        rows in the answer's "approved" list (PAH: 13). They
                          are approved_main + approved_red_main +
-                         approved_no_regulator: the red and no-regulator
-                         cards are drawn in their own folded boxes.
+                         approved_no_regulator + the supporting box: those cards are drawn in their own folded boxes.
     approved_main        cards on the main Approved list (PAH: 11). Tile 1,
                          the title and the description use this one.
     approved_red_main    red cards that came from the "approved" list
@@ -58,7 +57,8 @@ noRegulatorCards, and the tab counts):
                          numbers are all that is stored. No clue, name or point is.
 
 Level (D-1 section 4, Q2 A): "listed" when approved_main >= 1 or
-trials_tab >= 1; otherwise "unlisted" (kept but unlisted). The ids on
+trials_tab >= 1 or (ticket SAFE8) its supporting box holds a card, so a page is not
+lost because its cards moved to that box; otherwise "unlisted" (kept but unlisted). The ids on
 addresses.json's skip list are always "unlisted".
 
 The build record (table build) holds the release and the day the copy was
@@ -100,7 +100,7 @@ UNLISTED = "unlisted"
 
 # The answer's keys, sorted into the two piles. Anything else stops the build.
 FACT_KEYS = ("disease", "about_disease", "release", "approved", "narrower", "wider_group",
-             "wrong_approvals_box", "no_regulator_box", "being_studied", "more_in_trials",
+             "wrong_approvals_box", "no_regulator_box", "supporting_box", "being_studied", "more_in_trials",
              "new_in_trials", "ctgov_only", "trials_count_line", "trials_sources_line",
              "all_trials", "left_out")
 NEVER_KEYS = ("new_clues", "opposite_way_box", "wrong_way_line", "rule_text", "recruiting")
@@ -228,7 +228,8 @@ def counts_of(facts: dict) -> Dict[str, int]:
     wrong = set(facts.get("wrong_approvals_box") or [])
     no_record = set(facts.get("no_regulator_box") or [])
     not_wrong = [c for c in approved if c["id"] not in wrong]
-    main = [c for c in not_wrong if c["id"] not in no_record]
+    beside = set(facts.get("supporting_box") or [])  # ticket SAFE8
+    main = [c for c in not_wrong if c["id"] not in no_record and c["id"] not in beside]
     narrower = [c for c in facts.get("narrower") or [] if c["id"] not in wrong]
     wider = [c for c in facts.get("wider_group") or [] if c["id"] not in wrong]
     with_card = {c["id"] for c in approved + (facts.get("narrower") or []) + (facts.get("wider_group") or [])}
@@ -259,12 +260,14 @@ def clues_opposite_of(answer: dict) -> int:
     return len([clue for clue in answer.get("new_clues") or [] if clue["id"] in boxed])
 
 
-def level_of(disease_id: str, counts: Dict[str, int]) -> str:
+def level_of(disease_id: str, counts: Dict[str, int], supporting: int = 0) -> str:
     """D-1 section 4 (Q2 A). Ticket LIST1: a process, trait or broad label on
-    moonlight/not_diseases.json is unlisted, unless it has a main Approved card."""
-    if disease_id in SKIPPED or not_diseases.unlists(disease_id, counts["approved_main"]):
+    moonlight/not_diseases.json is unlisted, unless it has a main Approved card.
+    Ticket SAFE8: a card in the supporting box (supporting is how many) counts here as one on the main list does."""
+    approved = counts["approved_main"] + supporting
+    if disease_id in SKIPPED or not_diseases.unlists(disease_id, approved):
         return UNLISTED
-    return LISTED if counts["approved_main"] >= 1 or counts["trials_tab"] >= 1 else UNLISTED
+    return LISTED if approved >= 1 or counts["trials_tab"] >= 1 else UNLISTED
 
 
 def proteins_of(disease: Disease) -> Tuple[List[dict], int]:
@@ -284,10 +287,11 @@ def _read_list(name: str) -> list:
 
 
 def _corrections_by_disease() -> Dict[str, int]:
-    """Hand corrections per disease page: corrections.json, and (ticket CORR3) source_overrides.json and the
-    card_notes.json entries that name a disease. A note for "*" is counted by _corrections_here."""
+    """Hand corrections per disease page: corrections.json, (ticket SAFE8) label_lines.json, and (ticket CORR3)
+    source_overrides.json and the card_notes.json entries that name a disease. A note for "*" is counted by
+    _corrections_here."""
     counted: Dict[str, int] = {}
-    for name in ("corrections", "source_overrides", "card_notes"):
+    for name in ("corrections", "source_overrides", "card_notes", "label_lines"):
         for row in _read_list(name):
             if row["disease_id"] == "*":
                 continue
@@ -327,7 +331,8 @@ def _row_and_answer(disease_id: str, slug: Optional[str]) -> Tuple[dict, dict]:
     counts["clues_opposite"] = clues_opposite_of(answer)
     disease = Disease(id=facts["disease"]["id"], name=facts["disease"]["name"])
     proteins, total = proteins_of(disease)
-    return {"id": disease_id, "slug": slug, "level": level_of(disease_id, counts),
+    level = level_of(disease_id, counts, len(facts.get("supporting_box") or ()))
+    return {"id": disease_id, "slug": slug, "level": level,
             "name": disease.name, "release": facts["release"],
             "corrections": _corrections_here(disease_id, facts, _CORRECTIONS), **counts,
             "proteins_total": total, "facts": facts, "proteins": proteins}, answer
