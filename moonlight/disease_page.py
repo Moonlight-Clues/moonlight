@@ -48,7 +48,7 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
-from moonlight.label_line_page import SUPPORTING_TITLE, has_lines, label_note, script_with_lines  # ticket SAFE8
+from moonlight.label_line_page import CSS as LABEL_LINE_CSS, SUPPORTING_TITLE, has_lines, label_note, script_with_lines  # SAFE8
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_FILE = HERE / "pages.sqlite"
@@ -1921,6 +1921,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     canonical = f"{SITE}/disease/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS
+                 + (LABEL_LINE_CSS if has_lines(facts) else "")  # ticket SAFE8
                  + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True, feed_href=feed_href)

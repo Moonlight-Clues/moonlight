@@ -13,6 +13,14 @@ from typing import Tuple
 from moonlight.engine import SUPPORTING_BOX_LABEL as SUPPORTING_TITLE  # signed Shreshth 2026-12-25
 
 
+# The link sits in the line as its words do, so a line that wraps keeps the withdrawal line's spacing; the tap area is
+# still 44 px or more high (the boxed warning's way). Only on a page that has a label line.
+CSS = """
+.proof-note[data-slot="label-note"] a.source-link{display:inline-block;position:relative;min-height:0}
+.proof-note[data-slot="label-note"] a.source-link::after{content:"";position:absolute;left:-6px;right:-6px;top:-15px;bottom:-15px}
+"""
+
+
 def label_note(card: dict) -> str:
     """The engine's grey line (RETIRED_LINE or SUPPORTING_LINE) with the link to the label that was read, or "" for a
     card with none. The last grey line of a card, on a disease page and on a medicine page."""

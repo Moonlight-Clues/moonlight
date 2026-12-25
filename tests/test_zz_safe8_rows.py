@@ -197,7 +197,7 @@ def test_the_disease_page_keeps_r_in_place_and_folds_s_under_the_main_list(tmp_p
 def test_a_page_with_no_label_line_has_none_of_this(tmp_path):
     row, _, _, _ = _page_with(retired=0, supporting=0)
     _, page = _drawn(tmp_path, row)
-    assert "supporting-box" not in page and "medicine.label_note" not in page and disease_page.live_parts()["tail"] in page
+    assert "supporting-box" not in page and label_line_page.CSS not in page and "medicine.label_note" not in page and disease_page.live_parts()["tail"] in page
 
 
 def test_the_json_answer_gives_the_box_its_own_value_and_count():
@@ -243,6 +243,10 @@ def test_the_medicine_page_shows_the_disease_the_same_way_and_stays_listed(medic
     assert med3.text_of(box).startswith(f"{S_BOX} (1)") and S_LINE in box
     assert f'href="/disease/{disease["slug"]}"' in box
     assert "Not listed as approved" not in med3.text_of(page)
+    # A no-regulator disease beside it: "approved for 1 disease, but gives no regulator record" would leave this one out.
+    both = {**row, "diseases": {**row["diseases"], "no_regulator": row["diseases"]["supporting"]}}
+    assert medicine_page.group_of(both) == "B1" and "regulator record" not in medicine_page.first_line(both)
+    assert medicine_page.title_and_description(both)[1] is None
     answer = data_json.medicine_answer(row, medicines.record)
     assert answer["counts"]["supports_the_treatment"] == {"n": 1, "means": S_LINE}
     assert [r["box"] for r in answer["tabs"]["approved"]["rows"]] == ["supports_the_treatment"]

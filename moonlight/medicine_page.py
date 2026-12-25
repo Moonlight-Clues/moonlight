@@ -1117,9 +1117,10 @@ def first_line(row: dict) -> str:
     numbers = numbers_of(row)
     t, group = numbers["trials"], group_of(row)
     trials = dict(t=num(t), t_diseases=_diseases(t))
-    if group in ("C", "D") and supporting_rows(row["diseases"]):
-        # Ticket SAFE8: "Not listed as approved for any disease" would be untrue above a supporting card, which the
-        # database lists as approved. Only the trials sentence is left, or no line.
+    if group != "A" and supporting_rows(row["diseases"]):
+        # Ticket SAFE8: with a supporting card on the page, the database lists the medicine as approved there too, so
+        # "Not listed as approved for any disease" (C, D), "approved for 1 disease, but gives no regulator record" (B1)
+        # and "only for a wider group" (B2) would be untrue. Only the trials sentence is left, or no line.
         return MEDS2_TRIALS.format(**trials) if t else ""
     if group == "A":
         n = numbers["approved"]
@@ -1146,7 +1147,7 @@ def title_and_description(row: dict) -> Tuple[str, Optional[str]]:
     with nothing on its main list but a disease in its no-regulator box (group B1) gets its own description."""
     name = row["name"]
     main, _wide = split_approved(row["diseases"], row["extra"].get("wide_groups"))
-    if is_listed(row) and not main and group_of(row) == "B1":
+    if is_listed(row) and not main and group_of(row) == "B1" and not supporting_rows(row["diseases"]):  # SAFE8
         words = MEDS2_B1_DESCRIPTION.format(name=name)
         # A very long name makes the sentence too long for a search result: then the page keeps having none.
         return f"{name} | {BRAND}", (words if len(words) < MEDS2_DESCRIPTION_MAX else None)
@@ -1282,12 +1283,14 @@ if(!byId("panel-clues").hidden)clues();
 # ------------------------------------------------------------------- the page
 
 def _head(title: str, description: Optional[str], canonical: Optional[str], robots: str,
-          structured: str = "", share: bool = False, feed_href: str = "", first_line: bool = False) -> str:
+          structured: str = "", share: bool = False, feed_href: str = "", first_line: bool = False, label_lines: bool = False) -> str:
     css = MED_CSS + PMFIX1_CSS + HEADING_CSS + chem_block.CSS + (disease_page.PROTEIN_LINK_CSS if disease_page._PROTEIN_LINKS.get() else "")  # ticket PP-3
     if share:
         css += disease_page.SHARE_CSS
     if first_line:
         css += FIRST_LINE_CSS
+    if label_lines:
+        css += disease_page.LABEL_LINE_CSS  # ticket SAFE8
     css += R2_MEDICINE_CSS  # ticket R2-MEDICINE: the medicine boards' own parts (no rule of r2_style's is redone)
     css += FIXR_MEDICINE_CSS  # ticket FIXR: V11's paper, V21's tap
     css += r2_style.CSS  # ticket R2-STYLE: last, so the shared style holds
@@ -1409,7 +1412,7 @@ def _render(row: dict, record: dict, tab: str, fingerprint: str, paper_url: str,
     canonical = f"{SITE}/medicine/{row['slug']}"
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  structured=structured_data(row, canonical) if with_structured_data else "",
-                 share=True, feed_href=feed_href, first_line=True)
+                 share=True, feed_href=feed_href, first_line=True, label_lines='data-slot="label-note"' in main)
     return _shell(head, main, release or record.get("release", ""), fingerprint, paper_url,
                   page_script(row) + r2_style.script() + disease_page.share_script()
                   + (f"<script>{drawings.JS}</script>\n" if _drawing_figure(row) else "")
