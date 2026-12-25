@@ -156,7 +156,7 @@ def test_the_correction_count_is_the_diseases_rows_in_corrections_json():
     # (a note for "*" is counted per page by _corrections_here). The PAH page: 1 correction + 1 source link.
     overrides = json.loads((ROOT / "moonlight" / "source_overrides.json").read_text())
     notes = [r for r in json.loads((ROOT / "moonlight" / "card_notes.json").read_text()) if r["disease_id"] != "*"]
-    lines = json.loads((ROOT / "moonlight" / "label_lines.json").read_text())  # ticket SAFE8: the 29 label lines
+    lines = json.loads((ROOT / "moonlight" / "label_lines.json").read_text())  # ticket SAFE8: the 30 label lines
     every = rows + overrides + notes + lines
     assert counted[PAH] == sum(1 for r in every if r["disease_id"] == PAH) == 2
     assert sum(counted.values()) == len(every)

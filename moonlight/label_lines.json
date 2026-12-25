@@ -27,5 +27,6 @@
   {"id": "C-695", "medicine_id": "CHEMBL1006", "disease_id": "MONDO_0008170", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=a17563f2-d231-4385-bc94-0217be78b89d"},
   {"id": "C-696", "medicine_id": "CHEMBL5095030", "disease_id": "MONDO_0009693", "date": "2026-12-25", "kind": "supporting", "label": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217159s000lbl.pdf"},
   {"id": "C-697", "medicine_id": "CHEMBL18442", "disease_id": "MONDO_0009693", "date": "2026-12-25", "kind": "supporting", "label": "https://www.ema.europa.eu/en/documents/product-information/mozobil-epar-product-information_en.pdf"},
-  {"id": "C-698", "medicine_id": "CHEMBL3894860", "disease_id": "MONDO_0008433", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b3179c19-78f3-4bf1-b73e-7f7638522ab1"}
+  {"id": "C-698", "medicine_id": "CHEMBL3894860", "disease_id": "MONDO_0008433", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b3179c19-78f3-4bf1-b73e-7f7638522ab1"},
+  {"id": "C-699", "medicine_id": "CHEMBL1467", "disease_id": "MONDO_0005062", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10cc918f-aa44-415b-932d-2404695ac449"}
 ]

@@ -9,8 +9,9 @@ Shreshth's written yes under the V2.0 freeze and the words, both given with the 
 R is used only when the medicine has at least one current US, EU or Japanese label and none names the use (MAIN 17,
 rulings v2, 25 Dec 2026). A label for a discontinued product is not a current label. Nine rows came out by that rule;
 their numbers are not used again.
+Ticket SAFE8B (MAIN 17, 25 Dec 2026) adds C-699: allopurinol on lymphoma, the leukemia row's line, box and label.
 
-The rows are moonlight/label_lines.json, 29 rows from C-661 to C-698. Each label was opened on 25 Dec 2026. No network.
+The rows are moonlight/label_lines.json, 30 rows from C-661 to C-699. Each label was opened on 25 Dec 2026. No network.
 """
 
 import copy
@@ -54,7 +55,8 @@ NO_ROW = {("CHEMBL36", "MONDO_0005136"), ("CHEMBL717", "MONDO_0005206"),  # a cu
 SUPPORTING = {("CHEMBL1738", "MONDO_0007254"), ("CHEMBL1467", "MONDO_0004992"), ("CHEMBL1201568", "MONDO_0004992"),
               ("CHEMBL667", CATARACT), ("CHEMBL1077", CATARACT), ("CHEMBL139", CATARACT), ("CHEMBL469", CATARACT),
               ("CHEMBL1021", CATARACT), ("CHEMBL1006", "MONDO_0005627"), ("CHEMBL1098", "HP_0100790"),
-              ("CHEMBL1467", "MONDO_0005059"), ("CHEMBL1201594", "MONDO_0005059"), ("CHEMBL18442", "MONDO_0005062"),
+              ("CHEMBL1467", "MONDO_0005059"), ("CHEMBL1467", "MONDO_0005062"),  # C-699, SAFE8B
+              ("CHEMBL1201594", "MONDO_0005059"), ("CHEMBL18442", "MONDO_0005062"),
               ("CHEMBL18442", "HP_0006775"), ("CHEMBL3833384", "MONDO_0005070"), ("CHEMBL18442", "MONDO_0018908"),
               ("CHEMBL1679", "MONDO_0009807"), ("CHEMBL1908841", "MONDO_0009807"), ("CHEMBL1006", "MONDO_0008170"),
               ("CHEMBL5095030", "MONDO_0009693"), ("CHEMBL18442", "MONDO_0009693"), ("CHEMBL3894860", "MONDO_0008433")}
@@ -68,11 +70,11 @@ def _rows():
 
 def test_the_rows_are_the_ones_whose_label_was_opened():
     rows = _rows()
-    assert [r["id"] for r in rows[:29]] == [f"C-{n}" for n in range(661, 699) if n not in TAKEN_OUT]
-    assert (len(RETIRED), len(SUPPORTING)) == (7, 22)
+    assert [r["id"] for r in rows[:30]] == [f"C-{n}" for n in range(661, 700) if n not in TAKEN_OUT]
+    assert (len(RETIRED), len(SUPPORTING)) == (7, 23)
     assert not {r["id"] for r in rows} & {f"C-{n}" for n in TAKEN_OUT}
-    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:29] if r["kind"] == "retired"} == RETIRED
-    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:29] if r["kind"] == "supporting"} == SUPPORTING
+    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:30] if r["kind"] == "retired"} == RETIRED
+    assert {(r["medicine_id"], r["disease_id"]) for r in rows[:30] if r["kind"] == "supporting"} == SUPPORTING
     for r in rows:
         assert set(r) == {"id", "medicine_id", "disease_id", "date", "kind", "label"}  # a link, never label text
 
