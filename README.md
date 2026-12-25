@@ -75,7 +75,7 @@ The agent service counts each call by tool and country, and whether it succeeded
 
 ## Team and licence
 
-**The SMAKS Project**, Kochi: Kashish Dugar (product lead), Shreshth Dugar (co-founder and maintainer), Sidha Mogha (design).
+**The SMAKS Project**: Kashish Dugar (product lead), Shreshth Dugar (co-founder and maintainer), Sidha Mogha (design).
 
 Licence: [MIT](LICENSE) © 2026 The SMAKS Project.
 
