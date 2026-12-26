@@ -1,0 +1,947 @@
+{
+  "job": "MAP1",
+  "ordered_by": "MAIN 17",
+  "written": "2026-12-26",
+  "base_commit": "707ba395",
+  "release": "Open Targets 26.12",
+  "live_build": "8d469b0e59dd",
+  "kind": "read-only description and count; no site change, no pull request, nothing published",
+  "point_1_rows": {
+    "direction_map_rows_stored_as_data": 0,
+    "files_holding_a_gene_disease_direction_row": 0,
+    "hand_lists_with_both_a_protein_field_and_a_disease_field": 0,
+    "hand_lists_checked": {
+      "count": 25,
+      "how": "field-dumped from the real moonlight/*.json files, not only from fixtures/hand_lists_snapshot.json, which stores identity fields alone (tests/hand_ids.py:54-75)",
+      "the_only_protein_keyed_list": "protein_symbols.json (ensembl_id, symbol, name, source) - no disease field"
+    },
+    "population_A_relative_reading": {
+      "what_it_is": "engine.one_way_proteins: protein id -> up|down, the direction every medicine on the disease's MAIN Approved list pushes that protein",
+      "stored": false,
+      "measurable_on_26_12_in_this_session": false,
+      "why_not": "needs pages.sqlite, medicines.sqlite and proteins.sqlite, which are build files not kept in git",
+      "only_measurement_that_exists": {
+        "source": "fixtures/probe_p4/analysis.json, branch origin/probe-direction, commit d4007566",
+        "release": "Open Targets 26.09",
+        "run": "2026-11-18",
+        "moonlight_commit": "1f0f639",
+        "disease_pages": 50,
+        "one_way_disease_protein_rows": 450,
+        "one_way_distinct_diseases": 46,
+        "one_way_distinct_protein_symbols": 317,
+        "one_way_up": 88,
+        "one_way_down": 362,
+        "both_ways_rows": 8,
+        "both_ways_diseases": 6,
+        "both_ways_protein_symbols": 6,
+        "diseases_with_at_least_one_one_way_protein": 46,
+        "diseases_with_no_up_or_down_path": 4,
+        "rows_resting_on_exactly_one_approved_medicine": 223,
+        "rows_resting_on_two_or_more": 227,
+        "medicines_behind_a_row_histogram": {
+          "1": 223,
+          "2": 101,
+          "3": 52,
+          "4": 19,
+          "5": 13,
+          "6": 8,
+          "7": 7,
+          "8": 2,
+          "9": 10,
+          "10": 2,
+          "11": 2,
+          "14": 1,
+          "15": 1,
+          "16": 5,
+          "21": 2,
+          "27": 1,
+          "30": 1
+        },
+        "rows_carry_ids": false,
+        "caveats": [
+          "re-implemented the rule in its own analyse.py:207-230, not engine.one_way_proteins (which did not exist yet)",
+          "applies no red-warning (looks_wrong) filter, which the shipped function does",
+          "26.09, not the live 26.12"
+        ],
+        "histogram_covers_all_450_rows": true,
+        "example_row_hemophilia_a_PLG": {
+          "direction": "down",
+          "approved_behind_it": [
+            "TRANEXAMIC ACID"
+          ],
+          "count": 1,
+          "note": "one_way_proteins ignores every approved medicine with no path on the protein (engine.py:3705-3709), so a page's full Approved list is not behind its reading",
+          "opposite_new_clues_at_26_09": 4
+        }
+      }
+    },
+    "population_B_hand_readings": {
+      "file": "moonlight/left_out.json",
+      "rows": 539,
+      "distinct_medicine_ids": 298,
+      "distinct_disease_ids": 130,
+      "distinct_pairs": 539,
+      "rows_with_a_source": 478,
+      "rows_with_no_source": 61,
+      "fields": [
+        "date",
+        "disease_id",
+        "medicine_id",
+        "source"
+      ],
+      "rows_carrying_a_gene": 0,
+      "rows_carrying_a_direction": 0,
+      "rows_carrying_a_C_number": 0,
+      "disease_ids_with_a_public_page_address": 130,
+      "disease_page_addresses_in_the_site": {
+        "total": 20902,
+        "by_prefix": {
+          "MONDO": 15850,
+          "HP": 2304,
+          "EFO": 1603,
+          "Orphanet": 573,
+          "GO": 470,
+          "OBA": 71,
+          "GSSO": 13,
+          "OTAR": 9,
+          "NCIT": 3,
+          "MP": 2,
+          "OBI": 2,
+          "OGMS": 1,
+          "UBERON": 1
+        },
+        "note": "page addresses, not all diseases: the HP ids are symptom terms and the GO ids are body processes, and not_diseases.json keeps some unlisted"
+      },
+      "commits_touching_the_file": 24,
+      "by_ticket": {
+        "CLUE1": {
+          "commits": [
+            "77f8afea",
+            "94bfb236"
+          ],
+          "dates": [
+            "2026-12-22"
+          ],
+          "distinct_diseases": 6,
+          "distinct_medicines": 9,
+          "rows": 9,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "omim.org": 6,
+            "www.frontiersin.org": 1,
+            "www.ncbi.nlm.nih.gov": 2
+          }
+        },
+        "CLUE10": {
+          "commits": [
+            "9136e277"
+          ],
+          "dates": [
+            "2026-12-24"
+          ],
+          "distinct_diseases": 6,
+          "distinct_medicines": 21,
+          "rows": 22,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "medlineplus.gov": 6,
+            "meshb.nlm.nih.gov": 15,
+            "pmc.ncbi.nlm.nih.gov": 1
+          }
+        },
+        "CLUE11": {
+          "commits": [
+            "9f29d475"
+          ],
+          "dates": [
+            "2026-12-24"
+          ],
+          "distinct_diseases": 1,
+          "distinct_medicines": 1,
+          "rows": 1,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "www.ebi.ac.uk": 1
+          }
+        },
+        "CLUE12B": {
+          "commits": [
+            "3e68d5fe"
+          ],
+          "dates": [
+            "2026-12-24"
+          ],
+          "distinct_diseases": 1,
+          "distinct_medicines": 6,
+          "rows": 6,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "medlineplus.gov": 6
+          }
+        },
+        "CLUE13": {
+          "commits": [
+            "5bde4c1d"
+          ],
+          "dates": [
+            "2026-12-25"
+          ],
+          "distinct_diseases": 4,
+          "distinct_medicines": 9,
+          "rows": 25,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "api-evsrest.nci.nih.gov": 16,
+            "medlineplus.gov": 9
+          }
+        },
+        "CLUE15": {
+          "commits": [
+            "e74ff843"
+          ],
+          "dates": [
+            "2026-12-25"
+          ],
+          "distinct_diseases": 6,
+          "distinct_medicines": 14,
+          "rows": 31,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "dailymed.nlm.nih.gov": 13,
+            "pins.japic.or.jp": 1,
+            "pubmed.ncbi.nlm.nih.gov": 15,
+            "www.ebi.ac.uk": 1,
+            "www.ema.europa.eu": 1
+          }
+        },
+        "CLUE18": {
+          "commits": [
+            "aafc583f"
+          ],
+          "dates": [
+            "2026-12-25"
+          ],
+          "distinct_diseases": 66,
+          "distinct_medicines": 65,
+          "rows": 190,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "dailymed.nlm.nih.gov": 140,
+            "pubmed.ncbi.nlm.nih.gov": 50
+          }
+        },
+        "CLUE2": {
+          "commits": [
+            "57cd33de"
+          ],
+          "dates": [
+            "2026-12-22"
+          ],
+          "distinct_diseases": 13,
+          "distinct_medicines": 49,
+          "rows": 50,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "DECISIONS.md 2026-12-22 CLUE2": 50
+          }
+        },
+        "CLUE3": {
+          "commits": [
+            "e607ac2e"
+          ],
+          "dates": [
+            "2026-12-22"
+          ],
+          "distinct_diseases": 2,
+          "distinct_medicines": 14,
+          "rows": 14,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "pmc.ncbi.nlm.nih.gov": 11,
+            "www.ncbi.nlm.nih.gov": 3
+          }
+        },
+        "CLUE4": {
+          "commits": [
+            "e3ff4076"
+          ],
+          "dates": [
+            "2026-12-22"
+          ],
+          "distinct_diseases": 1,
+          "distinct_medicines": 14,
+          "rows": 14,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "pmc.ncbi.nlm.nih.gov": 14
+          }
+        },
+        "CLUE5": {
+          "commits": [
+            "0d338c87"
+          ],
+          "dates": [
+            "2026-12-23"
+          ],
+          "distinct_diseases": 5,
+          "distinct_medicines": 34,
+          "rows": 43,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "pmc.ncbi.nlm.nih.gov": 23,
+            "www.ncbi.nlm.nih.gov": 20
+          }
+        },
+        "CLUE6": {
+          "commits": [
+            "94d142a6"
+          ],
+          "dates": [
+            "2026-12-23"
+          ],
+          "distinct_diseases": 10,
+          "distinct_medicines": 13,
+          "rows": 16,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "dailymed.nlm.nih.gov": 4,
+            "medlineplus.gov": 4,
+            "pmc.ncbi.nlm.nih.gov": 4,
+            "www.ema.europa.eu": 1,
+            "www.ncbi.nlm.nih.gov": 3
+          }
+        },
+        "CLUE7": {
+          "commits": [
+            "683c00c1"
+          ],
+          "dates": [
+            "2026-12-23"
+          ],
+          "distinct_diseases": 6,
+          "distinct_medicines": 9,
+          "rows": 10,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "medlineplus.gov": 4,
+            "pmc.ncbi.nlm.nih.gov": 4,
+            "www.accessdata.fda.gov": 2
+          }
+        },
+        "CLUE8": {
+          "commits": [
+            "99db9e30"
+          ],
+          "dates": [
+            "2026-12-24"
+          ],
+          "distinct_diseases": 7,
+          "distinct_medicines": 10,
+          "rows": 23,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "medlineplus.gov": 22,
+            "www.orpha.net": 1
+          }
+        },
+        "CLUE9": {
+          "commits": [
+            "77fa222e"
+          ],
+          "dates": [
+            "2026-12-24"
+          ],
+          "distinct_diseases": 2,
+          "distinct_medicines": 21,
+          "rows": 21,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "medlineplus.gov": 21
+          }
+        },
+        "TRIALGAP2": {
+          "commits": [
+            "051de682",
+            "ce49b485"
+          ],
+          "dates": [
+            "2026-12-10"
+          ],
+          "distinct_diseases": 3,
+          "distinct_medicines": 3,
+          "rows": 3,
+          "rows_with_no_source": 0,
+          "source_hosts": {
+            "clinicaltrials.gov": 3
+          }
+        },
+        "Ticket 2.18": {
+          "commits": [
+            "024f1886"
+          ],
+          "dates": [
+            "2026-11-19"
+          ],
+          "distinct_diseases": 1,
+          "distinct_medicines": 4,
+          "rows": 4,
+          "rows_with_no_source": 4,
+          "source_hosts": {}
+        },
+        "Ticket 2.20": {
+          "commits": [
+            "6fe1474d"
+          ],
+          "dates": [
+            "2026-11-22"
+          ],
+          "distinct_diseases": 1,
+          "distinct_medicines": 33,
+          "rows": 33,
+          "rows_with_no_source": 33,
+          "source_hosts": {}
+        },
+        "Ticket 2.43": {
+          "commits": [
+            "87a8069d"
+          ],
+          "dates": [
+            "2026-11-24"
+          ],
+          "distinct_diseases": 3,
+          "distinct_medicines": 16,
+          "rows": 16,
+          "rows_with_no_source": 16,
+          "source_hosts": {}
+        },
+        "Ticket 2.54": {
+          "commits": [
+            "e6533675"
+          ],
+          "dates": [
+            "2026-11-25"
+          ],
+          "distinct_diseases": 3,
+          "distinct_medicines": 6,
+          "rows": 6,
+          "rows_with_no_source": 6,
+          "source_hosts": {}
+        },
+        "Ticket 3.54": {
+          "commits": [
+            "62c31408"
+          ],
+          "dates": [
+            "2026-12-01"
+          ],
+          "distinct_diseases": 2,
+          "distinct_medicines": 1,
+          "rows": 2,
+          "rows_with_no_source": 2,
+          "source_hosts": {}
+        }
+      },
+      "rows_with_a_gene_or_gene_family_on_record_in_prose": 416,
+      "rows_with_no_gene_on_record": 123,
+      "rows_with_no_gene_on_record_breakdown": {
+        "CLUE2": 50,
+        "CLUE1": 9,
+        "before CLUE1": 64
+      },
+      "distinct_gene_symbols_named_in_prose_at_least": 38,
+      "distinct_gene_symbols_named": [
+        "ABCC8",
+        "ACVR1",
+        "AR",
+        "ATP1A3",
+        "BTK",
+        "CACNA1S",
+        "CHRNA1",
+        "CHRNB1",
+        "CHRND",
+        "CHRNE",
+        "CSF3R",
+        "EPHA2",
+        "F2",
+        "F5",
+        "F8",
+        "F10",
+        "FGA",
+        "FGFR1",
+        "FGFR2",
+        "HDAC8",
+        "IGF1R",
+        "INSR",
+        "ITGA2B",
+        "ITGB3",
+        "JAK3",
+        "KCNC1",
+        "KCNJ11",
+        "KEAP1",
+        "MPL",
+        "NFE2L2",
+        "PDGFRA",
+        "PSMB8",
+        "SCN5A",
+        "SLC6A1",
+        "TACR3",
+        "TPO",
+        "TSHR",
+        "VWF"
+      ],
+      "distinct_gene_symbols_how": "hand-read union of CLUE test docstrings and PR 612/614 bodies; not a computed field; a floor, since CLUE6/7/8/10 also name proteins without a symbol and CLUE2's 50 rows name none"
+    },
+    "build_files_holding_a_medicine_disease_gene_direction_row": {
+      "count": 2,
+      "note": "neither is kept in git, and in both the direction is the MEDICINE's action on the protein, not what the disease needs",
+      "files": {
+        "MED3 clue-links file": "written beside pages.sqlite with build_pages.py --clue-links; one JSON line per disease; per main New clue the medicine id and the proteins of its path with their direction, machine and piece_of_machine; excludes the opposite-way box rows (scripts/build_pages.py:341-350, 472, 503-554)",
+        "medicines.sqlite clues column": "the New clues link rows: each disease page that lists the medicine as a main New clue, with the proteins of that path and their direction; read from that same file, \"[]\" without it (scripts/build_medicines.py:96-99, 180)"
+      }
+    },
+    "moonlight_json_files_scanned_for_a_gene_plus_disease_or_direction_key": 81,
+    "moonlight_json_files_holding_one": 0,
+    "pages_sqlite_facts_column_carries_a_direction": {
+      "yes": true,
+      "which_tabs": [
+        "approved",
+        "narrower",
+        "wider_group",
+        "being_studied"
+      ],
+      "how": "those answer keys are in FACT_KEYS (scripts/build_pages.py:102-105) and each card's proteins[] carries \"direction\" as moonlight/api.py:1113 writes it; only \"points\" is stripped",
+      "grain": "(disease, medicine, gene, direction), and the direction is the medicine's",
+      "in_git": false
+    }
+  },
+  "point_2_fields": {
+    "fields_that_exist_today": [
+      "disease_id",
+      "disease_name",
+      "gene_id (Ensembl)",
+      "gene_symbol",
+      "gene_name",
+      "reading (up|down only)",
+      "link_score (0-1)",
+      "evidence_kinds (at most 3)",
+      "behind_it (approved medicines + action words)"
+    ],
+    "fields_that_do_not_exist": [
+      "where_the_reading_came_from",
+      "confidence",
+      "evidence_it_cites",
+      "a cannot-tell row"
+    ],
+    "reading_values_possible": [
+      "up",
+      "down"
+    ],
+    "cannot_tell_is_representable": false,
+    "cannot_tell_how_it_appears": "a both-ways protein, or one with no up-or-down medicine, is absent from the answer entirely",
+    "down_action_words": [
+      "INHIBITOR",
+      "ANTAGONIST",
+      "BLOCKER"
+    ],
+    "up_action_words": [
+      "AGONIST",
+      "OPENER",
+      "ACTIVATOR",
+      "POSITIVE MODULATOR",
+      "POSITIVE ALLOSTERIC MODULATOR"
+    ],
+    "action_words_seen_in_the_one_study": 28,
+    "action_words_mapped_to_up_or_down": 8,
+    "action_words_unmapped": 20,
+    "example_rows_given_in_report": 10,
+    "cannot_tell_measured_at_the_medicine_and_protein_grain": {
+      "source": "fixtures/probe_p4/analysis.json (26.09, 50 diseases)",
+      "all_pairs": 6992,
+      "down": 4661,
+      "up": 1636,
+      "unknown": 694,
+      "mixed": 1,
+      "pairs_that_reached_a_card": 3752,
+      "card_down": 2331,
+      "card_up": 1161,
+      "card_unknown": 260,
+      "share_unreadable": "about 1 in 10 pairs cannot be read at all from the action word"
+    }
+  },
+  "point_3_how_sure": {
+    "split_computable": false,
+    "reason": "Moonlight has never asked Open Targets for a direction record; the association level it reads carries no direction at all",
+    "graphql_queries_moonlight_sends": 10,
+    "release_datasets_moonlight_reads": 9,
+    "direction_of_effect_fields_moonlight_requests": 0,
+    "direction_fields_that_exist_upstream": [
+      "directionOnTarget",
+      "directionOnTrait"
+    ],
+    "evidence_types_carrying_each": {
+      "count": 8,
+      "note": "the Evidence interface plus 7 concrete evidence types"
+    },
+    "expert_evidence_types_among_them": [
+      "EvidenceGene2Phenotype",
+      "EvidenceOrphanet",
+      "EvidenceEva",
+      "EvidenceImpc"
+    ],
+    "groups_as_asked": {
+      "a_agrees_with_an_expert_record": "empty, and uncountable on the data as held",
+      "b_disagrees_with_one": "empty, and uncountable on the data as held",
+      "c_only_our_reading_exists": "all of it",
+      "d_checked_by_hand_in_CLUE14_to_CLUE18": "0 gene-and-disease rows. Taken literally: 221 medicine-and-disease rows over 71 distinct diseases and 78 distinct medicines (CLUE15 31 rows / 6 diseases + CLUE18 190 rows / 66 diseases, overlapping on MONDO_0007964); CLUE14, CLUE16 and CLUE17 contribute no row of their own. Across all of CLUE1-CLUE18: 475 rows, 122 diseases, 243 medicines."
+    },
+    "the_one_coverage_measurement": {
+      "source": "WRONG_WAY_CLUES.md, ticket 3.52, commit 4ecb731f, branch origin/claude/ticket-3-52-wrong-way-clues-q41obo, NOT merged",
+      "release": "Open Targets 26.09",
+      "read_on": "2026-12-01",
+      "disease_pages": 50,
+      "distinct_disease_protein_pairs_where_a_clue_turns_the_protein_down": 459,
+      "pairs_with_any_non_text_mining_row": 211,
+      "pairs_with_any_non_text_mining_row_share": "46%",
+      "pairs_with_a_human_genetics_or_somatic_row": 72,
+      "share": "16%",
+      "pairs_with_a_human_directionOnTarget_filled": 41,
+      "pairs_with_a_human_directionOnTarget_filled_share": "9%",
+      "pairs_with_a_human_LoF_plus_risk_row": 23,
+      "pairs_with_a_human_LoF_plus_risk_row_share": "5%",
+      "pairs_with_a_human_GoF_row": 9,
+      "pairs_with_a_human_protect_row": 0,
+      "pairs_with_a_mouse_impc_LoF_risk_row": 67,
+      "read_as_the_four_groups": {
+        "a_at_most": 41,
+        "b_found": 0,
+        "c": 418,
+        "d": 0,
+        "of": 459
+      },
+      "rule_A_flagged_clues": 106,
+      "rule_A_of_new_clues": 3287,
+      "rule_A_share": "3.2%",
+      "rule_A_pages": "15 of 50",
+      "rule_A_stricter_2_rows_or_2_sources": 81,
+      "rule_B_adds_mouse_flagged": 663,
+      "rule_B_pages": "33 of 50",
+      "rule_C_adds_child_diseases_flagged": 210,
+      "rule_C_pages": "21 of 50",
+      "two_pages_hold_of_the_106": 70,
+      "rows_committed": false,
+      "trap": "clinical_precedence also fills directionOnTarget (LoF 26,809 and GoF 10,225 of 37,963 rows) and always says protect; that is what existing medicines do, not what genetics says"
+    },
+    "left_out_rows_citing_an_expert_gene_disease_registry": {
+      "total": 9,
+      "omim": 6,
+      "gene2phenotype": 2,
+      "orphanet": 1
+    },
+    "group_d_CLUE14_to_CLUE18": {
+      "rows": 221,
+      "distinct_diseases": 71,
+      "distinct_medicines": 78,
+      "CLUE15": {
+        "rows": 31,
+        "diseases": 6
+      },
+      "CLUE18": {
+        "rows": 190,
+        "diseases": 66
+      },
+      "overlap": "MONDO_0007964 melanoma susceptibility 2",
+      "CLUE14_CLUE16_CLUE17_rows_of_their_own": 0
+    }
+  },
+  "point_4_hand_check_outcomes": {
+    "outcomes_the_corpus_records": [
+      "wrong way (row added, card removed)",
+      "left shown (no row)"
+    ],
+    "right_way_verdicts_recorded_anywhere": 0,
+    "cannot_tell_rows_recorded_anywhere": 0,
+    "quote": "No cannot-tell row and no held lead is added. (tests/test_zz_clue18_left_out.py:8-9, PR 614)",
+    "tickets_stating_both_read_and_added": {
+      "CLUE5": {
+        "read": 44,
+        "added": 43,
+        "left_shown": 1,
+        "where": "PR 593"
+      },
+      "CLUE6": {
+        "read": 56,
+        "added": 16,
+        "left_shown": 40,
+        "where": "PR 596"
+      },
+      "CLUE7": {
+        "read": 10,
+        "added": 10,
+        "left_shown": 0,
+        "where": "PR 597"
+      },
+      "CLUE9_brugada": {
+        "read": 45,
+        "added": 13,
+        "left_shown": 32,
+        "where": "PR 599"
+      },
+      "CLUE9_btk": {
+        "read": 8,
+        "added": 8,
+        "left_shown": 0,
+        "where": "PR 599"
+      }
+    },
+    "totals_where_both_are_stated": {
+      "read": 163,
+      "wrong_way": 90,
+      "left_shown": 73,
+      "right_way": 0,
+      "cannot_tell": 0
+    },
+    "tickets_giving_added_only": [
+      "CLUE1",
+      "CLUE2",
+      "CLUE3",
+      "CLUE4",
+      "CLUE8",
+      "CLUE10",
+      "CLUE11",
+      "CLUE12B",
+      "CLUE13",
+      "CLUE15",
+      "CLUE18"
+    ],
+    "corpus_wide_read_versus_added_computable": false,
+    "clue16_clue17_pairs_read_before_narrowing_to_189": "not establishable; their CSV (sha256 4485687e4ba482cb5534b1556258fc4251cd311fe6dc3a33e8c4fca0da023388) is not in git",
+    "before_and_after_against_the_live_site": "recorded in every CLUE PR from CLUE5 on; CLUE15 all 31 pairs were New clues on live main a827e02e; CLUE18 all 190 on live main c64a23d0 (fingerprint babefd06f76b)",
+    "page_before_and_after_counts_not_a_read_count": {
+      "CLUE4": "the page's New clue count goes 21 to 7 on MONDO_0019010 (tests/test_zz_clue4_insulin.py:19-20)",
+      "CLUE1": "10 to 9 and 26 to 25 (test docstring)",
+      "why_not_a_read_count": "the cards left behind were a different mechanism, not candidates that were read and cleared"
+    }
+  },
+  "point_5_already_public": {
+    "repository_licence": "MIT",
+    "left_out_json_ships_in_the_public_repository": true,
+    "left_out_rows_written_out_by_name_in_docs_OT1_26_12_diff_md": {
+      "rows": 61,
+      "what_each_carries": "the ChEMBL id, the disease name and MONDO id, and the row's place in the file (left_out#49)",
+      "medicine_name_column": "a placeholder repeating the id on 57 of the 61; only 4 give a real name"
+    },
+    "merged_CLUE_pull_requests": 15,
+    "CLUE_pull_request_numbers": [
+      587,
+      589,
+      590,
+      591,
+      593,
+      596,
+      597,
+      598,
+      599,
+      600,
+      603,
+      604,
+      606,
+      612,
+      614
+    ],
+    "left_out_rows_on_the_corrections_page": 0,
+    "corrections_page_check_verified_live": "moonlight_list_corrections for MONDO_0021023 on 2026-12-26 -> rows_total 0, 'No hand change names MONDO_0021023', although CLUE12B took six AR clues off that page",
+    "wrong_way_line_in_the_json_routes": false,
+    "wrong_way_line_in_the_mcp_answers": false,
+    "wrong_way_line_in_the_zenodo_dataset": false,
+    "per_protein_direction_in_the_json_and_mcp": true,
+    "per_protein_direction_is_the_medicines_direction": true,
+    "opposite_way_line_public": true,
+    "new_clues_opposite_way_count_public": true,
+    "disease_needs_this_direction_published": false,
+    "published_sentence_instead": "Nobody knows from our information if the disease needs this protein turned up or down.",
+    "verified_live_2026_12_26": {
+      "MONDO_0010602_hemophilia_a": {
+        "approved": 21,
+        "new_clues": 31,
+        "new_clues_opposite_way": 3,
+        "opposite_rows": [
+          "anistreplase",
+          "defibrotide",
+          "streptokinase"
+        ],
+        "protein": "PLG",
+        "their_direction": "up",
+        "ending_still_says_nobody_knows": true
+      },
+      "MONDO_0021023_complete_androgen_insensitivity": {
+        "approved": 0,
+        "new_clues": 97,
+        "new_clues_opposite_way": 0,
+        "AR_clues_present": false,
+        "ending_says_nobody_knows": true
+      }
+    },
+    "pushed_but_unmerged_study_branches_that_are_public_if_the_repo_is": {
+      "origin/probe-direction": {
+        "one_way_rows": 450,
+        "both_ways_rows": 8,
+        "opposite_cards_rows": 573,
+        "doctor_review_rows": 477,
+        "mixed_unknown_pairs_rows": 695,
+        "action_types_rows": 28,
+        "release": "Open Targets 26.09",
+        "disease_pages": 50,
+        "merged": false,
+        "id_keyed": "one_way rows carry names only (keys: approved, counts, direction, disease, target); opposite_cards carries disease_id, target_id and medicine_id; both_ways_proteins carries disease_id and target_id"
+      },
+      "origin/claude/ticket-3-52-wrong-way-clues-q41obo": {
+        "file": "WRONG_WAY_CLUES.md",
+        "lines": 302,
+        "release": "Open Targets 26.09",
+        "read_on": "2026-12-01",
+        "disease_pages": 50,
+        "merged": false,
+        "probe_scripts_committed": false
+      }
+    }
+  },
+  "point_6_held_material": {
+    "rows_touching_the_47_sealed_ideas": "not computable here",
+    "rows_touching_the_PACK30_held_clues": "not computable here",
+    "PACK30_files_in_the_repository": 0,
+    "PACK30_commit_messages_across_all_refs": 0,
+    "refs_searched": 432,
+    "commits_searched": 2143,
+    "sealed_matches": "one pytest fixture that blocks the network (tests/test_old_search_old1.py:57), unrelated",
+    "held_lead_matches": "one, and only in the negative: 'No cannot-tell row and no held lead is added.'",
+    "what_is_needed": "the two lists as ids from PRODUCT; the count then needs no lead to be named",
+    "unresolved_coincidence": "MAP1 says '47 sealed ideas'; DECISIONS.md:173 says 47 of CLUE2's 50 rows rest on a Gene2Phenotype or Orphanet loss-of-function statement. Nothing links the two. If MAIN 17 meant CLUE2's 47, point 6 should be re-asked."
+  },
+  "point_7_sources_and_licences": {
+    "sources_list_stated_in_two_identical_places": [
+      "README.md:48-56",
+      "moonlight/guide_page.py:138-154"
+    ],
+    "rows_the_live_guide_renders": 13,
+    "rows_README_lists": 9,
+    "extra_rows_live": [
+      "Orphanet",
+      "NCI Thesaurus",
+      "UniProt (scientist row)",
+      "Protein Data Bank"
+    ],
+    "the_derived_reading_sits_entirely_under": "Open Targets, CC0 1.0.",
+    "licence_lines_verbatim": {
+      "Open Targets": "Diseases, medicines, proteins, links. CC0 1.0.",
+      "HGNC": "Protein symbols and names. CC0 1.0.",
+      "ChEMBL": "Molecule structures for drawings. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0).",
+      "UniProt": "What each protein does. Written by UniProt, read through Open Targets. CC BY 4.0.",
+      "ClinicalTrials.gov": "Trials and recruiting status. Terms: ClinicalTrials.gov terms and conditions (https://clinicaltrials.gov/about-site/terms-conditions).",
+      "FDA": "Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.",
+      "EMA": "Approvals, European Union. Source: European Medicines Agency.",
+      "PMDA": "Approvals, Japan. Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.",
+      "AlphaFold": "Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.",
+      "Orphanet (guide only)": "Description by Orphanet, a rare-disease database. © INSERM 1999. CC BY 4.0. http://www.orpha.net.",
+      "NCI Thesaurus (guide only)": "Description by the NCI Thesaurus. CC BY 4.0. National Cancer Institute."
+    },
+    "moonlight_SOURCES_md_is_a_licence_document": false,
+    "hand_row_sources_by_host": {
+      "dailymed.nlm.nih.gov": 157,
+      "medlineplus.gov": 72,
+      "pubmed.ncbi.nlm.nih.gov": 65,
+      "pmc.ncbi.nlm.nih.gov": 57,
+      "DECISIONS.md 2026-12-22 CLUE2": 50,
+      "www.ncbi.nlm.nih.gov": 28,
+      "api-evsrest.nci.nih.gov": 16,
+      "meshb.nlm.nih.gov": 15,
+      "omim.org": 6,
+      "clinicaltrials.gov": 3,
+      "www.ema.europa.eu": 2,
+      "www.accessdata.fda.gov": 2,
+      "www.ebi.ac.uk": 2,
+      "www.frontiersin.org": 1,
+      "www.orpha.net": 1,
+      "pins.japic.or.jp": 1
+    },
+    "hand_rows_with_no_url": 111,
+    "hand_rows_citing_a_host_with_a_stated_licence_line": 164,
+    "hand_rows_citing_a_host_with_no_licence_line_anywhere": 247,
+    "hosts_with_no_licence_line": {
+      "medlineplus.gov": 72,
+      "pubmed.ncbi.nlm.nih.gov": 65,
+      "pmc.ncbi.nlm.nih.gov": 57,
+      "www.ncbi.nlm.nih.gov": 28,
+      "meshb.nlm.nih.gov": 15,
+      "omim.org": 6,
+      "www.ebi.ac.uk": 2,
+      "www.frontiersin.org": 1,
+      "pins.japic.or.jp": 1
+    },
+    "share_alike_question": "scripts/build_zenodo_export.py:82-84 and 201-203 release the compilation and the ChEMBL parts under CC BY-SA 3.0 Unported, and attach a ChEMBL row to every exported record. Every direction row carries a CHEMBL id.",
+    "japic_row_not_covered_by_the_PMDA_line": 1,
+    "repository_licence_stated_in": [
+      "LICENSE:1-3",
+      "CITATION.cff:14",
+      "README.md:80"
+    ],
+    "hand_rows_whose_publisher_is_named_only_on_the_live_guide": 17,
+    "hand_rows_whose_publisher_is_named_only_on_the_live_guide_hosts": {
+      "api-evsrest.nci.nih.gov (NCI Thesaurus)": 16,
+      "www.orpha.net (Orphanet)": 1
+    },
+    "split_sums_to": {
+      "site_covered": 164,
+      "guide_publisher_named": 17,
+      "no_licence_line": 247,
+      "no_url": 111,
+      "total": 539
+    },
+    "pmda_rows_among_the_hand_evidence": 0,
+    "pmda_note": "grep -c pmda moonlight/left_out.json is 0; the PMDA line covers the medicine's approvals on the row's page, not any direction row's evidence"
+  },
+  "missing_inputs_named_by_the_ticket": {
+    "OTDIR1": {
+      "files": 0,
+      "commits": 0
+    },
+    "OTDIR1B": {
+      "files": 0,
+      "commits": 0
+    },
+    "GENCC1": {
+      "files": 0,
+      "commits": 0
+    },
+    "PACK30": {
+      "files": 0,
+      "commits": 0
+    },
+    "DIR-RULE": {
+      "the_study_file": 0,
+      "references_to_it": 1,
+      "where": "DECISIONS.md:173, added by commit 57cd33de (CLUE2)",
+      "note": "the study itself is nowhere; only the reference exists"
+    },
+    "CLUE14": {
+      "files": 0,
+      "commits": 0,
+      "prs": 0
+    },
+    "CLUE16": {
+      "files": 1,
+      "commits": 1,
+      "note": "CLUE18's test docstring only"
+    },
+    "CLUE17": {
+      "files": 1,
+      "commits": 1,
+      "note": "CLUE18's test docstring only"
+    },
+    "GenCC_any_case_anywhere": 0
+  },
+  "live_build_came_from": "the build field of the moonlight_get_disease MCP answers listed in MANIFEST.md",
+  "commits_in_the_repository": {
+    "on_HEAD": 2143,
+    "across_all_refs": 2280
+  }
+}
