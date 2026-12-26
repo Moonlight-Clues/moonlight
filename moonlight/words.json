@@ -9306,5 +9306,110 @@
   "text": "Our tech lead is also designing her own programming language, tungsten.w.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-25"
+ },
+ {
+  "key": "trial_lines.SPONSOR",
+  "file": "moonlight/trial_lines.py",
+  "text": "Sponsor: {name}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.REASON",
+  "file": "moonlight/trial_lines.py",
+  "text": "Reason:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.REASONS",
+  "file": "moonlight/trial_lines.py",
+  "text": "Reasons:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.SORTED_BY",
+  "file": "moonlight/trial_lines.py",
+  "text": "Sorted by Open Targets' program.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.READ_MORE",
+  "file": "moonlight/trial_lines.py",
+  "text": "Read more in the register",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Safety_Sideeffects",
+  "file": "moonlight/trial_lines.py",
+  "text": "Safety or side effects",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Negative",
+  "file": "moonlight/trial_lines.py",
+  "text": "The trial's results did not support continuing",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Insufficient_Enrollment",
+  "file": "moonlight/trial_lines.py",
+  "text": "Too few people joined",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Business_Administrative",
+  "file": "moonlight/trial_lines.py",
+  "text": "A business or sponsor decision",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Study_Design",
+  "file": "moonlight/trial_lines.py",
+  "text": "A problem with the study's design",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Logistics_Resources",
+  "file": "moonlight/trial_lines.py",
+  "text": "A lack of staff, supplies or sites",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Another_Study",
+  "file": "moonlight/trial_lines.py",
+  "text": "Replaced by another study",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Study_Staff_Moved",
+  "file": "moonlight/trial_lines.py",
+  "text": "The study team moved",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Covid19",
+  "file": "moonlight/trial_lines.py",
+  "text": "The Covid-19 pandemic",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "trial_lines.PHRASES/Regulatory",
+  "file": "moonlight/trial_lines.py",
+  "text": "A regulator's decision",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
  }
 ]

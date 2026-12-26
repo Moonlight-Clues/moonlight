@@ -46,7 +46,7 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, what_changed
+from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, trial_lines, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 from moonlight.label_line_page import CSS as LABEL_LINE_CSS, SUPPORTING_TITLE  # ticket SAFE8
 from moonlight.label_line_page import has_lines, has_supporting, label_note, script_with_lines
@@ -739,14 +739,19 @@ def _shown_studies(card: dict) -> list:
     return card["studies"][:3] if isinstance(card.get("studies"), list) else []
 
 
-def _study_row(trial: dict, checked: Optional[str] = None) -> str:
+# Ticket INT1. The sponsor and reason lines of the page being drawn (trial_lines.for_page); {} for none.
+_TRIAL_LINES: "contextvars.ContextVar[trial_lines.Lines]" = contextvars.ContextVar("trial_lines", default={})
+
+
+def _study_row(trial: dict, checked: Optional[str] = None, closing: bool = False) -> str:
     tag = "a" if trial.get("url") else "span"
     href = f' href="{esc(trial["url"])}"' if trial.get("url") else ""
     phase = _phase_and_started(trial.get("phases"), trial.get("start_year"), checked, trial.get("status") or "")
     stage = f'<span class="phase-t">{esc(phase)}</span>' if phase else ""
     line = " · ".join(str(trial[k]) for k in ("status", "end", "role") if trial.get(k))
     return (f'<li><{tag} class="study-row"{href}><span class="sr1"><span class="nct">{esc(trial.get("nct_id"))}'
-            f'</span>{stage}</span><span class="sr2">{esc(line)}</span></{tag}></li>')
+            f'</span>{stage}</span><span class="sr2">{esc(line)}</span>'
+            f'{trial_lines.row_html(trial, _TRIAL_LINES.get(), closing)}</{tag}></li>')
 
 
 def _studies_holder(card: dict, no_study_shown: bool) -> str:
@@ -757,8 +762,10 @@ def _studies_holder(card: dict, no_study_shown: bool) -> str:
         if (card.get("study_total") or 0) > 3 and card.get("studies_url"):
             more = (f'<a class="all-studies" href="{esc(card["studies_url"])}">All {esc(card["study_total"])} '
                     f'trials on ClinicalTrials.gov</a>')
+        last = trial_lines.last_with_reason(rows, _TRIAL_LINES.get())
         return (f'<div data-slot="studies"><p class="card-subhead">{TRIAL_ROWS_HEAD}</p><ul class="studies">'
-                + "".join(_study_row(t, card.get("trials_checked")) for t in rows) + f"</ul>{more}</div>")
+                + "".join(_study_row(t, card.get("trials_checked"), place == last) for place, t in enumerate(rows))
+                + f"</ul>{more}</div>")
     if no_study_shown or not isinstance(card.get("studies"), list):
         return ""
     return f'<div data-slot="studies"><p class="fine muted no-details">{NO_DETAILS}</p></div>'
@@ -1828,7 +1835,8 @@ def _clue_parts() -> str:
 def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruiting: Optional[dict] = None,
            fingerprint: str = "", paper_url: str = "", with_structured_data: bool = False,
            medicine_links: Optional[Dict[str, str]] = None,
-           protein_links: Optional[Dict[str, str]] = None, release: str = "", trials_href: str = "") -> str:
+           protein_links: Optional[Dict[str, str]] = None, release: str = "", trials_href: str = "",
+           lines: Optional[trial_lines.Lines] = None) -> str:
     """The whole page for one pages.sqlite row. Ticket G13: with_structured_data
     (default off) adds the JSON-LD block to the head of a listed page; off, the
     page is byte for byte what it was. Ticket MED3: medicine_links (medicine id ->
@@ -1836,13 +1844,16 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     links; None, the page is byte for byte what it was. Ticket PP-3: protein_links (protein id -> slug,
     from proteins.sqlite; None unless PROTEIN_PAGES_ENABLED is on) does the same for the top-proteins
     chips. Ticket TRIALS1: trials_href ("" unless TRIALS_PAGE_ENABLED is on) adds "See these on the trials page →"
-    under the Recruiting now panel; "", the page is byte for byte what it was."""
+    under the Recruiting now panel; "", the page is byte for byte what it was. Ticket INT1: lines
+    (trial_lines.for_page) adds each trial row's sponsor and reason; None or {}, byte for byte what it was."""
     token = _MEDICINE_LINKS.set(medicine_links)
     protein_token = _PROTEIN_LINKS.set(protein_links)
+    lines_token = _TRIAL_LINES.set(lines or {})
     try:
         return _render(row, record, tab, order, recruiting, fingerprint, paper_url, with_structured_data,
                        medicine_links is not None, release, trials_href)
     finally:
+        _TRIAL_LINES.reset(lines_token)
         _PROTEIN_LINKS.reset(protein_token)
         _MEDICINE_LINKS.reset(token)
 
@@ -1923,6 +1934,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     head = _head(title, description, canonical, "index" if listed_page else "noindex",
                  extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS
                  + (LABEL_LINE_CSS if has_lines(facts) else "")  # ticket SAFE8
+                 + (trial_lines.CSS if _TRIAL_LINES.get() else "")  # ticket INT1
                  + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True, feed_href=feed_href)
@@ -1931,6 +1943,8 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
     tail = _script_opening_on(live_parts()["tail"], opening)
     if has_lines(facts):  # ticket SAFE8: this page's own copy of the script; no other page's changes
         tail = script_with_lines(tail)
+    if _TRIAL_LINES.get():  # ticket INT1: the same, and the lines in a block before the script that reads them
+        tail = trial_lines.data_block(_TRIAL_LINES.get()) + trial_lines.script_with_lines(tail)
     return _shell(head, main, footer, attrs,
                   _clue_parts() + tail
                   + (link_script() if linked else "") + share_script() + DA2_SCRIPT + r2_style.script())
