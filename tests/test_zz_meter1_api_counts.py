@@ -204,9 +204,20 @@ def test_a_failed_count_never_breaks_the_answer(on, monkeypatch, capsys):
     ({"user-agent": CHROME, "referer": "http://testserver/disease/asthma"}, "site"),
     ({"user-agent": "Mozilla/5.0 (compatible; Claude-User/1.0; +Claude-User@anthropic.com)"}, "claude"),
     ({"user-agent": "Mozilla/5.0 (compatible; ChatGPT-User/1.0; +https://openai.com/bot)"}, "other-agent"),
-    ({"user-agent": "Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)"}, "crawler"),
-    ({"user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)", "sec-fetch-site": "same-origin"}, "crawler"),
-    ({"user-agent": "python-requests/2.32"}, "other"),
+    ({"user-agent": "Mozilla/5.0 (compatible; Claude-SearchBot/1.0; +Claude-SearchBot@anthropic.com)"}, "ai-indexer"),
+    ({"user-agent": "meta-webindexer/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)"}, "ai-indexer"),
+    ({"user-agent": CHROME + " (Applebot/0.1; +http://www.apple.com/go/applebot)"}, "ai-indexer"),
+    ({"user-agent": "Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)"}, "ai-indexer"),
+    ({"user-agent": "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)"}, "ai-indexer"),
+    ({"user-agent": "Mozilla/5.0 (compatible; ExaSearchBot/1.0; +https://crawler.exa.ai/)"}, "ai-indexer"),
+    ({"user-agent": "Mozilla/5.0 (compatible; SERankingBacklinksBot/1.0; +https://seranking.com/backlinks-crawler)"},
+     "seo-crawler"),
+    ({"user-agent": "Mozilla/5.0 (compatible; SemrushBot/7~bl; +http://www.semrush.com/bot.html)"}, "seo-crawler"),
+    ({"user-agent": "curl/8.5.0"}, "script"),
+    ({"user-agent": CHROME.replace("Chrome/", "HeadlessChrome/"), "sec-fetch-site": "same-origin"}, "script"),
+    ({"user-agent": "Mozilla/5.0 (compatible; Googlebot/2.1)", "sec-fetch-site": "same-origin"}, "other"),  # a search engine: not the site
+    ({"user-agent": "python-requests/2.32"}, "script"),
+    ({"user-agent": CHROME}, "other"),
     ({"user-agent": CHROME, "sec-fetch-site": "cross-site", "referer": "http://testserver/"}, "other"),
     ({"user-agent": CHROME, "referer": "https://testserver.example.org/"}, "other"),
 ])
@@ -215,19 +226,19 @@ def test_each_caller_label(on, capsys, headers, label):
     assert _one(capsys)[1]["caller"] == label
 
 
-def test_a_blocked_crawler_is_counted_once_as_a_crawler(on, capsys):
+def test_a_blocked_crawler_is_counted_once_by_its_label(on, capsys):
     assert _client().get("/api/version", headers={"user-agent": "ClaudeBot/1.0"}).status_code == 403
     row = _one(capsys)[1]
-    assert (row["caller"], row["status"]) == ("crawler", "error")
+    assert (row["caller"], row["status"]) == ("ai-indexer", "error")
 
 
-def test_every_blocked_ai_bot_is_a_crawler():
+def test_every_blocked_bot_is_an_indexer_or_an_seo_crawler():
     for name in api.BLOCKED_AI_BOTS:
-        assert api_counts.caller_of({"user-agent": name + "/1.0"}) == "crawler", name
+        assert api_counts.caller_of({"user-agent": name + "/1.0"}) in ("ai-indexer", "seo-crawler"), name
 
 
 def test_the_labels_are_the_tickets():
-    assert api_counts.CALLERS == ("site", "claude", "other-agent", "crawler", "other")
+    assert api_counts.CALLERS == ("site", "claude", "other-agent", "ai-indexer", "seo-crawler", "script", "other")
 
 
 # ---------------------------------------------------------------- the summary
@@ -253,7 +264,7 @@ def _rows(out):
 
 
 def test_the_summary_by_day_route_and_caller_with_the_change(tmp_path):
-    lines = ([_call("2026-12-24", "/api/clues", "site")] * 3 + [_call("2026-12-24", "/api/search", "crawler")]
+    lines = ([_call("2026-12-24", "/api/clues", "site")] * 3 + [_call("2026-12-24", "/api/search", "seo-crawler")]
              + [_call("2026-12-25", "/api/clues", "site", "empty")] * 5
              + [_call("2026-12-25", "/api/clues", "claude")]
              + [_mcp("2026-12-24")] * 2 + [_mcp("2026-12-25")] * 1
@@ -263,13 +274,13 @@ def test_the_summary_by_day_route_and_caller_with_the_change(tmp_path):
     out = _run("\n".join(lines))
     assert _rows(out) == [
         ("2026-12-24", "/api/clues", "site", "3", "n/a"),
-        ("2026-12-24", "/api/search", "crawler", "1", "n/a"),
+        ("2026-12-24", "/api/search", "seo-crawler", "1", "n/a"),
         ("2026-12-24", "all data addresses", "all", "4", "n/a"),
         ("2026-12-24", "MCP moonlight_search", "-", "2", "n/a"),
         ("2026-12-24", "all MCP tools", "-", "2", "n/a"),
         ("2026-12-25", "/api/clues", "claude", "1", "+1"),
         ("2026-12-25", "/api/clues", "site", "5", "+2"),
-        ("2026-12-25", "/api/search", "crawler", "0", "-1"),
+        ("2026-12-25", "/api/search", "seo-crawler", "0", "-1"),
         ("2026-12-25", "all data addresses", "all", "6", "+2"),
         ("2026-12-25", "MCP moonlight_search", "-", "1", "-1"),
         ("2026-12-25", "all MCP tools", "-", "1", "-1"),

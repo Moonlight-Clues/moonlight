@@ -11,9 +11,9 @@ Each call writes one line to stdout:
 - status: "error" for an answer of 400 or more, except 404; "empty" for a 404 (nothing at that
   address) and for a search or list that found nothing; "ok" for the rest.
 - country: the two letters a front door wrote, read by mcp_counts.country_of itself.
-- caller: site, claude, other-agent, crawler or other, from the request's own headers and the
-  names in api_callers.json. A caller that names itself comes first, so a crawler that runs a
-  page's script is a crawler, not the site. The headers are looked at and dropped: no
+- caller: site, claude, other-agent, ai-indexer, seo-crawler, script or other, from the request's
+  own headers and the names in api_callers.json. A caller that names itself comes first, so a
+  crawler that runs a page's script is never the site; a search engine's is "other". The headers are looked at and dropped: no
   user-agent, address, referrer or query is ever written, in the line or in a log.
 
 The caller is what the request says about itself. It can be made up, so it is a count, never a
@@ -45,7 +45,7 @@ from moonlight import mcp_counts
 
 SETTING = "API_COUNTS_ENABLED"
 KIND = "api_call"
-CALLERS = ("site", "claude", "other-agent", "crawler", "other")
+CALLERS = ("site", "claude", "other-agent", "ai-indexer", "seo-crawler", "script", "other")
 STATUSES = ("ok", "empty", "error")
 CALLERS_FILE = pathlib.Path(__file__).resolve().parent / "api_callers.json"
 
