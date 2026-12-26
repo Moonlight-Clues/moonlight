@@ -343,9 +343,7 @@ def test_the_rows_are_on_the_list_in_the_files_shape():
     got = [r for r in rows() if (r["medicine_id"], r["disease_id"]) in {p[:2] for p in PAIRS}]
     assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in got] == PAIRS
     assert all(set(r) == KEYS and r["date"] == "2026-12-25" for r in got)
-    assert [(r["medicine_id"], r["disease_id"], r["source"]) for r in rows()[-190:]] == PAIRS
-    assert (rows()[-191]["medicine_id"], rows()[-191]["disease_id"]) == PREVIOUS_LAST
-    assert len(rows()) == 539  # the newest ticket holds the total
+    # CLUE20 holds the total now, as CLUE18 held it after CLUE15.
     assert PAIRS[-1] == (DELGOCITINIB, MELANOMA, SRC_DELGOCITINIB)
 
 
