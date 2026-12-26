@@ -332,17 +332,19 @@ def sites_section(row: dict, symbol: str, buttons: bool = False) -> str:
             f'<p class="sci-line">{esc(SITES_LINE)}</p><ul class="sci-sites"{words}>{"".join(items)}</ul></section>')
 
 
-def html(row: Optional[dict], symbol: str, shape_length: Optional[int] = None, facts: Optional[dict] = None) -> str:
+def html(row: Optional[dict], symbol: str, shape_length: Optional[int] = None, facts: Optional[dict] = None,
+         dosage: str = "") -> str:
     """The closed "For scientists" box for one protein_science row; "" with no row or with the switch off.
     shape_length (SCI1d): the pinned backbone's number of amino acids, when the page shows "View in 3D".
-    facts (SCI2): protein_pathways.facts_for this protein, or None."""
+    facts (SCI2): protein_pathways.facts_for this protein, or None.
+    dosage (INT6): clingen_dosage.science_part for this protein, drawn after SCI2's parts, or ""."""
     if not row or not protein_science.enabled():
         return ""
     line = closed_line(has_pathways(facts), has_counts(facts))
     return (f'<details class="sci" id="{BOX_ID}"><summary class="sci-sum"><i class="sci-tri" aria-hidden="true"></i>'
             f'<span class="sci-t"><span>{esc(TITLE)}</span><small>{esc(line)}</small></span>'
             f'<span class="sci-tap sci-tap-open">{TAP_OPEN}</span><span class="sci-tap sci-tap-close">{TAP_CLOSE}</span>'
-            f'</summary><div class="sci-in">{pathways_section(facts)}{counts_section(facts)}{ids_section(row)}{structures_section(row, symbol)}'
+            f'</summary><div class="sci-in">{pathways_section(facts)}{counts_section(facts)}{dosage}{ids_section(row)}{structures_section(row, symbol)}'
             f'{sites_section(row, symbol, can_show(row, shape_length))}<p class="sci-src">{esc(SOURCE_UNIPROT)}</p></div></details>')
 
 

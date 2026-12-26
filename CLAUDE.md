@@ -117,6 +117,13 @@ Where things really live today (the six steps above are the idea; this is the co
   Open Targets group a row, an https source and a date on each; the trial's other reasons stay; the lines go into the
   page's own copy of the script, as SAFE8's do; medicine pages,
   the .json, /api/clues and MCP answers are unchanged),
+  clingen_dosage.py (ticket INT6, words PENDING: ClinGen's gene dosage rulings, "losing one copy" or "gaining a copy",
+  as the group "Gene dosage (ClinGen)" after a disease page's proteins and as a part of the "For scientists" box after
+  SCI2's two; the page's id must be exactly the MONDO id ClinGen names, or its symbol exactly ClinGen's; only ClinGen's
+  scores 3, 2 and 1 show, never 0, 30 (both copies must be lost) or 40 (unlikely); it never says which way a medicine
+  should push; the data is clingen_dosage.json, made by hand with scripts/build_clingen_dosage.py from ClinGen's daily
+  file, CC0 1.0, nothing asked while the site runs; it also adds ClinGen to the Guide's Sources; off, every page byte
+  for byte as before, unless CLINGEN_DOSAGE_ENABLED is set),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images

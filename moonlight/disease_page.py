@@ -46,7 +46,7 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import description_credits, medicine_names, not_diseases, r2_style, site_chrome, trial_lines, what_changed
+from moonlight import clingen_dosage, description_credits, medicine_names, not_diseases, r2_style, site_chrome, trial_lines, what_changed
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 from moonlight.label_line_page import CSS as LABEL_LINE_CSS, SUPPORTING_TITLE  # ticket SAFE8
 from moonlight.label_line_page import has_lines, has_supporting, label_note, script_with_lines
@@ -1914,7 +1914,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
       {approved}
       {studied}
       <section class="panel" data-slot="new-clues" id="panel-clues" aria-labelledby="tab-clues" data-nosnippet{_hidden(tab != "clues")}><noscript><div class="state-box empty-box"><p>{W206}</p></div></noscript></section>
-      {_proteins(row)}
+      {_proteins(row)}{clingen_dosage.disease_section(row["id"], display_or_stored(row["id"], name))}
       {_how_we_know(row, record)}
       <section aria-labelledby="left-out-title" class="section" data-slot="left-out">
         <h2 id="left-out-title">{LEFT_OUT_TITLE}</h2>

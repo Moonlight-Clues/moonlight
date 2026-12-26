@@ -46,7 +46,7 @@ import os
 import re
 from typing import FrozenSet, List
 
-from moonlight import (approval_years, department_pages, description_credits, disease_page, drawings, medicine_page,
+from moonlight import (approval_years, clingen_dosage, department_pages, description_credits, disease_page, drawings, medicine_page,
                        science_box)
 from moonlight.disease_page import BRAND, SITE, esc
 
@@ -258,6 +258,11 @@ SCIENTIST_SOURCES = (
     ("UniProt", "Protein ids, sizes and binding sites", science_box.SOURCE_UNIPROT),  # L18; GUIDE1: L14's line
     ("Protein Data Bank", "Lab-measured protein structures", science_box.SOURCE_PDB),  # L19; GUIDE1: L14's line
 )
+
+
+# Ticket INT6 (MAIN 18). ClinGen's row, after those two, only while CLINGEN_DOSAGE_ENABLED is on. Not in SOURCES, for the
+# same reason. PENDING: nobody has signed its words.
+CLINGEN_SOURCE = ("ClinGen", "Gene dosage rulings", "CC0 1.0.")
 
 
 def scientist_view_enabled() -> bool:
@@ -568,6 +573,8 @@ def _sources(proteins_on: bool) -> str:
             items.extend(DESCRIPTION_SOURCES)
         if name == "UniProt" and scientist_view_enabled():
             items.extend(SCIENTIST_SOURCES)
+        if name == "UniProt" and clingen_dosage.enabled():
+            items.append(CLINGEN_SOURCE)
     rows = "".join(source_row(name, what, credit, "gp-what") for name, what, credit in items)
     linked = (f'<div class="gp-linked"><h3>{LINKED_TITLE}</h3><p>{LINKED_LINE}</p><ul>'
               + "".join(f"<li>{name}</li>" for name in LINKED_SOURCES) + "</ul></div>")

@@ -9761,5 +9761,53 @@
   "text": "A regulator's decision",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-26"
+ },
+ {
+  "key": "clingen_dosage.TITLE",
+  "file": "moonlight/clingen_dosage.py",
+  "text": "Gene dosage (ClinGen)",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L38"
+ },
+ {
+  "key": "clingen_dosage.LOSS",
+  "file": "moonlight/clingen_dosage.py",
+  "text": "ClinGen: losing one copy of {gene} causes {disease}. Evidence: {wording}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L39"
+ },
+ {
+  "key": "clingen_dosage.GAIN",
+  "file": "moonlight/clingen_dosage.py",
+  "text": "ClinGen: gaining a copy of {gene} causes {disease}. Evidence: {wording}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L40"
+ },
+ {
+  "key": "clingen_dosage.CREDIT",
+  "file": "moonlight/clingen_dosage.py",
+  "text": "Gene Dosage Sensitivity classification obtained from the Clinical Genome Resource ({site}), accessed {date}.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L41"
+ },
+ {
+  "key": "guide_page.CLINGEN_SOURCE/0",
+  "file": "moonlight/guide_page.py",
+  "text": "ClinGen",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L42"
+ },
+ {
+  "key": "guide_page.CLINGEN_SOURCE/1",
+  "file": "moonlight/guide_page.py",
+  "text": "Gene dosage rulings",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L42"
  }
 ]
