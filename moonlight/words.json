@@ -9271,5 +9271,40 @@
   "text": "← Back to Moonlight",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-20"
+ },
+ {
+  "key": "investors.ENGINEERING_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "Engineering",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "investors.ENGINEERING_TESTS",
+  "file": "moonlight/investors.py",
+  "text": "12,100 automated tests pass before any change is merged.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "investors.ENGINEERING_RUST",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight is being rewritten in Rust. Each Rust answer is checked against the old one, letter for letter, before it is accepted.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "investors.ENGINEERING_OT",
+  "file": "moonlight/investors.py",
+  "text": "Our tech lead’s reports to Open Targets led to a fix in its 26.12 release.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
+ },
+ {
+  "key": "investors.ENGINEERING_LANG",
+  "file": "moonlight/investors.py",
+  "text": "Our tech lead is also designing her own programming language, tungsten.w.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-25"
  }
 ]
