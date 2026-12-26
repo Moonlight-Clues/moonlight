@@ -68,7 +68,9 @@ THE_THREE = (
      "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, "
      "linked on each card."),
 )
-NAMES = ("Open Targets", "ClinicalTrials.gov", "ChEMBL", "UniProt", "HGNC", "AlphaFold", "FDA", "EMA", "PMDA")
+NAMES = ("Open Targets", "ClinicalTrials.gov", "ChEMBL", "UniProt", "HGNC", "AlphaFold",
+         "Reactome", "gnomAD",  # SRC4 (MAIN 18, 26 Dec 2026)
+         "FDA", "EMA", "PMDA")
 LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 
 # SHA-256 of main's pages (13db66c6), drawn by guide_page.render(medicines_on, proteins_on) with the
@@ -156,9 +158,9 @@ def test_hgnc_is_cc0_1_0_in_all_three_places(monkeypatch):
 def test_the_regulators_are_three_rows_in_the_old_place():
     assert tuple(name for name, _w, _c in guide_page.SOURCES) == NAMES
     assert guide_page.SOURCES[-3:] == THE_THREE
-    assert guide_page.SOURCES[:-3] == tuple(
+    assert guide_page.SOURCES[:-5] == tuple(  # SRC4 (MAIN 18, 26 Dec 2026): its two rows sit between AlphaFold and the regulators
         row if row[0] != "HGNC" else ("HGNC", "Protein symbols and names", "CC0 1.0.") for row in MAIN_SOURCES[:-1])
-    assert guide_page.PROTEIN_ONLY_SOURCES == ("HGNC", "AlphaFold")
+    assert guide_page.PROTEIN_ONLY_SOURCES == ("HGNC", "AlphaFold", "Reactome", "gnomAD")
 
 
 def test_data_json_has_the_three_regulators_wherever_the_one_was():
