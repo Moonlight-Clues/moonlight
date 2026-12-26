@@ -116,7 +116,8 @@ def test_no_button_and_the_page_as_before(case, monkeypatch, tmp_path):
     page = r2.erbb2_page()
     assert _sci1d_pieces(page) == []
     if protein_science.enabled():
-        assert page.count(science_box.html(protein_science.row_for_slug("erbb2"), "ERBB2")) == 1   # today's box
+        facts = protein_page.pathway_facts(r2._row())   # ticket SCI2: the box also holds the page's own pathways and counts
+        assert page.count(science_box.html(protein_science.row_for_slug("erbb2"), "ERBB2", facts=facts)) == 1   # today's box
     if 'id="shape-3d-open"' in page:
         assert page.count(shape3d.block_html(ERBB2_ACC, "ERBB2")) == 1                           # today's button
         assert page.count(f"<script>{shape3d.JS}</script>") == 1
