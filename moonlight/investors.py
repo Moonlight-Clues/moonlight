@@ -633,7 +633,7 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .rows{padding:0 0 56px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .cell,.cell.follow{padding:40px 0;margin-top:0;border-top:1px solid var(--rule);align-self:stretch}
 .cell.follow{border-top:0;padding-top:0}.c-record,.c-filmhead{padding-bottom:24px}
-.c-catalog,.c-readers,.c-engineering{padding-right:40px}.c-research{margin-right:40px}
+.c-catalog,.c-readers{padding-right:40px}.c-research,.c-engineering{margin-right:40px}
 .c-record,.c-stills,.c-filmhead,.c-film{padding-left:40px}
 .c-catalog{grid-area:1/1}.c-research{grid-area:2/1}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
 .c-readers{grid-area:3/1/5/2}.c-filmhead{grid-area:3/2}.c-film{grid-area:4/2/6/3}.c-engineering{grid-area:5/1}

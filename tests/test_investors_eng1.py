@@ -208,7 +208,7 @@ const GATE = require("fs").readFileSync(process.argv[1], "utf8");
       const readers = document.querySelector(".c-readers").getBoundingClientRect();
       const engineering = document.querySelector(".c-engineering").getBoundingClientRect();
       return {filmheadBottom: filmhead.bottom, videoTop: video.top, titleBottom: title.bottom,
-              gap: video.top - filmhead.bottom,
+              gap: video.top - filmhead.bottom, videoLeft: video.left, engineeringRight: engineering.right,
               readersLeft: readers.left, engineeringLeft: engineering.left,
               engineeringTop: engineering.top, readersBottom: readers.bottom,
               docWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth};
@@ -242,4 +242,5 @@ def test_browser_desktop_film_title_sits_on_the_video(desktop, width):
     assert m["docWidth"] <= m["innerWidth"]
     assert abs(m["engineeringLeft"] - m["readersLeft"]) < 1
     assert m["engineeringTop"] >= m["readersBottom"] - 1
+    assert m["engineeringRight"] <= m["videoLeft"] - 39, m
 
