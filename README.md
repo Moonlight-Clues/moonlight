@@ -56,6 +56,8 @@ These are the sources Moonlight reads, the same list as the site's Sources part 
 - **ClinGen**: Gene dosage rulings. CC0 1.0.
 - **HGNC**: Protein symbols and names. CC0 1.0.
 - **AlphaFold**: Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.
+- **Reactome**: The pathways each protein takes part in. Source: Reactome, read through Open Targets. CC0 1.0.
+- **gnomAD**: How often a gene is found switched off in people. Source: gnomAD, read through Open Targets. CC0 1.0.
 - **FDA**: Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine. Approval years also read from the FDA Purple Book.
 - **EMA**: Approvals, European Union. Source: European Medicines Agency.
 - **PMDA**: Approvals, Japan. Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.

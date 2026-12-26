@@ -4,15 +4,16 @@ EXAMPLE (each line below is a test; no network):
 - On: Sources shows "UniProt  Protein ids, sizes and binding sites  CC BY 4.0." and
   "Protein Data Bank  Lab-measured protein structures  CC0 1.0.", right after UniProt's own row.
 - Off (unset, empty or 0): /guide is byte for byte as before: the two rows are the only difference.
-- SOURCES itself (read by /add, llms.txt and the MCP) does not change.
+- SOURCES itself (read by /add, llms.txt and the MCP) does not change. (SRC4 later adds Reactome and gnomAD to it.)
 - Words: each new row's words are in words.json, signed by Shreshth (SIGN1, 2026-12-17), logs L18 and L19.
 """
 import json
 import pathlib
+import re
 
 import pytest
 
-from moonlight import guide_page
+from moonlight import add_page, guide_page, science_box
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UNIPROT_ROW = ('<li><b>UniProt</b> <span class="gp-what">Protein ids, sizes and binding sites</span>'
@@ -54,9 +55,40 @@ def test_off_without_proteins_too(monkeypatch):
 
 def test_sources_and_llms_do_not_change(monkeypatch):
     monkeypatch.setenv("SCIENTIST_VIEW_ENABLED", "1")
-    assert len(guide_page.SOURCES) == 9
+    assert len(guide_page.SOURCES) == 11  # SRC4 (MAIN 18, 26 Dec 2026): Reactome and gnomAD; 9 before
     assert "Protein Data Bank" not in guide_page.llms_sources_block()
     assert "binding sites" not in guide_page.llms_sources_block()
+
+
+def test_every_source_the_science_box_names_has_a_row():
+    """SRC4: each "Source:" line of the For scientists box names a source with a row in SOURCES, or in
+    SCIENTIST_SOURCES (Protein Data Bank's place, by SCI1h: on /guide only)."""
+    lines = {n: v for n, v in vars(science_box).items() if isinstance(v, str) and v.startswith("Source: ")}
+    named = {n: re.match(r"Source: ([^,.]+)[,.]", v).group(1) for n, v in lines.items()}
+    assert {"Reactome", "gnomAD", "UniProt", "Protein Data Bank"} <= set(named.values())
+    listed = {name for name, _what, _credit in guide_page.SOURCES}
+    guide_only = {name for name, _what, _credit in guide_page.SCIENTIST_SOURCES} - listed
+    assert guide_only == {"Protein Data Bank"}
+    assert not {n: s for n, s in named.items() if s not in listed | guide_only}
+
+
+def test_reactome_and_gnomad_follow_alphafold_on_pages_with_proteins(monkeypatch):
+    """SRC4 (MAIN 18; Shreshth's yes under the V2.0 freeze and signature on the words, 26 Dec 2026):
+    the two rows, word for word, on /guide, /add and llms.txt; like AlphaFold's, only with proteins on."""
+    rows = (("Reactome", "The pathways each protein takes part in",
+             "Source: Reactome, read through Open Targets. CC0 1.0."),
+            ("gnomAD", "How often a gene is found switched off in people",
+             "Source: gnomAD, read through Open Targets. CC0 1.0."))
+    names = [name for name, _what, _credit in guide_page.SOURCES]
+    at = names.index("AlphaFold")
+    assert guide_page.SOURCES[at + 1:at + 3] == rows
+    for draw, what_class in ((guide_page.render, "gp-what"), (add_page.render, "add-what")):
+        three = "".join(guide_page.source_row(*row, what_class) for row in guide_page.SOURCES[at:at + 3])
+        assert draw(proteins_on=True).count(three) == 1
+        off = draw(proteins_on=False)
+        assert "Reactome" not in off and "gnomAD" not in off
+    for name, what, credit in rows:
+        assert f"- {name}: {what}. {credit}\n" in guide_page.llms_sources_block()
 
 
 def test_the_words_are_pending_v2_with_logs_l18_and_l19():

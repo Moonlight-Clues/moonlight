@@ -238,6 +238,8 @@ def test_sources_rows_are_name_descriptor_and_small_type_with_main_8s_descriptor
         ("UniProt", "What each protein does"),
         ("HGNC", "Protein symbols and names"),
         ("AlphaFold", "Predicted protein shapes"),
+        ("Reactome", "The pathways each protein takes part in"),  # SRC4 (MAIN 18, 26 Dec 2026)
+        ("gnomAD", "How often a gene is found switched off in people"),
         ("FDA", "Approvals and boxed warnings, United States"),  # SRC2: one row per regulator
         ("EMA", "Approvals, European Union"),
         ("PMDA", "Approvals, Japan"),
@@ -489,6 +491,7 @@ def test_af3_e_each_source_row_names_its_licence_once_in_the_signed_words():
     assert rows["UniProt"] == "Written by UniProt, read through Open Targets. CC BY 4.0."
     assert rows["HGNC"].rstrip(".") == "CC0 1.0"  # SRC2
     assert list(rows) == ["Open Targets", "ClinicalTrials.gov", "ChEMBL", "UniProt", "HGNC", "AlphaFold",
+                          "Reactome", "gnomAD",  # SRC4
                           "FDA", "EMA", "PMDA"]  # SRC2
     for name in ("ChEMBL", "AlphaFold", "UniProt"):
         licence = "CC BY-SA 3.0" if name == "ChEMBL" else "CC BY 4.0"

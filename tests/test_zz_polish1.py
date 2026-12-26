@@ -6,7 +6,7 @@
    sites", inside the one list the "Show on the shape" script finds. 10 or fewer: byte for byte as before (pinned).
    In a real browser: a site past the tenth gets its button and marks the shape; paper prints every site; no sideways
    scroll. POLISH1_SHOTS=<folder> keeps the pictures.
-3. README.md's Data section lists the Guide's 13 sources, in its order and words.
+3. README.md's Data section lists the Guide's 16 sources (INT6 and SRC4: 13 before), in its order and words.
 No network.
 """
 import hashlib
@@ -281,20 +281,20 @@ def test_no_sideways_scroll_and_taps_44_at_every_width(seen):
 
 # ------------------------------------------------------------------ 3. the read-me
 
-def test_the_read_me_lists_the_guide_s_13_sources_in_its_words(monkeypatch):
+def test_the_read_me_lists_the_guide_s_16_sources_in_its_words(monkeypatch):
     monkeypatch.setenv(description_credits.SETTING, "1")
     monkeypatch.setenv(guide_page.SCIENTIST_SETTING, "1")
     monkeypatch.setenv("CLINGEN_DOSAGE_ENABLED", "1")  # INT6 (MAIN 18, 26 Dec 2026): ClinGen is the 14th
     drawn = re.findall(r'<li><b>(.*?)</b> <span class="gp-what">(.*?)</span><small>(.*?)</small></li>',
                        guide_page._sources(proteins_on=True))
-    assert len(drawn) == 14
+    assert len(drawn) == 16  # INT6: ClinGen; SRC4 (MAIN 18, 26 Dec 2026): Reactome and gnomAD; 13 before
     wanted = []
     for name, what, credit in drawn:
         credit = re.sub(r'<a href="([^"]+)">([^<]*)</a>', r"[\2](\1)", html.unescape(credit))
         wanted.append(f"- **{name}**: {what}. " + credit.replace("\u00a0", " ").replace("\u2011", "-"))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     data = readme[readme.index("## Data"):readme.index("## Connect an AI assistant (MCP)")]
-    # GUIDE1 (MAIN 17, 26 Dec 2026): the 13 sources, then the guide's "Records we link to" list under them.
+    # GUIDE1 (MAIN 17, 26 Dec 2026): the sources, then the guide's "Records we link to" list under them.
     sources, linked = ([line for line in part.splitlines() if line.startswith("- ")]
                        for part in data.split(f"**{guide_page.LINKED_TITLE}**"))
     assert sources == wanted
