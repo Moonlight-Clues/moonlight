@@ -3631,42 +3631,80 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "guide_page.SOURCES/6/0",
+  "file": "moonlight/guide_page.py",
+  "text": "Reactome",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26",
+  "log": "L44"
+ },
+ {
   "key": "guide_page.SOURCES/6/1",
+  "file": "moonlight/guide_page.py",
+  "text": "The pathways each protein takes part in",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26",
+  "log": "L44"
+ },
+ {
+  "key": "guide_page.SOURCES/6/2",
+  "file": "moonlight/guide_page.py",
+  "text": "Source: Reactome, read through Open Targets. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.SOURCES/7/1",
+  "file": "moonlight/guide_page.py",
+  "text": "How often a gene is found switched off in people",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26",
+  "log": "L45"
+ },
+ {
+  "key": "guide_page.SOURCES/7/2",
+  "file": "moonlight/guide_page.py",
+  "text": "Source: gnomAD, read through Open Targets. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.SOURCES/8/1",
   "file": "moonlight/guide_page.py",
   "text": "Approvals and boxed warnings, United States",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
  {
-  "key": "guide_page.SOURCES/6/2",
+  "key": "guide_page.SOURCES/8/2",
   "file": "moonlight/guide_page.py",
   "text": "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
  {
-  "key": "guide_page.SOURCES/7/1",
+  "key": "guide_page.SOURCES/9/1",
   "file": "moonlight/guide_page.py",
   "text": "Approvals, European Union",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
  {
-  "key": "guide_page.SOURCES/7/2",
+  "key": "guide_page.SOURCES/9/2",
   "file": "moonlight/guide_page.py",
   "text": "Source: European Medicines Agency.",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
  {
-  "key": "guide_page.SOURCES/8/1",
+  "key": "guide_page.SOURCES/10/1",
   "file": "moonlight/guide_page.py",
   "text": "Approvals, Japan",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
  },
  {
-  "key": "guide_page.SOURCES/8/2",
+  "key": "guide_page.SOURCES/10/2",
   "file": "moonlight/guide_page.py",
   "text": "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.",
   "signed_by": "baseline",
@@ -3678,6 +3716,14 @@
   "text": "AlphaFold",
   "signed_by": "baseline",
   "signed_on": "2026-12-14"
+ },
+ {
+  "key": "guide_page.PROTEIN_ONLY_SOURCES/2",
+  "file": "moonlight/guide_page.py",
+  "text": "Reactome",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26",
+  "log": "L44"
  },
  {
   "key": "guide_page.LICENCE_NAMES/3",

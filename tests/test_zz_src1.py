@@ -35,6 +35,8 @@ MAIN_SOURCE_NAMES = (
     "UniProt",
     "HGNC",
     "AlphaFold",
+    "Reactome",  # SRC4 (MAIN 18, 26 Dec 2026)
+    "gnomAD",
     "FDA",  # SRC2: the one "FDA, EMA, PMDA" row is one row per regulator
     "EMA",
     "PMDA",

@@ -148,6 +148,7 @@ def test_live_words_are_listed_exactly_and_new_ones_are_signed_by_shreshth():
 
 
 # Baseline pins: key, a tab, then the first 12 hex digits of sha256 of the text, as of 2026-12-14.
+# SRC4 (MAIN 18, 26 Dec 2026): the FDA, EMA and PMDA rows' keys moved from SOURCES/6-8 to 8-10; every hash is as it was.
 PINS = dict(line.split("\t") for line in """
 department_pages.BRAND	79191631cbf1
 department_pages.BETA	6e34167f7646
@@ -650,12 +651,12 @@ guide_page.SOURCES/4/1	8e9ebc2f3878
 guide_page.SOURCES/5/0	75d9690627eb
 guide_page.SOURCES/5/1	f353c89bd7dc
 guide_page.SOURCES/5/2	695757595f27
-guide_page.SOURCES/6/1	c067b022de9a
-guide_page.SOURCES/6/2	658821fe1919
-guide_page.SOURCES/7/1	855a9fff0a06
-guide_page.SOURCES/7/2	1d76c14300bf
-guide_page.SOURCES/8/1	5f5dae840179
-guide_page.SOURCES/8/2	d689705705f1
+guide_page.SOURCES/8/1	c067b022de9a
+guide_page.SOURCES/8/2	658821fe1919
+guide_page.SOURCES/9/1	855a9fff0a06
+guide_page.SOURCES/9/2	1d76c14300bf
+guide_page.SOURCES/10/1	5f5dae840179
+guide_page.SOURCES/10/2	d689705705f1
 guide_page.PROTEIN_ONLY_SOURCES/1	75d9690627eb
 guide_page.LICENCE_NAMES/3	f2701830acb0
 guide_page.DESCRIPTION_SOURCES/0/0	7e337b108314

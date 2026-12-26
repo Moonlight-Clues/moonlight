@@ -183,6 +183,7 @@ MISSING_LINES = (
 #   ChEMBL         DR1's own credit line (drawing_words.json); CC BY-SA 3.0 confirmed on ChEMBL's About page.
 #   UniProt        the guide's kept line "Written by UniProt, read through Open Targets. CC BY 4.0."
 #   AlphaFold      PV-1's W156 credit (protein_shape_words.json), as it stands; PV-1 still checks it.
+#   Reactome, gnomAD  SCI2's two source lines (science_box.SOURCE_REACTOME, SOURCE_GNOMAD).
 #   FDA            openFDA: CC0 1.0 (open.fda.gov/license, read 5 Dec), the approval years' US source.
 #                  Labels and boxed warnings are read on DailyMed; NLM asks for "Source: National Library
 #                  of Medicine." (nlm.nih.gov/web_policies.html, read 5 Dec).
@@ -203,6 +204,9 @@ SOURCES = (
     ("HGNC", "Protein symbols and names", "CC0 1.0."),  # SRC2: the licence's full name
     ("AlphaFold", "Predicted protein shapes",
      "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
+    # SRC4: what the For scientists box reads (ticket SCI2), with that box's own source lines, imported.
+    ("Reactome", "The pathways each protein takes part in", science_box.SOURCE_REACTOME),
+    ("gnomAD", "How often a gene is found switched off in people", science_box.SOURCE_GNOMAD),
     # SRC2: one row per regulator, where the one "FDA, EMA, PMDA" row was. UNSIGNED: the three descriptors.
     ("FDA", "Approvals and boxed warnings, United States",
      "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine."),
@@ -211,7 +215,7 @@ SOURCES = (
      "Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, "
      "linked on each card."),
 )
-PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold")
+PROTEIN_ONLY_SOURCES = ("HGNC", "AlphaFold", "Reactome", "gnomAD")
 # Ticket SRC2. A licence name is never broken across a line on /guide and /add: its spaces become
 # no-break spaces (U+00A0) and its hyphen a non-breaking hyphen (U+2011), as the characters themselves,
 # never as entity codes. unbroken() is the one helper both pages call when they draw a Sources row.
