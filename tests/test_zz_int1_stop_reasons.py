@@ -67,6 +67,8 @@ def _hide(monkeypatch, rows):
 def test_each_group_gives_its_phrase():
     assert trial_lines.PHRASES == PHRASES
     for group, phrase in PHRASES.items():
+        if group == "Negative":  # v3: signed and kept, not drawn until ticket INT1N
+            continue
         assert trial_lines.reason_lines("NCT00000001", STOPPED, [group]) == ("Reason:", phrase)
 
 
@@ -74,6 +76,20 @@ def test_each_group_gives_its_phrase():
 def test_an_unclear_group_gives_nothing(group):
     assert trial_lines.reason_lines("NCT00000001", STOPPED, [group]) == ()
     assert trial_lines.reason_lines("NCT00000001", STOPPED, [group, "Covid19"]) == ("Reason:", PHRASES["Covid19"])
+
+
+def test_negative_is_not_drawn_until_int1n():
+    """v3, MAIN 17's ruling. Alone it gives no reason; with another group only the other phrase shows."""
+    assert trial_lines.reason_lines("NCT00000001", STOPPED, ["Negative"]) == ()
+    assert trial_lines.reason_lines("NCT00000001", STOPPED, ["Covid19", "Negative"]) == ("Reason:", PHRASES["Covid19"])
+    assert trial_lines.last_with_reason([{"nct_id": "NCT00000001"}], {"NCT00000001": ("Sponsor: A", ())}) is None
+
+
+@pytest.mark.parametrize("nct", ["NCT03841448", "NCT01822756"])
+def test_the_two_flagged_trials_show_no_reason(nct):
+    """Their groups in Open Targets 26.12, with the real hand list; no row of it names Negative."""
+    assert trial_lines.reason_lines(nct, STOPPED, ["Negative", "Safety_Sideeffects"]) == ()
+    assert (nct, "Negative") not in trial_lines.hidden()
 
 
 def test_one_two_and_three_reasons():
@@ -89,7 +105,7 @@ def test_one_two_and_three_reasons():
                                           ("Running, not recruiting", False), ("Invitation only", False),
                                           ("Status unknown", False), (None, False)])
 def test_only_a_stopped_paused_or_withdrawn_trial_shows_a_reason(status, shown):
-    assert bool(trial_lines.reason_lines("NCT00000001", status, ["Negative"])) is shown
+    assert bool(trial_lines.reason_lines("NCT00000001", status, ["Study_Design"])) is shown
 
 
 # ------------------------------------------------------------------ the hand list
@@ -240,8 +256,8 @@ def _page(tmp_path, monkeypatch, recruiting=None):
     sponsors = {nct: "Example University" for nct in drawn}
     sponsors["NCT90000001"] = LONG
     sponsors.update({"NCT91000001": LONG, "NCT91000002": "Example Hospital"})
-    groups = {"NCT90000001": ["Insufficient_Enrollment", "Negative"], "NCT90000002": ["Business_Administrative"],
-              "NCT90000003": ["Negative"], "NCT90000004": ["Negative"], "NCT90000005": ["Safety_Sideeffects"]}
+    groups = {"NCT90000001": ["Insufficient_Enrollment", "Negative", "Study_Design"], "NCT90000002": ["Business_Administrative"],
+              "NCT90000003": ["Study_Design"], "NCT90000004": ["Study_Design"], "NCT90000005": ["Safety_Sideeffects"]}
     _hide(monkeypatch, [{**ROW, "nct_id": "NCT90000005"}])
     lines = trial_lines.for_page(stored["facts"], trials.Trials.open(_file(tmp_path, sponsors, groups)), recruiting)
     return stored, lines, disease_page.render(stored, RECORD, tab="trials", recruiting=recruiting, lines=lines)
@@ -257,7 +273,7 @@ def _rows(page):
 
 
 FIRST_CARD = [
-    ("NCT90000001", [f"Sponsor: {LONG}", "Reasons:", PHRASES["Insufficient_Enrollment"], PHRASES["Negative"]]),
+    ("NCT90000001", [f"Sponsor: {LONG}", "Reasons:", PHRASES["Insufficient_Enrollment"], PHRASES["Study_Design"]]),
     ("NCT90000002", ["Sponsor: Example University", "Reason:", PHRASES["Business_Administrative"], SORTED_BY, READ_MORE]),
     ("NCT90000003", ["Sponsor: Example University"]),
     ("NCT90000004", ["Sponsor: Example University"]),  # recruiting: no reason
@@ -301,7 +317,7 @@ def test_recruiting_now_has_its_sponsors_and_no_reason(tmp_path, monkeypatch):
 def test_the_json_answer_does_not_change(tmp_path, monkeypatch):
     stored, _, _ = _page(tmp_path, monkeypatch)
     answer = json.dumps(data_json.disease_answer(stored))
-    assert "Example University" not in answer and PHRASES["Negative"] not in answer
+    assert "Example University" not in answer and PHRASES["Study_Design"] not in answer
     assert "lead_sponsor" not in json.dumps(stored["facts"])
 
 

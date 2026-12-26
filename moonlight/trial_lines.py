@@ -9,8 +9,8 @@ Where the two facts come from, both in moonlight/trials.sqlite:
                   A trials file built before INT1 has no such table: the sponsor shows and no reason does.
 
 A reason shows only on a row whose status is "Stopped early", "Paused" or "Withdrawn before starting", only for a
-group in PHRASES, and not for a trial and group on the hand list moonlight/stop_reason_hidden.json. Groups keep the
-order Open Targets sent them in, which is A to Z: it is not a ranking.
+group in PHRASES that is not in NOT_DRAWN, and not for a trial and group on the hand list
+moonlight/stop_reason_hidden.json. Groups keep the order Open Targets sent them in, which is A to Z: it is not a ranking.
 
 The Recruiting now rows get the sponsor too. They come from the same trials file, but only the script draws them.
 
@@ -46,6 +46,9 @@ PHRASES = {
     "Covid19": "The Covid-19 pandemic",
     "Regulatory": "A regulator's decision",
 }
+# Ticket INT1 v3 (MAIN 17): "Negative" shows nothing for now. Nobody has read that group's trials against the register's
+# words yet. It returns after the read in ticket INT1N; its signed phrase stays above and in words.json.
+NOT_DRAWN = frozenset({"Negative"})
 
 STOPPED = frozenset({"Stopped early", "Paused", "Withdrawn before starting"})  # ctgov.STATUS_WORDS' own words
 BOXES = ("being_studied", "more_in_trials", "new_in_trials")  # a page's cards that draw trial rows
@@ -96,7 +99,7 @@ def reason_lines(nct_id: str, status: Optional[str], groups: Sequence[str]) -> T
     if status not in STOPPED:
         return ()
     phrases = tuple(PHRASES[group] for group in groups
-                    if group in PHRASES and (nct_id, group) not in hidden())
+                    if group in PHRASES and group not in NOT_DRAWN and (nct_id, group) not in hidden())
     return ((REASON if len(phrases) == 1 else REASONS), *phrases) if phrases else ()
 
 

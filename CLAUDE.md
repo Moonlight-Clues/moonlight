@@ -111,7 +111,7 @@ Where things really live today (the six steps above are the idea; this is the co
   label_line_page.py (ticket SAFE8: the grey line on a page, and the page script's share of it, put into the page's own
   copy of web/index.html's script only on a page that has a label line, since web/index.html is frozen),
   trial_lines.py (ticket INT1: each trial row on a disease page's In trials cards, and in its Recruiting now list,
-  gets "Sponsor: <name>", as stored, and a stopped, paused or withdrawn one Open Targets' sorted reason in ten phrases, words signed by Shreshth 2026-12-26; the
+  gets "Sponsor: <name>", as stored, and a stopped, paused or withdrawn one Open Targets' sorted reason in ten phrases, words signed by Shreshth 2026-12-26 (Negative is not drawn until ticket INT1N reads that group); the
   groups are the stop_reasons table build_trials.py writes, never the register's own words, so a trials file built before
   INT1 shows sponsors and no reasons; stop_reason_hidden.json is the hand list of reasons not shown, one trial and one
   Open Targets group a row, an https source and a date on each; the trial's other reasons stay; the lines go into the
