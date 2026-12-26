@@ -82,6 +82,7 @@ OLDER = {
     ("CHEMBL2109624", "MONDO_0002243"),  # caplacizumab, hemorrhagic disease, CLUE10
     ("CHEMBL2109624", "MONDO_0024574"),  # caplacizumab, VWD hereditary or acquired, CLUE10
     ("CHEMBL2109065", "MONDO_0002243"),  # drotrecogin, hemorrhagic disease, CLUE10
+    ("CHEMBL354077", "MONDO_0020074"),  # amifampridine, progressive myoclonus epilepsy, CLUE18
 }
 # Still shown: labels have no long QT warning, or the group was not added.
 LQTS_STAY = ("CHEMBL284348", "CHEMBL821")  # dalfampridine, guanidine

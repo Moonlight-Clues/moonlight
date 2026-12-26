@@ -84,6 +84,16 @@ OLDER = {
     ("CHEMBL1008", "MONDO_0008457"),  # bepridil, SCA6, CLUE10
     ("CHEMBL508102", "MONDO_0005420"),  # carbimazole, hypothyroidism, CLUE10
     ("CHEMBL1515", "MONDO_0005420"),  # methimazole, hypothyroidism, CLUE10
+    ("CHEMBL1479", "MONDO_0005082"),  # danazol, prostate adenocarcinoma, CLUE18
+    ("CHEMBL1200623", "MONDO_0005082"),  # ethylestrenol, prostate adenocarcinoma, CLUE18
+    ("CHEMBL1445", "MONDO_0005082"),  # fluoxymesterone, prostate adenocarcinoma, CLUE18
+    ("CHEMBL1395", "MONDO_0005082"),  # methyltestosterone, prostate adenocarcinoma, CLUE18
+    ("CHEMBL757", "MONDO_0005082"),  # nandrolone, prostate adenocarcinoma, CLUE18
+    ("CHEMBL1200412", "MONDO_0005082"),  # nandrolone phenpropionate, prostate adenocarcinoma, CLUE18
+    ("CHEMBL1200436", "MONDO_0005082"),  # oxandrolone, prostate adenocarcinoma, CLUE18
+    ("CHEMBL1200585", "MONDO_0005082"),  # oxymetholone, prostate adenocarcinoma, CLUE18
+    ("CHEMBL2079587", "MONDO_0005082"),  # stanozolol, prostate adenocarcinoma, CLUE18
+    ("CHEMBL386630", "MONDO_0005082"),  # testosterone, prostate adenocarcinoma, CLUE18
 }
 # Still shown on MONDO_0018493 (23 Dec 2026 live /api/clues): TRPV1, and the three CACNA1S
 # gabapentinoids whose direction is unknown, so they were not in the twenty.

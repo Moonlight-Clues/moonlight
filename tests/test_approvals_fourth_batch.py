@@ -383,7 +383,8 @@ def test_the_new_entries_clash_with_no_existing_rule():
     ids = {entry["medicine_id"] for entry in ALL_NEW} | {SELADELPAR_TABLET, AVATROMBOPAG_TABLET}
     assert not [one for one in load_corrections() if (one["medicine_id"], one["disease_id"]) in {(entry["medicine_id"], entry["disease_id"]) for entry in ALL_NEW}]  # SAFE7: C-653 is bimekizumab on parapsoriasis, not the hidradenitis pair
     assert not [one for one in load_corrections() if one["medicine_id"] in (SELADELPAR_TABLET, AVATROMBOPAG_TABLET)]
-    assert not [one for one in load(LEFT_OUT_FILE) if one["medicine_id"] in ids]
+    # CLUE18 left avatrombopag out on other diseases, not on the ITP approval pair.
+    assert not [one for one in load(LEFT_OUT_FILE) if (one["medicine_id"], one["disease_id"]) in {(entry["medicine_id"], entry["disease_id"]) for entry in ALL_NEW}]
     assert engine.approvals_left_out() == []
 
 
