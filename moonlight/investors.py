@@ -119,7 +119,7 @@ DIRECTION_LABEL = "Direction"
 DIRECTION_LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the "
                   "wrong way can make things worse.")
 DIRECTION_MATCH = "Where specialists have recorded the answer, ours matched theirs 2,528 times out of 2,556."
-DIRECTION_SMALL = "Counted 25 December 2026."
+DIRECTION_SMALL = "Counted 25 December 2026: our AI reading against published expert records."
 STILLS = (
     {"name": "cystic fibrosis", "href": "/disease/cystic-fibrosis", "file": "still-cystic-fibrosis.webp",
      "alt": "The top of Moonlight\u2019s cystic fibrosis page on a phone, in the night view."},

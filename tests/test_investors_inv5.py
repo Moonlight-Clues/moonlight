@@ -23,7 +23,7 @@ LABEL = "Direction"
 LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the wrong way "
         "can make things worse.")
 MATCH = "Where specialists have recorded the answer, ours matched theirs 2,528 times out of 2,556."
-SMALL = "Counted 25 December 2026."
+SMALL = "Counted 25 December 2026: our AI reading against published expert records."
 CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers", "c-engineering", "c-filmhead",
          "c-film"]
 MADE_UP = "42 made-up words <here>."
