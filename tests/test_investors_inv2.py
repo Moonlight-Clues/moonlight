@@ -28,10 +28,11 @@ from moonlight import investors
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CIF = ROOT / "fixtures" / "sci1d" / "AF-P04626-CA-v6.cif"
 WORDS = {"name": "Moonlight", "cover": "Fake cover."}
+COUNTS = {"diseases": 3111, "medicines": 2818, "proteins": 998}  # ticket POLISH1
 
 
 def _gate():
-    return investors.gate_html()
+    return investors.gate_html(counts=COUNTS)
 
 
 def _hero_attrs():
@@ -219,7 +220,7 @@ def test_wordmark_and_back_link_go_home_on_the_gate_and_the_page():
     words.update({k: ["Fake one.", "Fake two."] for k in investors.PAGE_LISTS})
     words.update({"name": "Moonlight", "today_counts": "1 a \u00b7 2 b", "today_checked": "3 c",
                   "pays_intro_amount": "We raise $1.", "deck_file": "deck.pdf", "study_file": "study.pdf"})
-    pages = {"gate": _gate(), "wrong": investors.gate_html(wrong=True),
+    pages = {"gate": _gate(), "wrong": investors.gate_html(wrong=True, counts=COUNTS),
              "page": investors.page_html(words, False, None), "closed": investors.page_html(words, True, None)}
     for name, text in pages.items():
         band = re.search(r'<header class="band">(.*?)</header>', text).group(1)

@@ -944,16 +944,6 @@ def trials_answer(disease: str, country: str = "", page: Any = 1) -> dict:
         cut = 10 if cut is None else 0  # a trial in very many countries: name the first ten, then none, and say how many
 
 
-def _listed_diseases() -> int:
-    """Listed disease pages in the open pages file, the same count the A to Z list is built from."""
-    pages = api._pages
-    if pages is None:
-        return 0
-    rows = pages._all("select count(*) as n from page where level = ? and slug is not null",
-                      (disease_page.LISTED,))
-    return int(rows[0]["n"]) if rows else 0
-
-
 def tools_switched_off() -> List[str]:
     """Tool names that will refuse a call on this server right now, in TOOL_NAMES order, then find_trials, then get_trial,
     then check_claim (CHECK1: only while its own switch is on)."""
@@ -979,15 +969,13 @@ def tools_switched_off() -> List[str]:
 def status_answer() -> dict:
     """Ticket MCP5-C. This build's release, fingerprint, trials-register read date, page counts, and
     which tools are switched off. No arguments. Read only."""
-    medicines = api._medicines.listed() if api._medicines is not None else []
-    proteins = api._proteins.listed() if api._proteins is not None else []
     register = api._trials.checked if api._trials is not None else None
     return _sized({
         "kind": "status",
         "release": release(),
         "build": version.FINGERPRINT,
         "register_read_on": register,
-        "counts": {"diseases": _listed_diseases(), "medicines": len(medicines), "proteins": len(proteins)},
+        "counts": {kind: n or 0 for kind, n in api.page_counts().items()},  # POLISH1: the /investors gate reads the same
         "switched_off": tools_switched_off(),
     })
 

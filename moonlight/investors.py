@@ -111,8 +111,9 @@ ENGINEERING_OT_URL = "https://community.opentargets.org/t/2106/6"
 ENGINEERING_LANG = "Our tech lead is also designing her own programming language, tungsten.w."
 ENGINEERING_LANG_URL = "https://github.com/kashishdugar2017/tungsten-w"
 RECORD_LABEL = "The record"
-RECORD_BIG = "6,931 pages:"
-RECORD_REST = "3,113 diseases \u00b7 2,820 medicines \u00b7 998 proteins."
+# Ticket POLISH1: the numbers are never typed here. They are api.page_counts()'s, the ones moonlight_get_status answers.
+RECORD_BIG = "{pages} pages:"
+RECORD_REST = "{diseases} diseases \u00b7 {medicines} medicines \u00b7 {proteins} proteins."
 STILLS = (
     {"name": "cystic fibrosis", "href": "/disease/cystic-fibrosis", "file": "still-cystic-fibrosis.webp",
      "alt": "The top of Moonlight\u2019s cystic fibrosis page on a phone, in the night view."},
@@ -658,8 +659,21 @@ def _band(name: str, tag: str) -> str:
                 tag, HOME, _e(name), _e(BACK_LINK))
 
 
-def gate_html(wrong: bool = False) -> str:
+def record_line(counts: Optional[dict]) -> str:
+    """Ticket POLISH1. The record's number line: the three page counts, and their sum as the big number. A count that
+    is missing or 0 could not be read: no line at all, so the section never shows a wrong number."""
+    kinds = ("diseases", "medicines", "proteins")
+    found = {kind: (counts or {}).get(kind) for kind in kinds}
+    if not all(found.values()):
+        return ""
+    shown = {kind: "{:,}".format(n) for kind, n in found.items()}
+    return '<p class="big"><b>{}</b><br><span>{}</span></p>'.format(
+        _e(RECORD_BIG.format(pages="{:,}".format(sum(found.values())))), _e(RECORD_REST.format(**shown)))
+
+
+def gate_html(wrong: bool = False, counts: Optional[dict] = None) -> str:
     """The gate. With wrong=True the field is marked invalid; no new words.
+    counts (ticket POLISH1): api.page_counts()'s answer, or None when it could not be read (record_line).
 
     Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left (under Reduce
     Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, research,
@@ -706,10 +720,9 @@ def gate_html(wrong: bool = False) -> str:
         '<a href="{}"><div class="frame"><img src="{}" alt="{}" width="300" loading="lazy" decoding="async"></div>'
         '<span>{}</span></a>'.format(st["href"], asset_url(st["file"]), _e(st["alt"]), _e(st["name"]))
         for st in STILLS)
-    s.append('<section class="cell c-record"><div class="stack"><p class="label">{}</p><p class="big"><b>{}</b><br>'
-             '<span>{}</span></p></div></section>\n'
+    s.append('<section class="cell c-record"><div class="stack"><p class="label">{}</p>{}</div></section>\n'
              '<div class="cell follow c-stills"><div class="stills">{}</div></div>\n'.format(
-                 _e(RECORD_LABEL), _e(RECORD_BIG), _e(RECORD_REST), stills))
+                 _e(RECORD_LABEL), record_line(counts), stills))
     s.append('<section class="cell c-readers"><div class="stack"><p class="label">{}</p><p class="big readers"><b>{}</b>'
              '<br><span>{}</span></p><p class="small">{}</p></div></section>\n'.format(
                  _e(READERS_LABEL), _e(READERS_BIG), _e(READERS_REST), _e(READERS_SMALL)))

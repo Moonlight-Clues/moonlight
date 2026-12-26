@@ -2726,6 +2726,36 @@ def _investors_off():
     return JSONResponse({"detail": "Not Found"}, status_code=404)
 
 
+_page_counts_kept: tuple = ()
+
+
+def page_counts() -> Dict[str, Optional[int]]:
+    """Ticket POLISH1. How many disease, medicine and protein pages are listed, from the open files; None for a file
+    that is not open. The one place moonlight_get_status and the /investors gate read them. The files are read only
+    and opened once, so each set of open files is counted once."""
+    global _page_counts_kept
+    files = (_pages, _medicines, _proteins)
+    if not _page_counts_kept or any(a is not b for a, b in zip(files, _page_counts_kept[0])):
+        diseases = None
+        if _pages is not None:
+            diseases = int(_pages._all("select count(*) as n from page where level = ? and slug is not null",
+                                       (disease_page.LISTED,))[0]["n"])
+        _page_counts_kept = (files, {"diseases": diseases,
+                                     "medicines": None if _medicines is None else len(_medicines.listed()),
+                                     "proteins": None if _proteins is None else len(_proteins.listed())})
+    return dict(_page_counts_kept[1])
+
+
+def _investors_gate(wrong: bool = False) -> str:
+    """The gate with today's page counts. Counts that cannot be read: the gate without them, never an error."""
+    try:
+        counts = page_counts()
+    except (sqlite3.Error, ValueError):
+        print("POLISH1: the page counts could not be read, so /investors shows none", flush=True)
+        counts = None
+    return investors.gate_html(wrong=wrong, counts=counts)
+
+
 def _investors_answer(text: str, status: int = 200) -> HTMLResponse:
     return HTMLResponse(text, status_code=status, headers=dict(_INVESTORS_HEADERS))
 
@@ -2753,7 +2783,7 @@ def investors_page(request: Request):
         return _investors_off()
     words = _investors_session(request)
     if words is None:
-        return _investors_answer(investors.gate_html())
+        return _investors_answer(_investors_gate())
     return _investors_answer(investors.page_html(words, investors.is_closed(), investors.booking_url()))
 
 
@@ -2762,16 +2792,16 @@ async def investors_enter(request: Request):
     if not investors.enabled():
         return _investors_off()
     if not _investors_same_site(request):
-        return _investors_answer(investors.gate_html(), status=403)
+        return _investors_answer(_investors_gate(), status=403)
     address = _visitor(request)
     if investors.LIMITER.blocked(address):
-        return _investors_answer(investors.gate_html(wrong=True), status=429)
+        return _investors_answer(_investors_gate(wrong=True), status=429)
     try:
         size = int(request.headers.get("content-length", ""))
     except ValueError:
         size = -1
     if size < 0 or size > investors.MAX_FORM_BYTES:
-        return _investors_answer(investors.gate_html(wrong=True), status=400)
+        return _investors_answer(_investors_gate(wrong=True), status=400)
     body = (await request.body())[:investors.MAX_FORM_BYTES]
     fields = urllib.parse.parse_qs(body.decode("utf-8", "replace"), max_num_fields=4)
     password = (fields.get("password") or [""])[0]
@@ -2779,10 +2809,10 @@ async def investors_enter(request: Request):
     password = ""
     if not right:
         investors.LIMITER.wrong(address)
-        return _investors_answer(investors.gate_html(wrong=True), status=401)
+        return _investors_answer(_investors_gate(wrong=True), status=401)
     value = investors.new_session()
     if value is None:  # no session secret set: nobody can come in
-        return _investors_answer(investors.gate_html(), status=503)
+        return _investors_answer(_investors_gate(), status=503)
     answer = RedirectResponse(investors.PATH, status_code=303)
     for name, kept in _INVESTORS_HEADERS.items():
         answer.headers[name] = kept
@@ -2795,7 +2825,7 @@ def _investors_pdf(request: Request, which: str):
         return _investors_off()
     words = _investors_session(request)
     if words is None:
-        return _investors_answer(investors.gate_html(), status=401)
+        return _investors_answer(_investors_gate(), status=401)
     if which == "deck" and investors.is_closed():
         return _investors_off()
     path = investors.private_file(words, which)

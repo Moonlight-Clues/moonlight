@@ -31,6 +31,11 @@ PROTEIN_PAGES_ENABLED), the page shows 3D1's "View in 3D" (the caller passes sha
 amino acids in the pinned backbone), and that number is the row's length, so the numbering matches. Otherwise the box
 is byte for byte SCI1c's. The buttons are made by the script, so with scripts off there are none; print hides them.
 
+Ticket POLISH1: more than SITES_SHOWN (10) binding sites and the rest sit behind one closed fold, "Show all {n} binding
+sites" (ALL_SITES, signed Shreshth 2026-12-26). The fold is the last row of the same list, so SHOW_JS, which looks inside
+that one list, gives every site its button. Paper prints every site and not the opener. FOLD_CSS goes only on a page whose
+box folds (folds()); a box with 10 or fewer is byte for byte as it was.
+
 Words: L10 to L15 of MAIN's word log, each a words.json row signed by Shreshth on 2026-12-17 with its log number.
 "Tap to open", "Tap to close" (disease_page) and "UniProt id:" (protein_page.P10) are live words reused, not new.
 """
@@ -73,6 +78,9 @@ SITES_LINE = "The amino acids that hold another molecule or do the chemical step
 AMINO_ACID = "Amino acid {n}"
 AMINO_ACIDS = "Amino acids {list}"
 ACTIVE = "does the chemical step"
+# Ticket POLISH1, the opener of a long list. signed Shreshth 2026-12-26.
+ALL_SITES = "Show all {n} binding sites"
+SITES_SHOWN = 10
 
 # L14, the source lines. signed Shreshth 2026-12-17.
 SOURCE_UNIPROT = "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets."
@@ -181,6 +189,11 @@ def shown_sites(row: dict) -> List[dict]:
             if s.get("kind") in ("binding", "active") and s.get("start") is not None]
 
 
+def folds(row: Optional[dict]) -> bool:
+    """Ticket POLISH1: does the box fold its binding sites (more than SITES_SHOWN)?"""
+    return bool(row) and len(shown_sites(row)) > SITES_SHOWN
+
+
 def can_show(row: Optional[dict], shape_length: Optional[int]) -> bool:
     """SCI1d: does the box show "Show on the shape"? Both switches on, a site listed, and the pinned backbone's
     number of amino acids (given only when the page shows "View in 3D") the same as the row's length."""
@@ -209,6 +222,12 @@ def sites_section(row: dict, symbol: str, buttons: bool = False) -> str:
                          f'{esc(text)}</li>')
         else:
             items.append(f"<li>{esc(text)}</li>")
+    if len(items) > SITES_SHOWN:  # ticket POLISH1: the rest, folded, inside the same list
+        rest = (f'<li><details class="sci sci-more"><summary class="sci-sum"><i class="sci-tri" aria-hidden="true"></i>'
+                f'<span class="sci-t"><span>{esc(ALL_SITES.format(n=num(len(items))))}</span></span>'
+                f'<span class="sci-tap sci-tap-open">{TAP_OPEN}</span><span class="sci-tap sci-tap-close">{TAP_CLOSE}</span>'
+                f'</summary><ul class="sci-sites">{"".join(items[SITES_SHOWN:])}</ul></details></li>')
+        items = items[:SITES_SHOWN] + [rest]
     words = f' data-show="{esc(SHOW_ON_SHAPE)}" data-shown="{esc(SHOWN_IN_GOLD)}"' if buttons else ""
     return (f'<section class="sci-part" aria-labelledby="sci-sites-h">{head}'
             f'<p class="sci-line">{esc(SITES_LINE)}</p><ul class="sci-sites"{words}>{"".join(items)}</ul></section>')
@@ -261,6 +280,16 @@ CSS = """
 @media print{.sci-tap{display:none!important}}
 """
 # Ticket FIXP (V18): "Tap to open" and "Tap to close" never print.
+
+# Ticket POLISH1: the fold in a long list of binding sites. Only on a page whose box folds, after CSS. It is the box's own
+# fold (.sci) with no second frame, so its rows line up with the first ten.
+FOLD_CSS = """
+/* Ticket POLISH1: "Show all {n} binding sites". */
+.sci-more{border:0;border-radius:0;margin:0}
+.sci-more>summary{padding:8px 0}
+.sci-more>ul{border-top:1px solid var(--line)}
+@media print{.sci-more{break-inside:auto}.sci-more>summary{display:none}.sci-more>ul{border-top:0}}
+"""
 
 # Ticket SCI1d: the site buttons and the gold row. Only on a page whose box shows them (can_show), after CSS.
 SHOW_CSS = """

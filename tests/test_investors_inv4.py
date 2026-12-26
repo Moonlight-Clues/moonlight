@@ -295,7 +295,7 @@ def browser(tmp_path_factory):
     if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
         pytest.skip("needs node with playwright to open a real browser")
     folder = tmp_path_factory.mktemp("inv4")
-    (folder / "gate.html").write_text(investors.gate_html(), encoding="utf-8")
+    (folder / "gate.html").write_text(investors.gate_html(counts={"diseases": 3111, "medicines": 2818, "proteins": 998}), encoding="utf-8")
     assets = folder / "assets"
     assets.mkdir()
     for name, (_, _, body) in investors._found_assets.items():
