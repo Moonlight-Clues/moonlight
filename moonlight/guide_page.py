@@ -46,7 +46,8 @@ import os
 import re
 from typing import FrozenSet, List
 
-from moonlight import approval_years, description_credits, disease_page, drawings, medicine_page, science_box
+from moonlight import (approval_years, department_pages, description_credits, disease_page, drawings, medicine_page,
+                       science_box)
 from moonlight.disease_page import BRAND, SITE, esc
 
 SETTING = "GUIDE_PAGE_ENABLED"
@@ -458,7 +459,7 @@ def _finding(medicines_on: bool, proteins_on: bool = False, add_on: bool = False
 
 
 def _departments(alerts_on: bool) -> str:
-    text = DEPARTMENTS_LINE.format(link=_link("/departments", "Departments"))
+    text = DEPARTMENTS_LINE.format(link=_link(department_pages.PATH, "Departments"))
     return _part("departments", DEPARTMENTS_TITLE, _lines([text + (f" {DEPARTMENTS_EMAIL}" if alerts_on else "")]))
 
 
