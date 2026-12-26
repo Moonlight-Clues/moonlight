@@ -948,6 +948,8 @@ class DuckSources:
         return self.rows("select id, name, description, synonyms, parents, children, therapeuticAreas, "
                          f"descendants from {self.p('output/disease')}")
 
+    # Ticket SCI2: at the next release, read the target file's pathways and constraint columns here too. For 26.12
+    # they are in moonlight/protein_pathways.json.gz (scripts/build_protein_pathways.py).
     def targets(self):
         return self.rows("select id, approvedSymbol, approvedName, functionDescriptions "
                          f"from {self.p('output/target')}")

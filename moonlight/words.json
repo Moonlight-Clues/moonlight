@@ -8671,6 +8671,125 @@
   "log": "L10"
  },
  {
+  "key": "science_box.LINE_ITEMS/0",
+  "file": "moonlight/science_box.py",
+  "text": "Ids",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.LINE_ITEMS/1",
+  "file": "moonlight/science_box.py",
+  "text": "lab-measured structures",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.LINE_ITEMS/2",
+  "file": "moonlight/science_box.py",
+  "text": "binding sites",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.PATHWAYS_HEADING",
+  "file": "moonlight/science_box.py",
+  "text": "Pathways",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.PATHWAYS_LINE",
+  "file": "moonlight/science_box.py",
+  "text": "The chains of steps this protein takes part in, as mapped by Reactome.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.ALL_PATHWAYS",
+  "file": "moonlight/science_box.py",
+  "text": "Show all {n} pathways",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.PATHWAY_GROUP",
+  "file": "moonlight/science_box.py",
+  "text": "{name} ({n})",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.SOURCE_REACTOME",
+  "file": "moonlight/science_box.py",
+  "text": "Source: Reactome, read through Open Targets. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.COUNTS_HEADING",
+  "file": "moonlight/science_box.py",
+  "text": "Changes that switch this gene off, counted",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.COUNTS_SENTENCE",
+  "file": "moonlight/science_box.py",
+  "text": "{seen} seen in gnomAD, about {expected} expected.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.FAR_FEWER",
+  "file": "moonlight/science_box.py",
+  "text": "Far fewer than expected.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.FEWER",
+  "file": "moonlight/science_box.py",
+  "text": "Fewer than expected.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.AS_MANY",
+  "file": "moonlight/science_box.py",
+  "text": "About as many as expected, or more.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.COUNTS_COPIES",
+  "file": "moonlight/science_box.py",
+  "text": "Most people counted carry one switched-off copy and are usually well. Losing both copies can cause disease.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.COUNTS_SMALL",
+  "file": "moonlight/science_box.py",
+  "text": "These are counts of gene changes seen in a large study of people. They say nothing about any one person, or about a medicine.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.SOURCE_GNOMAD",
+  "file": "moonlight/science_box.py",
+  "text": "Source: gnomAD, read through Open Targets. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "science_box.LINE_COUNTS",
+  "file": "moonlight/science_box.py",
+  "text": "gene-change counts",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
   "key": "science_box.IDS_HEADING",
   "file": "moonlight/science_box.py",
   "text": "Ids and size",
