@@ -284,9 +284,10 @@ def test_no_sideways_scroll_and_taps_44_at_every_width(seen):
 def test_the_read_me_lists_the_guide_s_13_sources_in_its_words(monkeypatch):
     monkeypatch.setenv(description_credits.SETTING, "1")
     monkeypatch.setenv(guide_page.SCIENTIST_SETTING, "1")
+    monkeypatch.setenv("CLINGEN_DOSAGE_ENABLED", "1")  # INT6 (MAIN 18, 26 Dec 2026): ClinGen is the 14th
     drawn = re.findall(r'<li><b>(.*?)</b> <span class="gp-what">(.*?)</span><small>(.*?)</small></li>',
                        guide_page._sources(proteins_on=True))
-    assert len(drawn) == 13
+    assert len(drawn) == 14
     wanted = []
     for name, what, credit in drawn:
         credit = re.sub(r'<a href="([^"]+)">([^<]*)</a>', r"[\2](\1)", html.unescape(credit))

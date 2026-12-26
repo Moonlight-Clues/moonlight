@@ -53,6 +53,7 @@ These are the sources Moonlight reads, the same list as the site's Sources part 
 - **UniProt**: What each protein does. Written by UniProt, read through Open Targets. CC BY 4.0.
 - **UniProt**: Protein ids, sizes and binding sites. Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.
 - **Protein Data Bank**: Lab-measured protein structures. Source: Protein Data Bank, as listed by UniProt. CC0 1.0.
+- **ClinGen**: Gene dosage rulings. CC0 1.0.
 - **HGNC**: Protein symbols and names. CC0 1.0.
 - **AlphaFold**: Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.
 - **FDA**: Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine. Approval years also read from the FDA Purple Book.

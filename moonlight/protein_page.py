@@ -54,7 +54,8 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import disease_index, disease_page, medicine_page, protein_shape, r2_style, science_box, shape3d, symptom_terms
+from moonlight import (clingen_dosage, disease_index, disease_page, medicine_page, protein_shape, r2_style, science_box,
+                       shape3d, symptom_terms)
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH
@@ -633,18 +634,28 @@ def pathway_facts(row: dict) -> Optional[dict]:
     return protein_pathways.facts_for(row["id"]) if science_row(row) else None
 
 
+def dosage_part(row: dict, pages: Optional[disease_page.Pages]) -> str:
+    """Ticket INT6: ClinGen's gene dosage lines for this protein's gene; "" with the switch off, no line or no pages file."""
+    if pages is None:
+        return ""
+    return clingen_dosage.science_part(row["symbol"], lambda ids: {
+        i: disease_page.display_or_stored(i, name) for i, name in pages.names_of(ids).items()})
+
+
 # Ticket HOME4: ?box=science opens the For scientists box on the server (the home page's ERBB2 card links to it), so it
 # works in every browser and with scripts off. Any other value, or none, leaves the page as it was.
 SCIENCE_BOX = "science"
 
 
-def science_slot(row: dict, shape_length: Optional[int] = None, box: str = "") -> str:
+def science_slot(row: dict, shape_length: Optional[int] = None, box: str = "",
+                 pages: Optional[disease_page.Pages] = None) -> str:
     """Ticket SCI1c's "For scientists" box (science_box.py) for this page's protein: its row is
     protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: "".
     box == SCIENCE_BOX (ticket HOME4): the same box, drawn open.
-    Ticket SCI1d: shape_length, the pinned backbone's number of amino acids when the page shows "View in 3D"."""
+    Ticket SCI1d: shape_length, the pinned backbone's number of amino acids when the page shows "View in 3D".
+    Ticket INT6: pages, for the names of the diseases ClinGen names."""
     found = science_row(row)
-    drawn = science_box.html(found, row["symbol"], shape_length, pathway_facts(row)) if found else ""
+    drawn = science_box.html(found, row["symbol"], shape_length, pathway_facts(row), dosage_part(row, pages)) if found else ""
     closed = f'<details class="sci" id="{science_box.BOX_ID}">'
     if box == SCIENCE_BOX and drawn.startswith(closed):
         drawn = drawn.replace(closed, closed[:-1] + " open>", 1)
@@ -900,7 +911,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     gold = science_box.can_show(science_row(row), length)
     if gold:
         figure = shape_figure(row, gold=True)
-    science = science_slot(row, length, box)
+    science = science_slot(row, length, box, pages)
     body = f"""<section id="results" class="results">
     <div id="found">
       {_top(row, lede)}
