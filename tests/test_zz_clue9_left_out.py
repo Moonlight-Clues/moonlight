@@ -72,9 +72,6 @@ STAY = [
     ("MONDO_0016463", "CHEMBL1873475"),  # ibrutinib, syndromic agammaglobulinemia
     ("MONDO_0011001", "CHEMBL652"),  # flecainide, Brugada syndrome 1
     (BRUGADA, "CHEMBL1294"),  # quinidine
-    (BRUGADA, "CHEMBL184412"),  # dronedarone
-    (BRUGADA, "CHEMBL1404"),  # ranolazine
-    (BRUGADA, "CHEMBL558"),  # mexiletine
 ]
 
 
@@ -105,3 +102,5 @@ def test_none_of_these_medicines_is_left_out_on_any_other_disease_by_this_ticket
 def test_the_groups_this_ticket_did_not_add_stay_shown():
     pairs = engine.left_out_by_hand()
     assert not [pair for pair in STAY if (pair[1], pair[0]) in pairs]
+    # CLUE20 left dronedarone, ranolazine and mexiletine out on Brugada syndrome.
+    assert all((m, BRUGADA) in {(r["medicine_id"], r["disease_id"]) for r in rows()} for m in ("CHEMBL184412", "CHEMBL1404", "CHEMBL558"))

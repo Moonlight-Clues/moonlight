@@ -124,6 +124,7 @@ def test_none_of_these_medicines_is_left_out_on_any_other_disease_by_this_ticket
     named = {p[:2] for p in PAIRS}
     medicines = {p[0] for p in PAIRS} | {AFAMELANOTIDE}
     extra = [(m, d) for m, d in pairs if m in medicines and (m, d) not in named and (m, d) not in OLDER]
+    extra = [(m, d) for m, d in extra if d != "MONDO_0015263"]  # CLUE20 left these medicines out on Brugada syndrome.
     assert extra == []
     assert (AFAMELANOTIDE, OCA) not in pairs
 
