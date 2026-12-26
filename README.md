@@ -51,13 +51,23 @@ These are the sources Moonlight reads, the same list as the site's Sources part 
 - **ClinicalTrials.gov**: Trials and recruiting status. Terms: [ClinicalTrials.gov terms and conditions](https://clinicaltrials.gov/about-site/terms-conditions).
 - **ChEMBL**: Molecule structures for drawings. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0).
 - **UniProt**: What each protein does. Written by UniProt, read through Open Targets. CC BY 4.0.
-- **UniProt**: Protein ids, sizes and binding sites. CC BY 4.0.
-- **Protein Data Bank**: Lab-measured protein structures. CC0 1.0.
+- **UniProt**: Protein ids, sizes and binding sites. Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.
+- **Protein Data Bank**: Lab-measured protein structures. Source: Protein Data Bank, as listed by UniProt. CC0 1.0.
 - **HGNC**: Protein symbols and names. CC0 1.0.
 - **AlphaFold**: Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.
-- **FDA**: Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.
+- **FDA**: Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine. Approval years also read from the FDA Purple Book.
 - **EMA**: Approvals, European Union. Source: European Medicines Agency.
 - **PMDA**: Approvals, Japan. Public Data License 1.0. Source: Pharmaceuticals and Medical Devices Agency (PMDA) website, linked on each card.
+
+**Records we link to**
+
+These are linked from cards as evidence. Moonlight does not copy their data.
+
+- Therapeutic Target Database
+- USAN drug-name finder
+- eMC, the UK medicines compendium
+- Federal Register
+- Company statements
 
 Moonlight is independent of every source above.
 

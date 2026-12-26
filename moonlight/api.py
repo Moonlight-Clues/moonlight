@@ -3247,7 +3247,7 @@ def guide():
     if not guide_page.enabled():
         raise HTTPException(status_code=404, detail="Not Found")
     return _disease_answer(guide_page.render(medicines_on=_medicine_pages_on(), proteins_on=protein_shape.enabled(),
-                                             **_index_extras()))
+                                             also=guide_page.also_on(), **_index_extras()))
 
 
 # Tickets AG7 and AG7b. The Add page, prepared and switched off.

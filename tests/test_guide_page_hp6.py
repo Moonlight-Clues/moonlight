@@ -113,13 +113,13 @@ def test_the_page_has_the_frame_of_every_server_page(client, monkeypatch):
 def test_parts_in_the_outline_order_without_medicine_or_protein_pages():
     page = guide_page.render()
     assert parts(page) == ["idea", "finding", "tabs", "disease-page", "limits", "missing",
-                           "sources", "typed", "corrections", "contact"]
+                           "typed", "what-changed", "corrections", "sources", "contact"]  # GUIDE1 (MAIN 17, 26 Dec 2026)
 
 
 def test_parts_with_medicine_pages_on():
     page = guide_page.render(medicines_on=True)
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "medicine-page", "limits",
-                           "missing", "sources", "typed", "corrections", "contact"]
+                           "missing", "typed", "what-changed", "corrections", "sources", "contact"]  # GUIDE1 (MAIN 17, 26 Dec 2026)
 
 
 def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
@@ -129,7 +129,8 @@ def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
     monkeypatch.setenv(MEDICINES_ON, "1")
     page = client.get("/guide").text
     assert parts(page) == ["idea", "kinds", "finding", "tabs", "disease-page", "medicine-page", "protein-page",
-                           "limits", "missing", "sources", "typed", "corrections", "contact"]
+                           "limits", "missing", "typed", "what-changed", "corrections", "sources",
+                           "contact"]  # GUIDE1 (MAIN 17, 26 Dec 2026)
     words = plain(page)
     assert "Up or down is not good or bad." in words
     assert "The picture is a computer prediction." in words
@@ -137,14 +138,16 @@ def test_protein_part_only_with_protein_pages_on(client, monkeypatch):
 
 def test_each_part_has_one_heading_named_by_the_outline():
     page = guide_page.render(medicines_on=True, proteins_on=True)
-    titles = re.findall(r'<section id="[a-z-]+" class="gp-part[^"]*"[^>]*>\s*<h2[^>]*>(.*?)</h2>', page)
+    titles = re.findall(r'<section id="[a-z-]+" class="gp-part[^"]*"[^>]*>\s*'
+                        r'(?:<details [^>]*><summary><i [^>]*></i>)?<h2[^>]*>(.*?)</h2>', page)  # GUIDE1 (MAIN 17, 26 Dec 2026): Sources is a fold
     assert [plain(t) for t in titles] == [
         "A medicine for one disease may act on a protein linked to another.",  # kept
         "Three kinds of page", "Finding a page",
         "The three tabs",  # kept
         "Reading a disease page", "Reading a medicine page", "Reading a protein page",
         "What Moonlight can and cannot tell you",  # kept
-        "Why a name may be missing", "Sources", "What Moonlight does with what you type", "Changes made by hand",
+        "Why a name may be missing", "What Moonlight does with what you type", "What changed", "Changes made by hand",
+        "Sources",  # GUIDE1 (MAIN 17, 26 Dec 2026)
         "Doctor, pharmacist or researcher?",  # kept
     ]
 
@@ -191,6 +194,7 @@ def test_every_kept_sentence_of_todays_guide_is_on_the_page_except_what_the_outl
         "Recruiting now.",  # AF3 (MAIN 8): its row is not moved anywhere; the tab says it
         "Trials the registry lists as recruiting or by invitation only. Not every trial is listed, and this is "
         "not advice to join one.",
+        "8 records in the database",  # GUIDE1 v2 (MAIN 17, 26 Dec 2026): the card has the live page's 5
         # Part 5's heading is the outline's; today's becomes the heading of the card inside it, kept.
     }
     sentences = [plain(s) for s in re.findall(r">([^<>]+)<", TODAY_GUIDE) if plain(s)]
@@ -505,7 +509,7 @@ def test_af3_f_the_facts_rows_are_gone_recruiting_now_moved_and_a_new_part_follo
     typed = _part(page, "typed")
     assert plain(re.search(r"<h2[^>]*>(.*?)</h2>", typed).group(1)) == "What Moonlight does with what you type"
     assert re.findall(r"<b>(.*?)</b>", typed) == ["Words.", "Visits.", "Reports."]
-    assert page.index('id="sources"') < page.index('id="typed"') < page.index('id="corrections"')
+    assert page.index('id="typed"') < page.index('id="corrections"') < page.index('id="sources"')  # GUIDE1 (MAIN 17, 26 Dec 2026)
 
 
 def test_af3_g_the_words_row_says_what_is_sent_to_gemini_and_what_to_type():

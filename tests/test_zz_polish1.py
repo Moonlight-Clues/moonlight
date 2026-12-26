@@ -293,4 +293,8 @@ def test_the_read_me_lists_the_guide_s_13_sources_in_its_words(monkeypatch):
         wanted.append(f"- **{name}**: {what}. " + credit.replace("\u00a0", " ").replace("\u2011", "-"))
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     data = readme[readme.index("## Data"):readme.index("## Connect an AI assistant (MCP)")]
-    assert [line for line in data.splitlines() if line.startswith("- ")] == wanted
+    # GUIDE1 (MAIN 17, 26 Dec 2026): the 13 sources, then the guide's "Records we link to" list under them.
+    sources, linked = ([line for line in part.splitlines() if line.startswith("- ")]
+                       for part in data.split(f"**{guide_page.LINKED_TITLE}**"))
+    assert sources == wanted
+    assert linked == [f"- {name}" for name in guide_page.LINKED_SOURCES]

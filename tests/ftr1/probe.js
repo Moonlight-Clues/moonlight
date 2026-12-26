@@ -83,6 +83,7 @@ const sources = () => {
         });
         const page = await context.newPage();
         await page.goto(SITE + "/", { waitUntil: "load" });
+        await page.evaluate(() => document.querySelectorAll(".gp-fold").forEach(d => { d.open = true; }));  // GUIDE1: Sources is a closed fold
         // CHROME1: the footer is measured by tests/chrome1/probe.js; here only when shots.py asks ("footer": true).
         const facts = cfg.footer ? { footer: await page.evaluate(measure) } : {};
         if (name === "guide") facts.sources = await page.evaluate(sources);

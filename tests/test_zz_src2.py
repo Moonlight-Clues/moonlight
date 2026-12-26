@@ -77,17 +77,19 @@ LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 # approval_years.load() is {} (ticket 3.22), so the medicine example shows no first-approved year.
 # Ticket FTR3 (23 Dec 2026): all ten re-recorded for the footer alone (Dataset, no Paper link, and its CSS); with main's footer
 # pieces put back, each page's sha256 was the one pinned before.
+# Ticket GUIDE1 (MAIN 17, 26 Dec 2026): the eight guide pins re-recorded for its new lines, order and folds;
+# tests/test_zz_guide1.py holds every line the guide had before.
 MAIN_GUIDE = {  # GROUP1 (15 Dec 2026): the medicines-on pins follow the medicine page's new protein box CSS.
     # EA4 (Kashish, 15 Dec 2026): every pin follows the guide card's badge, "Down" -> "Turns it down" (GROUP1's words,
     # signed Shreshth 15 Dec), read from web/index.html's "How to read a card" picture.
-    (False, False, False): "59bc3628ad6164662fa62a28e40b812844aead94a28307665b70bd23111bd6c1",
-    (False, False, True): "3899b2a6c30e5dc27234d52a48300761114a0b596188529b4bef8d90535e4655",
-    (False, True, False): "8bd43639bd58cb5b72286d18e7940c2c375fd3b5f7a1a8887213c0d1f8df7916",
-    (False, True, True): "6f73fff35d61daadc3ba2d326036bee50e0fd9502e65ade8c44bce7d8db1faec",
-    (True, False, False): "a33fa0cba89ea367359d24e29e4cc51eeee4434498728f5bb5d38b301fd2c364",
-    (True, False, True): "d3894bcd82c3c3290b1986a45c5284b89ea260c1843f239c79c80a11125ffe55",
-    (True, True, False): "f73ea6ad3add74ddbf0b6f8b63b8beb01b29ea1ddf1ef17433f336aefdcc7530",
-    (True, True, True): "a144bfa3e15501bd1a2c3b431e33048891ccbaec3ad1e4daedbe46ee40193cd4",
+    (False, False, False): "f5d9045a349774861e00d76ad25b4ca9d754fe11fadfb88450819c6001920e27",
+    (False, False, True): "e4dad0bd3b625af4febbe10f99a4d32f358ad68e90214e33ee72357fe2d7f7e5",
+    (False, True, False): "e5a9b9ef6f7001bad9a4b71d6dba97710a19ca7943affcb78e36361e575bf126",
+    (False, True, True): "40c22e167b26c133634f50ea43a4e364163be33113b70813eb44bec0d3fa2275",
+    (True, False, False): "5f6df5c91fb9dd0d3c4e3095c6348548eee88927fbf7b726094f44697dd709c9",
+    (True, False, True): "482ff744a591df8e1794ad2f76026a1fae700d10144d6e8d461c18c8a4264836",
+    (True, True, False): "33e59827f0236095cb72ca60346f6612813218cbd07e34c2b17dce7cc149dd54",
+    (True, True, True): "a26a40c4ece323be03af8af35966de70b1b53bbf4aad678677f13cb93d510f72",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
     False: "dc73907621c4d991420c5e9635d4fe6c6a38193d9b09d56029397bfd1ba8d5cb",
@@ -179,6 +181,10 @@ def test_the_three_places_match_each_other_exactly(monkeypatch):
     for proteins in (False, True):
         guide = rows_of(_guide(monkeypatch, False, True, proteins), "gp-sources", "gp-what")
         add = rows_of(_add(monkeypatch, False, proteins), "add-sources", "add-what")
+        # GUIDE1 (MAIN 17, 26 Dec 2026): /guide's FDA row alone ends in one more sentence; /add keeps its words.
+        more = " Approval years also read from the FDA Purple Book."
+        assert [c.endswith(more) for n, _w, c in guide if n == "FDA"] == [True]
+        guide = [(n, w, c.removesuffix(more)) for n, w, c in guide]
         assert guide == add
         assert [n for n, _w, _c in guide] == [n for n in NAMES
                                              if proteins or n not in guide_page.PROTEIN_ONLY_SOURCES]
@@ -347,6 +353,7 @@ const [file, ulClass, width] = [process.argv[2], process.argv[3], Number(process
   const page = await context.newPage();
   await page.goto("http://moonlight.test/page");
   const seen = await page.evaluate(([ulClass]) => {
+    document.querySelectorAll(".gp-fold").forEach(d => { d.open = true; });  // GUIDE1: the guide's Sources is a closed fold
     const ul = document.querySelector("ul." + ulClass);
     const rows = [...ul.querySelectorAll(":scope > li")];
     const cs = el => getComputedStyle(el);
