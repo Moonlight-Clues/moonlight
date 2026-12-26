@@ -215,6 +215,7 @@ from moonlight import add_page, privacy_page  # tickets AG7, AG7b
 from moonlight import moon  # ticket HP-8
 from moonlight import data_json  # ticket DATA1
 from moonlight import trials_page  # ticket TRIALS1
+from moonlight import trial_lines  # ticket INT1
 from moonlight import department_pages, departments, doctor_view  # tickets DOCTOR1b, DOCTOR1c
 from moonlight import alerts  # ticket DOCTOR3
 from moonlight import expanded_access, expanded_access_page  # ticket EA1
@@ -439,6 +440,7 @@ async def _check_hand_lists(_app: FastAPI):
     wider_labels_by_hand()
     card_notes_by_hand()  # ticket LBL1: the hand-written card notes
     label_lines_by_hand()  # ticket SAFE8: a pair that is also on corrections.json stops the app here
+    trial_lines.hidden()  # ticket INT1: the trials whose stop reason is not shown
     if narrower_hand_on():
         narrower_by_hand()  # ticket NARROW1: read while its switch is on, never otherwise
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
@@ -2061,7 +2063,8 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
     body = disease_page.render(row, _pages.record, tab=tab, order=order, recruiting=recruiting,
                               with_structured_data=_structured_data_on(), medicine_links=links,
                               protein_links=_protein_links(),
-                              trials_href=trials_page.href(row["slug"]) if trials_page.enabled() else "", **extras)
+                              trials_href=trials_page.href(row["slug"]) if trials_page.enabled() else "",
+                              lines=trial_lines.for_page(row["facts"], _trials), **extras)  # ticket INT1
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     if trials_page.enabled():

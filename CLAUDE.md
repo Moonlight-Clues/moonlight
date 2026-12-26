@@ -110,6 +110,12 @@ Where things really live today (the six steps above are the idea; this is the co
   supports_the_treatment, there only when it holds something; engine.label_lines and engine.supporting_box),
   label_line_page.py (ticket SAFE8: the grey line on a page, and the page script's share of it, put into the page's own
   copy of web/index.html's script only on a page that has a label line, since web/index.html is frozen),
+  trial_lines.py (ticket INT1: each trial row on a disease page's In trials cards gets "Sponsor: <name>", as stored, and a
+  stopped, paused or withdrawn one Open Targets' sorted reason in ten phrases, words signed by Shreshth 2026-12-26; the
+  groups are the stop_reasons table build_trials.py writes, never the register's own words, so a trials file built before
+  INT1 shows sponsors and no reasons; stop_reason_hidden.json is the hand list of trials whose reason is not shown, an
+  https source and a date on each row; the lines go into the page's own copy of the script, as SAFE8's do; medicine pages,
+  the .json, /api/clues and MCP answers are unchanged),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images

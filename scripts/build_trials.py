@@ -97,6 +97,11 @@ Ticket R1 adds, read from the same sources:
                         gives a stored trial; the ids exactly as given, no
                         parent or child diseases. Saved in the cache as
                         ot_study_diseases.json.
+Ticket INT1 adds, read from the same clinical_report file:
+    stop_reasons        (nct_id PRIMARY KEY, groups) WITHOUT ROWID: for a stored trial Open Targets
+                        sorted a stop reason for, its groups (trialStopReasonCategories) as a JSON
+                        list, in the order sent. The register's own words (trialWhyStopped) are
+                        never read. Saved in the cache as ot_stop_reasons.json.
     --keep-from FILE    copies FILE's compressed study bytes and its meta
                         row unchanged, and fills countries and register_facts
                         from this read (a study this read does not return gets
@@ -295,6 +300,18 @@ def disease_links_from_reports(rows: Iterable[dict]) -> List[Tuple[str, str]]:
     return sorted(links)
 
 
+def stop_groups_from_reports(rows: Iterable[dict]) -> Dict[str, List[str]]:
+    """Ticket INT1. Open Targets clinical_report rows -> {NCT number: its trialStopReasonCategories, as sent}, for
+    the ClinicalTrials.gov reports that have any. Pure: no file, no network."""
+    found = {}
+    for row in rows:
+        nct = (row.get("id") or "").strip().upper()
+        groups = [group for group in row.get("trialStopReasonCategories") or [] if group]
+        if row.get("source") == CTGOV_SOURCE and nct.startswith("NCT") and groups:
+            found[nct] = groups
+    return found
+
+
 # ------------------------------------- ticket 3.61: the register's condition names
 
 LINK_OPEN_TARGETS = "open_targets"
@@ -410,7 +427,7 @@ def ot_disease_index(cache: pathlib.Path, parquet: Optional[pathlib.Path]) -> Di
 def read_ot_parquet(path: pathlib.Path) -> List[dict]:
     """The clinical_report parquet, as plain rows. Needs pyarrow (build time only)."""
     import pyarrow.parquet as pq  # noqa: WPS433 - optional, build-time only
-    return pq.read_table(str(path), columns=["id", "source", "diseases"]).to_pylist()
+    return pq.read_table(str(path), columns=["id", "source", "diseases", "trialStopReasonCategories"]).to_pylist()
 
 
 def ot_ids(cache: pathlib.Path, parquet: Optional[pathlib.Path]) -> Tuple[List[str], Dict[str, int]]:
@@ -423,6 +440,9 @@ def ot_ids(cache: pathlib.Path, parquet: Optional[pathlib.Path]) -> Tuple[List[s
                                 "source": OT_SOURCE})
         write_json_file(cache / "ot_study_diseases.json",
                         {"links": disease_links_from_reports(rows), "release": OT_RELEASE,
+                         "source": OT_SOURCE})
+        write_json_file(cache / "ot_stop_reasons.json",
+                        {"groups": stop_groups_from_reports(rows), "release": OT_RELEASE,
                          "source": OT_SOURCE})
         return ids, counts
     found = json.loads(saved.read_text(encoding="utf-8"))
@@ -438,6 +458,15 @@ def ot_links(cache: pathlib.Path) -> List[Tuple[str, str]]:
     if found.get("release") != OT_RELEASE:
         raise ValueError(f"{saved} is for Open Targets {found.get('release')}, not {OT_RELEASE}")
     return [tuple(pair) for pair in found["links"]]
+
+
+def ot_stop_groups(cache: pathlib.Path) -> Dict[str, List[str]]:
+    """Ticket INT1. The stop reason groups ot_ids saved in the cache."""
+    saved = cache / "ot_stop_reasons.json"
+    found = json.loads(saved.read_text(encoding="utf-8"))
+    if found.get("release") != OT_RELEASE:
+        raise ValueError(f"{saved} is for Open Targets {found.get('release')}, not {OT_RELEASE}")
+    return dict(found["groups"])
 
 
 # ---------------------------------------------------------- ClinicalTrials.gov
@@ -1003,7 +1032,8 @@ def _struct_date(study: dict, key: str) -> Optional[str]:
 def write_sqlite(out: pathlib.Path, rows: List[Tuple[str, dict]], meta: dict,
                  countries_by_nct: Optional[Dict[str, List[str]]] = None,
                  links: Iterable[tuple] = (),
-                 facts_by_nct: Optional[Dict[str, dict]] = None) -> None:
+                 facts_by_nct: Optional[Dict[str, dict]] = None,
+                 stop_groups: Optional[Dict[str, List[str]]] = None) -> None:
     """Write the file in one go, rows in NCT order, then VACUUM: the same rows
     give the same bytes. countries_by_nct and links are ticket R1's: a study
     with no countries given gets an empty list, and a link to an NCT number
@@ -1025,7 +1055,7 @@ def write_sqlite(out: pathlib.Path, rows: List[Tuple[str, dict]], meta: dict,
     meta.setdefault("ctgov_data_timestamp", None)
     meta.setdefault("countries_read_date", meta["run_date"])
     meta.setdefault("countries_data_timestamp", meta.get("ctgov_data_timestamp"))
-    write_rows(out, ready, zdict, meta, links)
+    write_rows(out, ready, zdict, meta, links, stop_groups)
 
 
 # ------------------------------------------- ticket G19: register links left out by hand
@@ -1102,13 +1132,15 @@ META_COLUMNS = ("run_date", "ot_release", "ot_source", "ctgov_api_version",
 
 
 def write_rows(out: pathlib.Path, ready: List[tuple],
-               zdict: bytes, meta: dict, links: Iterable[tuple]) -> None:
+               zdict: bytes, meta: dict, links: Iterable[tuple],
+               stop_groups: Optional[Dict[str, List[str]]] = None) -> None:
     """The file from rows that are ready to store, in NCT order.
 
     A full row is (nct_id, start_date, last_update, compressed study,
     countries JSON, register_facts JSON). A row from before ticket MCP5-B2b
     has no register_facts value; it is stored with the empty facts object
-    (every field null, no conditions)."""
+    (every field null, no conditions). stop_groups is ticket INT1's: {NCT number:
+    groups}; one that is not a stored row is left out."""
     empty_facts = canonical(register_facts({}))
     filled = []
     for row in ready:
@@ -1155,6 +1187,7 @@ def write_rows(out: pathlib.Path, ready: List[tuple],
         # disease's trials, and no second copy of the pairs is stored.
         con.execute("CREATE TABLE study_diseases (disease_id TEXT NOT NULL, nct_id TEXT NOT NULL, "
                     "linked_by INTEGER NOT NULL, PRIMARY KEY (disease_id, nct_id)) WITHOUT ROWID")
+        con.execute("CREATE TABLE stop_reasons (nct_id TEXT PRIMARY KEY, groups TEXT NOT NULL) WITHOUT ROWID")
         con.execute("CREATE TABLE link_kinds (code INTEGER PRIMARY KEY, name TEXT NOT NULL)")
         con.executemany("INSERT INTO link_kinds VALUES (?, ?)",
                         [(code, name) for name, code in sorted(LINK_CODES.items(), key=lambda x: x[1])])
@@ -1163,6 +1196,9 @@ def write_rows(out: pathlib.Path, ready: List[tuple],
                     [meta[column] for column in META_COLUMNS])
         con.executemany("INSERT INTO studies VALUES (?, ?, ?, ?, ?, ?)", ready)
         con.executemany("INSERT INTO study_diseases VALUES (?, ?, ?)", links)
+        con.executemany("INSERT INTO stop_reasons VALUES (?, ?)",
+                        [(nct, canonical(groups)) for nct, groups in sorted((stop_groups or {}).items())
+                         if nct in stored])
         con.execute("COMMIT")
         con.execute("VACUUM")
     finally:
@@ -1203,8 +1239,10 @@ def read_study(path: pathlib.Path, nct_id: str) -> Optional[dict]:
 
 def build(ids: List[str], ot_counts: Dict[str, int], studies: List[dict], version: dict,
           out: pathlib.Path, run_date: str, links: Iterable[tuple] = (),
-          keep_from: Optional[pathlib.Path] = None) -> dict:
-    """Write the file. links are the (disease_id, NCT number) pairs (ticket R1).
+          keep_from: Optional[pathlib.Path] = None,
+          stop_groups: Optional[Dict[str, List[str]]] = None) -> dict:
+    """Write the file. links are the (disease_id, NCT number) pairs (ticket R1); stop_groups
+    are Open Targets' groups for why a trial stopped (ticket INT1).
 
     keep_from (ticket R1): an earlier trials file. Its compressed study bytes
     and its meta row are copied byte for byte; each study's countries and its
@@ -1225,7 +1263,7 @@ def build(ids: List[str], ot_counts: Dict[str, int], studies: List[dict], versio
                 "ctgov_api_version": version.get("apiVersion"),
                 "ctgov_data_timestamp": version.get("dataTimestamp"),
                 "countries_counts": canonical(_countries_counts(found, set(found)))}
-        write_sqlite(out, rows, meta, found, links, facts)
+        write_sqlite(out, rows, meta, found, links, facts, stop_groups)
         return meta
     kept_meta, kept = read_kept(keep_from)
     by_id, _ = match_studies([row[0] for row in kept], studies)
@@ -1238,7 +1276,7 @@ def build(ids: List[str], ot_counts: Dict[str, int], studies: List[dict], versio
     ready = [(nct, start, last, bytes(blob), canonical(found.get(nct, [])),
               canonical(facts.get(nct, empty_facts)))
              for nct, start, last, blob in kept]
-    write_rows(out, ready, bytes(kept_meta["zdict"]), meta, links)
+    write_rows(out, ready, bytes(kept_meta["zdict"]), meta, links, stop_groups)
     meta["counts"] = json.loads(kept_meta["counts"])
     return meta
 
@@ -1352,7 +1390,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         log(f"STOP AND ASK: {error} (calls made: {fetcher.calls})")
         return 3
     meta = build(ids, ot_counts, studies, version, args.out, args.run_date,
-                 links=links, keep_from=args.keep_from)
+                 links=links, keep_from=args.keep_from, stop_groups=ot_stop_groups(args.cache))
     size = args.out.stat().st_size
     log(f"wrote {args.out} ({size} bytes); calls this run: {fetcher.calls}, "
         f"refusals: {fetcher.refusals}; {time.monotonic() - started:.0f} s")

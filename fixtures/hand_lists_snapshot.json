@@ -2217,5 +2217,6 @@
     {"id": "C-697", "medicine_id": "CHEMBL18442", "disease_id": "MONDO_0009693"},
     {"id": "C-698", "medicine_id": "CHEMBL3894860", "disease_id": "MONDO_0008433"},
     {"id": "C-699", "medicine_id": "CHEMBL1467", "disease_id": "MONDO_0005062"}
-  ]
+  ],
+  "stop_reason_hidden": []
 }

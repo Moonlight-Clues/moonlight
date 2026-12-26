@@ -18,6 +18,8 @@ the network and never changes the drawer.
     trials.read_one(nct_id)              -> one study's stored fields, or None
                                         when that NCT number is not in the file
                                         (ticket MCP5-B2a)
+    trials.sponsors_and_stop_groups(nct_ids)  -> each one's lead sponsor and Open Targets'
+                                        groups for why it stopped (ticket INT1)
 
 links are the card's own trial links for the page's disease (they hold the
 NCT numbers). The file holds the studies but not which disease a medicine
@@ -57,7 +59,7 @@ import sqlite3
 import threading
 import urllib.parse
 import zlib
-from typing import Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
 from moonlight import ctgov
 
@@ -364,6 +366,32 @@ class Trials:
             "interventions": names,
             "disease_ids": [disease for disease in disease_ids if isinstance(disease, str)],
         }
+
+    def sponsors_and_stop_groups(self, nct_ids: Iterable[str]) -> Dict[str, Tuple[Optional[str], Tuple[str, ...]]]:
+        """Ticket INT1. NCT number -> (the lead sponsor's name as stored, Open Targets' groups for why it stopped),
+        for the ones of these in the file. Read by trial_lines only: no API or MCP answer carries it. A file built
+        before register_facts has no sponsor, one built before INT1 has no groups; a file that cannot be read gives
+        {}, with a line in the log, and the page is served without these lines."""
+        wanted = sorted(set(nct_ids))
+        found = {}
+        try:
+            with self._lock:
+                has_facts = any(row[1] == "register_facts" for row in self._con.execute("PRAGMA table_info(studies)"))
+                has_groups = bool(self._con.execute("PRAGMA table_info(stop_reasons)").fetchall())
+                facts_sql = "register_facts" if has_facts else "NULL"
+                for at in range(0, len(wanted), ASK_AT_A_TIME):
+                    chunk = wanted[at:at + ASK_AT_A_TIME]
+                    marks = ",".join("?" * len(chunk))
+                    groups = dict(self._con.execute(
+                        f"SELECT nct_id, groups FROM stop_reasons WHERE nct_id IN ({marks})", chunk)) if has_groups else {}
+                    for nct, facts in self._con.execute(
+                            f"SELECT nct_id, {facts_sql} FROM studies WHERE nct_id IN ({marks})", chunk):
+                        found[nct] = (json.loads(facts).get("lead_sponsor") if facts else None,
+                                      tuple(json.loads(groups[nct])) if nct in groups else ())
+        except (sqlite3.Error, ValueError, TypeError) as error:
+            _log.warning("trials file could not be read (%s): serving without sponsors and reasons", error)
+            return {}
+        return found
 
     def _open(self, blob: bytes) -> dict:
         opened = zlib.decompressobj(zdict=self._zdict)
