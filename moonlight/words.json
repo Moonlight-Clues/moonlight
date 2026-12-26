@@ -3875,7 +3875,7 @@
  {
   "key": "guide_page.CLUES_LEFT_OUT",
   "file": "moonlight/guide_page.py",
-  "text": "Some medicines are left out because they push the protein the wrong way for this disease. The page says how many. The full list, with a source for each, is in Moonlight's public code.",
+  "text": "Some medicines are left out because they push the protein the wrong way for this disease. The page says how many. The full list is in Moonlight's public code.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-26"
  },
@@ -3973,7 +3973,7 @@
  {
   "key": "guide_page.PROTEIN_SCIENCE/1",
   "file": "moonlight/guide_page.py",
-  "text": "Show on the shape marks one amino acid in gold.",
+  "text": "Show on the shape marks the site in gold.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-26"
  },

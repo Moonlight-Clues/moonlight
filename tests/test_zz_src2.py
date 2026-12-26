@@ -82,14 +82,14 @@ LICENCES = ("CC BY 4.0", "CC BY-SA 3.0", "CC0 1.0", "Public Data License 1.0")
 MAIN_GUIDE = {  # GROUP1 (15 Dec 2026): the medicines-on pins follow the medicine page's new protein box CSS.
     # EA4 (Kashish, 15 Dec 2026): every pin follows the guide card's badge, "Down" -> "Turns it down" (GROUP1's words,
     # signed Shreshth 15 Dec), read from web/index.html's "How to read a card" picture.
-    (False, False, False): "b31871153b1d0bce33f0383e11625e162d67ad47c33551eceec0fefe0a18869c",
-    (False, False, True): "84b07c06a62bb36ee5be2109909706ab2dbd8d6c72dce6738a26be457ca8217a",
-    (False, True, False): "950c982854ca30842e242601ac1cf54512dedffc4c066e14bb5babe029adeb88",
-    (False, True, True): "3e43be355f7f8157d0077fe3b771483681855378034f19913255220343d7dbc3",
-    (True, False, False): "3adef11a0fbbf2770998c63b17551c3a2e12816d74bb8eb915fe0c0875de61ab",
-    (True, False, True): "acbb5aa5bcc2651a16ca0ca101748003084de094a6ea37ce42b1180e90ae6f1f",
-    (True, True, False): "180ac642a958e79bc43a107324dfe5f5f10b21068425a5a5e15bd9bc711a44a8",
-    (True, True, True): "c90e335d7d12e124b53e3d7f3d0a74bfa3b169b359069c1cc9cdfeb07bea1383",
+    (False, False, False): "f5d9045a349774861e00d76ad25b4ca9d754fe11fadfb88450819c6001920e27",
+    (False, False, True): "e4dad0bd3b625af4febbe10f99a4d32f358ad68e90214e33ee72357fe2d7f7e5",
+    (False, True, False): "e5a9b9ef6f7001bad9a4b71d6dba97710a19ca7943affcb78e36361e575bf126",
+    (False, True, True): "40c22e167b26c133634f50ea43a4e364163be33113b70813eb44bec0d3fa2275",
+    (True, False, False): "5f6df5c91fb9dd0d3c4e3095c6348548eee88927fbf7b726094f44697dd709c9",
+    (True, False, True): "482ff744a591df8e1794ad2f76026a1fae700d10144d6e8d461c18c8a4264836",
+    (True, True, False): "33e59827f0236095cb72ca60346f6612813218cbd07e34c2b17dce7cc149dd54",
+    (True, True, True): "a26a40c4ece323be03af8af35966de70b1b53bbf4aad678677f13cb93d510f72",
 }
 MAIN_ADD = {  # keyed proteins_on; the credits switch never changes /add (SRC1)
     False: "dc73907621c4d991420c5e9635d4fe6c6a38193d9b09d56029397bfd1ba8d5cb",

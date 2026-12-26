@@ -194,6 +194,7 @@ def test_every_kept_sentence_of_todays_guide_is_on_the_page_except_what_the_outl
         "Recruiting now.",  # AF3 (MAIN 8): its row is not moved anywhere; the tab says it
         "Trials the registry lists as recruiting or by invitation only. Not every trial is listed, and this is "
         "not advice to join one.",
+        "8 records in the database",  # GUIDE1 v2 (MAIN 17, 26 Dec 2026): the card has the live page's 5
         # Part 5's heading is the outline's; today's becomes the heading of the card inside it, kept.
     }
     sentences = [plain(s) for s in re.findall(r">([^<>]+)<", TODAY_GUIDE) if plain(s)]

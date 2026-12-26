@@ -104,7 +104,7 @@ DEPARTMENTS_EMAIL = "You can ask for one email a week about a department."
 TABS_SAME = "They mean the same on disease and medicine pages."  # AF3 C: protein pages have no tabs
 # GUIDE1. Under "New clues". The last sentence is this one because /corrections does not list the left-out pairs.
 CLUES_LEFT_OUT = ("Some medicines are left out because they push the protein the wrong way for this disease. The page "
-                  "says how many. The full list, with a source for each, is in Moonlight's public code.")
+                  "says how many. The full list is in Moonlight's public code.")
 
 DISEASE_TITLE = "Reading a disease page"
 TILES_TITLE = "The numbers at the top"
@@ -159,7 +159,7 @@ PROTEIN_VIEW = "View in 3D opens the shape so you can turn it."  # GUIDE1
 PROTEIN_SCIENCE = (  # GUIDE1: only with the scientist view on
     "For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its binding "
     "sites.",
-    "Show on the shape marks one amino acid in gold.",
+    "Show on the shape marks the site in gold.",
 )
 
 MISSING_TITLE = "Why a name may be missing"
@@ -470,7 +470,8 @@ def _tabs(medicines_on: bool) -> str:
     return _part("tabs", "The three tabs", same + notes)
 
 
-EXAMPLE_RANK = 4  # GUIDE1: Doxapram's number on the live page; web/index.html's picture still says 6
+# GUIDE1. Doxapram's number and records on the live page, 26 Dec 2026; web/index.html's picture still says 6 and 8.
+EXAMPLE_RANK, EXAMPLE_RECORDS = 4, 5
 
 
 def _disease(also: FrozenSet[str] = frozenset()) -> str:
@@ -478,8 +479,9 @@ def _disease(also: FrozenSet[str] = frozenset()) -> str:
                  r'aria-labelledby="guide-limits-title">')
     card = _with_evidence(card)
     card, found = re.subn(r'<span class="rank">\d+</span>', f'<span class="rank">{EXAMPLE_RANK}</span>', card)
-    if found != 1:
-        raise ValueError("web/index.html's example card does not have one number")
+    card, records = re.subn(r'<span class="reports">\d+ ', f'<span class="reports">{EXAMPLE_RECORDS} ', card)
+    if (found, records) != (1, 1):
+        raise ValueError("web/index.html's example card does not have one number and one count of records")
     if "trials" in also:
         card = _after(card, "Being listed is not advice to join a trial. Talk to your doctor first.",
                       _para(TRIALS_PAGE_LINE.format(link=_link("/trials", "Trials"))))

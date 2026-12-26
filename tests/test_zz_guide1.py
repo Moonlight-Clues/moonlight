@@ -3,7 +3,7 @@
 EXAMPLE (each line below is a test; no network):
 - Every new line is on /guide, word for word, once, in its place.
 - "Folded boxes" and "Sources" are closed folds. A page's footer link, /guide#sources, opens Sources.
-- The Doxapram card shows number 4, as the live page does.
+- The Doxapram card shows number 4, 79 / 100 points and 5 records, as the live page does.
 - Departments follow "Finding a page"; Sources follow "Changes made by hand"; "What changed" comes before it.
 - No sentence of the guide before GUIDE1 is changed: the three licence lines are the only ones reworded.
 - A line about a page the site has switched off is not drawn.
@@ -42,7 +42,7 @@ EXPANDED = ("Some disease pages have a box with this name. Each record is a regi
             "may give a medicine that is still being studied to a patient outside a trial. A record is not an offer and "
             "not advice. A doctor has to ask. All records: Expanded access.")
 CLUES = ("Some medicines are left out because they push the protein the wrong way for this disease. The page says how "
-         "many. The full list, with a source for each, is in Moonlight's public code.")
+         "many. The full list is in Moonlight's public code.")
 BOXES = ("Approved for a narrower disease: medicines approved for a kind of this disease, not for all of it.",
          "On the In trials tab, three more boxes, some open and some folded: medicines not acting on the most linked "
          "proteins; medicines not approved anywhere yet; medicines found only on ClinicalTrials.gov.",
@@ -50,7 +50,7 @@ BOXES = ("Approved for a narrower disease: medicines approved for a kind of this
 PROTEIN = ("View in 3D opens the shape so you can turn it.",
            "For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its "
            "binding sites.",
-           "Show on the shape marks one amino acid in gold.")
+           "Show on the shape marks the site in gold.")
 DEPARTMENTS = ("Departments groups diseases the way a hospital does, such as Cardiology. Each department page counts its "
                "diseases with an approved medicine and with a recruiting trial. A disease page says which department it "
                "is in.")
@@ -158,12 +158,14 @@ def test_the_two_folds_are_closed(page):
 
 def test_no_line_of_the_guide_before_is_changed(page):
     now = lines(page)
-    # The card's number, and the three licence lines the ticket rewords ("CC0 1.0." is still HGNC's own).
+    # The card's number and its records, and the three licence lines the ticket rewords ("CC0 1.0." is still HGNC's own).
     assert [line for line in BEFORE if line not in now] == [
-        "6", "CC BY 4.0.", "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine."]
+        "6", "Source record H 8 records in the database I", "CC BY 4.0.", "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine."]
 
 
-def test_doxapram_is_number_4(page):
+def test_the_doxapram_card_has_the_live_pages_figures(page):
+    assert '<span class="score">79 / 100 points</span>' in page
+    assert '<span class="reports">5 records in the database ' in page and "8 records in the database" not in page
     assert '<span class="rank">4</span><div><h3>Doxapram' in page and '<span class="rank">6</span>' not in page
 
 
