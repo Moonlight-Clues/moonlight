@@ -2751,7 +2751,6 @@ def _investors_gate(wrong: bool = False) -> str:
     try:
         counts = page_counts()
     except (sqlite3.Error, ValueError):
-        print("POLISH1: the page counts could not be read, so /investors shows none", flush=True)
         counts = None
     return investors.gate_html(wrong=wrong, counts=counts)
 
