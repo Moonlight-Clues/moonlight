@@ -46,9 +46,13 @@ pytest                                  # uses saved answers in fixtures/
 These are the sources Moonlight reads, the same list as the site's Sources part of the guide. If a medicine is missing from them, it is missing here.
 
 - **Open Targets**: Diseases, medicines, proteins, links. CC0 1.0.
+- **Orphanet**: Rare disease descriptions. Description by Orphanet, a rare-disease database. © INSERM 1999. CC BY 4.0. http://www.orpha.net.
+- **NCI Thesaurus**: Disease descriptions. Description by the NCI Thesaurus. CC BY 4.0. National Cancer Institute.
 - **ClinicalTrials.gov**: Trials and recruiting status. Terms: [ClinicalTrials.gov terms and conditions](https://clinicaltrials.gov/about-site/terms-conditions).
 - **ChEMBL**: Molecule structures for drawings. Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0).
 - **UniProt**: What each protein does. Written by UniProt, read through Open Targets. CC BY 4.0.
+- **UniProt**: Protein ids, sizes and binding sites. CC BY 4.0.
+- **Protein Data Bank**: Lab-measured protein structures. CC0 1.0.
 - **HGNC**: Protein symbols and names. CC0 1.0.
 - **AlphaFold**: Predicted protein shapes. Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight.
 - **FDA**: Approvals and boxed warnings, United States. openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine.

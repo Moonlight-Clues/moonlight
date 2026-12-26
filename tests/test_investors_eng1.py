@@ -36,7 +36,7 @@ CELLS_AFTER = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "
 
 
 def _gate():
-    return investors.gate_html()
+    return investors.gate_html(counts={"diseases": 3111, "medicines": 2818, "proteins": 998})  # ticket POLISH1
 
 
 def _cells(text):
@@ -153,7 +153,7 @@ def test_every_other_section_is_unchanged():
     assert investors.RESEARCH_RETRACED in research
     assert investors.RESEARCH_CHECKED_URL in research and investors.RESEARCH_RETRACED_URL in research
     record = html.unescape(_section(text, "c-record"))
-    assert investors.RECORD_LABEL in record and investors.RECORD_BIG in record
+    assert investors.RECORD_LABEL in record and "6,927 pages:" in record
     stills = html.unescape(_section(text, "c-stills"))
     for still in investors.STILLS:
         assert still["href"] in stills and still["name"] in stills

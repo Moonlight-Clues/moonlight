@@ -8815,6 +8815,13 @@
   "log": "L13"
  },
  {
+  "key": "science_box.ALL_SITES",
+  "file": "moonlight/science_box.py",
+  "text": "Show all {n} binding sites",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
   "key": "science_box.SOURCE_UNIPROT",
   "file": "moonlight/science_box.py",
   "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
@@ -9149,16 +9156,16 @@
  {
   "key": "investors.RECORD_BIG",
   "file": "moonlight/investors.py",
-  "text": "6,931 pages:",
+  "text": "{pages} pages:",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-20"
+  "signed_on": "2026-12-26"
  },
  {
   "key": "investors.RECORD_REST",
   "file": "moonlight/investors.py",
-  "text": "3,113 diseases · 2,820 medicines · 998 proteins.",
+  "text": "{diseases} diseases · {medicines} medicines · {proteins} proteins.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-20"
+  "signed_on": "2026-12-26"
  },
  {
   "key": "investors.STILLS/0/name",

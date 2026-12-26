@@ -161,7 +161,7 @@ GATE_WORDS = [investors.GATE_NAME, investors.GATE_COVER, investors.DOOR_TITLE, i
               investors.DOOR_BUTTON, investors.PROTEIN_LABEL, investors.PROTEIN_LINE, investors.PROTEIN_CREDIT,
               investors.PROTEIN_ALT, investors.CATALOG_LABEL, investors.CATALOG_LINE, investors.RESEARCH_LABEL,
               investors.RESEARCH_CHECKED, investors.RESEARCH_RETRACED, investors.RECORD_LABEL,
-              investors.RECORD_BIG, investors.RECORD_REST, investors.READERS_LABEL, investors.READERS_BIG,
+              investors.READERS_LABEL, investors.READERS_BIG,
               investors.READERS_REST, investors.READERS_SMALL, investors.FILM_LABEL, investors.FILM_TITLE,
               investors.FILM_ALT, investors.FOOT_LINK, investors.FOOT_LINE, investors.HIDDEN_CLOSE,
               investors.HIDDEN_PAUSE] + [s["name"] for s in investors.STILLS] + [s["alt"] for s in investors.STILLS]
@@ -170,8 +170,9 @@ GATE_WORDS = [investors.GATE_NAME, investors.GATE_COVER, investors.DOOR_TITLE, i
 def test_gate_words_are_the_tickets_words_exactly():
     assert investors.GATE_COVER == "An open record of diseases, medicines and proteins, and what is known about each."
     assert investors.DOOR_ASK.format(email=investors.CONTACT) == "To ask for one, write to hello@moonlightclues.com."
+    # Ticket POLISH1: the numbers come from api.page_counts() (tests/test_zz_polish1.py); the words are as they were.
     assert investors.RECORD_BIG + " " + investors.RECORD_REST == (
-        "6,931 pages: 3,113 diseases \u00b7 2,820 medicines \u00b7 998 proteins.")
+        "{pages} pages: {diseases} diseases \u00b7 {medicines} medicines \u00b7 {proteins} proteins.")
     # MAIN 16 (20 Dec 2026, ticket INV4): the readers' two lines in new words, signed by Shreshth.
     assert investors.READERS_BIG + " " + investors.READERS_REST == ("1,187,793 times in 30 days, someone outside our team"
                                                                     " asked Moonlight for a page or for data.")

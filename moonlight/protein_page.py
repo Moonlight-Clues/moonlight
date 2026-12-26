@@ -914,6 +914,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS
                               + R2_PROTEIN_CSS + (R2_PROTEIN_SHAPE_CSS if figure else "")
                               + (science_box.CSS if science else "")  # SCI1c, before r2_style.CSS
+                              + (science_box.FOLD_CSS if science and science_box.folds(science_row(row)) else "")  # POLISH1
                               + (science_box.SHOW_CSS if gold else "")  # SCI1d
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
