@@ -9565,6 +9565,34 @@
   "signed_on": "2026-12-26"
  },
  {
+  "key": "investors.DIRECTION_LABEL",
+  "file": "moonlight/investors.py",
+  "text": "Direction",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "investors.DIRECTION_LEAD",
+  "file": "moonlight/investors.py",
+  "text": "Some diseases come from a protein doing too much, others from too little. A medicine that pushes the wrong way can make things worse.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "investors.DIRECTION_MATCH",
+  "file": "moonlight/investors.py",
+  "text": "Where specialists have recorded the answer, ours matched theirs 2,528 times out of 2,556.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "investors.DIRECTION_SMALL",
+  "file": "moonlight/investors.py",
+  "text": "Counted 25 December 2026.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
   "key": "investors.STILLS/0/name",
   "file": "moonlight/investors.py",
   "text": "cystic fibrosis",

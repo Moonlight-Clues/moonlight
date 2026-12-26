@@ -31,7 +31,8 @@ CHECKED = ("We checked 4,631 of Moonlight’s “Approved” cards against offic
            "https://doi.org/10.5281/zenodo.24549100")
 RETRACED = ("We retraced a 2006 treatment for a rare diabetes in babies through public data.",
             "https://doi.org/10.5281/zenodo.25537562")
-CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "c-engineering", "c-filmhead", "c-film"]
+CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers", "c-engineering", "c-filmhead",
+         "c-film"]  # c-direction: ticket INV5
 
 
 # ---- A. the footer -------------------------------------------------------------------------------------------------

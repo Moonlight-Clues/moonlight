@@ -151,7 +151,8 @@ Where things really live today (the six steps above are the idea; this is the co
   off unless HOME_V2_ENABLED is set), investors.py (ticket INV1: the password gate at /investors and
   the investors page behind it; its words, both PDFs and the booking link are read at run time
   from the private folder /investors-private and three Secret Manager settings, never from the
-  repo; ticket FTR3: the public gate runs catalog, research (both papers by DOI), record, readers, film at every width; scripts/investors_hash.py makes the password hash; off unless INVESTORS_PAGE_ENABLED is set), home_v3.py and home3d/view.js (ticket HOME3: the new home page, off unless
+  repo; ticket FTR3: the public gate runs catalog, research (both papers by DOI), record, readers, film at every width; ticket INV5, Shreshth's written yes under the V2.0 freeze and words signed by Shreshth, 2026-12-26: the gate's Direction section,
+  after the record and its stills, a full row on a desktop, and page.json's optional today_direction, drawn under the accuracy figure when it is there; scripts/investors_hash.py makes the password hash; off unless INVESTORS_PAGE_ENABLED is set), home_v3.py and home3d/view.js (ticket HOME3: the new home page, off unless
   HOME_V3_ENABLED is set; ERBB2's 3D view opens in its card, loaded only on the tap, served at /home3d/; ticket HOME4,
   V2.0: browse tiles with 14 px corners and Space Grotesk names, 16 px, 650, and under 360 px six tiles in two even
   columns; while SCIENTIST_VIEW_ENABLED is on and ERBB2 has a science row, ERBB2's card has one text link after the 3D
