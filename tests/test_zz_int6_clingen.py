@@ -1,11 +1,11 @@
 """Ticket INT6 (MAIN 18, 26 Dec 2026). ClinGen's gene dosage rulings on a disease page and in the science box.
 
 EXAMPLE: ClinGen scores losing one copy of ABCD1 as 3 for adrenoleukodystrophy (MONDO_0018544). That page, and no
-other, says "ClinGen: losing one copy of ABCD1 causes adrenoleukodystrophy. Evidence: Sufficient evidence for dosage
-pathogenicity." and the line opens ClinGen's report for ABCD1. ClinGen scores all eight Leigh syndrome genes
-(MONDO_0009723) as 30, "both copies", so that page shows nothing.
+other, says "ClinGen on losing one copy of ABCD1 in adrenoleukodystrophy: Sufficient evidence for dosage pathogenicity."
+and the line opens ClinGen's report for ABCD1. Under it: "ABCD1 is on the X chromosome, so males have only one copy."
+ClinGen scores all eight Leigh syndrome genes (MONDO_0009723) as 30, "both copies", so that page shows nothing.
 
-The words are PENDING. No network: the committed file, a real saved disease page, and the protein page's own code.
+Shreshth's written yes under the V2.0 freeze, 26 Dec 2026, and the signed words were given in MAIN 18. No network: the committed file, a real saved disease page, and the protein page's own code.
 INT6_BUILD=<folder with pages.sqlite and proteins.sqlite> also counts the pages of a real build.
 """
 
@@ -30,9 +30,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 FIX = ROOT / "tests" / "fixtures" / "emp1" / "hypertensive_disorder_page.json.gz"
 RECORD = {"release": "26.12", "copy_built": "2026-12-20T00:00:00Z", "trials_checked": "2026-12-22"}
 REPORT = "https://search.clinicalgenome.org/kb/gene-dosage/"
-SAID = {3: "Sufficient evidence for dosage pathogenicity", 2: "Some evidence for dosage pathogenicity",
-        1: "Little evidence for dosage pathogenicity"}
-NEVER = {0: "No evidence available", 30: "Gene associated with autosomal recessive phenotype",
+SAID = {3: "Sufficient evidence for dosage pathogenicity", 2: "Some evidence for dosage pathogenicity"}
+NEVER = {0: "No evidence available", 1: "Little evidence for dosage pathogenicity", 30: "Gene associated with autosomal recessive phenotype",
          40: "Dosage sensitivity unlikely"}
 CREDIT = ("Gene Dosage Sensitivity classification obtained from the Clinical Genome Resource "
           "(www.clinicalgenome.org), accessed 26 Dec 2026.")
@@ -56,9 +55,10 @@ def on(monkeypatch):
     monkeypatch.setenv(protein_science.SETTING, "1")
 
 
-def _rows(monkeypatch, *rows):
+def _rows(monkeypatch, *rows, chromosome="17"):
     """Put these rulings in place of the committed file's: (gene, disease id, kind, score)."""
-    found = [{"gene": g, "disease_id": d, "kind": k, "score": s, "wording": {**SAID, **NEVER}[s], "report": REPORT + g}
+    found = [{"gene": g, "disease_id": d, "kind": k, "score": s, "wording": {**SAID, **NEVER}[s], "report": REPORT + g,
+              "chromosome": chromosome}
              for g, d, k, s in rows]
     monkeypatch.setattr(clingen_dosage, "_document", lambda: {"file_date": "2026-12-26", "rows": found})
     clingen_dosage._shown.cache_clear()
@@ -124,23 +124,26 @@ def test_switch_off_changes_no_byte(monkeypatch, value):
 
 def test_a_pair_clingen_names_shows_one_line_with_its_link(on):
     group = _group(_disease())
-    assert _text(group) == ("Gene dosage (ClinGen) ClinGen: losing one copy of ABCD1 causes adrenoleukodystrophy. "
-                            "Evidence: Sufficient evidence for dosage pathogenicity. " + CREDIT.replace(
+    assert _text(group) == ("Gene dosage (ClinGen) ClinGen on losing one copy of ABCD1 in adrenoleukodystrophy: "
+                            "Sufficient evidence for dosage pathogenicity. "
+                            "ABCD1 is on the X chromosome, so males have only one copy. " + CREDIT.replace(
                                 "(www.clinicalgenome.org)", "( www.clinicalgenome.org )"))
     assert group.count("<li>") == 1
     assert re.findall(r'href="([^"]*)"', group) == [REPORT + "ABCD1", "https://www.clinicalgenome.org"]
 
 
 def test_the_gain_line(on, monkeypatch):
-    _rows(monkeypatch, ("PLP1", "MONDO_0018544", "loss", 3), ("PLP1", "MONDO_0018544", "gain", 1))
+    _rows(monkeypatch, ("PLP1", "MONDO_0018544", "loss", 3), ("PLP1", "MONDO_0018544", "gain", 2), chromosome="X")
     said = _text(_group(_disease()))
-    assert ("ClinGen: gaining a copy of PLP1 causes adrenoleukodystrophy. "
-            "Evidence: Little evidence for dosage pathogenicity.") in said
-    assert said.index("losing one copy") < said.index("gaining a copy")
+    order = ["ClinGen on losing one copy of PLP1 in adrenoleukodystrophy: Sufficient evidence for dosage pathogenicity.",
+             "ClinGen on gaining a copy of PLP1 in adrenoleukodystrophy: Some evidence for dosage pathogenicity.",
+             "PLP1 is on the X chromosome, so males have only one copy."]
+    assert [said.count(one) for one in order] == [1, 1, 1]  # the X sentence once, under both of the gene's lines
+    assert sorted(order, key=said.index) == order
 
 
 @pytest.mark.parametrize("score", sorted(NEVER))
-def test_scores_0_30_and_40_show_nothing(on, monkeypatch, score):
+def test_scores_0_1_30_and_40_show_nothing(on, monkeypatch, score):
     for kind in ("loss", "gain"):
         _rows(monkeypatch, ("ERBB2", "MONDO_0018544", kind, score))
         assert _group(_disease()) == ""
@@ -175,8 +178,8 @@ def test_the_science_box_has_it_after_sci2_s_parts(on, monkeypatch):
     monkeypatch.setattr(protein_page, "pathway_facts", lambda _row: facts)
     page = _protein("ERBB2", ("MONDO_0018544", "x", "adrenoleukodystrophy"))
     part = _part(page)
-    assert ("ClinGen: losing one copy of ERBB2 causes adrenoleukodystrophy. "
-            "Evidence: Some evidence for dosage pathogenicity.") in _text(part)
+    assert ("ClinGen on losing one copy of ERBB2 in adrenoleukodystrophy: "
+            "Some evidence for dosage pathogenicity.") in _text(part)
     assert re.findall(r'href="([^"]*)"', part) == [REPORT + "ERBB2", "https://www.clinicalgenome.org"]
     places = [page.index(f'id="{i}"') for i in ("sci-paths-h", "sci-lof-h", "sci-dosage-h", "sci-ids-h")]
     assert places == sorted(places)
@@ -193,12 +196,35 @@ def test_no_box_no_line(on, monkeypatch):
     assert "clinicalgenome" not in _protein("ERBB2", ("MONDO_0018544", "x", "x"))
 
 
+# ------------------------------------------------------------------ the X chromosome
+
+def test_f9_carries_the_x_sentence_on_both_pages_and_an_autosomal_gene_does_not(on):
+    """The committed file: F9 is on X; COL1A1 (osteogenesis imperfecta) is on chromosome 17."""
+    sentence = "F9 is on the X chromosome, so males have only one copy."
+    for drawn in (_group(_disease("MONDO_0010604", "hemophilia B")),
+                  _part(_protein("F9", ("MONDO_0010604", "hemophilia-b", "hemophilia B")))):
+        said = _text(drawn)
+        assert said.count(sentence) == 1 and "ClinGen on losing one copy of F9 in hemophilia B:" in said
+        assert said.index("ClinGen on losing") < said.index(sentence) < said.index("Gene Dosage Sensitivity")
+    for drawn in (_group(_disease("MONDO_0008146", "osteogenesis imperfecta type 1")),
+                  _part(_protein("COL1A1", ("MONDO_0008146", "osteogenesis-imperfecta-type-1", "osteogenesis imperfecta type 1")))):
+        assert "ClinGen on losing one copy of COL1A1 in osteogenesis imperfecta type 1:" in _text(drawn)
+        assert "chromosome" not in drawn and "males" not in drawn
+
+
+def test_each_x_gene_s_sentence_sits_under_its_own_line(on, monkeypatch):
+    _rows(monkeypatch, ("A1", "MONDO_0018544", "loss", 3), ("B1", "MONDO_0018544", "loss", 3), chromosome="X")
+    said = _text(_group(_disease()))
+    places = [said.index(w) for w in ("copy of A1 in", "A1 is on the X", "copy of B1 in", "B1 is on the X")]
+    assert places == sorted(places)
+
+
 # ------------------------------------------------------------------ what it never says
 
 def test_no_direction_ranking_or_medicine_word(on):
     """Every line the committed file can draw, with a neutral disease name."""
     rows = [r for r in clingen_dosage._document()["rows"] if r["score"] in clingen_dosage.SHOWN]
-    assert len(rows) == 564
+    assert len(rows) == 446
     said = " ".join(clingen_dosage.line(dict(r, gene="G"), "D") for r in rows) + _text(_group(_disease()))
     assert not re.search(r"\b(up|down|turns?|raises?|lowers?|increases?|decreases?|activat\w*|inhibit\w*|block\w*|more|less|"
                          r"better|likel\w*|medicines?|drugs?|treat\w*|direction|points?|rank\w*|price|paid)\b", said, re.I)
@@ -222,28 +248,39 @@ def test_the_committed_file():
     assert (found["url"], found["file_date"], found["licence"]) == (builder.URL, "2026-12-26", "CC0 1.0")
     assert found["sha256"] == "6f201e68f3103f24e9037bde7d0d0a077780a9032e226ab6397fc9709644196e"  # the file INT6S counted
     for row in found["rows"]:
-        assert set(row) == {"gene", "disease_id", "kind", "score", "wording", "report"}
+        assert set(row) == {"gene", "chromosome", "disease_id", "kind", "score", "wording", "report"}
         assert re.fullmatch(r"MONDO_\d{7}", row["disease_id"]) and row["kind"] in ("loss", "gain")
         assert row["wording"] == {**SAID, **NEVER}[row["score"]] and row["report"] == REPORT + row["gene"]
 
 
-HEAD = ["Gene Symbol", "Haploinsufficiency Score", "Haploinsufficiency Description", "Triplosensitivity Score",
+HEAD = ["Gene Symbol", "Genomic Location", "Haploinsufficiency Score", "Haploinsufficiency Description", "Triplosensitivity Score",
         "Triplosensitivity Description", "Haploinsufficiency Disease ID", "Triplosensitivity Disease ID"]
 
 
-def _file(*rows, day="#26 Dec,2026"):
-    return "\n".join(["#ClinGen Gene Curation Results", day, "#" + "\t".join(HEAD), *("\t".join(r) for r in rows)]) + "\n"
+def _file(*rows, day="#26 Dec,2026", where="chr1:5-9"):
+    return "\n".join(["#ClinGen Gene Curation Results", day, "#" + "\t".join(HEAD), *("\t".join((r[0], where, *r[1:])) for r in rows)]) + "\n"
 
 
 def test_the_builder_reads_the_file_s_own_words():
     found = builder.document(_file(
-        ("B1", "3", SAID[3], "1", SAID[1], "MONDO:0000002", "MONDO:0000003"),
+        ("B1", "3", SAID[3], "1", NEVER[1], "MONDO:0000002", "MONDO:0000003"),
         ("A1", "30", NEVER[30], "Not yet evaluated", "Not yet evaluated", "MONDO:0000001", "MONDO:0000001"),
-        ("C1", "1", SAID[1], "-1", "", "", "MONDO:0000004"),       # no disease id; a score ClinGen gives no words
+        ("C1", "1", NEVER[1], "-1", "", "", "MONDO:0000004"),       # no disease id; a score ClinGen gives no words
         ("D1", "2", SAID[2], "0", NEVER[0], "OMIM:1", "")))
     assert [(r["gene"], r["disease_id"], r["kind"], r["score"]) for r in found["rows"]] == [
         ("A1", "MONDO_0000001", "loss", 30), ("B1", "MONDO_0000002", "loss", 3), ("B1", "MONDO_0000003", "gain", 1)]
-    assert found["file_date"] == "2026-12-26"
+    assert found["file_date"] == "2026-12-26" and {r["chromosome"] for r in found["rows"]} == {"1"}
+
+
+def test_the_builder_reads_the_chromosome_and_stops_on_a_shown_gene_that_x_and_y_share():
+    row = ("A1", "3", SAID[3], "0", NEVER[0], "MONDO:0000001", "")
+    assert builder.document(_file(row, where="chrX:139530739-139563459"))["rows"][0]["chromosome"] == "X"
+    for shared in ("chrX:624344-659411", "chrX:155997581-156013016"):
+        with pytest.raises(builder.BuildError):
+            builder.document(_file(row, where=shared))
+    for odd in ("", "X", "chrUn:1-2"):
+        with pytest.raises(builder.BuildError):
+            builder.document(_file(row, where=odd))
 
 
 @pytest.mark.parametrize("text", [
@@ -265,8 +302,11 @@ def test_the_counts_on_a_real_build():
     assert found[1:3] == [113, 182]  # INT6S's counts: any score
 
 
-def test_the_words_are_pending():
+def test_the_words_are_signed():
     rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
-    for name in ("TITLE", "LOSS", "GAIN", "CREDIT"):
-        assert rows[f"clingen_dosage.{name}"]["text"] == getattr(clingen_dosage, name)
-        assert rows[f"clingen_dosage.{name}"]["signed_by"] == "Pending V2.0"
+    for name, log in (("TITLE", "L38"), ("LOSS", "L39"), ("GAIN", "L40"), ("CREDIT", "L41"), ("ON_X", "L43")):
+        row = rows[f"clingen_dosage.{name}"]
+        assert row["text"] == getattr(clingen_dosage, name)
+        assert (row["signed_by"], row["signed_on"], row["log"]) == ("Shreshth", "2026-12-26", log)
+    for n in (0, 1):
+        assert rows[f"guide_page.CLINGEN_SOURCE/{n}"]["signed_by"] == "Shreshth"

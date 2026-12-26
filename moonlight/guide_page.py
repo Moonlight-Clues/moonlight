@@ -261,7 +261,7 @@ SCIENTIST_SOURCES = (
 
 
 # Ticket INT6 (MAIN 18). ClinGen's row, after those two, only while CLINGEN_DOSAGE_ENABLED is on. Not in SOURCES, for the
-# same reason. PENDING: nobody has signed its words.
+# same reason. Words signed Shreshth 2026-12-26, log L42.
 CLINGEN_SOURCE = ("ClinGen", "Gene dosage rulings", "CC0 1.0.")
 
 

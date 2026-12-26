@@ -9,7 +9,7 @@ Run by hand; the result is committed. Nothing asks ClinGen at image build or whi
 The file (ClinGen_gene_curation_list_GRCh38.tsv, CC0 1.0) has one row a gene, with a score and a disease id for losing
 one copy (haploinsufficiency) and another pair for gaining one (triplosensitivity). Each pair with a MONDO id and one of
 ClinGen's six scores becomes one row here. A pair with no disease id, an OMIM id, "Not yet evaluated" or any other score
-(VCAN's -1) is left out: ClinGen names no disease there, or gives no ruling. Which scores a page shows is decided in
+(VCAN's -1) is left out: ClinGen names no disease there, or gives no ruling. Each row also keeps the gene's chromosome, from the file's Genomic Location. Which scores a page shows is decided in
 moonlight/clingen_dosage.py, not here. A file whose columns or words are not the ones read on 26 Dec 2026 stops the build.
 
 counts reads a build's own pages.sqlite and proteins.sqlite and prints how many listed pages the file reaches, counted
@@ -31,6 +31,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from moonlight.clingen_dosage import SHOWN  # noqa: E402
+
 URL = "https://ftp.clinicalgenome.org/ClinGen_gene_curation_list_GRCh38.tsv"
 REPORT = "https://search.clinicalgenome.org/kb/gene-dosage/{symbol}"  # ClinGen's own page for the gene, by symbol
 DEFAULT_FILE = ROOT / "ClinGen_gene_curation_list_GRCh38.tsv"
@@ -47,6 +49,10 @@ WORDING = {
 }
 SYMBOL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 MONDO = re.compile(r"MONDO:(\d{7})")
+PLACE = re.compile(r"chr(\d{1,2}|X|Y):(\d+)-(\d+)")
+# The two ends of X (GRCh38) that Y carries too. A male has two copies of a gene there, so the page's X sentence would be
+# untrue. ClinGen scores no gene there 3 or 2 today; if one comes, the build stops and a person decides.
+SHARED_WITH_Y = ((10001, 2781479), (155701383, 156030895))
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
@@ -74,10 +80,22 @@ def genes(text: str):
     if len(head) != 1 or not lines[0].startswith("#ClinGen Gene Curation"):
         raise BuildError("This is not ClinGen's gene curation file.")
     rows = list(csv.DictReader([lines[head[0]][1:], *lines[head[0] + 1:]], delimiter="\t", quoting=csv.QUOTE_NONE))
-    needed = {"Gene Symbol"} | {f"{name} {column}" for _kind, name in KINDS for column in ("Score", "Description", "Disease ID")}
+    needed = {"Gene Symbol", "Genomic Location"} | {
+        f"{name} {column}" for _kind, name in KINDS for column in ("Score", "Description", "Disease ID")}
     if not rows or needed - set(rows[0]):
         raise BuildError(f"Columns missing: {sorted(needed - set(rows[0] if rows else ()))}")
     return file_day(lines[1]), rows
+
+
+def chromosome(gene: dict) -> str:
+    symbol, place = gene["Gene Symbol"].strip(), PLACE.fullmatch(gene["Genomic Location"].strip())
+    if not place:
+        raise BuildError(f"{symbol}: no chromosome in {gene['Genomic Location']!r}")
+    start, end = int(place.group(2)), int(place.group(3))
+    shown = any(gene[f"{name} Score"].strip() in {str(s) for s in SHOWN} for _kind, name in KINDS)
+    if place.group(1) == "X" and shown and any(start <= last and end >= first for first, last in SHARED_WITH_Y):
+        raise BuildError(f"{symbol} is on the part of X that Y carries too: the X sentence would be untrue")
+    return place.group(1)
 
 
 def document(text: str) -> dict:
@@ -94,8 +112,8 @@ def document(text: str) -> dict:
                 continue
             if WORDING.get(int(score)) != words:
                 raise BuildError(f"{symbol}: score {score} with the words {words!r}")
-            out.append({"gene": symbol, "disease_id": f"MONDO_{mondo.group(1)}", "kind": kind, "score": int(score),
-                        "wording": words, "report": REPORT.format(symbol=symbol)})
+            out.append({"gene": symbol, "chromosome": chromosome(gene), "disease_id": f"MONDO_{mondo.group(1)}", "kind": kind,
+                        "score": int(score), "wording": words, "report": REPORT.format(symbol=symbol)})
     out.sort(key=lambda r: (r["gene"], r["kind"] != "loss"))
     if len({(r["gene"], r["kind"]) for r in out}) != len(out):
         raise BuildError("A gene is in the file twice.")
@@ -112,7 +130,6 @@ def write(found: dict, out: pathlib.Path) -> None:
 
 
 def counts(text: str, pages: pathlib.Path, proteins: pathlib.Path) -> dict:
-    from moonlight import clingen_dosage as shown
     _day, found = genes(text)
     rows = document(text)["rows"]
     with sqlite3.connect(f"file:{pages}?mode=ro", uri=True) as con:
@@ -120,17 +137,17 @@ def counts(text: str, pages: pathlib.Path, proteins: pathlib.Path) -> dict:
         named = {i for i, in con.execute("select id from page")}
     with sqlite3.connect(f"file:{proteins}?mode=ro", uri=True) as con:
         symbols = {s for s, in con.execute("select symbol from protein where level = 'listed'")}
-    drawn = [r for r in rows if r["score"] in shown.SHOWN]
+    drawn = [r for r in rows if r["score"] in SHOWN]
     scored = {g["Gene Symbol"].strip() for g in found
-              if any(g[f"{name} Score"].strip() in {str(s) for s in shown.SHOWN} for _kind, name in KINDS)}
+              if any(g[f"{name} Score"].strip() in {str(s) for s in SHOWN} for _kind, name in KINDS)}
     return {
         "genes in the file": len(found),
         "INT6S: listed disease pages ClinGen names, any score": len(listed & {r["disease_id"] for r in rows}),
         "INT6S: listed protein pages with a gene in the file, any score":
             len(symbols & {g["Gene Symbol"].strip() for g in found}),
-        "shown: listed disease pages with a line (score 3, 2 or 1)": len(listed & {r["disease_id"] for r in drawn}),
+        "shown: listed disease pages with a line (score 3 or 2)": len(listed & {r["disease_id"] for r in drawn}),
         "shown: listed protein pages with a line": len(symbols & {r["gene"] for r in drawn if r["disease_id"] in named}),
-        "listed protein pages scored 3, 2 or 1 with no named disease page, so no line":
+        "listed protein pages scored 3 or 2 with no named disease page, so no line":
             sorted((symbols & scored) - {r["gene"] for r in drawn if r["disease_id"] in named}),
         "lines on listed disease pages, by score":
             dict(collections.Counter(r["score"] for r in drawn if r["disease_id"] in listed)),
