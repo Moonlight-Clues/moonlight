@@ -16,9 +16,9 @@ from moonlight import guide_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 UNIPROT_ROW = ('<li><b>UniProt</b> <span class="gp-what">Protein ids, sizes and binding sites</span>'
-               '<small>CC BY 4.0.</small></li>')
+               f'<small>{guide_page.unbroken("Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.")}</small></li>')  # GUIDE1 (MAIN 17, 26 Dec 2026)
 PDB_ROW = ('<li><b>Protein Data Bank</b> <span class="gp-what">Lab-measured protein structures</span>'
-           '<small>CC0 1.0.</small></li>')
+           f'<small>{guide_page.unbroken("Source: Protein Data Bank, as listed by UniProt. CC0 1.0.")}</small></li>')  # GUIDE1 (MAIN 17, 26 Dec 2026)
 KEPT_UNIPROT = guide_page.source_row(*guide_page.SOURCES[3], "gp-what")
 
 
@@ -65,7 +65,8 @@ def test_the_words_are_pending_v2_with_logs_l18_and_l19():
             "guide_page.SCIENTIST_SOURCES/0/1": ("Protein ids, sizes and binding sites", "L18"),
             "guide_page.SCIENTIST_SOURCES/1/0": ("Protein Data Bank", "L19"),
             "guide_page.SCIENTIST_SOURCES/1/1": ("Lab-measured protein structures", "L19")}
+    credits = {"guide_page.SCIENTIST_SOURCES/0/2", "guide_page.SCIENTIST_SOURCES/1/2"}  # GUIDE1 (MAIN 17, 26 Dec 2026)
     for key, (text, log) in want.items():
         r = rows[key]
         assert (r["text"], r["signed_by"], r["log"], r["file"]) == (text, "Shreshth", log, "moonlight/guide_page.py")
-    assert not any(k.startswith("guide_page.SCIENTIST_SOURCES") and k not in want for k in rows)
+    assert not any(k.startswith("guide_page.SCIENTIST_SOURCES") and k not in want and k not in credits for k in rows)

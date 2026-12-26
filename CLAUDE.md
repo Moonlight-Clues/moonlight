@@ -131,7 +131,9 @@ Where things really live today (the six steps above are the idea; this is the co
   chosen page first, from everyday_words.json; checked at image build by
   scripts/check_everyday_words.py), list_spellings.py (ticket MEDS1: WHO and
   US/UK spellings as other names of a medicine, from list_spellings.json), guide_page.py (/guide, drawn on the server; off unless
-  GUIDE_PAGE_ENABLED is set), add_page.py (/add, tickets AG7 and AG7b: the registry address,
+  GUIDE_PAGE_ENABLED is set; ticket GUIDE1, words signed by Shreshth 2026-12-26: "Folded boxes" and "Sources" are closed
+  folds, /guide#sources opens Sources; a line about a page or box behind a switch is drawn only while that switch is on;
+  its new licence words and "Records we link to" are not in SOURCES, which /add, llms.txt and the MCP read), add_page.py (/add, tickets AG7 and AG7b: the registry address,
   setup steps, the tools and six example prompts read from mcp_words.json, the sources and the safety line,
   drawn on the server; off unless AGENTS_PAGE_ENABLED is set; /agents answers 302 to it; server.json at the
   repo root is the MCP registry file, remote, namespace com.moonlightclues/moonlight, address

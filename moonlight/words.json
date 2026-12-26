@@ -3838,6 +3838,230 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "guide_page.KINDS_PRINT",
+  "file": "moonlight/guide_page.py",
+  "text": "Print this page gives a dated copy with the source of each card.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.FINDING_ADD",
+  "file": "moonlight/guide_page.py",
+  "text": "An AI assistant can read the same pages through Moonlight's connector. How to add it: {link}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.DEPARTMENTS_TITLE",
+  "file": "moonlight/guide_page.py",
+  "text": "Browsing by hospital department (beta)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.DEPARTMENTS_LINE",
+  "file": "moonlight/guide_page.py",
+  "text": "{link} groups diseases the way a hospital does, such as Cardiology. Each department page counts its diseases with an approved medicine and with a recruiting trial. A disease page says which department it is in.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.DEPARTMENTS_EMAIL",
+  "file": "moonlight/guide_page.py",
+  "text": "You can ask for one email a week about a department.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.CLUES_LEFT_OUT",
+  "file": "moonlight/guide_page.py",
+  "text": "Some medicines are left out because they push the protein the wrong way for this disease. The page says how many. The full list, with a source for each, is in Moonlight's public code.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.BOXES_MORE/0/0",
+  "file": "moonlight/guide_page.py",
+  "text": "Approved for a narrower disease:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.BOXES_MORE/0/1",
+  "file": "moonlight/guide_page.py",
+  "text": "medicines approved for a kind of this disease, not for all of it.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.BOXES_MORE/1/0",
+  "file": "moonlight/guide_page.py",
+  "text": "On the In trials tab,",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.BOXES_MORE/1/1",
+  "file": "moonlight/guide_page.py",
+  "text": "three more boxes, some open and some folded: medicines not acting on the most linked proteins; medicines not approved anywhere yet; medicines found only on ClinicalTrials.gov.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.BOXES_MORE/2/0",
+  "file": "moonlight/guide_page.py",
+  "text": "On New clues:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.BOXES_MORE/2/1",
+  "file": "moonlight/guide_page.py",
+  "text": "clues that push the opposite way to the approved medicines sit in a folded box at the bottom.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.TRIALS_PAGE_LINE",
+  "file": "moonlight/guide_page.py",
+  "text": "The {link} page lists recruiting trials for any disease, by country.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.TRIAL_ROW_LINES/0",
+  "file": "moonlight/guide_page.py",
+  "text": "A row names the trial's sponsor, as the register gives it. A sponsor's name is not a recommendation.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.TRIAL_ROW_LINES/1",
+  "file": "moonlight/guide_page.py",
+  "text": "If a trial stopped early, was paused or was withdrawn, the row may give the reason in a few words. The sponsor wrote the reason on the register, and Open Targets' program sorted it into a group. We read every reason sorted under safety, and removed those the register's words did not support. One trial stopping says nothing certain about the medicine.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.EXPANDED_TITLE",
+  "file": "moonlight/guide_page.py",
+  "text": "Expanded access records",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.EXPANDED_LINE",
+  "file": "moonlight/guide_page.py",
+  "text": "Some disease pages have a box with this name. Each record is a register entry saying a company or hospital may give a medicine that is still being studied to a patient outside a trial. A record is not an offer and not advice. A doctor has to ask. All records: {link}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.PROTEIN_VIEW",
+  "file": "moonlight/guide_page.py",
+  "text": "View in 3D opens the shape so you can turn it.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.PROTEIN_SCIENCE/0",
+  "file": "moonlight/guide_page.py",
+  "text": "For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its binding sites.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.PROTEIN_SCIENCE/1",
+  "file": "moonlight/guide_page.py",
+  "text": "Show on the shape marks one amino acid in gold.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.SCIENTIST_SOURCES/0/2",
+  "file": "moonlight/guide_page.py",
+  "text": "Source: UniProt. CC BY 4.0. Ensembl id from Open Targets.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.SCIENTIST_SOURCES/1/2",
+  "file": "moonlight/guide_page.py",
+  "text": "Source: Protein Data Bank, as listed by UniProt. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.GUIDE_CREDITS/FDA",
+  "file": "moonlight/guide_page.py",
+  "text": "Approval years also read from the FDA Purple Book.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_TITLE",
+  "file": "moonlight/guide_page.py",
+  "text": "Records we link to",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_LINE",
+  "file": "moonlight/guide_page.py",
+  "text": "These are linked from cards as evidence. Moonlight does not copy their data.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_SOURCES/0",
+  "file": "moonlight/guide_page.py",
+  "text": "Therapeutic Target Database",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_SOURCES/1",
+  "file": "moonlight/guide_page.py",
+  "text": "USAN drug-name finder",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_SOURCES/2",
+  "file": "moonlight/guide_page.py",
+  "text": "eMC, the UK medicines compendium",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_SOURCES/3",
+  "file": "moonlight/guide_page.py",
+  "text": "Federal Register",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.LINKED_SOURCES/4",
+  "file": "moonlight/guide_page.py",
+  "text": "Company statements",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.CHANGED_TITLE",
+  "file": "moonlight/guide_page.py",
+  "text": "What changed",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
+  "key": "guide_page.CHANGED_LINE",
+  "file": "moonlight/guide_page.py",
+  "text": "What changed lists the differences between two releases of the database, and our own corrections. It is not news of new approvals. Every change: {link}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
+ },
+ {
   "key": "home_page.H1",
   "file": "moonlight/home_page.py",
   "text": "An open-source explorer of diseases, medicines and proteins, built from public research data.",

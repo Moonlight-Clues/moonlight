@@ -130,13 +130,12 @@ def test_switch_off_guide_is_byte_identical_to_main(monkeypatch):
     assert "Rare disease descriptions" not in page
     names = [name for name, _what, _credit in source_rows(page)]
     assert names == list(MAIN_SOURCE_NAMES)
-    assert source_part(page) == guide_page._part(
-        "sources", guide_page.SOURCES_TITLE,
-        '<ul class="gp-sources">' + "".join(
-            guide_page.source_row(name, what, credit, "gp-what")  # SRC2: the one shared row
-            for name, what, credit in guide_page.SOURCES
-        ) + "</ul>",
-    )
+    # GUIDE1 (MAIN 17, 26 Dec 2026): the list sits in a fold, and the FDA row's credit ends in one more sentence.
+    assert ('<ul class="gp-sources">' + "".join(
+        guide_page.source_row(name, what, credit + (" Approval years also read from the FDA Purple Book."
+                                                    if name == "FDA" else ""), "gp-what")  # SRC2: the one shared row
+        for name, what, credit in guide_page.SOURCES
+    ) + "</ul>") in source_part(page)
 
 
 def test_switch_on_adds_exactly_the_two_rows_after_open_targets(monkeypatch):
