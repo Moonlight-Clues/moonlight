@@ -35,8 +35,8 @@ RETENTION_LINK_URL = "https://umami.is/privacy"
 SITE_HEADING = "What the website counts"  # signed Shreshth 2026-12-12
 UMAMI_LINE = "The website counts visits with Umami, which sets no cookies: it receives the site's name, your screen size and language, the name of the site you came from and the first part of the page address, and it works out your country from your IP address, but it never receives the disease or anything you type."  # signed Shreshth 2026-12-12
 ADD_PAGE_LINE = "On the Add page, a tap on a copy button is counted by the button's name, with no words."  # signed Shreshth 2026-12-12
-# Ticket METER1 (MAIN 18): drawn only while API_COUNTS_ENABLED is on. Pending Shreshth's signature (words.json).
-API_LINE = "Calls to the site's data addresses are counted with one line each: which address pattern, a two-letter country code, whether it worked, how long it took, the kind of caller, and the day. No search words, addresses or accounts are recorded."
+# Ticket METER1 (MAIN 18): drawn only while API_COUNTS_ENABLED is on.
+API_LINE = "Calls to the site's data addresses are counted with one line each: which address pattern, a two-letter country code, whether it worked, how long it took, the kind of caller, and the day. No search words, addresses or accounts are recorded."  # signed Shreshth 2026-12-26
 CONTACT_HEADING = "Contact"  # signed Shreshth 2026-12-12
 CONTACT_LINE = "Questions about this page, or something you want removed or corrected:"  # signed Shreshth 2026-12-12
 

@@ -1,4 +1,5 @@
 """Ticket METER1 (MAIN 18). Counting calls to the site's data addresses.
+Shreshth's yes under the V2.0 freeze, 26 Dec 2026, given in MAIN 18; the privacy sentence is signed the same day.
 
 EXAMPLE (each is a test below):
 - Switch off: no line, and the answer is main's.
