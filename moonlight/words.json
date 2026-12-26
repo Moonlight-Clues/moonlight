@@ -4972,6 +4972,14 @@
   "signed_on": "2026-12-12"
  },
  {
+  "key": "privacy_page.API_LINE",
+  "file": "moonlight/privacy_page.py",
+  "text": "Calls to the site's data addresses are counted with one line each: which address pattern, a two-letter country code, whether it worked, how long it took, the kind of caller, and the day. No search words, addresses or accounts are recorded.",
+  "signed_by": "Pending V2.0",
+  "signed_on": "2026-12-26",
+  "log": "L45"
+ },
+ {
   "key": "privacy_page.CONTACT_HEADING",
   "file": "moonlight/privacy_page.py",
   "text": "Contact",

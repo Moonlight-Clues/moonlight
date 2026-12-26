@@ -15,7 +15,7 @@ Ticket DOCTOR2: alerts_privacy.section() adds an Alerts section only while DOCTO
 words live in alerts_privacy.py until Shreshth signs them. Off, the page is exactly as before.
 """
 
-from moonlight import add_page, alerts_privacy, disease_page, site_chrome
+from moonlight import add_page, alerts_privacy, api_counts, disease_page, site_chrome
 from moonlight.disease_page import BRAND, SITE, esc
 
 PATH = "/privacy"
@@ -35,6 +35,8 @@ RETENTION_LINK_URL = "https://umami.is/privacy"
 SITE_HEADING = "What the website counts"  # signed Shreshth 2026-12-12
 UMAMI_LINE = "The website counts visits with Umami, which sets no cookies: it receives the site's name, your screen size and language, the name of the site you came from and the first part of the page address, and it works out your country from your IP address, but it never receives the disease or anything you type."  # signed Shreshth 2026-12-12
 ADD_PAGE_LINE = "On the Add page, a tap on a copy button is counted by the button's name, with no words."  # signed Shreshth 2026-12-12
+# Ticket METER1 (MAIN 18): drawn only while API_COUNTS_ENABLED is on. Pending Shreshth's signature (words.json).
+API_LINE = "Calls to the site's data addresses are counted with one line each: which address pattern, a two-letter country code, whether it worked, how long it took, the kind of caller, and the day. No search words, addresses or accounts are recorded."
 CONTACT_HEADING = "Contact"  # signed Shreshth 2026-12-12
 CONTACT_LINE = "Questions about this page, or something you want removed or corrected:"  # signed Shreshth 2026-12-12
 
@@ -93,6 +95,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str
     """The whole /privacy page. The line about the Add page is drawn only while the Add page is on."""
     add = (f'<p>{esc(ADD_PAGE_LINE)} <a href="{add_page.PATH}">{esc("Add page")}</a></p>\n'
            if add_page.enabled() else "")
+    data = f"<p>{esc(API_LINE)}</p>\n" if api_counts.enabled() else ""  # ticket METER1
     main = (
         f'<div class="intro"><h1>{esc(TITLE)}</h1>\n'
         f'<nav class="pv-contents" aria-label="Contents"><a href="#privacy">{esc(CONTENTS_PRIVACY)}</a>'
@@ -100,7 +103,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "") -> str
         f'<p class="pv-date">{esc(LAST_CHANGED)}</p></div>\n'
         f'<section class="pv-block" id="privacy"><h2>{esc(AGENT_HEADING)}</h2>\n<p>{esc(AGENT_RECORDS)}</p>\n'
         f'<p>{esc(AGENT_NOT_STORED)}</p>\n<p>{_retention()}</p></section>\n'
-        f'<section class="pv-block"><h2>{esc(SITE_HEADING)}</h2>\n<p>{esc(UMAMI_LINE)}</p>\n{add}</section>\n'
+        f'<section class="pv-block"><h2>{esc(SITE_HEADING)}</h2>\n<p>{esc(UMAMI_LINE)}</p>\n{add}{data}</section>\n'
         f'{alerts_privacy.section()}'
         f'{_terms()}'
         f'<section class="pv-block"><h2>{esc(CONTACT_HEADING)}</h2>\n<p>{esc(CONTACT_LINE)} '

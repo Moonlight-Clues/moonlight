@@ -176,7 +176,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Red
 from starlette.concurrency import run_in_threadpool
 
 from moonlight import abbreviations, approval_years, disease_index, disease_search, explain, protein, reports, translate, trials, trial_synonyms, version
-from moonlight import hand_list_moves, medicine_names, not_diseases, page_limit, site_chrome
+from moonlight import api_counts, hand_list_moves, medicine_names, not_diseases, page_limit, site_chrome
 from moonlight.engine import ApprovedMedicine, Neighbour, fetch_neighbours, find_clues
 from moonlight.engine import OPPOSITE_LINE, WRONG_WARNING, looks_wrong, sort_into_tabs
 from moonlight.engine import one_way_proteins, opposite_box, opposite_way
@@ -751,6 +751,10 @@ class _BlockAiBots:
 # crawler gets its 403 and is never counted. It sits outside every page and redirect middleware.
 app.add_middleware(page_limit.PageLimit)
 app.add_middleware(_BlockAiBots)
+
+# Ticket METER1 (MAIN 18). One counting line a call to a data address (moonlight/api_counts.py), off
+# unless API_COUNTS_ENABLED is set. Outside the blocks above, so a refused call is counted too.
+app.add_middleware(api_counts.ApiCounts, routes=lambda: app.routes)
 
 # Added after every other middleware, so it is the outermost: redirects,
 # 404s and the other answers all carry the headers.

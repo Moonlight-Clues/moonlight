@@ -1,0 +1,17 @@
+{
+ "note": "Ticket METER1. Who is calling a data address, from the name it gives itself in User-Agent. api_counts.py looks for each entry as a piece of that name, any case, top to bottom; the first label that matches is counted, and only the label is kept. A call that matches none is 'site' when it comes from Moonlight's own pages, else 'other'. A caller that hides its name is not caught.",
+ "callers": [
+  {
+   "label": "claude",
+   "names": ["Claude-User", "claude-code"]
+  },
+  {
+   "label": "other-agent",
+   "names": ["ChatGPT-User", "Perplexity-User", "MistralAI-User", "Meta-ExternalFetcher", "DuckAssistBot"]
+  },
+  {
+   "label": "crawler",
+   "names": ["ClaudeBot", "Claude-SearchBot", "GPTBot", "OAI-SearchBot", "PerplexityBot", "meta-externalagent", "CCBot", "Reflectionbot", "DataForSeoBot", "MJ12bot", "ElevenlabsCrawler", "Googlebot", "GoogleOther", "bingbot", "DuckDuckBot", "Applebot", "Amazonbot", "Bytespider", "bot/", "crawler", "spider"]
+  }
+ ]
+}
