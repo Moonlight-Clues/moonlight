@@ -31,8 +31,8 @@ SIGNED = {"signed_by": "Shreshth", "signed_on": "2026-12-25"}
 
 # The gate's cells before this ticket, in order. Engineering is inserted after The readers.
 CELLS_BEFORE = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "c-filmhead", "c-film"]
-CELLS_AFTER = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "c-engineering",
-               "c-filmhead", "c-film"]
+CELLS_AFTER = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers", "c-engineering",
+               "c-filmhead", "c-film"]  # c-direction: ticket INV5
 
 
 def _gate():
