@@ -254,6 +254,12 @@ Where things really live today (the six steps above are the idea; this is the co
   binding and active sites as a plain list, the source and empty lines; a plain <details>, works with scripts off;
   links only to rcsb.org, uniprot.org and alphafold.ebi.ac.uk; words L10 to L15 signed Shreshth 2026-12-17 in words.json; no
   page places it yet (R2-PROTEIN does); a protein with no row, or the switch off, draws nothing.
+  Ticket SCI2: two parts come first in the box, Pathways (Reactome; more than 10 fold behind "Show all {n} pathways", one
+  fold per top-level heading) and gene-change counts (gnomAD's loss-of-function seen, expected and upper bound; no part when
+  expected rounds to 0); the closed line names the parts the page has. The data is protein_pathways.json.gz, pinned in
+  protein_pathways_pin.json, read by protein_pathways.py, built once by scripts/build_protein_pathways.py from Open
+  Targets 26.12's target file; the published copy does not hold it, and the MCP answers and panel do not show it. Words
+  signed Shreshth 2026-12-26.
   Ticket SCI1d: each listed site gets "Show on the shape" (L20, its row gold with "Shown in gold" L21, the view's caption "{place} in gold." L22, signed Shreshth 2026-12-17) only with both switches, 3D1's "View in 3D" and the pinned backbone's amino-acid count equal to the row's length (worked out on the server); the script makes the buttons, so none with scripts off or on paper; a tap opens 3D1's view from shape3d.VIEW_GOLD_JS (view.js's /*+gold*/ parts, served under its own name and loaded only on such a page) with that site in gold sticks #E9B45B, day and night; the tapped row in the board's colours (day row #FBF1DC, button border and text #7A5208; night row #3A3320, #E9B45B), "Shown in gold" checked at 4.5:1 or more; VIEW_JS leaves those parts out and is byte for byte as before.
   protein_science_mcp.py (ticket SCI1f, MAIN 15): moonlight_get_protein takes section "science" only when
   asked by name, the row from row_for_slug plus the two L14 source lines with their links, or "science": null

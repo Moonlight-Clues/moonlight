@@ -35,7 +35,8 @@ import test_home3 as home3  # noqa: E402
 import test_app_science_sci1g as sci1g  # noqa: E402  (its tiny proteins.sqlite with ERBB2 and HTT)
 
 from moonlight import (api, disease_page, expanded_access, home_v3, ot_copy,  # noqa: E402
-                       protein_science, protein_shape, r2_style, trials_page, version)
+                       protein_page, protein_science, protein_shape, r2_style, science_box, trials_page,
+                       version)
 
 pytestmark = home3.pytestmark
 built = home3.built
@@ -170,6 +171,12 @@ def test_c_without_the_parameter_the_pages_are_as_on_main(proteins, science):
     for slug in ("erbb2", "htt"):
         page = client.get("/protein/" + slug).text
         assert OLD_DATA_URL not in page
+        if (slug, science) == ("erbb2", True):  # ticket SCI2: its two parts, closed line and CSS out, the rest is main's page
+            facts = protein_page.pathway_facts({"id": protein_science.row_for_slug(slug)["protein_id"], "slug": slug})
+            for new, old in ((science_box.pathways_section(facts), ""), (science_box.counts_section(facts), ""),
+                             (science_box.PARTS_CSS, ""), (science_box.closed_line(True, True), science_box.LINE)):
+                assert new and page.count(new) == 1
+                page = page.replace(new, old)
         assert _sha(page) == MAIN_PROTEIN[(slug, science)], slug
 
 

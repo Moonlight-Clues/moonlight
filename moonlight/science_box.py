@@ -36,6 +36,15 @@ sites" (ALL_SITES, signed Shreshth 2026-12-26). The fold is the last row of the 
 that one list, gives every site its button. Paper prints every site and not the opener. FOLD_CSS goes only on a page whose
 box folds (folds()); a box with 10 or fewer is byte for byte as it was.
 
+Ticket SCI2: two more parts, first in the box, from protein_pathways.facts_for (html's facts):
+- Pathways: Reactome's, each name linking to reactome.org. 10 or fewer show plainly, A to Z. More than 10 and only the
+  opener "Show all {n} pathways" shows; inside it one fold per Reactome top-level heading, with its count. None: no part.
+- Changes that switch this gene off, counted: gnomAD's seen and expected counts and one line by the upper bound
+  (oeUpper), never in a fold. No figures, or an expected count that rounds to 0 (S1PR4, SSTR5): no part.
+The closed line names the parts the page has (closed_line); with neither, the box is byte for byte as it was. LINE stays
+the MCP panel's line too, and ALLOWED_HOSTS stays the panel's three hosts, so no MCP answer changes. PARTS_CSS goes only on
+a page that has a part. Paper prints both parts in full.
+
 Words: L10 to L15 of MAIN's word log, each a words.json row signed by Shreshth on 2026-12-17 with its log number.
 "Tap to open", "Tap to close" (disease_page) and "UniProt id:" (protein_page.P10) are live words reused, not new.
 """
@@ -50,11 +59,37 @@ UNIPROT_ENTRY = "https://www.uniprot.org/uniprotkb/{id}/entry"
 UNIPROT_STRUCTURES = "https://www.uniprot.org/uniprotkb/{id}/entry#structure"
 RCSB_ENTRY = "https://www.rcsb.org/structure/{id}"
 ALPHAFOLD_ENTRY = "https://alphafold.ebi.ac.uk/entry/{id}"
+REACTOME_PATHWAY = "https://reactome.org/content/detail/{id}"  # ticket SCI2
 ALLOWED_HOSTS = ("www.rcsb.org", "www.uniprot.org", "alphafold.ebi.ac.uk")
 
 # L10, the box title and its line. signed Shreshth 2026-12-17.
 TITLE = "For scientists"
 LINE = "Ids, lab-measured structures and binding sites."
+
+# Ticket SCI2, the line built from what the page has. signed Shreshth 2026-12-26. With neither part it is LINE.
+LINE_ITEMS = ("Ids", "lab-measured structures", "binding sites")
+LINE_PATHWAYS = "pathways"
+LINE_COUNTS = "gene-change counts"
+
+# Ticket SCI2, pathways. signed Shreshth 2026-12-26.
+PATHWAYS_HEADING = "Pathways"
+PATHWAYS_LINE = "The chains of steps this protein takes part in, as mapped by Reactome."
+ALL_PATHWAYS = "Show all {n} pathways"
+PATHWAY_GROUP = "{name} ({n})"
+SOURCE_REACTOME = "Source: Reactome, read through Open Targets. CC0 1.0."
+PATHWAYS_SHOWN = 10
+
+# Ticket SCI2, gene-change counts. signed Shreshth 2026-12-26.
+COUNTS_HEADING = "Changes that switch this gene off, counted"
+COUNTS_SENTENCE = "{seen} seen in gnomAD, about {expected} expected."
+FAR_FEWER = "Far fewer than expected."
+FEWER = "Fewer than expected."
+AS_MANY = "About as many as expected, or more."
+COUNTS_COPIES = ("Most people counted carry one switched-off copy and are usually well. Losing both copies can cause "
+                 "disease.")
+COUNTS_SMALL = ("These are counts of gene changes seen in a large study of people. They say nothing about any one person, "
+                "or about a medicine.")
+SOURCE_GNOMAD = "Source: gnomAD, read through Open Targets. CC0 1.0."
 
 # L11, ids and size. signed Shreshth 2026-12-17. "UniProt id:" is protein_page.P10.
 IDS_HEADING = "Ids and size"
@@ -117,6 +152,70 @@ def _size_row(word: str, value) -> str:
         label = word.split("{n}")[0].strip()
         return f'<div class="sci-id"><dt>{esc(label)}</dt><dd><span class="sci-none">{esc(NONE_LISTED)}</span></dd></div>'
     return f'<div class="sci-id sci-size">{esc(word.format(n=num(int(value))))}</div>'
+
+
+def _expected(facts: Optional[dict]) -> int:
+    """Ticket SCI2: the expected count as a whole number, a half rounding up; 0 with no figures."""
+    lof = (facts or {}).get("lof")
+    return int(lof["expected"] + 0.5) if lof else 0
+
+
+def has_pathways(facts: Optional[dict]) -> bool:
+    return bool(facts and facts["pathways"])
+
+
+def has_counts(facts: Optional[dict]) -> bool:
+    """Ticket SCI2: figures, and an expected count that does not round to 0 (too small to say anything)."""
+    return _expected(facts) > 0
+
+
+def has_parts(facts: Optional[dict]) -> bool:
+    return has_pathways(facts) or has_counts(facts)
+
+
+def closed_line(pathways: bool, counts: bool) -> str:
+    items = LINE_ITEMS + ((LINE_PATHWAYS,) if pathways else ()) + ((LINE_COUNTS,) if counts else ())
+    return f"{', '.join(items[:-1])} and {items[-1]}."
+
+
+def _path_fold(kind: str, title: str, inside: str) -> str:
+    return (f'<details class="sci sci-fold {kind}"><summary class="sci-sum"><i class="sci-tri" aria-hidden="true"></i>'
+            f'<span class="sci-t"><span>{esc(title)}</span></span>'
+            f'<span class="sci-tap sci-tap-open">{TAP_OPEN}</span><span class="sci-tap sci-tap-close">{TAP_CLOSE}</span>'
+            f'</summary>{inside}</details>')
+
+
+def pathways_section(facts: Optional[dict]) -> str:
+    if not has_pathways(facts):
+        return ""
+    paths = sorted(facts["pathways"], key=lambda p: (p[1].casefold(), p[0]))
+
+    def links(some: List[list]) -> str:
+        return (f'<ul class="sci-paths">'
+                f'{"".join(f"<li>{_link(REACTOME_PATHWAY.format(id=i), name)}</li>" for i, name, _top in some)}</ul>')
+    if len(paths) <= PATHWAYS_SHOWN:
+        shown = links(paths)
+    else:
+        groups = []
+        for top in sorted({p[2] for p in paths}, key=str.casefold):
+            mine = [p for p in paths if p[2] == top]
+            groups.append(_path_fold("sci-paths-group", PATHWAY_GROUP.format(name=top, n=num(len(mine))), links(mine)))
+        shown = _path_fold("sci-paths-all", ALL_PATHWAYS.format(n=num(len(paths))),
+                           f'<div class="sci-groups">{"".join(groups)}</div>')
+    return (f'<section class="sci-part" aria-labelledby="sci-paths-h"><h3 id="sci-paths-h">{esc(PATHWAYS_HEADING)}</h3>'
+            f'<p class="sci-line">{esc(PATHWAYS_LINE)}</p>{shown}<p class="sci-src">{esc(SOURCE_REACTOME)}</p></section>')
+
+
+def counts_section(facts: Optional[dict]) -> str:
+    if not has_counts(facts):
+        return ""
+    lof = facts["lof"]
+    band = FAR_FEWER if lof["upper"] < 0.35 else FEWER if lof["upper"] < 1 else AS_MANY
+    said = COUNTS_SENTENCE.format(seen=num(lof["seen"]), expected=num(_expected(facts)))
+    return (f'<section class="sci-part" aria-labelledby="sci-lof-h"><h3 id="sci-lof-h">{esc(COUNTS_HEADING)}</h3>'
+            f'<p class="sci-say">{esc(said)}</p><p class="sci-say">{esc(band)}</p>'
+            f'<p class="sci-say">{esc(COUNTS_COPIES)}</p><p class="sci-line">{esc(COUNTS_SMALL)}</p>'
+            f'<p class="sci-src">{esc(SOURCE_GNOMAD)}</p></section>')
 
 
 def ids_section(row: dict) -> str:
@@ -233,15 +332,17 @@ def sites_section(row: dict, symbol: str, buttons: bool = False) -> str:
             f'<p class="sci-line">{esc(SITES_LINE)}</p><ul class="sci-sites"{words}>{"".join(items)}</ul></section>')
 
 
-def html(row: Optional[dict], symbol: str, shape_length: Optional[int] = None) -> str:
+def html(row: Optional[dict], symbol: str, shape_length: Optional[int] = None, facts: Optional[dict] = None) -> str:
     """The closed "For scientists" box for one protein_science row; "" with no row or with the switch off.
-    shape_length (SCI1d): the pinned backbone's number of amino acids, when the page shows "View in 3D"."""
+    shape_length (SCI1d): the pinned backbone's number of amino acids, when the page shows "View in 3D".
+    facts (SCI2): protein_pathways.facts_for this protein, or None."""
     if not row or not protein_science.enabled():
         return ""
+    line = closed_line(has_pathways(facts), has_counts(facts))
     return (f'<details class="sci" id="{BOX_ID}"><summary class="sci-sum"><i class="sci-tri" aria-hidden="true"></i>'
-            f'<span class="sci-t"><span>{esc(TITLE)}</span><small>{esc(LINE)}</small></span>'
+            f'<span class="sci-t"><span>{esc(TITLE)}</span><small>{esc(line)}</small></span>'
             f'<span class="sci-tap sci-tap-open">{TAP_OPEN}</span><span class="sci-tap sci-tap-close">{TAP_CLOSE}</span>'
-            f'</summary><div class="sci-in">{ids_section(row)}{structures_section(row, symbol)}'
+            f'</summary><div class="sci-in">{pathways_section(facts)}{counts_section(facts)}{ids_section(row)}{structures_section(row, symbol)}'
             f'{sites_section(row, symbol, can_show(row, shape_length))}<p class="sci-src">{esc(SOURCE_UNIPROT)}</p></div></details>')
 
 
@@ -289,6 +390,24 @@ FOLD_CSS = """
 .sci-more>summary{padding:8px 0}
 .sci-more>ul{border-top:1px solid var(--line)}
 @media print{.sci-more{break-inside:auto}.sci-more>summary{display:none}.sci-more>ul{border-top:0}}
+"""
+
+# Ticket SCI2: the two new parts. Only on a page that has one, after CSS. Its folds are the box's own (.sci), with no
+# second frame; each level sits a little further in. Paper drops the opener and keeps the top-level headings.
+PARTS_CSS = """
+/* Ticket SCI2: pathways and gene-change counts. */
+.sci-fold{border:0;border-radius:0;margin:0}
+.sci-fold>summary{min-height:44px;padding:4px 0}
+.sci-paths{list-style:none;margin:0;padding:0}
+.sci-paths li{border-top:1px solid var(--line);min-width:0}
+.sci-paths li:first-child{border-top:0}
+.sci-paths a{display:flex;align-items:center;min-height:44px;padding:4px 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.sci-groups{padding-left:19px}
+.sci-paths-group{border-top:1px solid var(--line)}
+.sci-paths-group .sci-t{font-size:14px;overflow-wrap:anywhere}
+.sci-paths-group .sci-paths{padding-left:19px}
+.sci-say{font-size:14px;line-height:1.5;margin:0 0 6px;overflow-wrap:anywhere}
+@media print{.sci-fold{break-inside:auto}.sci-paths-all>summary{display:none}.sci-groups{padding-left:0}.sci-paths a{min-height:0}}
 """
 
 # Ticket SCI1d: the site buttons and the gold row. Only on a page whose box shows them (can_show), after CSS.
