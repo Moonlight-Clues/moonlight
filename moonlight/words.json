@@ -3634,41 +3634,39 @@
   "key": "guide_page.SOURCES/6/0",
   "file": "moonlight/guide_page.py",
   "text": "Reactome",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-26",
-  "log": "L43"
+  "log": "L44"
  },
  {
   "key": "guide_page.SOURCES/6/1",
   "file": "moonlight/guide_page.py",
   "text": "The pathways each protein takes part in",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-26",
-  "log": "L43"
+  "log": "L44"
  },
  {
   "key": "guide_page.SOURCES/6/2",
   "file": "moonlight/guide_page.py",
-  "text": "Read through Open Targets. CC0 1.0.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-26",
-  "log": "L43"
+  "text": "Source: Reactome, read through Open Targets. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
  },
  {
   "key": "guide_page.SOURCES/7/1",
   "file": "moonlight/guide_page.py",
   "text": "How often a gene is found switched off in people",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-26",
-  "log": "L44"
+  "log": "L45"
  },
  {
   "key": "guide_page.SOURCES/7/2",
   "file": "moonlight/guide_page.py",
-  "text": "Read through Open Targets. CC0 1.0.",
-  "signed_by": "Pending V2.0",
-  "signed_on": "2026-12-26",
-  "log": "L44"
+  "text": "Source: gnomAD, read through Open Targets. CC0 1.0.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-26"
  },
  {
   "key": "guide_page.SOURCES/8/1",
@@ -3723,9 +3721,9 @@
   "key": "guide_page.PROTEIN_ONLY_SOURCES/2",
   "file": "moonlight/guide_page.py",
   "text": "Reactome",
-  "signed_by": "Pending V2.0",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-26",
-  "log": "L43"
+  "log": "L44"
  },
  {
   "key": "guide_page.LICENCE_NAMES/3",

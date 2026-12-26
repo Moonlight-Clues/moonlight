@@ -73,9 +73,12 @@ def test_every_source_the_science_box_names_has_a_row():
 
 
 def test_reactome_and_gnomad_follow_alphafold_on_pages_with_proteins(monkeypatch):
-    """SRC4: the two rows, word for word, on /guide, /add and llms.txt; like AlphaFold's, only with proteins on."""
-    rows = (("Reactome", "The pathways each protein takes part in", "Read through Open Targets. CC0 1.0."),
-            ("gnomAD", "How often a gene is found switched off in people", "Read through Open Targets. CC0 1.0."))
+    """SRC4 (MAIN 18; Shreshth's yes under the V2.0 freeze and signature on the words, 26 Dec 2026):
+    the two rows, word for word, on /guide, /add and llms.txt; like AlphaFold's, only with proteins on."""
+    rows = (("Reactome", "The pathways each protein takes part in",
+             "Source: Reactome, read through Open Targets. CC0 1.0."),
+            ("gnomAD", "How often a gene is found switched off in people",
+             "Source: gnomAD, read through Open Targets. CC0 1.0."))
     names = [name for name, _what, _credit in guide_page.SOURCES]
     at = names.index("AlphaFold")
     assert guide_page.SOURCES[at + 1:at + 3] == rows

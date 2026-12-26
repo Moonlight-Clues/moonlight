@@ -204,9 +204,9 @@ SOURCES = (
     ("HGNC", "Protein symbols and names", "CC0 1.0."),  # SRC2: the licence's full name
     ("AlphaFold", "Predicted protein shapes",
      "Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight."),
-    # SRC4: what the For scientists box reads (ticket SCI2). UNSIGNED: both rows' words.
-    ("Reactome", "The pathways each protein takes part in", "Read through Open Targets. CC0 1.0."),
-    ("gnomAD", "How often a gene is found switched off in people", "Read through Open Targets. CC0 1.0."),
+    # SRC4: what the For scientists box reads (ticket SCI2), with that box's own source lines, imported.
+    ("Reactome", "The pathways each protein takes part in", science_box.SOURCE_REACTOME),
+    ("gnomAD", "How often a gene is found switched off in people", science_box.SOURCE_GNOMAD),
     # SRC2: one row per regulator, where the one "FDA, EMA, PMDA" row was. UNSIGNED: the three descriptors.
     ("FDA", "Approvals and boxed warnings, United States",
      "openFDA: CC0 1.0. Labels read on DailyMed. Source: National Library of Medicine."),
