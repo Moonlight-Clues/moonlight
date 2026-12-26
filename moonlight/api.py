@@ -440,7 +440,7 @@ async def _check_hand_lists(_app: FastAPI):
     wider_labels_by_hand()
     card_notes_by_hand()  # ticket LBL1: the hand-written card notes
     label_lines_by_hand()  # ticket SAFE8: a pair that is also on corrections.json stops the app here
-    trial_lines.hidden()  # ticket INT1: the trials whose stop reason is not shown
+    trial_lines.hidden()  # ticket INT1: the stop reasons not shown
     if narrower_hand_on():
         narrower_by_hand()  # ticket NARROW1: read while its switch is on, never otherwise
     hidden_description_ids()  # ticket D2-F: the hand-written list of hidden descriptions
@@ -2064,7 +2064,7 @@ def disease(request: Request, slug: str, tab: str = "", order: str = ""):
                               with_structured_data=_structured_data_on(), medicine_links=links,
                               protein_links=_protein_links(),
                               trials_href=trials_page.href(row["slug"]) if trials_page.enabled() else "",
-                              lines=trial_lines.for_page(row["facts"], _trials), **extras)  # ticket INT1
+                              lines=trial_lines.for_page(row["facts"], _trials, recruiting), **extras)  # ticket INT1
     if guide_page.enabled():
         body = guide_page.with_disease_link(body)  # ticket HP-6: H21, to the guide's disease part
     if trials_page.enabled():

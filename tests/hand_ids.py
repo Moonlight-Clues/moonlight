@@ -71,7 +71,7 @@ IDENTITY.update({
     "trial_drops": ("disease_id", "nct_id"),  # ticket OBS34
     "tree_cuts": ("id",),  # ticket CORR8c
     "label_lines": ("id", "medicine_id", "disease_id"),  # ticket SAFE8
-    "stop_reason_hidden": ("nct_id",),  # ticket INT1; kept last: the snapshot only grows at the end
+    "stop_reason_hidden": ("nct_id", "group"),  # ticket INT1; kept last: the snapshot only grows at the end
 })
 IDENTITY["salt_parents"] = ("id",)
 

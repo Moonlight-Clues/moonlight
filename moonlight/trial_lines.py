@@ -9,8 +9,10 @@ Where the two facts come from, both in moonlight/trials.sqlite:
                   A trials file built before INT1 has no such table: the sponsor shows and no reason does.
 
 A reason shows only on a row whose status is "Stopped early", "Paused" or "Withdrawn before starting", only for a
-group in PHRASES, and not for a trial on the hand list moonlight/stop_reason_hidden.json. Groups keep the order Open
-Targets sent them in, which is A to Z: it is not a ranking.
+group in PHRASES, and not for a trial and group on the hand list moonlight/stop_reason_hidden.json. Groups keep the
+order Open Targets sent them in, which is A to Z: it is not a ranking.
+
+The Recruiting now rows get the sponsor too. They come from the same trials file, but only the script draws them.
 
 web/index.html is frozen, so it is not touched. As label_line_page does (ticket SAFE8), a page that has a line to show
 gets it in its own copy of the script, and the lines themselves in one JSON block, because the script draws the cards
@@ -50,7 +52,7 @@ BOXES = ("being_studied", "more_in_trials", "new_in_trials")  # a page's cards t
 SHOWN = 3  # trial rows a card draws, as disease_page._shown_studies
 
 HIDDEN_FILE = pathlib.Path(__file__).with_name("stop_reason_hidden.json")
-HIDDEN_KEYS = {"nct_id", "reason", "source", "date"}
+HIDDEN_KEYS = {"nct_id", "group", "reason", "source", "date"}
 _NCT = re.compile(r"NCT\d{8}")
 
 # NCT number -> (the sponsor's line, the reason lines: "Reason:" then each phrase; or none)
@@ -65,9 +67,10 @@ def _read_hidden() -> list:
 
 
 @functools.lru_cache(maxsize=1)
-def hidden() -> FrozenSet[str]:
-    """The trials whose reason is not shown. A row holds exactly nct_id, reason (why it is hidden), source (an https
-    link) and date (a real day). A row written another way, or a trial written twice, raises ValueError."""
+def hidden() -> FrozenSet[Tuple[str, str]]:
+    """The (trial, group) pairs not shown; the trial's other groups stay. A row holds exactly nct_id, group (Open
+    Targets' name, one of PHRASES), reason (why it is hidden), source (an https link) and date (a real day). A row
+    written another way, or the same trial and group twice, raises ValueError."""
     rows = _read_hidden()
     if not isinstance(rows, list):
         raise ValueError("stop_reason_hidden.json must hold a list.")
@@ -75,12 +78,14 @@ def hidden() -> FrozenSet[str]:
     for row in rows:
         if (not isinstance(row, dict) or set(row) != HIDDEN_KEYS
                 or not all(isinstance(value, str) and value.strip() for value in row.values())
-                or not _NCT.fullmatch(row["nct_id"]) or not row["source"].startswith("https://")):
+                or not _NCT.fullmatch(row["nct_id"]) or row["group"] not in PHRASES
+                or not row["source"].startswith("https://")):
             raise ValueError(f"A stop_reason_hidden.json row is not written as agreed: {row!r}")
         datetime.date.fromisoformat(row["date"])  # ValueError if not a real day
-        if row["nct_id"] in found:
-            raise ValueError(f"stop_reason_hidden.json names a trial twice: {row!r}")
-        found.add(row["nct_id"])
+        pair = (row["nct_id"], row["group"])
+        if pair in found:
+            raise ValueError(f"stop_reason_hidden.json names a trial and group twice: {row!r}")
+        found.add(pair)
     return frozenset(found)
 
 
@@ -88,15 +93,17 @@ def hidden() -> FrozenSet[str]:
 
 def reason_lines(nct_id: str, status: Optional[str], groups: Sequence[str]) -> Tuple[str, ...]:
     """"Reason:" (or "Reasons:") and each phrase, or nothing."""
-    if status not in STOPPED or nct_id in hidden():
+    if status not in STOPPED:
         return ()
-    phrases = tuple(PHRASES[group] for group in groups if group in PHRASES)
+    phrases = tuple(PHRASES[group] for group in groups
+                    if group in PHRASES and (nct_id, group) not in hidden())
     return ((REASON if len(phrases) == 1 else REASONS), *phrases) if phrases else ()
 
 
-def for_page(facts: dict, trials_file) -> Lines:
-    """The lines of every trial row this page draws. {} with no trials file, or one that cannot be read."""
-    drawn: Dict[str, Optional[str]] = {}
+def for_page(facts: dict, trials_file, recruiting: Optional[dict] = None) -> Lines:
+    """The lines of every trial row this page draws, its Recruiting now rows (api._recruiting) included. {} with no
+    trials file, or one that cannot be read."""
+    drawn: Dict[str, Optional[str]] = {trial["nct_id"]: None for trial in (recruiting or {}).get("trials") or []}
     for box in BOXES:
         for card in facts.get(box) or []:
             for trial in (card.get("studies") or [])[:SHOWN]:
@@ -126,9 +133,10 @@ def row_html(trial: dict, lines: Lines, closing: bool) -> str:
     return "".join(f'<span class="tl">{html.escape(line, quote=True)}</span>' for line in shown)
 
 
-# The row's "Phase · Started" line (.phase-t): the same grey, size and weight. Unlike it, a long name wraps.
+# The row's "Phase · Started" line (.phase-t, and .r-phase in Recruiting now): the same grey, size and weight.
+# Unlike it, a long name wraps.
 CSS = """
-.study-row .tl{display:block;font-size:12px;font-weight:700;color:var(--neutral);overflow-wrap:anywhere}
+.study-row .tl,.r-row .tl{display:block;font-size:12px;font-weight:700;color:var(--neutral);overflow-wrap:anywhere}
 """
 
 
@@ -169,7 +177,23 @@ _SCRIPT_CHANGES: Tuple[Tuple[str, str], ...] = (
     addTrialLines(rows, trials);
     list.append(...rows);
 '''),
+    # Recruiting now: the sponsor, after the countries
+    ('''    if (item.url) {
+      const words = document.createElement("span");
+      words.className = "r-link";
+''', '''    const sponsor = (TRIAL_LINES.rows[item.nct_id] || [])[0];
+    if (sponsor) {
+      const line = document.createElement("span");
+      line.className = "tl";
+      line.textContent = sponsor;
+      row.append(line);
+    }
+    if (item.url) {
+      const words = document.createElement("span");
+      words.className = "r-link";
+'''),
     # Print
+    ('''status, words(".r-countries"), item.url || DASH]''', '''status, words(".r-countries"), words(".tl"), item.url || DASH]'''),
     ('''      if (row.getAttribute("href")) under.push([row.getAttribute("href"), ""]);
 ''', '''      for (const line of row.querySelectorAll(".tl")) under.push([words(line), ""]);
       if (row.getAttribute("href")) under.push([row.getAttribute("href"), ""]);

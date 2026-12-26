@@ -94,12 +94,51 @@ def test_only_a_stopped_paused_or_withdrawn_trial_shows_a_reason(status, shown):
 
 # ------------------------------------------------------------------ the hand list
 
-ROW = {"nct_id": "NCT00000001", "reason": "The register does not say so.", "date": "2026-12-26",
+ROW = {"nct_id": "NCT00000001", "group": "Safety_Sideeffects", "reason": "The register does not say so.", "date": "2026-12-26",
        "source": "https://clinicaltrials.gov/study/NCT00000001"}
 
 
 def test_the_hand_list_in_the_repo_reads():
-    assert trial_lines.hidden() == {row["nct_id"] for row in json.loads(trial_lines.HIDDEN_FILE.read_text())}
+    """v2: MAIN 17's ruling, 78 trials: 46 whose words do not say safety or side effects, 32 that cannot be told."""
+    rows = json.loads(trial_lines.HIDDEN_FILE.read_text(encoding="utf-8"))
+    assert trial_lines.hidden() == {(row["nct_id"], row["group"]) for row in rows}
+    ruled = [row for row in rows if row["date"] == "2026-12-26"]
+    assert len({row["nct_id"] for row in ruled}) == len(ruled) == 78
+    assert {row["group"] for row in ruled} == {"Safety_Sideeffects"}
+    assert all(row["source"] == f"https://clinicaltrials.gov/study/{row['nct_id']}" for row in ruled)
+    said = [row["reason"] for row in ruled]
+    assert said.count("The register's words do not say safety or side effects.") == 46
+    assert said.count("The register's words do not clearly say safety or side effects.") == 32
+
+
+def test_no_row_hides_the_safety_reason_of_a_trial_whose_words_say_it():
+    """The 278 trials read as "says safety or side effects" (INT1, part 1)."""
+    says = json.loads((ROOT / "tests" / "fixtures" / "int1" / "says_safety.json").read_text(encoding="utf-8"))
+    assert len(set(says)) == 278
+    assert not {(nct, "Safety_Sideeffects") for nct in says} & trial_lines.hidden()
+
+
+def test_a_row_hides_one_group_and_the_other_reasons_stay(monkeypatch):
+    two = ["Business_Administrative", "Safety_Sideeffects"]
+    _hide(monkeypatch, [ROW])
+    assert trial_lines.reason_lines("NCT00000001", STOPPED, two) == ("Reason:", PHRASES["Business_Administrative"])
+    _hide(monkeypatch, [ROW, {**ROW, "group": "Business_Administrative"}])  # a trial may have a row for each group
+    assert trial_lines.reason_lines("NCT00000001", STOPPED, two) == ()
+
+
+def test_a_trial_whose_only_group_is_hidden_shows_no_reason_and_no_closing_lines(monkeypatch):
+    _hide(monkeypatch, [ROW])
+    trial = {"nct_id": "NCT00000001"}
+    lines = {"NCT00000001": ("Sponsor: A", trial_lines.reason_lines("NCT00000001", STOPPED, ["Safety_Sideeffects"]))}
+    assert lines["NCT00000001"][1] == ()
+    assert trial_lines.last_with_reason([trial], lines) is None
+    shown = disease_page._TRIAL_LINES.set(lines)
+    try:
+        card = disease_page._studies_holder({"studies": [{**trial, "status": STOPPED}]}, False)
+    finally:
+        disease_page._TRIAL_LINES.reset(shown)
+    assert "Sponsor: A" in card
+    assert not any(words in card for words in ("Reason", SORTED_BY, "Sorted by", READ_MORE))
 
 
 def test_a_hidden_trial_shows_no_reason(monkeypatch):
@@ -109,14 +148,14 @@ def test_a_hidden_trial_shows_no_reason(monkeypatch):
 
 
 @pytest.mark.parametrize("change", [{"nct_id": "NCT1"}, {"source": "http://x"}, {"source": ""}, {"date": "soon"},
-                                    {"reason": " "}, {"note": "extra"}])
+                                    {"reason": " "}, {"note": "extra"}, {"group": "Safety"}, {"group": ""}])
 def test_a_row_written_another_way_is_refused(monkeypatch, change):
     _hide(monkeypatch, [{**ROW, **change}])
     with pytest.raises(ValueError):
         trial_lines.hidden()
 
 
-def test_a_trial_written_twice_is_refused(monkeypatch):
+def test_the_same_trial_and_group_written_twice_is_refused(monkeypatch):
     _hide(monkeypatch, [ROW, ROW])
     with pytest.raises(ValueError):
         trial_lines.hidden()
@@ -167,7 +206,15 @@ def test_a_file_built_before_int1_gives_the_sponsor_and_no_reason(tmp_path):
 
 # ------------------------------------------------------------------ the page
 
-def _page(tmp_path, monkeypatch):
+# Two trials of the Recruiting now panel, as api._recruiting gives them.
+RECRUITING = {"checked": "2026-12-22", "total": 1, "countries": [{"name": "France", "count": 1, "by_invitation_count": 1}],
+              "trials": [{"nct_id": nct, "title": "A trial", "phases": ["Phase 2"], "countries": ["France"],
+                          "url": f"https://clinicaltrials.gov/study/{nct}#contacts-and-locations", "start_year": 2025,
+                          "status": status}
+                         for nct, status in (("NCT91000001", "RECRUITING"), ("NCT91000002", "ENROLLING_BY_INVITATION"))]}
+
+
+def _page(tmp_path, monkeypatch, recruiting=None):
     """The saved page, its first card given three trials: stopped with two reasons, stopped with one (hidden trials and
     a running one sit on the next two cards), and a finished one last."""
     saved = json.loads(gzip.decompress(FIX.read_bytes()))
@@ -192,11 +239,12 @@ def _page(tmp_path, monkeypatch):
     drawn = {t["nct_id"] for box in trial_lines.BOXES for c in facts[box] for t in (c.get("studies") or [])[:3]}
     sponsors = {nct: "Example University" for nct in drawn}
     sponsors["NCT90000001"] = LONG
+    sponsors.update({"NCT91000001": LONG, "NCT91000002": "Example Hospital"})
     groups = {"NCT90000001": ["Insufficient_Enrollment", "Negative"], "NCT90000002": ["Business_Administrative"],
               "NCT90000003": ["Negative"], "NCT90000004": ["Negative"], "NCT90000005": ["Safety_Sideeffects"]}
     _hide(monkeypatch, [{**ROW, "nct_id": "NCT90000005"}])
-    lines = trial_lines.for_page(stored["facts"], trials.Trials.open(_file(tmp_path, sponsors, groups)))
-    return stored, lines, disease_page.render(stored, RECORD, tab="trials", lines=lines)
+    lines = trial_lines.for_page(stored["facts"], trials.Trials.open(_file(tmp_path, sponsors, groups)), recruiting)
+    return stored, lines, disease_page.render(stored, RECORD, tab="trials", recruiting=recruiting, lines=lines)
 
 
 def _rows(page):
@@ -239,6 +287,15 @@ def test_a_page_with_no_line_is_byte_for_byte_what_it_was(tmp_path, monkeypatch)
     for was, now in trial_lines._SCRIPT_CHANGES:
         back = back.replace(now, was)
     assert back == plain
+
+
+def test_recruiting_now_has_its_sponsors_and_no_reason(tmp_path, monkeypatch):
+    _, plain, _ = _page(tmp_path, monkeypatch)
+    assert "NCT91000001" not in plain
+    _, lines, page = _page(tmp_path, monkeypatch, RECRUITING)
+    assert lines["NCT91000001"] == (f"Sponsor: {LONG}", ()) and lines["NCT91000002"] == ("Sponsor: Example Hospital", ())
+    held = json.loads(re.search(r'id="trial-lines">(.*?)</script>', page).group(1))
+    assert held["rows"]["NCT91000002"] == ["Sponsor: Example Hospital"]
 
 
 def test_the_json_answer_does_not_change(tmp_path, monkeypatch):
@@ -284,7 +341,15 @@ const read = () => {
       styles.add([own.color === phase.color, own.fontSize === phase.fontSize, own.fontWeight === phase.fontWeight].join());
     }
   }
-  return { rows: [...document.querySelectorAll("#studied-cards .study-row")].slice(0, 5).map(r => [
+  const joining = [...document.querySelectorAll("#recruiting-rows .r-row")];
+  for (const row of joining) for (const line of row.querySelectorAll(".tl")) {
+    const box = line.getBoundingClientRect(), edge = row.getBoundingClientRect();
+    if (!box.width || box.right > edge.right + 0.5 || line.scrollWidth > line.clientWidth + 1) off.push(line.textContent);
+    const own = getComputedStyle(line), phase = getComputedStyle(row.querySelector(".r-phase"));
+    styles.add([own.color === phase.color, own.fontSize === phase.fontSize, own.fontWeight === phase.fontWeight].join());
+  }
+  return { joining: joining.map(r => [r.querySelector(".r-nct").textContent, [...r.querySelectorAll(".tl")].map(t => t.textContent)]),
+           rows: [...document.querySelectorAll("#studied-cards .study-row")].slice(0, 5).map(r => [
              r.querySelector(".nct").textContent, [...r.querySelectorAll(".tl")].map(t => t.textContent)]),
            all: document.querySelectorAll(".study-row").length,
            sponsors: [...document.querySelectorAll(".study-row")].filter(r => r.textContent.includes("Sponsor: ")).length,
@@ -308,8 +373,10 @@ const read = () => {
     if (process.env.INT1_SHOTS) {
       const card = page.locator("#studied-cards .card").first();
       await card.screenshot({ path: process.env.INT1_SHOTS + "/" + [js ? "script" : "server", width, theme].join("-") + ".png" });
+      await page.locator("#recruiting-panel").screenshot({ path: process.env.INT1_SHOTS + "/" + ["recruiting", js ? "script" : "server", width, theme].join("-") + ".png" });
     }
-    if (js) one.print = await page.evaluate(() => (window.dispatchEvent(new Event("beforeprint")), document.getElementById("register-trials").textContent));
+    if (js) one.print = await page.evaluate(() => (window.dispatchEvent(new Event("beforeprint")),
+      ["register-trials", "register-recruiting"].map(id => document.getElementById(id).textContent).join(" ")));
     await context.close();
   }
   await browser.close();
@@ -321,9 +388,9 @@ const read = () => {
 def test_the_browser_shows_the_same_lines_and_nothing_runs_off_the_card(tmp_path, monkeypatch):
     if not shutil.which("node"):
         pytest.skip("node is not here")
-    stored, _, page = _page(tmp_path, monkeypatch)
+    stored, _, page = _page(tmp_path, monkeypatch, RECRUITING)
     (tmp_path / "page.html").write_text(page, encoding="utf-8")
-    facts = {**stored["facts"], "new_clues": []}
+    facts = {**stored["facts"], "new_clues": [], "recruiting": RECRUITING}
     (tmp_path / "facts.json").write_text(json.dumps(facts), encoding="utf-8")
     run = subprocess.run(["node", "-e", BROWSER, str(tmp_path / "page.html"), str(tmp_path / "facts.json")],
                          capture_output=True, text=True, timeout=200, cwd=ROOT)
@@ -338,7 +405,9 @@ def test_the_browser_shows_the_same_lines_and_nothing_runs_off_the_card(tmp_path
         assert one["sponsors"] == one["all"] > 0, name
         assert one["off"] == [] and one["wide"] <= one["inner"], name
         assert one["styles"] == ["true,true,true"], name
-        if name.startswith("script"):  # the print view
+        if name.startswith("script"):  # Recruiting now's rows (only the script draws them), then the print view
+            assert one["joining"] == [["NCT91000001", [f"Sponsor: {LONG}"]], ["NCT91000002", ["Sponsor: Example Hospital"]]], name
+            assert "Sponsor: Example Hospital" in one["print"] and one["print"].count(f"Sponsor: {LONG}") == 2, name
             for _, lines in FIRST_CARD:
                 for line in lines:
                     assert line in one["print"], (name, line)
