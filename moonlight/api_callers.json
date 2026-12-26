@@ -1,0 +1,29 @@
+{
+ "note": "Ticket METER1. Who is calling a data address, from the name it gives itself in User-Agent. api_counts.py looks for each entry as a piece of that name, any case, top to bottom; the first label that matches is counted, and only the label is kept. The last row names search engines and unnamed bots as 'other', so one that runs our own page's script is not counted as 'site'. A call that matches no row is 'site' when it comes from Moonlight's own pages, else 'other'. A caller that hides its name is not caught.",
+ "callers": [
+  {
+   "label": "claude",
+   "names": ["Claude-User", "claude-code"]
+  },
+  {
+   "label": "other-agent",
+   "names": ["ChatGPT-User", "Perplexity-User", "MistralAI-User", "Meta-ExternalFetcher", "DuckAssistBot"]
+  },
+  {
+   "label": "ai-indexer",
+   "names": ["meta-webindexer", "meta-externalagent", "Applebot", "GPTBot", "OAI-SearchBot", "PerplexityBot", "ExaSearchBot", "ExaBot", "ClaudeBot", "Claude-SearchBot", "CCBot", "Amazonbot", "Bytespider", "Reflectionbot", "ElevenlabsCrawler"]
+  },
+  {
+   "label": "seo-crawler",
+   "names": ["SERankingBacklinksBot", "SEBot-WA", "SemrushBot", "AhrefsBot", "DataForSeoBot", "MJ12bot"]
+  },
+  {
+   "label": "script",
+   "names": ["python-requests", "python-httpx", "python-urllib", "aiohttp", "curl/", "Wget", "Go-http-client", "node-fetch", "axios/", "HeadlessChrome"]
+  },
+  {
+   "label": "other",
+   "names": ["Googlebot", "GoogleOther", "bingbot", "DuckDuckBot", "bot/", "crawler", "spider"]
+  }
+ ]
+}
