@@ -54,8 +54,8 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import (clingen_dosage, clingen_validity, disease_index, disease_page, medicine_page, protein_shape,
-                       r2_style, science_box, shape3d, symptom_terms)
+from moonlight import (clingen_dosage, clingen_validity, disease_index, disease_page, hpa_tissue, medicine_page,
+                       protein_shape, r2_style, science_box, shape3d, symptom_terms)
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH
@@ -654,6 +654,11 @@ def validity_part(row: dict, pages: Optional[disease_page.Pages]) -> str:
     return clingen_validity.science_part(row["symbol"], _named(pages))
 
 
+def tissue_part(row: dict) -> str:
+    """Ticket INT10: where the Atlas finds this gene's RNA; "" with the switch off or a gene it does not name."""
+    return hpa_tissue.science_part(row["id"], row["symbol"])
+
+
 # Ticket HOME4: ?box=science opens the For scientists box on the server (the home page's ERBB2 card links to it), so it
 # works in every browser and with scripts off. Any other value, or none, leaves the page as it was.
 SCIENCE_BOX = "science"
@@ -668,7 +673,7 @@ def science_slot(row: dict, shape_length: Optional[int] = None, box: str = "",
     Ticket INT6: pages, for the names of the diseases ClinGen names. Ticket INT9 reads them too."""
     found = science_row(row)
     drawn = (science_box.html(found, row["symbol"], shape_length, pathway_facts(row), dosage_part(row, pages),
-                              validity_part(row, pages)) if found else "")
+                              validity_part(row, pages), tissue_part(row)) if found else "")
     closed = f'<details class="sci" id="{science_box.BOX_ID}">'
     if box == SCIENCE_BOX and drawn.startswith(closed):
         drawn = drawn.replace(closed, closed[:-1] + " open>", 1)
