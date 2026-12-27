@@ -47,7 +47,7 @@ import re
 from typing import FrozenSet, List
 
 from moonlight import (approval_years, clingen_dosage, department_pages, description_credits, disease_page, drawings, medicine_page,
-                       science_box)
+                       orphanet_facts, science_box)
 from moonlight.disease_page import BRAND, SITE, esc
 
 SETTING = "GUIDE_PAGE_ENABLED"
@@ -267,6 +267,12 @@ SCIENTIST_SOURCES = (
 # Ticket INT6 (MAIN 18). ClinGen's row, after those two, only while CLINGEN_DOSAGE_ENABLED is on. Not in SOURCES, for the
 # same reason. Words signed Shreshth 2026-12-26, log L42.
 CLINGEN_SOURCE = ("ClinGen", "Gene dosage rulings", "CC0 1.0.")
+
+# Ticket INT8 (MAIN 18). The credit line Orphanet asks for, drawn only while ORPHANET_FACTS_ENABLED is on, with the date of
+# the files read. It joins the small print of the Orphanet row where that row is drawn, and has a row of its own, with no
+# descriptor, where it is not. Not in SOURCES, for the same reason.
+ORPHANET_FACTS_SOURCE = ("Orphanet", "Orphadata Science: Free access data from Orphanet. © INSERM 1999. "
+                         "Available on https://sciences.orphadata.com/. Data version {version}.")
 
 
 def scientist_view_enabled() -> bool:
@@ -568,6 +574,17 @@ def _typed() -> str:
     return _part("typed", TYPED_TITLE, f'<ul class="limits">{words}{_row("Visits")}{_row("Reports")}</ul>')
 
 
+def _add_orphanet_facts(items: list) -> None:
+    """Ticket INT8: ORPHANET_FACTS_SOURCE, in the Orphanet row already there or in one of its own."""
+    name, credit = ORPHANET_FACTS_SOURCE
+    credit = credit.format(version=orphanet_facts.data_day())
+    for place, (other, what, said) in enumerate(items):
+        if other == name:
+            items[place] = (other, what, f"{said} {credit}")
+            return
+    items.append((name, "", credit))
+
+
 def _sources(proteins_on: bool) -> str:
     items = []
     for name, what, credit in SOURCES:
@@ -575,6 +592,8 @@ def _sources(proteins_on: bool) -> str:
             items.append((name, what, f"{credit} {GUIDE_CREDITS[name]}" if name in GUIDE_CREDITS else credit))
         if name == "Open Targets" and description_credits.enabled():
             items.extend(DESCRIPTION_SOURCES)
+        if name == "Open Targets" and orphanet_facts.enabled():
+            _add_orphanet_facts(items)
         if name == "UniProt" and scientist_view_enabled():
             items.extend(SCIENTIST_SOURCES)
         if name == "UniProt" and clingen_dosage.enabled():

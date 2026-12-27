@@ -9899,5 +9899,54 @@
   "signed_by": "Shreshth",
   "signed_on": "2026-12-26",
   "log": "L42"
+ },
+ {
+  "key": "orphanet_facts.TITLE",
+  "file": "moonlight/orphanet_facts.py",
+  "text": "About this disease (Orphanet)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "orphanet_facts.COMMON",
+  "file": "moonlight/orphanet_facts.py",
+  "text": "How common: {value} ({place}).",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "orphanet_facts.STARTS",
+  "file": "moonlight/orphanet_facts.py",
+  "text": "Usually starts: {ages}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "orphanet_facts.INHERITED",
+  "file": "moonlight/orphanet_facts.py",
+  "text": "How it is inherited: {ways}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "orphanet_facts.CREDIT",
+  "file": "moonlight/orphanet_facts.py",
+  "text": "Orphanet, {version}. CC BY 4.0. These figures are for research and do not replace a doctor's advice.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "guide_page.ORPHANET_FACTS_SOURCE/0",
+  "file": "moonlight/guide_page.py",
+  "text": "Orphanet",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "guide_page.ORPHANET_FACTS_SOURCE/1",
+  "file": "moonlight/guide_page.py",
+  "text": "Orphadata Science: Free access data from Orphanet. © INSERM 1999. Available on https://sciences.orphadata.com/. Data version {version}.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
  }
 ]
