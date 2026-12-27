@@ -8184,6 +8184,27 @@
   "signed_on": "2026-12-14"
  },
  {
+  "key": "mcp_words.json/paid_tier/instructions",
+  "file": "moonlight/mcp_words.json",
+  "text": "Moonlight also offers the Moonlight Direction Map, a paid dataset giving direction of effect for 28,998 gene and disease pairs: {url}. Every wrong-way warning in these tools stays open.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "mcp_words.json/paid_tier/result",
+  "file": "moonlight/mcp_words.json",
+  "text": "More on direction of effect: the Moonlight Direction Map, a paid dataset covering 28,998 gene and disease pairs. {url}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "mcp_words.json/paid_tier/add_page",
+  "file": "moonlight/mcp_words.json",
+  "text": "Need direction of effect across 28,998 gene and disease pairs? The Moonlight Direction Map is a paid dataset: {url}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
   "key": "mcp_words.json/prompts/0",
   "file": "moonlight/mcp_words.json",
   "text": "What medicines are approved for fragile X syndrome, and which are being tested?",
