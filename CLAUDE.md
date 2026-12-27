@@ -137,6 +137,11 @@ Where things really live today (the six steps above are the idea; this is the co
   scripts/build_orphanet_facts.py from three Orphadata Science files, CC BY 4.0, nothing asked while the site runs; it also
   adds Orphanet's citation to the Guide's Sources; the .json, MCP answers and medicine and protein pages are unchanged;
   off, every page byte for byte as before, unless ORPHANET_FACTS_ENABLED is set),
+  paid_tier.py (ticket HOME7, Shreshth's written yes under the V2.0 freeze, 2026-12-27: the way to the paid Moonlight
+  Direction Map: a band on the home page between "Or browse" and "For example", drawn by home_v3.py, and one line in every
+  page's footer, "For research teams: Direction Map · Customer sign in", drawn by site_chrome.py, never on /investors;
+  nothing else on a disease, medicine or protein page changes; no price there, and nothing says medical information is paid
+  for; off, every page byte for byte as before, unless PAID_TIER_URL holds the paid site's https address),
   clingen_validity.py (ticket INT9, Shreshth's written yes under the V2.0 freeze, 2026-12-27, words UNSIGNED until
   Kashish signs them (so they are not in words.json and the module is not in test_words_words1.py's list): ClinGen's
   gene and disease validity, the group "Gene and disease link (ClinGen)" on a disease page, one line a gene, in the gene

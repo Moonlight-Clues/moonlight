@@ -9948,5 +9948,54 @@
   "text": "Orphadata Science: Free access data from Orphanet. © INSERM 1999. Available on https://sciences.orphadata.com/. Data version {version}.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.BAND_LABEL",
+  "file": "moonlight/paid_tier.py",
+  "text": "For research teams",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.BAND_TITLE",
+  "file": "moonlight/paid_tier.py",
+  "text": "The Moonlight Direction Map",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.BAND_LINE",
+  "file": "moonlight/paid_tier.py",
+  "text": "Direction of effect for 28,998 gene and disease pairs, for labs and companies. Each answer says how sure it is.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.BAND_BUTTON",
+  "file": "moonlight/paid_tier.py",
+  "text": "See the Direction Map",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.SIGN_IN",
+  "file": "moonlight/paid_tier.py",
+  "text": "Customer sign in",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.FOOTER_LABEL",
+  "file": "moonlight/paid_tier.py",
+  "text": "For research teams:",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
+ },
+ {
+  "key": "paid_tier.FOOTER_MAP",
+  "file": "moonlight/paid_tier.py",
+  "text": "Direction Map",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-27"
  }
 ]

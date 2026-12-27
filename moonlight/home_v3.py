@@ -41,6 +41,9 @@ with five, the odd last tile is full width as before. While SCIENTIST_VIEW_ENABL
 row, the ERBB2 card has one text link after the 3D block, "More for scientists" (L34, signed Shreshth 2026-12-17),
 to the protein page with ?box=science, which opens the For scientists box on the server (protein_page.py). It is
 outside the 3D block, so it stays with scripts off and on paper. Otherwise nothing is drawn and the card is as before.
+
+Ticket HOME7: while PAID_TIER_URL is set, paid_tier.py's band stands between "Or browse" and "For example", its CSS
+after SIX_CSS. Off, the page is as it was.
 """
 
 import hashlib
@@ -49,8 +52,8 @@ import json
 import pathlib
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from moonlight import (department_pages, disease_page, expanded_access_page, home_page, protein_page, protein_science,
-                       protein_shape, science_box, shape3d)
+from moonlight import (department_pages, disease_page, expanded_access_page, home_page, paid_tier, protein_page,
+                       protein_science, protein_shape, science_box, shape3d)
 from moonlight.disease_page import num
 
 SETTING = "HOME_V3_ENABLED"
@@ -356,6 +359,12 @@ def _trust() -> str:
     return f'<div class="h3-sec"><ul class="h3-tr">{items}</ul></div>'
 
 
+def _paid_tier() -> str:
+    """Ticket HOME7: the Direction Map's band, on a line of its own; "" while PAID_TIER_URL is not set."""
+    band = paid_tier.band()
+    return f"    {band}\n" if band else ""
+
+
 def section(proteins: bool, moon_svg: str, found: Sequence[Card], links: Sequence[Tuple[str, str]],
             disease: Optional[dict], protein: Optional[dict]) -> str:
     """The new home section. It keeps today's ids (home, search-form, disease-search): the page's script binds
@@ -381,6 +390,7 @@ def section(proteins: bool, moon_svg: str, found: Sequence[Card], links: Sequenc
             f'      {home_page.GUIDE_LINE}\n'
             f'    </div>\n'
             f'    {_browse(found)}\n'
+            f'{_paid_tier()}'
             f'    {_examples(disease, protein)}\n'
             f'    {_trust()}\n'
             f'  ')
@@ -531,5 +541,7 @@ def render(page: str, *, proteins: bool, moon_svg: str, found: Sequence[Card], l
     css = CSS
     if any(card.href == expanded_access_page.PATH for card in found):
         css = css.replace("</style>\n", SIX_CSS + "</style>\n", 1)
+    if paid_tier.url():  # ticket HOME7: off, the style is as it was
+        css = css.replace("</style>\n", paid_tier.CSS + "</style>\n", 1)
     page = page.replace(home_page.HEAD_END, css + home_page.HEAD_END, 1)
     return page.replace(home_page.OLD_SUBMIT, home_page.NEW_SUBMIT, 1)
