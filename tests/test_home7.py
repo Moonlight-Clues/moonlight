@@ -174,9 +174,10 @@ def test_f_in_a_browser(drawn, tmp_path):
         card, (button, link) = after["card"], after["links"]
         assert all(e["h"] >= 43.9 for e in after["links"] + after["foot"]) and len(after["foot"]) == 2, width
         assert card["l"] < button["l"] < link["r"] < card["r"], width
-        if int(width) >= 390:
-            assert abs(button["t"] - link["t"]) < 1, width  # side by side
+        # beside the button, or whole under it where a phone's own font is wider
+        assert abs(button["t"] - link["t"]) < 1 or link["t"] >= button["b"], width
         if int(width) >= 760:
+            assert abs(button["t"] - link["t"]) < 1, width
             assert abs((button["t"] + button["b"]) - (card["t"] + card["b"])) < 2, width  # centred on the card
 
 
