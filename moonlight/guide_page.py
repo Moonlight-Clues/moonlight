@@ -46,8 +46,8 @@ import os
 import re
 from typing import FrozenSet, List
 
-from moonlight import (approval_years, clingen_dosage, clingen_validity, department_pages, description_credits, disease_page,
-                       drawings, medicine_page, orphanet_facts, science_box)
+from moonlight import (approval_years, clingen_dosage, clingen_validity, department_pages, description_credits,
+                       disease_page, drawings, hpa_tissue, medicine_page, orphanet_facts, science_box)
 from moonlight.disease_page import BRAND, SITE, esc
 
 SETTING = "GUIDE_PAGE_ENABLED"
@@ -610,6 +610,8 @@ def _sources(proteins_on: bool) -> str:
             items.extend(SCIENTIST_SOURCES)
         if name == "UniProt" and clingen:  # INT9: one ClinGen row, with the descriptor of each switch that is on
             items.append(clingen)
+        if name == "UniProt" and hpa_tissue.enabled():  # INT10, after ClinGen's row
+            items.append(hpa_tissue.guide_source())
     rows = "".join(source_row(name, what, credit, "gp-what") for name, what, credit in items)
     linked = (f'<div class="gp-linked"><h3>{LINKED_TITLE}</h3><p>{LINKED_LINE}</p><ul>'
               + "".join(f"<li>{name}</li>" for name in LINKED_SOURCES) + "</ul></div>")

@@ -163,6 +163,19 @@ Where things really live today (the six steps above are the idea; this is the co
   in the Guide's Sources, beside INT6's "Gene dosage rulings", never a second row; the .json, MCP answers and medicine
   pages are unchanged; off, every page byte for byte as before, unless CLINGEN_VALIDITY_ENABLED is set, and it is
   independent of CLINGEN_DOSAGE_ENABLED),
+  hpa_tissue.py (ticket INT10, Shreshth's written yes under the V2.0 freeze, 2026-12-27, words UNSIGNED until Kashish
+  signs them (so they are not in words.json and the module is not in test_words_words1.py's list): where a protein is
+  found in the body, the part "Where it is found in the body (Human Protein Atlas)" inside "For scientists", after
+  INT6's and INT9's ClinGen parts, on a protein page only; the page's Ensembl gene id must be exactly the Atlas's; the
+  five tissues of the highest nTPM, highest first, each with a word for the level (100 or more high, 10 to under 100
+  medium, 1 to under 10 low, under 1 not listed), the Atlas's own tissue names; one more line where the highest is at
+  least four times the second; where no tissue reaches 1, "does not detect" and no list; then the small print that RNA
+  is not protein, a link to the gene's own Atlas page and the credit; no disease, medicine or direction is named, and
+  no chart, colour scale or body picture; the data is hpa_tissue.json, made by hand with scripts/build_hpa_tissue.py
+  from the Atlas's own rna_tissue_hpa.tsv.zip, version 26.0, CC BY 4.0, never the consensus file, nothing asked while
+  the site runs, and it keeps the five highest of the 40 tissues a gene, all a page can use; it adds the Atlas's row,
+  with the citation it asks for, to the Guide's Sources after ClinGen's; the .json, MCP answers, disease and medicine
+  pages are unchanged; off, every page byte for byte as before, unless HPA_TISSUE_ENABLED is set),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images
