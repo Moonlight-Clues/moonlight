@@ -29,7 +29,8 @@ PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page d
       "expanded_access_mcp science_box protein_science_mcp investors "  # EA3; SCI1c; SCI1f's two L14 lines; INV1
       "trial_lines "  # INT1
       "clingen_dosage "  # INT6
-      "orphanet_facts").split()  # INT8
+      "orphanet_facts "  # INT8
+      "paid_tier").split()  # HOME7
 JSONS = ["departments.json", "mcp_words.json", "mcp_shape_words.json", "mcp_shape_image_words.json",
          "shape3d_words.json", "protein_shape_words.json",
          # ticket APP6: the MCP app's words, signed by Shreshth on 2026-12-14 (drawing_words.json stays out)
