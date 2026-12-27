@@ -91,7 +91,7 @@ def test_no_pair_is_written_twice_and_no_other_row_changed():
     rows = _rows()
     pairs = [(row["medicine_id"], row["disease_id"]) for row in rows]
     assert len(pairs) == len(set(pairs))
-    assert len(rows) == 411
+    assert len(rows) == 414  # SAFE9's C-700..C-702 (Shreshth, 27 Dec 2026)
     assert [row["id"] for row in rows[:-57]][-1] == "C-594"  # SAFE1's last row, the file's last before ours
 
 
