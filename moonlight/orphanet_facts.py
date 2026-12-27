@@ -81,15 +81,15 @@ def lines_of(row: dict) -> List[Tuple[str, str]]:
 
 
 def disease_section(disease_id: str) -> str:
-    """The disease page's group; "" with the switch off, no row or no line. The credit opens the disease's own
+    """The disease page's group, a heading and one plain paragraph a fact; "" with the switch off, no row or no line. The credit opens the disease's own
     Orphanet page."""
     row = row_for(disease_id)
     lines = lines_of(row) if row else []
     if not lines:
         return ""
-    items = "".join(f"<li>{html.escape(words)}</li>" for _which, words in lines)
+    said = "".join(f"<p>{html.escape(words)}</p>" for _which, words in lines)
     credit = (f'<a href="{html.escape(row["page"], quote=True)}" rel="noopener">'
               f'{html.escape(CREDIT.format(version=data_day()))}</a>')
     return (f'<section class="section" id="orphanet-facts" aria-labelledby="orphanet-facts-title">'
-            f'<h2 id="orphanet-facts-title">{html.escape(TITLE)}</h2><ul class="limits">{items}</ul>'
+            f'<h2 id="orphanet-facts-title">{html.escape(TITLE)}</h2>{said}'
             f'<p class="fine muted">{credit}</p></section>')

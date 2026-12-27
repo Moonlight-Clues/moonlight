@@ -87,7 +87,7 @@ def _group(page):
 
 
 def _lines(page):
-    return [html.unescape(x) for x in re.findall(r"<li>(.*?)</li>", _group(page))]
+    return [html.unescape(x) for x in re.findall(r"<p>(.*?)</p>", _group(page))]
 
 
 # ------------------------------------------------------------------ the example
