@@ -10,9 +10,12 @@ The data is moonlight/orphanet_facts.json, made by scripts/build_orphanet_facts.
 Which page: a disease page whose id is exactly Orphanet_<OrphaCode>, or exactly the MONDO id Orphanet's own
 cross-reference marks as exact. Never a broader or a narrower disease, never a name.
 
-How common: the point prevalence class as Orphanet writes it, from a record Orphanet marks as expert validated, for
-"Worldwide" if there is one, otherwise "Europe", otherwise no line. "Unknown" and "Not yet documented" are not a figure.
-Ages and inheritance: Orphanet's terms in the file's order, without the terms that say there is no answer.
+How common: the point prevalence class as Orphanet writes it, from any point prevalence record, expert validated or not
+(MAIN 18, INT8b), for "Worldwide" if there is one, otherwise "Europe", otherwise no line. "Unknown" and "Not yet
+documented" are not a figure. Should one place ever have several classes (none does in the 14 Dec 2026 files), the
+expert validated record wins, then the rarest class, whatever the file's order.
+Usually starts: Orphanet's terms, youngest first; a term not in that order goes last, as the file has it.
+Inheritance: Orphanet's terms in the file's order. Neither draws a term that says there is no answer.
 
 OFF unless ORPHANET_FACTS_ENABLED is 1, true, on or yes. Off, every page is byte for byte what it was.
 """
@@ -62,16 +65,28 @@ def data_day() -> str:
     return short_day(_document()["data_date"])
 
 
+def _rarity(value: str) -> int:
+    """A prevalence class's place, rarest first; a class not listed here goes after them."""
+    order = ("<1 / 1 000 000", "1-9 / 1 000 000", "1-9 / 100 000", "1-5 / 10 000", "6-9 / 10 000", ">1 / 1000")
+    return order.index(value) if value in order else len(order)
+
+
+def _youth(age: str) -> int:
+    """An age of onset's place, youngest first; a term not listed here goes last (sorted keeps those in file order)."""
+    order = ("Antenatal", "Neonatal", "Infancy", "Childhood", "Adolescent", "Adult", "Elderly", "All ages")
+    return order.index(age) if age in order else len(order)
+
+
 def lines_of(row: dict) -> List[Tuple[str, str]]:
     """The lines a row draws, in their fixed order, as (which, words)."""
     out = []
     for place in ("Worldwide", "Europe"):
-        said = [value for where, value, validated in row["prevalence"]
-                if where == place and validated and value not in NOT_A_FIGURE]
+        said = [(not validated, _rarity(value), value) for where, value, validated in row["prevalence"]
+                if where == place and value not in NOT_A_FIGURE]
         if said:
-            out.append(("common", COMMON.format(value=said[0], place=place)))
+            out.append(("common", COMMON.format(value=min(said)[2], place=place)))
             break
-    ages = [a for a in row["ages"] if a not in NOT_AN_AGE]
+    ages = sorted((a for a in row["ages"] if a not in NOT_AN_AGE), key=_youth)
     if ages:
         out.append(("starts", STARTS.format(ages=", ".join(ages))))
     ways = [w for w in row["inheritance"] if w not in NOT_A_WAY]

@@ -9,8 +9,8 @@ Run by hand; the result is committed. Nothing asks Orphanet at image build or wh
 The files (CC BY 4.0): en_product1 (cross-references), en_product9_prev (prevalence), en_product9_ages (age of onset and
 inheritance). The json has one row an Orphanet entry with a fact: the disease page ids it belongs to, its Orphanet page,
 its point prevalence records for "Worldwide" and "Europe" with the file's ExpertValidation mark, and its ages of onset
-and types of inheritance in the file's order. Which of these a page draws is decided in moonlight/orphanet_facts.py, not
-here.
+and types of inheritance in the file's order. Which of these a page draws, and in what order, is decided in
+moonlight/orphanet_facts.py, not here.
 
 Page ids: Orphanet_<OrphaCode>, and MONDO_<seven digits> where the entry's own cross-reference to MONDO is marked "E"
 (exact). The file writes some MONDO numbers without their leading zeros; they are put back. A MONDO id that two entries
@@ -18,8 +18,7 @@ both call exact goes to neither. An entry Orphanet marks as not active is left o
 
 A file whose columns or words are not the ones read on 27 Dec 2026 stops the build.
 
-counts reads a build's own pages.sqlite and prints how many listed disease pages get a line, and how many would with the
-expert mark ignored.
+counts reads a build's own pages.sqlite and prints how many listed disease pages get each line.
 """
 
 import argparse
@@ -167,8 +166,6 @@ def point_prevalence(found):
             if record.find("PrevalenceClass") is None:
                 continue
             records.append([place, _word(record, "PrevalenceClass/Name", CLASSES, code), mark == "true"])
-        if len({(place, mark) for place, _said, mark in records}) != len(records):
-            raise BuildError(f"{code}: two point prevalence records for one place")
         records.sort(key=lambda r: (r[0] != "Worldwide", not r[2]))
         if records:
             out[code] = records
@@ -221,24 +218,16 @@ def counts(found: dict, pages: pathlib.Path) -> dict:
         listed = [i for i, in con.execute("select id from page where level = 'listed'")]
     by_id = {i: row for row in found["rows"] for i in row["ids"]}
     reached = [by_id[i] for i in listed if i in by_id]
-    lines = [orphanet_facts.lines_of(row) for row in reached]
-    unmarked = [orphanet_facts.lines_of(dict(row, prevalence=[[p, c, True] for p, c, _mark in row["prevalence"]]))
-                for row in reached]
-
-    def tally(drawn):
-        has = [tuple(k for k, _line in one) for one in drawn]
-        return {
+    has = [tuple(k for k, _line in orphanet_facts.lines_of(row)) for row in reached]
+    return {
+        "listed disease pages": len(listed),
+        "listed pages Orphanet's ids reach": len(reached),
+        "as drawn": {
             "pages with the group": sum(1 for h in has if h),
             **{name: sum(1 for h in has if name in h) for name in ("common", "starts", "inherited")},
             "pages with all three": sum(1 for h in has if len(h) == 3),
             "pages with one": sum(1 for h in has if len(h) == 1),
-        }
-
-    return {
-        "listed disease pages": len(listed),
-        "listed pages Orphanet's ids reach": len(reached),
-        "as drawn (How common: expert validated records only)": tally(lines),
-        "if the expert mark were ignored": tally(unmarked),
+        },
     }
 
 

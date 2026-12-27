@@ -129,8 +129,10 @@ Where things really live today (the six steps above are the idea; this is the co
   the group "About this disease (Orphanet)" on a disease page, after the proteins and after INT6's group: how common it is,
   when it usually starts and how it is inherited, each in Orphanet's own terms and only when Orphanet has that fact; the
   page's id must be exactly Orphanet_<OrphaCode> or the MONDO id Orphanet's cross-reference marks as exact; how common is
-  the point prevalence class of an expert validated record, "Worldwide" before "Europe", never "Unknown"; "Not applicable",
-  "Unknown", "No data available" and "Not yet documented" are never drawn; ages and inheritance stay in the file's order;
+  the point prevalence class of any point prevalence record, expert validated or not (MAIN 18, INT8b), "Worldwide" before
+  "Europe", never "Unknown"; of several classes for one place, the expert validated one, then the rarest; "Not applicable",
+  "Unknown", "No data available" and "Not yet documented" are never drawn; ages are youngest first (Antenatal, Neonatal,
+  Infancy, Childhood, Adolescent, Adult, Elderly, All ages, any other term last) and inheritance stays in the file's order;
   the credit links to the disease's own Orphanet page; the data is orphanet_facts.json, made by hand with
   scripts/build_orphanet_facts.py from three Orphadata Science files, CC BY 4.0, nothing asked while the site runs; it also
   adds Orphanet's citation to the Guide's Sources; the .json, MCP answers and medicine and protein pages are unchanged;

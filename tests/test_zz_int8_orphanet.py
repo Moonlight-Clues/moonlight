@@ -4,6 +4,10 @@ EXAMPLE: Alexander disease (OrphaCode 58, exact MONDO_0008752) has ages "All age
 its Worldwide point prevalence class is "Unknown". Its page says "Usually starts: All ages." and "How it is inherited:
 Autosomal dominant.", no "How common" line, and a credit that opens Orphanet's page for Alexander disease.
 
+EXAMPLE (INT8b, MAIN 18): Huntington disease (MONDO_0007739) says "How common: 1-9 / 100 000 (Worldwide).", though no
+expert has marked the record, and its ages read youngest first, "Usually starts: Childhood, Adolescent, Adult,
+Elderly.", though the file has them the other way round.
+
 Shreshth's written yes under the V2.0 freeze and the signed words were given in MAIN 18. No network: the committed file, a real saved disease page and small Orphadata files written here.
 INT8_BUILD=<folder with pages.sqlite> and INT8_FILES=<folder with the three XML files> also count a real build.
 """
@@ -100,6 +104,13 @@ def test_alexander_disease(on, disease_id):
     assert re.findall(r'href="([^"]*)"', html.unescape(_group(page))) == [PAGE + "58"]
 
 
+def test_huntington_disease(on):
+    assert _lines(_disease("MONDO_0007739", "Huntington disease")) == [
+        "How common: 1-9 / 100 000 (Worldwide).",
+        "Usually starts: Childhood, Adolescent, Adult, Elderly.",
+        "How it is inherited: Autosomal dominant."]
+
+
 # ------------------------------------------------------------------ the switch
 
 @pytest.mark.parametrize("value", [None, "", "0", "off"])
@@ -139,7 +150,7 @@ def test_the_guide_cites_orphanet_as_asked_in_one_row(monkeypatch, on):
 
 @pytest.mark.parametrize("facts,line", [
     ({"prevalence": [("Worldwide", "1-9 / 100 000", True)]}, "How common: 1-9 / 100 000 (Worldwide)."),
-    ({"ages": ["Childhood", "Infancy"]}, "Usually starts: Childhood, Infancy."),           # the file's order
+    ({"ages": ["Childhood", "Infancy"]}, "Usually starts: Infancy, Childhood."),           # youngest first
     ({"inheritance": ["Autosomal recessive", "Autosomal dominant"]},
      "How it is inherited: Autosomal recessive, Autosomal dominant."),
 ])
@@ -157,15 +168,34 @@ def test_all_three_in_order(on, monkeypatch):
 
 
 @pytest.mark.parametrize("prevalence,line", [
-    ([("Worldwide", ">1 / 1000", True), ("Europe", "1-5 / 10 000", True)], "How common: >1 / 1000 (Worldwide)."),
-    ([("Worldwide", "Unknown", True), ("Europe", "1-5 / 10 000", True)], "How common: 1-5 / 10 000 (Europe)."),
-    ([("Worldwide", ">1 / 1000", False), ("Europe", "1-5 / 10 000", True)], "How common: 1-5 / 10 000 (Europe)."),
-    ([("Worldwide", ">1 / 1000", False), ("Europe", "1-5 / 10 000", False)], None),
-    ([("Worldwide", "Unknown", True), ("Europe", "Not yet documented", True)], None),
+    ([("Europe", "1-5 / 10 000", True), ("Worldwide", ">1 / 1000", False)], "How common: >1 / 1000 (Worldwide)."),
+    ([("Worldwide", ">1 / 1000", False), ("Europe", "1-5 / 10 000", True)], "How common: >1 / 1000 (Worldwide)."),
+    ([("Europe", "1-5 / 10 000", False)], "How common: 1-5 / 10 000 (Europe)."),
+    ([("Worldwide", "Unknown", True), ("Europe", "1-5 / 10 000", False)], "How common: 1-5 / 10 000 (Europe)."),
+    ([("Worldwide", "Not yet documented", False), ("Europe", "Unknown", False)], None),
 ])
-def test_how_common_validated_only_worldwide_then_europe(on, monkeypatch, prevalence, line):
+def test_how_common_is_any_record_worldwide_then_europe(on, monkeypatch, prevalence, line):
     _row(monkeypatch, prevalence=prevalence)
     assert _lines(_disease("MONDO_0000007")) == ([line] if line else [])
+
+
+@pytest.mark.parametrize("records,value", [
+    ([(">1 / 1000", False), ("1-5 / 10 000", True)], "1-5 / 10 000"),                  # the expert's mark wins
+    ([("1-5 / 10 000", False), ("1-9 / 1 000 000", False)], "1-9 / 1 000 000"),        # else the rarest class
+    ([("6-9 / 10 000", True), ("<1 / 1 000 000", True), ("Unknown", True)], "<1 / 1 000 000"),
+])
+def test_several_classes_for_one_place_pick_the_same_one_in_any_order(on, monkeypatch, records, value):
+    for order in (records, records[::-1]):
+        _row(monkeypatch, prevalence=[("Worldwide", said, mark) for said, mark in order])
+        assert _lines(_disease("MONDO_0000007")) == [f"How common: {value} (Worldwide)."]
+
+
+def test_ages_are_youngest_first_and_a_term_not_in_the_list_goes_last(on, monkeypatch):
+    every = ["All ages", "Elderly", "Adult", "Adolescent", "Childhood", "Infancy", "Neonatal", "Antenatal"]
+    _row(monkeypatch, ages=["Zebra", *every, "Another"], inheritance=["Y-linked", "Autosomal dominant"])
+    assert _lines(_disease("MONDO_0000007")) == [
+        "Usually starts: " + ", ".join(every[::-1] + ["Zebra", "Another"]) + ".",
+        "How it is inherited: Y-linked, Autosomal dominant."]                          # inheritance: the file's order
 
 
 def test_a_term_that_says_there_is_no_answer_is_never_drawn(on, monkeypatch):
@@ -267,6 +297,14 @@ def test_an_id_two_entries_call_exact_goes_to_neither_and_an_inactive_entry_is_l
     assert _built(product1, ["1", "2", "3"]) == {"Orphanet_1": ["MONDO_0000006"], "Orphanet_2": []}
 
 
+def test_the_builder_keeps_two_records_for_one_place():
+    found = builder.document(_three(
+        [_entry("1")],
+        prevalence=[_entry("1", _prev(("Point prevalence", "Europe", "1-5 / 10 000", ""),
+                                      ("Point prevalence", "Europe", "1-9 / 100 000", "")), active="")]))
+    assert found["rows"][0]["prevalence"] == [["Europe", "1-5 / 10 000", False], ["Europe", "1-9 / 100 000", False]]
+
+
 def test_the_builder_keeps_point_prevalence_and_the_file_s_order():
     found = builder.document(_three(
         [_entry("1")],
@@ -324,7 +362,7 @@ def test_the_counts_on_a_real_build():
     assert found == json.loads(orphanet_facts.DATA_FILE.read_text(encoding="utf-8"))  # the committed file, rebuilt
     counted = builder.counts(found, pathlib.Path(os.environ["INT8_BUILD"]) / "pages.sqlite")
     print(json.dumps(counted, indent=1))
-    assert counted["as drawn (How common: expert validated records only)"]["pages with the group"] > 0
+    assert counted["as drawn"]["pages with the group"] > 0
 
 
 def test_the_words_are_signed():
