@@ -91,8 +91,8 @@ def _added(disease):
 
 def test_corrections_c603_to_c607_end_the_file():
     rows = _rows("corrections")
-    assert [row["id"] for row in rows[-49:-44]] == list(CORRECTIONS)  # SAFE4's eight, SAFE5's four, SAFE6's eighteen and SAFE7's fourteen follow them
-    for row, (cid, (medicine, disease, note, label)) in zip(rows[-49:-44], CORRECTIONS.items()):
+    assert [row["id"] for row in rows[-52:-47]] == list(CORRECTIONS)  # SAFE9's three, SAFE4's eight, SAFE5's four, SAFE6's eighteen and SAFE7's fourteen follow them
+    for row, (cid, (medicine, disease, note, label)) in zip(rows[-52:-47], CORRECTIONS.items()):
         assert row == {"id": cid, "medicine_id": medicine, "disease_id": disease, "date": THE_DAY,
                        "note": note, "label": label}
 

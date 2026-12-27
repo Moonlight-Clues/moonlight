@@ -28,5 +28,12 @@
   {"id": "C-696", "medicine_id": "CHEMBL5095030", "disease_id": "MONDO_0009693", "date": "2026-12-25", "kind": "supporting", "label": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2023/217159s000lbl.pdf"},
   {"id": "C-697", "medicine_id": "CHEMBL18442", "disease_id": "MONDO_0009693", "date": "2026-12-25", "kind": "supporting", "label": "https://www.ema.europa.eu/en/documents/product-information/mozobil-epar-product-information_en.pdf"},
   {"id": "C-698", "medicine_id": "CHEMBL3894860", "disease_id": "MONDO_0008433", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b3179c19-78f3-4bf1-b73e-7f7638522ab1"},
-  {"id": "C-699", "medicine_id": "CHEMBL1467", "disease_id": "MONDO_0005062", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10cc918f-aa44-415b-932d-2404695ac449"}
+  {"id": "C-699", "medicine_id": "CHEMBL1467", "disease_id": "MONDO_0005062", "date": "2026-12-25", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=10cc918f-aa44-415b-932d-2404695ac449"},
+  {"id": "C-703", "medicine_id": "CHEMBL1200748", "disease_id": "MONDO_0001945", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff8e105b-7415-42d4-bbb2-b36cfb8945a5"},
+  {"id": "C-704", "medicine_id": "CHEMBL1200748", "disease_id": "MONDO_0006966", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=ff8e105b-7415-42d4-bbb2-b36cfb8945a5"},
+  {"id": "C-705", "medicine_id": "CHEMBL135", "disease_id": "MONDO_0005133", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fc3feb73-cc84-43a8-aa32-b262460495e8"},
+  {"id": "C-706", "medicine_id": "CHEMBL135", "disease_id": "MONDO_0007886", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=fc3feb73-cc84-43a8-aa32-b262460495e8"},
+  {"id": "C-707", "medicine_id": "CHEMBL1511", "disease_id": "HP_0000132", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=02c91fba-9c47-43ef-ac78-e82369798834"},
+  {"id": "C-708", "medicine_id": "CHEMBL112", "disease_id": "MONDO_0005324", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=e608d214-cc46-4a24-ac85-1040e36e7403"},
+  {"id": "C-709", "medicine_id": "CHEMBL25", "disease_id": "MONDO_0002268", "date": "2026-12-27", "kind": "supporting", "label": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=49b73bd5-6465-05eb-e054-00144ff88e88"}
 ]

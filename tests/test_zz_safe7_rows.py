@@ -71,7 +71,7 @@ def _card(medicine_id):
 
 def test_the_fourteen_rows_end_the_file():
     assert list(ROWS) == [f"C-{n}" for n in range(647, 661)]
-    assert _rows("corrections")[-14:] == [
+    assert _rows("corrections")[-17:-3] == [  # SAFE9's three follow them
         {"id": cid, "medicine_id": medicine, "disease_id": disease, "date": THE_DAY,
          "note": engine.SECOND_NOTE, "label": label}
         for cid, (medicine, disease, label) in ROWS.items()]

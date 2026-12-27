@@ -410,7 +410,10 @@
     {"id": "C-657"},
     {"id": "C-658"},
     {"id": "C-659"},
-    {"id": "C-660"}
+    {"id": "C-660"},
+    {"id": "C-700"},
+    {"id": "C-701"},
+    {"id": "C-702"}
   ],
   "approvals": [
     {"id": "C-025"},
@@ -2268,7 +2271,14 @@
     {"id": "C-696", "medicine_id": "CHEMBL5095030", "disease_id": "MONDO_0009693"},
     {"id": "C-697", "medicine_id": "CHEMBL18442", "disease_id": "MONDO_0009693"},
     {"id": "C-698", "medicine_id": "CHEMBL3894860", "disease_id": "MONDO_0008433"},
-    {"id": "C-699", "medicine_id": "CHEMBL1467", "disease_id": "MONDO_0005062"}
+    {"id": "C-699", "medicine_id": "CHEMBL1467", "disease_id": "MONDO_0005062"},
+    {"id": "C-703", "medicine_id": "CHEMBL1200748", "disease_id": "MONDO_0001945"},
+    {"id": "C-704", "medicine_id": "CHEMBL1200748", "disease_id": "MONDO_0006966"},
+    {"id": "C-705", "medicine_id": "CHEMBL135", "disease_id": "MONDO_0005133"},
+    {"id": "C-706", "medicine_id": "CHEMBL135", "disease_id": "MONDO_0007886"},
+    {"id": "C-707", "medicine_id": "CHEMBL1511", "disease_id": "HP_0000132"},
+    {"id": "C-708", "medicine_id": "CHEMBL112", "disease_id": "MONDO_0005324"},
+    {"id": "C-709", "medicine_id": "CHEMBL25", "disease_id": "MONDO_0002268"}
   ],
   "stop_reason_hidden": [
     {"nct_id": "NCT00457951", "group": "Safety_Sideeffects"},
