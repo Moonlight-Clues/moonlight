@@ -8,7 +8,7 @@ instructions and the Add page are byte for byte as before. On:
     add_page       one line under the Add page's tool list (words C). The Add page is drawn by the main site, so the
                    setting is needed on the service "moonlight" as well as on "moonlight-mcp".
 The MCP stays open: no key, no charge, no tool removed or shortened. The words are mcp_words.json's "paid_tier",
-UNSIGNED until Shreshth signs. The address is read from the setting alone: it is never typed into code or words.
+signed by Shreshth 2026-12-27. The address is read from the setting alone: it is never typed into code or words.
 """
 
 import html

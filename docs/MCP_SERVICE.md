@@ -422,7 +422,7 @@ Moonlight Direction Map at the end of its instructions, in a last field, `paid_t
 but an error, and in `moonlight_get_status` (`moonlight/mcp_paid_tier.py`). The Add page's line is drawn by
 the main site, so that service (`moonlight`) needs the same setting for the line to show there.
 
-Do not set it before Shreshth has signed the words (`paid_tier` in `moonlight/mcp_words.json`). A merge to main
+The words (`paid_tier` in `moonlight/mcp_words.json`) are signed by Shreshth, 27 Dec 2026. A merge to main
 carries only the `*_ENABLED` settings to the services, so this one is set by hand, once on each service, and
 later deploys keep it. `PAID_SITE` is the paid site's address:
 

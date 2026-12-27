@@ -141,7 +141,7 @@ Where things really live today (the six steps above are the idea; this is the co
   Moonlight Direction Map: one passage at the end of the server's instructions, a last field paid_tier on every tool result
   but an error, the switch and plain address in moonlight_get_status, and one line under the Add page's tool list; the field
   counts under the 20,000 stop and gives way before any row does; no price, nothing in tool names, descriptions, arguments or
-  errors; words in mcp_words.json "paid_tier", UNSIGNED; off, every byte as before, unless MCP_PAID_TIER_URL holds an https
+  errors; words in mcp_words.json "paid_tier", signed by Shreshth 2026-12-27; off, every byte as before, unless MCP_PAID_TIER_URL holds an https
   address, on moonlight-mcp and, for the Add page, on moonlight),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads

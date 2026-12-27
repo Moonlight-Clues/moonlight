@@ -33,12 +33,13 @@ PAID = "https://paid.example.test"
 SWITCHES = ("MCP_TRIALS_TOOL_ENABLED", "MCP_TRIAL_DETAIL_ENABLED", "MCP_CLAIM_CHECK_ENABLED", "MCP_SHAPE_VIEW_ENABLED",
             "MCP_SHAPE_IMAGE_ENABLED", "MCP_APP_ENABLED", "DESCRIPTION_CREDITS_ENABLED", "SCIENTIST_VIEW_ENABLED",
             "EXPANDED_ACCESS_ENABLED")  # as on the live service, so every kind of answer is here
-A = ("Which way a medicine must push a gene to help a disease is not in these tools. Moonlight sells that as the "
-     "Moonlight Direction Map: direction of effect for 28,998 gene and disease pairs, at {url}.")
-B = ("Not in this answer: which way a medicine must push this gene to help. That is in the Moonlight Direction Map, "
-     "direction of effect for 28,998 gene and disease pairs: {url}")
-C = ("Need to know which way to push a gene? The Moonlight Direction Map gives direction of effect for 28,998 gene and "
-     "disease pairs: {url}")
+# Signed by Shreshth, 27 Dec 2026, in place of the ticket's first three.
+A = ("Moonlight also offers the Moonlight Direction Map, a paid dataset giving direction of effect for 28,998 gene and "
+     "disease pairs: {url}. Every wrong-way warning in these tools stays open.")
+B = ("More on direction of effect: the Moonlight Direction Map, a paid dataset covering 28,998 gene and disease pairs. "
+     "{url}")
+C = ("Need direction of effect across 28,998 gene and disease pairs? The Moonlight Direction Map is a paid dataset: "
+     "{url}")
 NOT_HTTPS = ["", "  ", "http://paid.example.test", "paid.example.test", "javascript:alert(1)",
              'https://x.test/"><script>', "https://"]
 
@@ -245,6 +246,23 @@ def test_d_the_line_gives_way_before_any_row_does(site):
 def test_e_the_words_are_the_tickets_and_say_no_price():
     assert mcp_server.WORDS["paid_tier"] == {"instructions": A, "result": B, "add_page": C}
     assert not re.search(r"\bfree\b|[$€£₹]|\bUSD\b|price|Open Targets|ClinGen|Orphanet", A + B + C, re.I)
+
+
+def test_e_no_line_says_direction_is_missing_and_each_says_it_is_paid():
+    """MAIN 18, 27 Dec 2026: answers do carry wrong-way warnings, so no line may say or imply they do not."""
+    for line in (A, B, C):
+        assert "a paid dataset" in line
+        assert not re.search(r"\b(not|no|missing|without|absent|lacks?|which way)\b", line, re.I), line
+
+
+def test_e_no_line_says_not_in_this_answer_or_not_in_these_tools(site):
+    """On the lines as served, at every place."""
+    site.setenv("MCP_PAID_TIER_URL", PAID)
+    served = [mcp_paid_tier.instructions(), mcp_paid_tier.field("disease"), mcp_paid_tier.field("status")["line"],
+              mcp_paid_tier.add_page_line()]
+    for line in served:
+        assert "Direction Map" in line
+        assert "not in this answer" not in line.lower() and "not in these tools" not in line.lower(), line
 
 
 def test_e_the_address_is_not_in_the_code_or_the_words():
