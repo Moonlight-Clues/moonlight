@@ -141,6 +141,12 @@ Ticket MCPFIT1 (the limit on the text that is sent). An answer goes out indented
 compact form the .json routes send, and its size was taken on the compact form. Every size check and every "tokens" here
 is now taken on received_text, the text the client gets; an answer over TOKEN_CAP is cut to fewer rows, with next_cursor,
 as before. What is sent keeps its indentation and its words, and the .json routes still count their own compact text.
+
+Ticket MCP10 (the paid tier named, off unless MCP_PAID_TIER_URL holds an https address; moonlight/mcp_paid_tier.py):
+    - The instructions end with one passage more, and every result but an error ends with one field more, paid_tier.
+      moonlight_get_status's says it is on and gives the plain address. Names, descriptions and arguments do not change.
+    - The field counts in "tokens" and under TOKEN_CAP. An answer with no room for it goes without it, so the rows of
+      an answer are the same with the switch on or off, and the safety line is never what gives way.
 """
 
 import argparse
@@ -174,8 +180,8 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, claim_check, corrections_page, data_json, description_credits, disease_page,
-                       expanded_access_mcp, mcp_counts, mcp_shape_image, mcp_shape_view, medicine_page, one_search, ot_copy,
-                       protein_page, protein_science_mcp, protein_shape, trials, trials_page, version)
+                       expanded_access_mcp, mcp_counts, mcp_paid_tier, mcp_shape_image, mcp_shape_view, medicine_page,
+                       one_search, ot_copy, protein_page, protein_science_mcp, protein_shape, trials, trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -292,7 +298,7 @@ def release() -> str:
 
 
 def instructions() -> str:
-    return " ".join(WORDS["instructions"]).format(release=release())
+    return " ".join(WORDS["instructions"]).format(release=release()) + mcp_paid_tier.instructions()  # MCP10: "" when off
 
 
 def refresh() -> None:
@@ -334,7 +340,11 @@ def _bad_limit(limit: Any, tool: str) -> dict:
 def received_text(answer: dict) -> str:
     """The text a client receives for this answer: the safety line and schema first, then written as the SDK writes a
     tool's answer (mcp's func_metadata._convert_to_content: JSON indented by 2). A test holds the two equal."""
-    return pydantic_core.to_json(_safe(answer), fallback=str, indent=2).decode()
+    return _as_sent(_safe(answer))
+
+
+def _as_sent(answer: dict) -> str:
+    return pydantic_core.to_json(answer, fallback=str, indent=2).decode()
 
 
 def _measured(moved_from: Optional[str] = None):
@@ -604,7 +614,7 @@ def _sized(answer: dict) -> dict:
     """The answer as the tool serves it (safety, schema, the rest), with its own token count (D3), counted on the
     text the client receives (ticket MCPFIT1)."""
     with _measured():
-        return data_json.with_tokens(_safe(answer))
+        return _safe(data_json.with_tokens(_safe(answer)))  # MCP10: the paid_tier field stays last
 
 
 def _search_row(hit: one_search.Hit, exact: bool) -> dict:
@@ -1088,9 +1098,15 @@ def trial_answer(nct_id: str, cursor: Any = "") -> dict:
 
 def _safe(answer: dict) -> dict:
     """Every result: the safety line first, word for word (as AG1's answers keep it, D4), then the schema
-    version, then the answer in its own order."""
-    rest = {key: value for key, value in answer.items() if key != "safety"}
-    return {"safety": SAFETY_LINE, "schema": SCHEMA, **rest}
+    version, then the answer in its own order. Ticket MCP10: then paid_tier, while its switch is on, on any answer
+    but an error, and only when the answer still fits under TOKEN_CAP with it."""
+    rest = {key: value for key, value in answer.items() if key not in ("safety", mcp_paid_tier.FIELD)}
+    out = {"safety": SAFETY_LINE, "schema": SCHEMA, **rest}
+    paid = None if "error" in out else mcp_paid_tier.field(out.get("kind"))
+    if paid is None:
+        return out
+    more = {**out, mcp_paid_tier.FIELD: paid}
+    return more if data_json.token_count(_as_sent(more)) <= TOKEN_CAP else out
 
 
 # ---------------------------------------------------------------- the server

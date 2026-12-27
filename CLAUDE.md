@@ -137,6 +137,12 @@ Where things really live today (the six steps above are the idea; this is the co
   scripts/build_orphanet_facts.py from three Orphadata Science files, CC BY 4.0, nothing asked while the site runs; it also
   adds Orphanet's citation to the Guide's Sources; the .json, MCP answers and medicine and protein pages are unchanged;
   off, every page byte for byte as before, unless ORPHANET_FACTS_ENABLED is set),
+  mcp_paid_tier.py (ticket MCP10, Shreshth's written yes under the V2.0 freeze, 2026-12-27: the MCP names the paid
+  Moonlight Direction Map: one passage at the end of the server's instructions, a last field paid_tier on every tool result
+  but an error, the switch and plain address in moonlight_get_status, and one line under the Add page's tool list; the field
+  counts under the 20,000 stop and gives way before any row does; no price, nothing in tool names, descriptions, arguments or
+  errors; words in mcp_words.json "paid_tier", UNSIGNED; off, every byte as before, unless MCP_PAID_TIER_URL holds an https
+  address, on moonlight-mcp and, for the Add page, on moonlight),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images

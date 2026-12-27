@@ -415,6 +415,27 @@ gcloud run services update moonlight-mcp --update-env-vars=MCP_APP_ENABLED=0 --r
 This makes a new revision with the switch off. The next merge to main puts the file's `"1"`
 back, so also set it to `"0"` in `deploy/mcp-service.yaml` in a pull request.
 
+### The paid tier's line: MCP_PAID_TIER_URL (ticket MCP10)
+
+Not set, or not an `https://` address, nothing changes. Set to the paid site's address, the MCP names the
+Moonlight Direction Map at the end of its instructions, in a last field, `paid_tier`, on every tool result
+but an error, and in `moonlight_get_status` (`moonlight/mcp_paid_tier.py`). The Add page's line is drawn by
+the main site, so that service (`moonlight`) needs the same setting for the line to show there.
+
+Do not set it before Shreshth has signed the words (`paid_tier` in `moonlight/mcp_words.json`). A merge to main
+carries only the `*_ENABLED` settings to the services, so this one is set by hand, once on each service, and
+later deploys keep it. `PAID_SITE` is the paid site's address:
+
+```bash
+gcloud run services update moonlight-mcp --update-env-vars=MCP_PAID_TIER_URL=PAID_SITE --region=asia-south1
+```
+
+```bash
+gcloud run services update moonlight --update-env-vars=MCP_PAID_TIER_URL=PAID_SITE --region=asia-south1
+```
+
+**Turn it off:** the same two commands with `--remove-env-vars=MCP_PAID_TIER_URL`.
+
 ## 5. Spending alert (D6; MP sets it up only with Shreshth's go)
 
 A Cloud billing budget that emails when the MCP's cost passes a line Shreshth picks.
