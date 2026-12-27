@@ -28,7 +28,7 @@ import pathlib
 import re
 from typing import Dict
 
-from moonlight import version
+from moonlight import paid_tier, version
 
 PAGE_FILE = pathlib.Path(__file__).resolve().parent.parent / "web" / "index.html"
 
@@ -194,4 +194,7 @@ def footer(fingerprint: str = "", paper_url: str = "", release: str = "", omit_c
     data line ("Data: Open Targets release ..."). The same three facts on every page make every footer the
     same bytes. A disease page's "Trial details checked" line is page content, above the footer (MAIN 8).
     On /privacy alone the contact line is left out (ticket HUMAN1)."""
-    return footer_from(parts(), fingerprint, paper_url, release, sources_href(), omit_contact=omit_contact)
+    text = footer_from(parts(), fingerprint, paper_url, release, sources_href(), omit_contact=omit_contact)
+    line = paid_tier.footer_line()  # ticket HOME7: "" while PAID_TIER_URL is not set
+    after = "  " + (parts()["footer_ai"] if agents_page_on() else '<div class="build-line" id="build-line">')
+    return text.replace(after, line + after, 1) if line else text
