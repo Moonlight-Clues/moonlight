@@ -152,6 +152,7 @@ Ticket MCP10 (the paid tier named, off unless MCP_PAID_TIER_URL holds an https a
 import argparse
 import contextlib
 import dataclasses
+import functools
 import inspect
 import json
 import logging
@@ -1118,10 +1119,10 @@ def _add_paid_tier(made: MCPServer) -> None:
     """Ticket MCP10. Every tool's own answer goes through _paid_tier. The shape tool may hand back a converted
     result (a picture, a panel), and adds the field itself before converting."""
     def wrapped(inner):
+        @functools.wraps(inner)  # AG6's @counted wrapper stays inside it
         def fn(**arguments):
             result = inner(**arguments)
             return _paid_tier(result) if isinstance(result, dict) else result
-        fn.__name__ = inner.__name__
         return fn
 
     for tool in made._tool_manager.list_tools():
