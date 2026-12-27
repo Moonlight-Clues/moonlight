@@ -171,6 +171,13 @@ def test_disputed_and_refuted_have_their_own_sentence(on, monkeypatch):
     assert "rates the evidence" not in said and "Inherited as" not in said
 
 
+def test_a_disputed_or_refuted_record_still_names_the_mode_clingen_curated(on, monkeypatch):
+    """The mode belongs to the record, which the line links to, and sits under the sentence that doubts it."""
+    _rows(monkeypatch, ("A1", "MONDO_0018544", "Disputed", "Autosomal dominant"))
+    said = _text(_group(_disease()))
+    assert said.index("is disputed.") < said.index("Inherited as: Autosomal dominant.")
+
+
 def test_no_known_relationship_draws_nothing(on, monkeypatch):
     _rows(monkeypatch, ("A1", "MONDO_0018544", NEVER, "Autosomal dominant"))
     assert _group(_disease()) == ""
