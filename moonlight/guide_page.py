@@ -46,8 +46,8 @@ import os
 import re
 from typing import FrozenSet, List
 
-from moonlight import (approval_years, clingen_dosage, department_pages, description_credits, disease_page, drawings, medicine_page,
-                       orphanet_facts, science_box)
+from moonlight import (approval_years, clingen_dosage, clingen_validity, department_pages, description_credits, disease_page,
+                       drawings, medicine_page, orphanet_facts, science_box)
 from moonlight.disease_page import BRAND, SITE, esc
 
 SETTING = "GUIDE_PAGE_ENABLED"
@@ -267,6 +267,17 @@ SCIENTIST_SOURCES = (
 # Ticket INT6 (MAIN 18). ClinGen's row, after those two, only while CLINGEN_DOSAGE_ENABLED is on. Not in SOURCES, for the
 # same reason. Words signed Shreshth 2026-12-26, log L42.
 CLINGEN_SOURCE = ("ClinGen", "Gene dosage rulings", "CC0 1.0.")
+
+
+def _clingen_source():
+    """Ticket INT9 (MAIN 18): one ClinGen row, never two. Its descriptor names what each switch draws, in the order the
+    two tickets came: INT6's gene dosage rulings, then INT9's gene and disease validity (clingen_validity.GUIDE_WHAT,
+    UNSIGNED). None while both switches are off; with INT6's alone the row is byte for byte INT6's."""
+    name, what, credit = CLINGEN_SOURCE
+    said = [part for part, on in ((what, clingen_dosage.enabled()),
+                                  (clingen_validity.GUIDE_WHAT, clingen_validity.enabled())) if on]
+    return (name, ", ".join(said), credit) if said else None
+
 
 # Ticket INT8 (MAIN 18). The credit line Orphanet asks for, drawn only while ORPHANET_FACTS_ENABLED is on, with the date of
 # the files read. It joins the small print of the Orphanet row where that row is drawn, and has a row of its own, with no
@@ -587,6 +598,7 @@ def _add_orphanet_facts(items: list) -> None:
 
 def _sources(proteins_on: bool) -> str:
     items = []
+    clingen = _clingen_source()
     for name, what, credit in SOURCES:
         if proteins_on or name not in PROTEIN_ONLY_SOURCES:
             items.append((name, what, f"{credit} {GUIDE_CREDITS[name]}" if name in GUIDE_CREDITS else credit))
@@ -596,8 +608,8 @@ def _sources(proteins_on: bool) -> str:
             _add_orphanet_facts(items)
         if name == "UniProt" and scientist_view_enabled():
             items.extend(SCIENTIST_SOURCES)
-        if name == "UniProt" and clingen_dosage.enabled():
-            items.append(CLINGEN_SOURCE)
+        if name == "UniProt" and clingen:  # INT9: one ClinGen row, with the descriptor of each switch that is on
+            items.append(clingen)
     rows = "".join(source_row(name, what, credit, "gp-what") for name, what, credit in items)
     linked = (f'<div class="gp-linked"><h3>{LINKED_TITLE}</h3><p>{LINKED_LINE}</p><ul>'
               + "".join(f"<li>{name}</li>" for name in LINKED_SOURCES) + "</ul></div>")

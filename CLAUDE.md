@@ -148,6 +148,21 @@ Where things really live today (the six steps above are the idea; this is the co
   counts under the 20,000 stop and gives way before any row does; no price, nothing in tool names, descriptions, arguments or
   errors; words in mcp_words.json "paid_tier", signed by Shreshth 2026-12-27; off, every byte as before, unless MCP_PAID_TIER_URL holds an https
   address, on moonlight-mcp and, for the Add page, on moonlight),
+  clingen_validity.py (ticket INT9, Shreshth's written yes under the V2.0 freeze, 2026-12-27, words UNSIGNED until
+  Kashish signs them (so they are not in words.json and the module is not in test_words_words1.py's list): ClinGen's
+  gene and disease validity, the group "Gene and disease link (ClinGen)" on a disease page, one line a gene, in the gene
+  dosage group's own place and style and directly after it when both switches are on, and inside "For scientists" after
+  INT6's part, one line a disease; the page's id must be exactly the MONDO id ClinGen names, or its symbol exactly
+  ClinGen's, never a wider or a narrower disease, and a disease with no page here has no name, so no line; Definitive,
+  Strong, Moderate and Limited say how good the evidence is, Disputed and Refuted have a sentence each, "No Known Disease
+  Relationship" draws nothing; "Inherited as:" is ClinGen's own mode of inheritance, and "Undetermined" draws no line;
+  each line links to the record's own page as "ClinGen's record"; one pair of gene and disease keeps one record, the most
+  recent, then, where ClinGen classified the same pair under two modes on the same day, the one with the most evidence;
+  the data is clingen_validity.json, made by hand with scripts/build_clingen_validity.py from ClinGen's gene-disease
+  validity download, CC0 1.0, nothing asked while the site runs; it adds "Gene and disease validity" to ClinGen's one row
+  in the Guide's Sources, beside INT6's "Gene dosage rulings", never a second row; the .json, MCP answers and medicine
+  pages are unchanged; off, every page byte for byte as before, unless CLINGEN_VALIDITY_ENABLED is set, and it is
+  independent of CLINGEN_DOSAGE_ENABLED),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images

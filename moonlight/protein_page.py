@@ -54,8 +54,8 @@ import threading
 from typing import Dict, List, Optional, Sequence, Tuple
 from xml.sax.saxutils import escape as xml_escape
 
-from moonlight import (clingen_dosage, disease_index, disease_page, medicine_page, protein_shape, r2_style, science_box,
-                       shape3d, symptom_terms)
+from moonlight import (clingen_dosage, clingen_validity, disease_index, disease_page, medicine_page, protein_shape,
+                       r2_style, science_box, shape3d, symptom_terms)
 from moonlight.disease_page import (BRAND, DISEASE_GLYPH, DOCTOR_LINE, PROTEIN_GLYPH, SITE, TAP_CLOSE,
                                     TAP_OPEN, W206, W207, esc, num)
 from moonlight.medicine_page import CAPSULE_GLYPH
@@ -634,12 +634,24 @@ def pathway_facts(row: dict) -> Optional[dict]:
     return protein_pathways.facts_for(row["id"]) if science_row(row) else None
 
 
+def _named(pages: disease_page.Pages):
+    """The stored name of each disease that has a page here, as the page shows it."""
+    return lambda ids: {i: disease_page.display_or_stored(i, name) for i, name in pages.names_of(ids).items()}
+
+
 def dosage_part(row: dict, pages: Optional[disease_page.Pages]) -> str:
     """Ticket INT6: ClinGen's gene dosage lines for this protein's gene; "" with the switch off, no line or no pages file."""
     if pages is None:
         return ""
-    return clingen_dosage.science_part(row["symbol"], lambda ids: {
-        i: disease_page.display_or_stored(i, name) for i, name in pages.names_of(ids).items()})
+    return clingen_dosage.science_part(row["symbol"], _named(pages))
+
+
+def validity_part(row: dict, pages: Optional[disease_page.Pages]) -> str:
+    """Ticket INT9: ClinGen's gene and disease validity lines for this protein's gene; "" with the switch off, no line
+    or no pages file."""
+    if pages is None:
+        return ""
+    return clingen_validity.science_part(row["symbol"], _named(pages))
 
 
 # Ticket HOME4: ?box=science opens the For scientists box on the server (the home page's ERBB2 card links to it), so it
@@ -653,9 +665,10 @@ def science_slot(row: dict, shape_length: Optional[int] = None, box: str = "",
     protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: "".
     box == SCIENCE_BOX (ticket HOME4): the same box, drawn open.
     Ticket SCI1d: shape_length, the pinned backbone's number of amino acids when the page shows "View in 3D".
-    Ticket INT6: pages, for the names of the diseases ClinGen names."""
+    Ticket INT6: pages, for the names of the diseases ClinGen names. Ticket INT9 reads them too."""
     found = science_row(row)
-    drawn = science_box.html(found, row["symbol"], shape_length, pathway_facts(row), dosage_part(row, pages)) if found else ""
+    drawn = (science_box.html(found, row["symbol"], shape_length, pathway_facts(row), dosage_part(row, pages),
+                              validity_part(row, pages)) if found else "")
     closed = f'<details class="sci" id="{science_box.BOX_ID}">'
     if box == SCIENCE_BOX and drawn.startswith(closed):
         drawn = drawn.replace(closed, closed[:-1] + " open>", 1)
