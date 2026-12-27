@@ -125,16 +125,8 @@ def every_byte(built, monkeypatch):  # noqa: F811
 
 def mains_own_code(monkeypatch):
     """The four places as main had them before this ticket (63d8b3e), word for word."""
-    def _safe(answer):
-        rest = {key: value for key, value in answer.items() if key != "safety"}
-        return {"safety": mcp_server.SAFETY_LINE, "schema": mcp_server.SCHEMA, **rest}
-
-    def _sized(answer):
-        with mcp_server._measured():
-            return data_json.with_tokens(mcp_server._safe(answer))
-
-    monkeypatch.setattr(mcp_server, "_safe", _safe)
-    monkeypatch.setattr(mcp_server, "_sized", _sized)
+    monkeypatch.setattr(mcp_server, "_paid_tier", lambda answer: answer)  # _safe and _sized are main's (MCP5-A pins them)
+    monkeypatch.setattr(mcp_server, "_add_paid_tier", lambda made: None)
     monkeypatch.setattr(mcp_server, "instructions", lambda: " ".join(mcp_server.WORDS["instructions"]).format(
         release=mcp_server.release()))
     monkeypatch.setattr(mcp_paid_tier, "add_page_line", lambda: "")
@@ -213,7 +205,7 @@ def test_c_a_wrong_way_warning_is_never_touched(site, built):  # noqa: F811
               "evidence": {}, "hand_checks": []}
     off = mcp_server._sized(answer)
     site.setenv("MCP_PAID_TIER_URL", PAID)
-    on = mcp_server._sized(answer)
+    on = mcp_server._paid_tier(mcp_server._sized(answer))
     assert on["standing"] == off["standing"] and "wrong way" in on["standing"]["means"]
     assert list(on) == [*off, "paid_tier"]
 
@@ -237,7 +229,7 @@ def test_d_the_line_gives_way_before_any_row_does(site):
     site.setenv("MCP_PAID_TIER_URL", PAID)
     seen = set()
     for size in range(59000, 59900, 7):
-        answer = mcp_server._sized({"kind": "x", "text": "a" * size})
+        answer = mcp_server._paid_tier(mcp_server._sized({"kind": "x", "text": "a" * size}))
         text = mcp_server.received_text(answer)
         assert next(iter(answer)) == "safety" and len(answer["text"]) == size
         assert json.loads(text) == answer and answer["tokens"] == data_json.token_count(text)

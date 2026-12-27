@@ -3,7 +3,7 @@
 OFF unless MCP_PAID_TIER_URL holds an https address: then nothing here gives anything, and every answer, the server's
 instructions and the Add page are byte for byte as before. On:
     instructions   one added passage at the end of the server's instructions (words A)
-    result         a last field, paid_tier, on every tool result but an error (words B; mcp_server._safe places it)
+    result         a last field, paid_tier, on every tool result but an error (words B; mcp_server._paid_tier places it)
     status         the same field on moonlight_get_status: on, the plain address, and words B
     add_page       one line under the Add page's tool list (words C). The Add page is drawn by the main site, so the
                    setting is needed on the service "moonlight" as well as on "moonlight-mcp".

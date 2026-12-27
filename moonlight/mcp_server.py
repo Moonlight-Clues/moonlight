@@ -340,7 +340,7 @@ def _bad_limit(limit: Any, tool: str) -> dict:
 def received_text(answer: dict) -> str:
     """The text a client receives for this answer: the safety line and schema first, then written as the SDK writes a
     tool's answer (mcp's func_metadata._convert_to_content: JSON indented by 2). A test holds the two equal."""
-    return _as_sent(_safe(answer))
+    return _as_sent(_paid_tier(_safe(answer)))
 
 
 def _as_sent(answer: dict) -> str:
@@ -614,7 +614,7 @@ def _sized(answer: dict) -> dict:
     """The answer as the tool serves it (safety, schema, the rest), with its own token count (D3), counted on the
     text the client receives (ticket MCPFIT1)."""
     with _measured():
-        return _safe(data_json.with_tokens(_safe(answer)))  # MCP10: the paid_tier field stays last
+        return data_json.with_tokens(_safe(answer))
 
 
 def _search_row(hit: one_search.Hit, exact: bool) -> dict:
@@ -1098,15 +1098,34 @@ def trial_answer(nct_id: str, cursor: Any = "") -> dict:
 
 def _safe(answer: dict) -> dict:
     """Every result: the safety line first, word for word (as AG1's answers keep it, D4), then the schema
-    version, then the answer in its own order. Ticket MCP10: then paid_tier, while its switch is on, on any answer
-    but an error, and only when the answer still fits under TOKEN_CAP with it."""
-    rest = {key: value for key, value in answer.items() if key not in ("safety", mcp_paid_tier.FIELD)}
-    out = {"safety": SAFETY_LINE, "schema": SCHEMA, **rest}
+    version, then the answer in its own order."""
+    rest = {key: value for key, value in answer.items() if key != "safety"}
+    return {"safety": SAFETY_LINE, "schema": SCHEMA, **rest}
+
+
+def _paid_tier(answer: dict) -> dict:
+    """Ticket MCP10. A finished answer with paid_tier as its last field while the switch is on: on any answer but an
+    error, and only when it still fits under TOKEN_CAP. received_text counts it; each tool adds it as it answers."""
+    out = {key: value for key, value in answer.items() if key != mcp_paid_tier.FIELD}
     paid = None if "error" in out else mcp_paid_tier.field(out.get("kind"))
     if paid is None:
-        return out
+        return answer
     more = {**out, mcp_paid_tier.FIELD: paid}
     return more if data_json.token_count(_as_sent(more)) <= TOKEN_CAP else out
+
+
+def _add_paid_tier(made: MCPServer) -> None:
+    """Ticket MCP10. Every tool's own answer goes through _paid_tier. The shape tool may hand back a converted
+    result (a picture, a panel), and adds the field itself before converting."""
+    def wrapped(inner):
+        def fn(**arguments):
+            result = inner(**arguments)
+            return _paid_tier(result) if isinstance(result, dict) else result
+        fn.__name__ = inner.__name__
+        return fn
+
+    for tool in made._tool_manager.list_tools():
+        tool.fn = wrapped(tool.fn)
 
 
 # ---------------------------------------------------------------- the server
@@ -1336,7 +1355,7 @@ def build() -> MCPServer:
         @counted
         def moonlight_show_protein_shape(symbol: Annotated[str, _arg("symbol")]) -> dict[str, Any]:
             answer, found = shape_answer(symbol)
-            return _shape_result(made, _safe(answer), found, panel is not None, picture_on)
+            return _shape_result(made, _paid_tier(_safe(answer)), found, panel is not None, picture_on)
 
         made.add_tool(moonlight_show_protein_shape, title=SHAPE_WORDS["title"],
                       description=description(SHAPE_TOOL), annotations=TOOL_NOTE, structured_output=True,
@@ -1347,6 +1366,7 @@ def build() -> MCPServer:
         made.add_prompt(Prompt.from_function(lambda text=text: text, name=name, description=text))
     for tool in made._tool_manager.list_tools():  # ticket ANN1: annotations.title is the tool's own title, no new words
         tool.annotations = TOOL_NOTE.model_copy(update={"title": tool.title})
+    _add_paid_tier(made)  # ticket MCP10: before the panels, which take the finished answer
     from moonlight.app import hook as app_hook  # ticket APP1: the MCP app's panels, only while MCP_APP_ENABLED is on
     app_hook.attach(made)
     return made
