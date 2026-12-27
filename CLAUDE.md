@@ -125,6 +125,16 @@ Where things really live today (the six steps above are the idea; this is the co
   should push; the data is clingen_dosage.json, made by hand with scripts/build_clingen_dosage.py from ClinGen's daily
   file, CC0 1.0, nothing asked while the site runs; it also adds ClinGen to the Guide's Sources; off, every page byte
   for byte as before, unless CLINGEN_DOSAGE_ENABLED is set),
+  orphanet_facts.py (ticket INT8, Shreshth's written yes under the V2.0 freeze and words signed by Shreshth, 2026-12-27:
+  the group "About this disease (Orphanet)" on a disease page, after the proteins and after INT6's group: how common it is,
+  when it usually starts and how it is inherited, each in Orphanet's own terms and only when Orphanet has that fact; the
+  page's id must be exactly Orphanet_<OrphaCode> or the MONDO id Orphanet's cross-reference marks as exact; how common is
+  the point prevalence class of an expert validated record, "Worldwide" before "Europe", never "Unknown"; "Not applicable",
+  "Unknown", "No data available" and "Not yet documented" are never drawn; ages and inheritance stay in the file's order;
+  the credit links to the disease's own Orphanet page; the data is orphanet_facts.json, made by hand with
+  scripts/build_orphanet_facts.py from three Orphadata Science files, CC BY 4.0, nothing asked while the site runs; it also
+  adds Orphanet's citation to the Guide's Sources; the .json, MCP answers and medicine and protein pages are unchanged;
+  off, every page byte for byte as before, unless ORPHANET_FACTS_ENABLED is set),
   hand_list_moves.py (ticket OT2: a hand-list entry on a retired disease id applies to its successor
   too, from moved_addresses.json), ctgov.py (reads
   one saved trial), directory.py (ticket HOST2: a fixed list of the four Claude directory carousel images
