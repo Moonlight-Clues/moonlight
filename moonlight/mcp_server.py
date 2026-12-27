@@ -141,11 +141,18 @@ Ticket MCPFIT1 (the limit on the text that is sent). An answer goes out indented
 compact form the .json routes send, and its size was taken on the compact form. Every size check and every "tokens" here
 is now taken on received_text, the text the client gets; an answer over TOKEN_CAP is cut to fewer rows, with next_cursor,
 as before. What is sent keeps its indentation and its words, and the .json routes still count their own compact text.
+
+Ticket MCP10 (the paid tier named, off unless MCP_PAID_TIER_URL holds an https address; moonlight/mcp_paid_tier.py):
+    - The instructions end with one passage more, and every result but an error ends with one field more, paid_tier.
+      moonlight_get_status's says it is on and gives the plain address. Names, descriptions and arguments do not change.
+    - The field counts in "tokens" and under TOKEN_CAP. An answer with no room for it goes without it, so the rows of
+      an answer are the same with the switch on or off, and the safety line is never what gives way.
 """
 
 import argparse
 import contextlib
 import dataclasses
+import functools
 import inspect
 import json
 import logging
@@ -174,8 +181,8 @@ from mcp.types import (
 from pydantic import Field, WithJsonSchema
 
 from moonlight import (api, claim_check, corrections_page, data_json, description_credits, disease_page,
-                       expanded_access_mcp, mcp_counts, mcp_shape_image, mcp_shape_view, medicine_page, one_search, ot_copy,
-                       protein_page, protein_science_mcp, protein_shape, trials, trials_page, version)
+                       expanded_access_mcp, mcp_counts, mcp_paid_tier, mcp_shape_image, mcp_shape_view, medicine_page,
+                       one_search, ot_copy, protein_page, protein_science_mcp, protein_shape, trials, trials_page, version)
 from moonlight.mcp_counts import counted  # ticket AG6: one counting line per call, never the words of it
 
 SAFETY_LINE = data_json.SAFETY_LINE  # the safety band of every page, word for word
@@ -292,7 +299,7 @@ def release() -> str:
 
 
 def instructions() -> str:
-    return " ".join(WORDS["instructions"]).format(release=release())
+    return " ".join(WORDS["instructions"]).format(release=release()) + mcp_paid_tier.instructions()  # MCP10: "" when off
 
 
 def refresh() -> None:
@@ -334,7 +341,11 @@ def _bad_limit(limit: Any, tool: str) -> dict:
 def received_text(answer: dict) -> str:
     """The text a client receives for this answer: the safety line and schema first, then written as the SDK writes a
     tool's answer (mcp's func_metadata._convert_to_content: JSON indented by 2). A test holds the two equal."""
-    return pydantic_core.to_json(_safe(answer), fallback=str, indent=2).decode()
+    return _as_sent(_paid_tier(_safe(answer)))
+
+
+def _as_sent(answer: dict) -> str:
+    return pydantic_core.to_json(answer, fallback=str, indent=2).decode()
 
 
 def _measured(moved_from: Optional[str] = None):
@@ -1093,6 +1104,31 @@ def _safe(answer: dict) -> dict:
     return {"safety": SAFETY_LINE, "schema": SCHEMA, **rest}
 
 
+def _paid_tier(answer: dict) -> dict:
+    """Ticket MCP10. A finished answer with paid_tier as its last field while the switch is on: on any answer but an
+    error, and only when it still fits under TOKEN_CAP. received_text counts it; each tool adds it as it answers."""
+    out = {key: value for key, value in answer.items() if key != mcp_paid_tier.FIELD}
+    paid = None if "error" in out else mcp_paid_tier.field(out.get("kind"))
+    if paid is None:
+        return answer
+    more = {**out, mcp_paid_tier.FIELD: paid}
+    return more if data_json.token_count(_as_sent(more)) <= TOKEN_CAP else out
+
+
+def _add_paid_tier(made: MCPServer) -> None:
+    """Ticket MCP10. Every tool's own answer goes through _paid_tier. The shape tool may hand back a converted
+    result (a picture, a panel), and adds the field itself before converting."""
+    def wrapped(inner):
+        @functools.wraps(inner)  # AG6's @counted wrapper stays inside it
+        def fn(**arguments):
+            result = inner(**arguments)
+            return _paid_tier(result) if isinstance(result, dict) else result
+        return fn
+
+    for tool in made._tool_manager.list_tools():
+        tool.fn = wrapped(tool.fn)
+
+
 # ---------------------------------------------------------------- the server
 
 def _arg(key: str):
@@ -1320,7 +1356,7 @@ def build() -> MCPServer:
         @counted
         def moonlight_show_protein_shape(symbol: Annotated[str, _arg("symbol")]) -> dict[str, Any]:
             answer, found = shape_answer(symbol)
-            return _shape_result(made, _safe(answer), found, panel is not None, picture_on)
+            return _shape_result(made, _paid_tier(_safe(answer)), found, panel is not None, picture_on)
 
         made.add_tool(moonlight_show_protein_shape, title=SHAPE_WORDS["title"],
                       description=description(SHAPE_TOOL), annotations=TOOL_NOTE, structured_output=True,
@@ -1331,6 +1367,7 @@ def build() -> MCPServer:
         made.add_prompt(Prompt.from_function(lambda text=text: text, name=name, description=text))
     for tool in made._tool_manager.list_tools():  # ticket ANN1: annotations.title is the tool's own title, no new words
         tool.annotations = TOOL_NOTE.model_copy(update={"title": tool.title})
+    _add_paid_tier(made)  # ticket MCP10: before the panels, which take the finished answer
     from moonlight.app import hook as app_hook  # ticket APP1: the MCP app's panels, only while MCP_APP_ENABLED is on
     app_hook.attach(made)
     return made

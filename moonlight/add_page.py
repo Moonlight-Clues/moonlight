@@ -9,7 +9,7 @@ the MCP lists for the current switches (ticket ADD3: heading and list from mcp_s
 hand count) and the example prompts (the six in moonlight/mcp_words.json, plus one SHAPE prompt and one CHECK
 prompt while those switches are on); what Moonlight does not do; what we count, with the privacy link;
 the sources with the release and the independence sentence; how to cite; how to report a mistake; the safety
-line in full.
+line in full. Ticket MCP10: while MCP_PAID_TIER_URL is set on this site, one line on the paid tier under the tool list.
 
 The page loads nothing from outside. Its one outside address is the site's own Umami counter (DECISIONS, 16
 Nov), the same tag every page has. Umami counts a tap on each copy button by the button's name, with no words:
@@ -29,7 +29,7 @@ import os
 import pathlib
 import re
 
-from moonlight import disease_page, guide_page, privacy_page, site_chrome
+from moonlight import disease_page, guide_page, mcp_paid_tier, privacy_page, site_chrome
 from moonlight.disease_page import BRAND, SITE, TRIANGLE_SVG, esc
 
 SETTING = "AGENTS_PAGE_ENABLED"
@@ -344,7 +344,7 @@ def render(fingerprint: str = "", paper_url: str = "", release: str = "", protei
         f'<p class="add-note">{esc(REGISTRY_LABEL)}: <code class="add-name">{esc(REGISTRY_NAME)}</code></p>\n'
         f'<p class="add-note">{esc(LISTING)}</p></section>\n'
         f'<section class="add-block"><h2>{esc(SETUP_HEADING)}</h2>\n<p class="add-note">{esc(SETUP_NOTE)}</p>\n{steps}</section>\n'
-        f'<section class="add-block"><h2>{esc(tools_heading)}</h2>\n<ul class="add-tools">{tools_html}</ul></section>\n'
+        f'<section class="add-block"><h2>{esc(tools_heading)}</h2>\n<ul class="add-tools">{tools_html}</ul>{mcp_paid_tier.add_page_line()}</section>\n'
         f'<section class="add-block"><h2>{esc(PROMPTS_HEADING)}</h2>\n<ol class="add-prompts">{prompts}</ol></section>\n'
         f'<section class="add-block"><h2>{esc(NOT_HEADING)}</h2>\n<ul class="add-not">{nots}</ul></section>\n'
         f'<section class="add-block"><h2>{esc(COUNT_HEADING)}</h2>\n<p>{esc(COUNT_LINE)}</p>\n'

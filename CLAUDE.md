@@ -142,6 +142,12 @@ Where things really live today (the six steps above are the idea; this is the co
   page's footer, "For research teams: Direction Map · Customer sign in", drawn by site_chrome.py, never on /investors;
   nothing else on a disease, medicine or protein page changes; no price there, and nothing says medical information is paid
   for; off, every page byte for byte as before, unless PAID_TIER_URL holds the paid site's https address),
+  mcp_paid_tier.py (ticket MCP10, Shreshth's written yes under the V2.0 freeze, 2026-12-27: the MCP names the paid
+  Moonlight Direction Map: one passage at the end of the server's instructions, a last field paid_tier on every tool result
+  but an error, the switch and plain address in moonlight_get_status, and one line under the Add page's tool list; the field
+  counts under the 20,000 stop and gives way before any row does; no price, nothing in tool names, descriptions, arguments or
+  errors; words in mcp_words.json "paid_tier", signed by Shreshth 2026-12-27; off, every byte as before, unless MCP_PAID_TIER_URL holds an https
+  address, on moonlight-mcp and, for the Add page, on moonlight),
   clingen_validity.py (ticket INT9, Shreshth's written yes under the V2.0 freeze, 2026-12-27, words UNSIGNED until
   Kashish signs them (so they are not in words.json and the module is not in test_words_words1.py's list): ClinGen's
   gene and disease validity, the group "Gene and disease link (ClinGen)" on a disease page, one line a gene, in the gene
