@@ -224,12 +224,12 @@ def test_about_holds_the_smaller_shape_with_its_zoom_and_3d_button(monkeypatch):
 
 def test_the_science_box_sits_in_about_after_uniprots_words_only_with_the_switch_and_a_row(monkeypatch):
     """SCI1c's closed "For scientists" box (science_box.py), for the page's own slug. ERBB2 has a row in the committed
-    protein_science.json.gz; HTT has none."""
+    protein_science.json.gz; IFNA1 has none."""
     monkeypatch.delenv(protein_science.SETTING, raising=False)
     page = erbb2_page()
     assert 'id="for-scientists"' not in page and science_box.CSS not in page  # switch off: no box
     monkeypatch.setenv(protein_science.SETTING, "1")
-    assert protein_science.row_for_slug("erbb2") and protein_science.row_for_slug("htt") is None
+    assert protein_science.row_for_slug("erbb2") and protein_science.row_for_slug("ifna1") is None
     page = erbb2_page()
     about = _element(page, "about")
     box = _element(about, "for-scientists")
@@ -239,8 +239,8 @@ def test_the_science_box_sits_in_about_after_uniprots_words_only_with_the_switch
     assert page.count('id="for-scientists"') == 1
     style = page[page.index("<style>"):page.index("</style>")]
     assert style.index(science_box.CSS) < style.index(protein_page.r2_style.CSS)  # before the shared style
-    htt = htt_page()
-    assert 'id="for-scientists"' not in htt and science_box.CSS not in htt  # switch on, no row: no box
+    ifna1 = protein_page.render(_row("IFNA1"), RECORD, medicines=_Medicines([]), pages=_Pages([]))
+    assert 'id="for-scientists"' not in ifna1 and science_box.CSS not in ifna1  # switch on, no row: no box
 
 
 def test_the_words_l1_and_l3_are_pending_v2_with_their_log_numbers():

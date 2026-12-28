@@ -51,8 +51,8 @@ def test_off_draws_nothing(monkeypatch):
 
 
 def test_a_protein_with_no_row_draws_nothing(on):
-    assert protein_science.row_for_slug("tspan6") is None    # an address with no row in the file
-    assert _box("tspan6", "TSPAN6") == ""
+    assert protein_science.row_for_slug("ifna1") is None    # an address with no row in the file
+    assert _box("ifna1", "IFNA1") == ""
     assert _box("no-such-protein", "X") == ""
     assert box.html(None, "X") == ""
 

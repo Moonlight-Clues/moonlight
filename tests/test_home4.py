@@ -9,7 +9,7 @@ EXAMPLE (each line below is a test; saved files only, no network):
     byte as on main (tests/home4/home_section_main.html, drawn on main before this ticket).
  c. /protein/erbb2?box=science draws the For scientists <details> open, on the server. /protein/erbb2 is byte for byte
     as on main (its hash, drawn on main, with only the footer's new Dataset address in it), and so is
-    /protein/htt?box=science (HTT has no science row). Any other box value: the plain page. The canonical address
+    /protein/ifna1?box=science (IFNA1 has no science row). Any other box value: the plain page. The canonical address
     never carries the parameter.
  d. "Starts {year}" and "Started {year}" by trials_page.starts_later's rule, the page script and the server agreeing.
  e. A trial box of 23: 10 shown, "Show 10 more", then "Show 3 more", then none; scripts off too. The script builds the
@@ -48,7 +48,7 @@ LINK = '<a class="h3-sci" href="/protein/erbb2?box=science#for-scientists">More 
 DATA_URL = "https://doi.org/10.5281/zenodo.25391311"  # ticket FTR3: the V2.0 dataset (HOME4 had the NLM record)
 OLD_DATA_URL = "https://doi.org/10.5281/zenodo.24960362"
 DATASET_DOI = "10.5281/zenodo.24960362"
-# /protein/erbb2 and /protein/htt drawn on main (791907a, after FIX2) in SCI1g's tiny site, with the footer's Dataset address
+# /protein/erbb2, /protein/htt and /protein/ifna1 drawn on main (791907a, after FIX2) in SCI1g's tiny site, with the footer's Dataset address
 # changed to DATA_URL (item 8) and nothing else: sha256 of the page.
 # Ticket FTR3: re-recorded for the footer alone (Dataset, no Paper link, and its CSS); with main's footer pieces put back, each
 # page's sha256 was the one pinned before.
@@ -58,7 +58,9 @@ MAIN_PROTEIN = {
     ("erbb2", False): "12705034d2edea96357575d2a9d58ea0fbf5bbac35510824d3ec0c977db9d52e",
     ("erbb2", True): "3770782e8880f3ec88760fd4445b9826b765d61ea67c1b10b4260066f88812fe",
     ("htt", False): "704ac80321e4ec033825726c8f348d3bb2677ed74b05e5fd7ad9b9487a3b572f",
-    ("htt", True): "704ac80321e4ec033825726c8f348d3bb2677ed74b05e5fd7ad9b9487a3b572f",
+    ("htt", True): "1c7943828e74fa8b311cc690fa7590720d3376ece300b9097b613f8cda164b64",  # SCI3d: HTT now has a science row
+    ("ifna1", False): "b2ca8bc1368d251abb0c48dff37d6577ccfecbed31751d59301255c590ffe481",
+    ("ifna1", True): "b2ca8bc1368d251abb0c48dff37d6577ccfecbed31751d59301255c590ffe481",
 }
 CLOSED_BOX = '<details class="sci" id="for-scientists">'
 OPEN_BOX = '<details class="sci" id="for-scientists" open>'
@@ -170,7 +172,7 @@ def _sha(text):
 @pytest.mark.parametrize("science", [False, True])
 def test_c_without_the_parameter_the_pages_are_as_on_main(proteins, science):
     client = proteins(science)
-    for slug in ("erbb2", "htt"):
+    for slug in ("erbb2", "htt", "ifna1"):
         page = client.get("/protein/" + slug).text
         assert OLD_DATA_URL not in page
         if (slug, science) == ("erbb2", True):  # ticket SCI2: its two parts, closed line and CSS out, the rest is main's page
@@ -202,7 +204,7 @@ def test_c_any_other_value_is_the_plain_page(proteins, value):
 @pytest.mark.parametrize("science", [False, True])
 def test_c_no_row_or_switch_off_ignores_it(proteins, science):
     client = proteins(science)
-    for slug in ("htt", "erbb2"):
+    for slug in ("ifna1", "erbb2"):
         if slug == "erbb2" and science:
             continue
         got = client.get(f"/protein/{slug}?box=science").text

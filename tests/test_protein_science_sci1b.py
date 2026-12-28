@@ -96,19 +96,19 @@ def test_hbb_answer_equals_its_row_in_the_file(client, on):
     assert [s["n"] for s in row["sites"]] == list(range(1, len(row["sites"]) + 1))
 
 
-@pytest.mark.parametrize("slug", ["no-such-protein", "HBB", "hbb.json", HBB, "tp53", "ttn"])
+@pytest.mark.parametrize("slug", ["no-such-protein", "HBB", "hbb.json", HBB, "ifna1"])
 def test_unknown_slug_or_no_row_is_the_plain_404(client, on, slug):
     answer = client.get(f"/api/protein-science/{slug}")
     assert answer.status_code == 404
     assert answer.json() == PLAIN_404
 
 
-def test_tp53_and_ttn_have_a_slug_but_no_row():
-    """Unlisted on 26.12 (SCI1a): they have a protein address, and no row in the file."""
+def test_ifna1_has_a_slug_but_no_row():
+    """IFNA1 shares P01562 with IFNA13, and that accession is not the entry's primary one: no row."""
     proteins = _file_document()["proteins"]
     slugs = json.loads((ROOT / "moonlight" / "protein_addresses.json").read_text(encoding="utf-8"))["slugs"]
-    for protein_id, slug in (("ENSG00000141510", "tp53"), ("ENSG00000155657", "ttn")):
-        assert slugs[protein_id] == slug and protein_id not in proteins
+    protein_id, slug = "ENSG00000197919", "ifna1"
+    assert slugs[protein_id] == slug and protein_id not in proteins
 
 
 def test_every_row_has_a_slug():
@@ -122,7 +122,7 @@ def test_the_file_hash_matches_the_pin():
     pin = json.loads(PIN.read_text(encoding="utf-8"))
     committed = pin["committed"]
     data = DATA.read_bytes()
-    assert committed["ticket"] == "SCI1b" and committed["path"] == "moonlight/protein_science.json.gz"
+    assert committed["ticket"] == "SCI3d" and committed["path"] == "moonlight/protein_science.json.gz"
     assert hashlib.sha256(data).hexdigest() == committed["sha256"]
     assert len(data) == committed["bytes"]
 
@@ -130,7 +130,7 @@ def test_the_file_hash_matches_the_pin():
 def test_the_file_is_sci1a_build_of_the_pinned_uniprot_release():
     pin = json.loads(PIN.read_text(encoding="utf-8"))
     record = _file_document()["build"]
-    assert record["ticket"] == "SCI1a"
+    assert record["ticket"] == "SCI3d"
     assert record["uniprot_release"] == pin["release"] == "2026_04"
     assert record["uniprot_sha256"] == pin["sha256"]
     assert record["open_targets_release"] == pin["open_targets_release"] == "26.12"

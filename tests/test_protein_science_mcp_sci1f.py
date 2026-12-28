@@ -2,7 +2,7 @@
 
 Behind SCIENTIST_VIEW_ENABLED (off). On, the section is the protein's science row
 (protein_science.row_for_slug) plus the two L14 source lines, with links. A protein with a page and
-no row (TP53) answers "science": null, with no words. Off, and with no section, the tool answers
+no row (IFNA1) answers "science": null, with no words. Off, and with no section, the tool answers
 byte for byte as it does today. The two lines are this module's words.json rows, signed Shreshth 2026-12-17,
 log L14, the same text as SCI1c. No network.
 """
@@ -17,7 +17,7 @@ import pytest
 from moonlight import api, data_json, mcp_server, protein_page, protein_science, protein_shape
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-HBB, TP53 = "ENSG00000244734", "ENSG00000141510"
+HBB, TP53, IFNA1 = "ENSG00000244734", "ENSG00000141510", "ENSG00000197919"
 WORDS = ROOT / "moonlight" / "words.json"
 SERVER = ROOT / "server.json"
 
@@ -44,7 +44,8 @@ def _proteins(path):
     con.executemany(
         "insert into protein values (?, ?, ?, ?, ?, ?)",
         [(HBB, "hbb", "HBB", "hemoglobin subunit beta", None, "listed"),
-         (TP53, "tp53", "TP53", "cellular tumor antigen p53", None, "unlisted")])
+         (TP53, "tp53", "TP53", "cellular tumor antigen p53", None, "unlisted"),
+         (IFNA1, "ifna1", "IFNA1", "interferon alpha-1/13", None, "unlisted")])
     con.commit()
     con.close()
     return protein_page.Proteins.open(path)
@@ -160,15 +161,15 @@ def test_hbb_science_is_its_row_plus_the_two_l14_lines(pages, monkeypatch):
     assert by_id["science"]["row"] == section["row"]
 
 
-def test_tp53_science_is_null(pages, monkeypatch):
+def test_ifna1_science_is_null(pages, monkeypatch):
     """MAIN 15. A page with no science row answers "science": null. No L15 line: UniProt does have data."""
     monkeypatch.setenv(protein_science.SETTING, "1")
-    got = call("TP53", section="science")
-    assert got["id"] == TP53 and got["name"] == "TP53" and got["url"].endswith("/protein/tp53")
+    got = call("IFNA1", section="science")
+    assert got["id"] == IFNA1 and got["name"] == "IFNA1" and got["url"].endswith("/protein/ifna1")
     assert got["science"] is None
-    assert protein_science.row_for_slug("tp53") is None
+    assert protein_science.row_for_slug("ifna1") is None
     dumped = json.dumps(got)
-    assert "P04637" not in dumped and "structures" not in dumped and "Source:" not in dumped
+    assert "P01562" not in dumped and "structures" not in dumped and "Source:" not in dumped
 
 
 def test_an_unknown_symbol_is_still_no_match(pages, monkeypatch):
