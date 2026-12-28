@@ -667,6 +667,11 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .c-direction{grid-area:3/1/4/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .c-direction .stack{padding-right:40px}.c-direction .stack+.stack{margin-top:0;padding:0 0 0 40px}
 .c-leads{grid-area:4/1/5/3}
+/* INV6 layout fix: from 900 px the five Leads boxes sit in one row across the full content width. */
+.leads{flex-direction:row;align-items:stretch;max-width:none;width:100%}
+.lead-box{flex:1 1 0;min-width:0}
+.lead-box.last{padding:13px 15px}
+.lead-arrow{align-self:center;margin:0 6px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:8px solid var(--muted);border-right:0}
 .c-readers{grid-area:5/1/7/2}.c-filmhead{grid-area:5/2}.c-film{grid-area:6/2/8/3}.c-engineering{grid-area:7/1}
 .big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
 .readers b{font-size:44px}.readers span{font-size:18px}

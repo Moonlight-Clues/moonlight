@@ -104,6 +104,19 @@ def test_leads_is_five_stacked_boxes_with_arrows_and_the_muted_line():
     assert "alt=" not in section
 
 
+def test_desktop_leads_are_one_row_across_the_full_width():
+    css = investors.GATE_STYLE
+    phone = css[:css.index("@media (min-width:900px){")]
+    desk = css[css.index("@media (min-width:900px){"):]
+    assert ".leads{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:420px}" in phone
+    assert "flex-direction:row" not in phone[phone.index(".leads{"):phone.index(".stills{")]
+    assert ".leads{flex-direction:row;align-items:stretch;max-width:none;width:100%}" in desk
+    assert ".lead-box{flex:1 1 0;min-width:0}" in desk
+    assert ".lead-box.last{padding:13px 15px}" in desk
+    assert ".lead-arrow{align-self:center;margin:0 6px;border-top:6px solid transparent;" \
+           "border-bottom:6px solid transparent;border-left:8px solid var(--muted);border-right:0}" in desk
+
+
 def test_leads_uses_the_existing_panel_and_gold_only():
     css = investors.GATE_STYLE
     box = re.search(r"\.lead-box\{[^}]+\}", css).group(0)
@@ -242,9 +255,17 @@ const GATE = require("fs").readFileSync(process.argv[1], "utf8");
         cells[e.classList[e.classList.length - 1]] = {l: r.left, r: r.right, t: r.top, b: r.bottom}; });
       const boxes = [...document.querySelectorAll(".c-leads .lead-box")].map(e => {
         const r = e.getBoundingClientRect(); const s = getComputedStyle(e);
-        return {t: r.top, b: r.bottom, fill: s.backgroundColor, border: s.borderTopColor, word: getComputedStyle(e.querySelector("b")).color};
+        return {l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, fill: s.backgroundColor,
+                border: s.borderTopColor, word: getComputedStyle(e.querySelector("b")).color};
       });
-      return {cells, boxes, arrows: document.querySelectorAll(".c-leads .lead-arrow").length,
+      const arrows = [...document.querySelectorAll(".c-leads .lead-arrow")].map(e => {
+        const s = getComputedStyle(e);
+        return {left: s.borderLeftColor, top: s.borderTopColor, leftW: s.borderLeftWidth, topW: s.borderTopWidth};
+      });
+      const leads = document.querySelector(".c-leads .leads").getBoundingClientRect();
+      const note = document.querySelector(".c-leads .small").getBoundingClientRect();
+      return {cells, boxes, arrows, leads: {l: leads.left, r: leads.right, t: leads.top, b: leads.bottom},
+              note: {t: note.top, b: note.bottom},
               docWidth: document.documentElement.scrollWidth, scriptsOff: true};
     });
     await page.close();
@@ -268,7 +289,7 @@ def gate(tmp_path_factory):
 
 
 @pytest.mark.parametrize("width", ["390", "1440"])
-def test_browser_leads_boxes_stack_and_the_last_is_gold(gate, width):
+def test_browser_leads_boxes_and_the_last_is_gold(gate, width):
     m = gate[width]
     assert m["docWidth"] == int(width)
     cells = m["cells"]
@@ -276,20 +297,38 @@ def test_browser_leads_boxes_stack_and_the_last_is_gold(gate, width):
     assert cells["c-leads"]["t"] >= cells["c-direction"]["b"] - 1
     assert cells["c-readers"]["t"] >= cells["c-leads"]["b"] - 1
     boxes = m["boxes"]
-    assert len(boxes) == 5 and m["arrows"] == 4
-    tops = [b["t"] for b in boxes]
-    assert tops == sorted(tops) and all(boxes[i]["b"] <= boxes[i + 1]["t"] + 1 for i in range(4))
+    assert len(boxes) == 5 and len(m["arrows"]) == 4
     for box in boxes[:4]:
         assert box["fill"] != "rgba(0, 0, 0, 0)"
     assert boxes[4]["fill"] in ("rgba(0, 0, 0, 0)", "transparent")
     assert boxes[4]["border"] in ("rgb(245, 185, 66)", "#F5B942")
     assert boxes[4]["word"] in ("rgb(245, 185, 66)", "#F5B942")
+    assert m["note"]["t"] >= m["leads"]["b"] - 1
+
+
+def test_browser_phone_leads_boxes_stack(gate):
+    boxes = gate["390"]["boxes"]
+    tops = [b["t"] for b in boxes]
+    assert tops == sorted(tops) and all(boxes[i]["b"] <= boxes[i + 1]["t"] + 1 for i in range(4))
+    for arrow in gate["390"]["arrows"]:
+        assert float(arrow["topW"].replace("px", "")) > float(arrow["leftW"].replace("px", ""))
 
 
 @pytest.mark.parametrize("width", ["1440"])
 def test_browser_desktop_leads_is_a_full_row_after_direction(gate, width):
-    c = gate[width]["cells"]
+    m = gate[width]
+    c = m["cells"]
     leads = c["c-leads"]
     assert abs(leads["l"] - c["c-catalog"]["l"]) < 1 and abs(leads["r"] - c["c-record"]["r"]) < 1
     assert abs(leads["t"] - c["c-direction"]["b"]) < 1
     assert abs(c["c-readers"]["t"] - leads["b"]) < 1
+    boxes = m["boxes"]
+    assert abs(m["leads"]["l"] - leads["l"]) < 2 and abs(m["leads"]["r"] - leads["r"]) < 2
+    widths = [b["w"] for b in boxes]
+    assert max(widths) - min(widths) < 2
+    tops = [b["t"] for b in boxes]
+    assert max(tops) - min(tops) < 2
+    lefts = [b["l"] for b in boxes]
+    assert lefts == sorted(lefts) and all(boxes[i]["r"] <= boxes[i + 1]["l"] + 1 for i in range(4))
+    for arrow in m["arrows"]:
+        assert float(arrow["leftW"].replace("px", "")) > float(arrow["topW"].replace("px", ""))
