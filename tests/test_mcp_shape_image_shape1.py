@@ -54,6 +54,7 @@ CASES = {"both_on": (True, True), "data_json_off": (False, True), "protein_pages
 TAFAZZIN = ("ENSG00000102125", "tafazzin", "TAFAZZIN", "Q16635")
 PDE5A = ("ENSG00000138735", "pde5a", "PDE5A", "O76074")
 # Ticket SCI3f: TAFAZZIN gains a shape. NBPF14's model is partial, so it stays the protein with no picture.
+# Its two golden keys are recorded beside TAFAZZIN and PDE5A. Every earlier golden entry stays as it was.
 NBPF14 = ("ENSG00000270629", "nbpf14", "NBPF14", "Q5TI25")
 ONE_ROW = (TAFAZZIN, PDE5A, NBPF14)
 CREDIT = "Shape: AlphaFold DB model, CC BY 4.0. Turn it in 3D: https://moonlightclues.com/protein/pde5a."
@@ -199,7 +200,8 @@ def test_the_golden_file_covers_the_site_and_both_one_row_proteins():
     assert sorted(saved) == sorted(CASES)
     for case in saved.values():
         assert len(case["get_protein"]) >= 7
-        for key in ("TAFAZZIN", "PDE5A", "TAFAZZIN?detail=full", "PDE5A?detail=full", NOT_A_PROTEIN):
+        for key in ("TAFAZZIN", "PDE5A", "NBPF14", "TAFAZZIN?detail=full", "PDE5A?detail=full",
+                    "NBPF14?detail=full", NOT_A_PROTEIN):
             assert key in case["get_protein"]
 
 

@@ -148,7 +148,10 @@ def test_the_pin_is_written_from_the_manifest_only_when_every_gate_passed(tmp_pa
 def test_the_dockerfile_fetches_the_copy_after_the_trials_file():
     lines = [line.strip() for line in (ROOT / "Dockerfile").read_text().splitlines()]
     runs = [line for line in lines if line.startswith("RUN python -m moonlight.")]
-    assert runs == ["RUN python -m moonlight.trials_fetch", "RUN python -m moonlight.ot_fetch"]
+    assert runs == ["RUN python -m moonlight.protein_shapes_fetch",
+                    "RUN python -m moonlight.trials_fetch",
+                    "RUN python -m moonlight.ot_fetch"]
+    assert lines.index("RUN python -m moonlight.trials_fetch") < lines.index("RUN python -m moonlight.ot_fetch")
     assert lines.index("RUN python -m moonlight.ot_fetch") < lines.index("COPY web/ web/")
 
 
