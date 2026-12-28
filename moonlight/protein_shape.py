@@ -364,9 +364,7 @@ JS = (
     'cv.addEventListener("keydown",function(ev){var a={ArrowLeft:[0,-.2],ArrowRight:[0,.2],ArrowUp:[1,-.2],ArrowDown:[1,.2]}[ev.key];'
     "if(!a)return;ev.preventDefault();halt();turn(a[0],a[1]);later()})}"
     'colours();fig.classList.add("ps-on");live.hidden=false;drag(live);all();'
-    # SCI3g crops the header canvas to the drawing. Watch the crop box when it is there:
-    # the clipped canvas itself can sit under the old half-visible start line, and the turn never begins.
-    "if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();spin()}},{threshold:.5});io.observe(fig.querySelector(\".ps-crop\")||live)}else spin();"
+    "if(window.IntersectionObserver){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();spin()}},{threshold:.5});io.observe(live)}else spin();"
     # Night view: web/index.html's sun/moon switch sets data-mode on <html>; the phone's own setting can change too.
     'if(window.MutationObserver)new MutationObserver(function(){colours();later()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-mode"]});'
     'if(window.matchMedia){var mq=matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",function(){colours();later()})}'

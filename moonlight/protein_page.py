@@ -249,6 +249,7 @@ body[data-kind="protein"] #found .prot-hero .ps-credit,body[data-kind="protein"]
 body[data-kind="protein"] #found .prot-hero .s3d{margin:8px 0 0;max-width:220px}
 body[data-kind="protein"] #found .prot-hero .uniprot{margin-top:8px}
 body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-kind="protein"] #found .prot-tabs.four .tile .lab{margin-top:auto}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.22),0 0 16px rgba(233,180,91,.38);background:var(--paper)}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-mark{display:flex;align-items:center;height:1.1em;font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.1}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block;width:12px;height:12px;margin:0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28)}
@@ -1130,7 +1131,12 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
-    tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
+    shape_js = protein_shape.JS
+    if science and figure:
+        # SCI3g crops the header canvas. Watch the crop box on this page only, so a page
+        # with the science switch off keeps protein_shape.JS byte for byte.
+        shape_js = shape_js.replace("io.observe(live)", 'io.observe(fig.querySelector(".ps-crop")||live)', 1)
+    tail = (page_script(row) + r2_style.script() + (f"<script>{shape_js}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + (f"<script>{science_box.SHEET_JS}</script>\n" if gold else "")  # SCI3a, after 3D1's script
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
