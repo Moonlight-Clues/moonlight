@@ -773,7 +773,8 @@ SHEET_CSS = """
 .sci-counts{margin:4px 0;font-weight:700}
 .sci-line,.sci-empty{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .sci-paths-all{margin:0}
-.sci-paths-all>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:700}
+.sci-paths-all>summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:700}
+.sci-paths-all>summary>span:first-child{font-size:15px;line-height:1.2}
 .sci-paths-all>summary::-webkit-details-marker{display:none}
 .sci-paths{list-style:none;margin:0;padding:0}
 .sci-paths li{border-top:1px solid var(--line);min-width:0}

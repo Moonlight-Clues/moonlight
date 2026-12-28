@@ -456,3 +456,153 @@ def test_science_layout_at_1440_390_and_320(tmp_path, science_on):
             assert any("no binding site" in line for line in seen["empty"]), where
             assert "Structures measured in a lab" in seen["structuresHead"], where
             assert "Binding sites" in seen["structuresHead"], where
+
+
+PHONE_HEAD_PROBE = r"""
+const { chromium } = require("playwright");
+const fs = require("fs");
+const pages = JSON.parse(fs.readFileSync(process.argv[1], "utf-8"));
+(async () => {
+  const browser = await chromium.launch();
+  const out = [];
+  for (const one of pages) for (const width of one.widths) {
+    const ctx = await browser.newContext({ viewport: { width, height: width <= 390 ? 844 : 1100 }, deviceScaleFactor: 1 });
+    const tab = await ctx.newPage();
+    await tab.route("**/*", r => {
+      const url = new URL(r.request().url());
+      if (url.host !== "moonlight.test") return r.abort();
+      if (url.pathname === "/protein/" + one.name) return r.fulfill({ contentType: "text/html", body: fs.readFileSync(one.file, "utf-8") });
+      return r.abort();
+    });
+    await tab.goto("http://moonlight.test/protein/" + one.name, { waitUntil: "load" });
+    if (await tab.$("#tab-science")) await tab.click("#tab-science");
+    await tab.waitForTimeout(200);
+    out.push(await tab.evaluate(({ name, width }) => {
+      const box = el => {
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { t: r.top, b: r.bottom, l: r.left, r: r.right, w: r.width };
+      };
+      return {
+        name, width,
+        kind: box(document.querySelector("#kind")),
+        title: box(document.querySelector("#protein-title")),
+        full: box(document.querySelector("#full-name")),
+        uniprot: box(document.querySelector("#uniprot")),
+        caption: box(document.querySelector(".ps figcaption")),
+        pic: box(document.querySelector(".ps-pic")),
+        tabs: box(document.querySelector("#tabs")),
+      };
+    }, { name: one.name, width }));
+    await ctx.close();
+  }
+  console.log(JSON.stringify(out));
+  await browser.close();
+})();
+"""
+
+
+def test_phone_header_keeps_only_the_name_beside_the_drawing(tmp_path, science_on):
+    """At 390 and 320, only PROTEIN and the name sit beside the drawing. Full name, description and caption use the full width."""
+    node = _node()
+    drawn = {
+        "erbb2": (r2.erbb2_page(tab="science"), [1440, 390, 320]),
+        "lamb4": (_page(LAMB4), [390, 320]),
+        "dpm1": (_page({
+            "symbol": "DPM1", "id": "ENSG00000000419", "uniprot": "O60762", "slug": "dpm1",
+            "name": "dolichyl-phosphate mannosyltransferase subunit 1, catalytic",
+            "sentence": "Catalytic subunit of the dolichol-phosphate mannose synthase complex.",
+        }), [390]),
+    }
+    files = []
+    for name, (page, widths) in drawn.items():
+        file = tmp_path / f"{name}.html"
+        file.write_text(page, encoding="utf-8")
+        files.append({"name": name, "file": str(file), "widths": widths})
+    config = tmp_path / "pages.json"
+    config.write_text(json.dumps(files), encoding="utf-8")
+    run = subprocess.run([node, "-e", PHONE_HEAD_PROBE, str(config)], capture_output=True, text=True,
+                         timeout=120, cwd=str(ROOT))
+    assert run.returncode == 0, run.stderr[-3000:]
+    for seen in json.loads(run.stdout):
+        where = (seen["name"], seen["width"])
+        tabs = seen["tabs"]
+        if seen["name"] == "dpm1":
+            assert seen["pic"] is None, where
+            assert seen["full"]["w"] >= tabs["w"] - 8, (where, seen["full"], tabs)
+            continue
+        if seen["width"] >= 1440:
+            # Desktop stays: the description keeps the column beside the drawing.
+            assert seen["uniprot"]["r"] <= seen["pic"]["l"] + 2, (where, seen["uniprot"], seen["pic"])
+            continue
+        assert seen["title"]["r"] <= seen["pic"]["l"] + 2, (where, seen["title"], seen["pic"])
+        assert seen["kind"]["r"] <= seen["pic"]["l"] + 2, (where, seen["kind"], seen["pic"])
+        row_bottom = max(seen["title"]["b"], seen["pic"]["b"])
+        for part in ("full", "uniprot", "caption"):
+            box = seen[part]
+            assert box, (where, part)
+            assert box["t"] >= row_bottom - 2, (where, part, box, row_bottom)
+            assert box["w"] >= tabs["w"] - 8, (where, part, box, tabs)
+            assert abs(box["l"] - tabs["l"]) <= 4, (where, part, box, tabs)
+
+
+PATHS_PROBE = r"""
+const { chromium } = require("playwright");
+const fs = require("fs");
+const pageFile = process.argv[1];
+(async () => {
+  const browser = await chromium.launch();
+  const out = [];
+  for (const width of [1440, 390]) {
+    const ctx = await browser.newContext({ viewport: { width, height: width <= 390 ? 844 : 1100 }, deviceScaleFactor: 1 });
+    const tab = await ctx.newPage();
+    await tab.route("**/*", r => {
+      const url = new URL(r.request().url());
+      if (url.host !== "moonlight.test") return r.abort();
+      if (url.pathname === "/protein/erbb2") return r.fulfill({ contentType: "text/html", body: fs.readFileSync(pageFile, "utf-8") });
+      return r.abort();
+    });
+    await tab.goto("http://moonlight.test/protein/erbb2", { waitUntil: "load" });
+    await tab.click("#tab-science");
+    await tab.waitForTimeout(200);
+    out.push(await tab.evaluate((width) => {
+      function textBox(el) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()];
+        const r = rects[0] || range.getBoundingClientRect();
+        return { t: r.top, b: r.bottom };
+      }
+      const summary = document.querySelector(".sci-paths-all > summary");
+      const heading = summary && summary.querySelector("span");
+      const link = summary && summary.querySelector(".sci-more-link");
+      return {
+        width,
+        heading: heading ? heading.textContent.trim() : "",
+        link: link ? link.textContent.trim() : "",
+        h: heading ? textBox(heading) : null,
+        a: link ? textBox(link) : null,
+      };
+    }, width));
+    await ctx.close();
+  }
+  console.log(JSON.stringify(out));
+  await browser.close();
+})();
+"""
+
+
+def test_pathways_show_all_sits_on_the_heading_baseline(tmp_path, science_on):
+    """Show all {n} sits on the Pathways heading's baseline at 1440 and 390, like All 63 and More."""
+    node = _node()
+    page = tmp_path / "erbb2.html"
+    page.write_text(r2.erbb2_page(tab="science"), encoding="utf-8")
+    run = subprocess.run([node, "-e", PATHS_PROBE, str(page)], capture_output=True, text=True,
+                         timeout=60, cwd=str(ROOT))
+    assert run.returncode == 0, run.stderr[-3000:]
+    for seen in json.loads(run.stdout):
+        assert seen["heading"] == "Pathways", seen
+        assert seen["link"].startswith("Show all "), seen
+        assert seen["h"] and seen["a"], seen
+        assert abs(seen["h"]["b"] - seen["a"]["b"]) <= 3, seen
+

@@ -292,6 +292,16 @@ body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> :not(#breadcr
   body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d{grid-column:auto;grid-row:auto;max-width:none;margin:0;justify-self:start}
   body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d-open{display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--teal-text)}
   body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d-face{box-sizing:border-box;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;line-height:1.2}
+  /* Phone: only PROTEIN and the name sit beside the drawing. Full name, description and caption use the full width. */
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head{display:contents}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head .kind{grid-column:1;grid-row:2;align-self:start}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head h1{grid-column:1;grid-row:3;min-width:0;margin-bottom:0}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{grid-column:2;grid-row:2 / span 2;align-self:start}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head .full-name{grid-column:1/-1;grid-row:4;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head .uniprot{grid-column:1/-1;grid-row:5;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps figcaption{grid-column:1/-1;grid-row:6;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> .sci3g-actions{grid-row:7}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #tabs{grid-row:8}
 }
 @media(max-width:340px){
   body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d-face{padding:0 9px}
