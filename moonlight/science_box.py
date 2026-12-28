@@ -730,7 +730,7 @@ def sheet(row: Optional[dict], symbol: str, shape_length: Optional[int] = None, 
 SHEET_CSS = """
 /* Ticket SCI3a: the science sheet. */
 .sci-sheet{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 18px 8px;min-width:0}
-.sci-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:8px 18px;padding:16px 0;border-top:1px solid var(--line);min-width:0}
+.sci-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:8px 18px;padding:16px 0;border-top:1px solid var(--line);min-width:0;align-items:start}
 .sci-row:first-child{border-top:0}
 .sci-kicker{margin:0;font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-text)}
 .sci-body{min-width:0}
@@ -740,39 +740,57 @@ SHEET_CSS = """
 .sci-block{margin:0 0 14px;min-width:0}
 .sci-block:last-child{margin-bottom:0}
 .sci-block h3,.sci-head h3{margin:0;font-size:15px;font-weight:700}
-.sci-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin:0 0 8px}
-.sci-more-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--teal-text);font:inherit;font-size:14px;font-weight:650;text-decoration:none;cursor:pointer}
-.sci-table{width:100%;border-collapse:collapse;font-size:14px}
-.sci-table th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 8px 4px 0}
-.sci-table td{padding:6px 8px 6px 0;vertical-align:baseline;overflow-wrap:anywhere}
+.sci-head{display:flex;flex-wrap:nowrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin:0 0 8px}
+.sci-head h3{min-width:0}
+.sci-head .sci-more-link{flex:none}
+.sci-more-link{display:inline-flex;align-items:baseline;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--teal-text);font:inherit;font-size:14px;font-weight:650;line-height:1.2;text-decoration:none;cursor:pointer}
+.sci-table{width:auto;max-width:100%;border-collapse:collapse;font-size:14px}
+.sci-table th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 16px 2px 0}
+.sci-table td{padding:0 16px 0 0;vertical-align:baseline;overflow-wrap:anywhere}
 .sci-table td:first-child a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:var(--teal-text);text-decoration:none}
-.sci-table th:last-child,.sci-table td:last-child{text-align:right;padding-right:0}
+.sci-table th:last-child,.sci-table td:last-child{text-align:left;padding-right:0}
 .sci-site{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .sci-site:first-of-type{border-top:0}
 .sci-site-name{font-weight:650}
-.sci-site-acids,.sci-tissues,.sci-rating{text-align:right;min-width:0;overflow-wrap:anywhere}
+.sci-site-acids,.sci-rating{text-align:right;min-width:0;overflow-wrap:anywhere}
+.sci-block:has(> .sci-sites-head){display:grid;grid-template-columns:minmax(0,max-content) minmax(0,max-content);justify-content:start;column-gap:16px;align-items:baseline;max-width:100%}
+.sci-block:has(> .sci-sites-head)> .sci-head{grid-column:1/-1}
+.sci-sites-head,.sci-block:has(> .sci-sites-head)> .sci-site{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-items:baseline;min-width:0}
+.sci-site:has(.sci-site-acids) .sci-site-acids,.sci-sites-head .sci-acids-lab{text-align:left;min-width:0}
+@media(min-width:1440px){
+  .sci-table td{padding:0 16px 0 0}
+  .sci-table td:first-child a{min-height:32px}
+}
+.sci-tissues{text-align:left;min-width:0;overflow-wrap:anywhere}
+.sci-site:has(.sci-tissues){justify-content:flex-start;gap:4px 12px}
 .sci-site:has(.sci-rating){flex-wrap:nowrap;align-items:flex-start}
 .sci-site:has(.sci-rating) .sci-site-name{flex:1 1 auto;min-width:0;line-height:1.45;padding-top:2px}
 .sci-rating{flex:none}
 .sci-rating a{display:inline-flex;align-items:flex-start;justify-content:flex-end;min-height:44px;color:var(--teal-text);font-weight:650;text-decoration:none;line-height:1.45}
-.sci-sites-head{display:flex;justify-content:flex-end;padding:0 0 2px}
-.sci-acids-lab{display:block;font-size:12px;font-weight:500;color:var(--muted);text-align:right}
+.sci-sites-head{padding:0 0 2px}
+.sci-acids-lab{display:block;font-size:12px;font-weight:500;color:var(--muted);text-align:left}
 .sci-level{color:var(--muted);min-width:4.5rem}
 .sci-counts{margin:4px 0;font-weight:700}
 .sci-line,.sci-empty{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .sci-paths-all{margin:0}
-.sci-paths-all>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:700}
+.sci-paths-all>summary{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:700}
+.sci-paths-all>summary>span:first-child{font-size:15px;line-height:1.2}
 .sci-paths-all>summary::-webkit-details-marker{display:none}
 .sci-paths{list-style:none;margin:0;padding:0}
-.sci-paths a{display:flex;align-items:center;min-height:44px;color:var(--teal-text)}
+.sci-paths li{border-top:1px solid var(--line);min-width:0}
+.sci-paths li:first-child{border-top:0}
+.sci-paths a{display:flex;align-items:center;min-height:44px;padding:4px 0;color:var(--teal-text);text-decoration:none}
+.sci-paths a:hover{text-decoration:underline;text-underline-offset:3px}
 .sci-sources{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--muted)}
 .sci-sources a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
 @media(max-width:640px){
   .sci-row{grid-template-columns:1fr;gap:6px}
   .sci-site-acids,.sci-rating{text-align:right}
+  .sci-site:has(.sci-site-acids) .sci-site-acids{text-align:left}
   .sci-site:has(.sci-tissues){flex-direction:column;align-items:flex-start;gap:2px}
   .sci-tissues{text-align:left;width:100%}
-  .sci-table th:last-child,.sci-table td:last-child{text-align:right}
+  .sci-table td:first-child a{min-height:44px}
+  .sci-table th:last-child,.sci-table td:last-child{text-align:left}
 }
 @media print{
   .sci-sheet{break-inside:auto}

@@ -238,34 +238,85 @@ body[data-kind="protein"] #found .about .ps{max-width:220px}
 """
 
 # Ticket SCI3a: the fourth tab, the shape beside the name, and the sheet. Only on a page that has the tab.
+# Ticket SCI3g: the For scientists label sits on the tiles' bottom line; the description uses the free
+# width; Print sits under the text; the zoom button stays on the drawing's corner.
 SCI3A_CSS = """
 body[data-kind="protein"] #found .prot-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);gap:8px 24px;align-items:start}
 body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
 body[data-kind="protein"] #found .prot-hero .prot-shape{min-width:0;justify-self:end;width:100%;max-width:220px}
 body[data-kind="protein"] #found .prot-hero .ps{margin:0;max-width:220px}
-body[data-kind="protein"] #found .prot-hero .ps-credit,body[data-kind="protein"] #found .prot-hero .s3d-note{display:none}
+body[data-kind="protein"] #found .prot-hero .ps-credit,body[data-kind="protein"] #found .prot-hero .s3d-note,body[data-kind="protein"] #found .sci3g-actions .s3d-note,body[data-kind="protein"] #found .sci3g-actions .s3d-msg{display:none}
 body[data-kind="protein"] #found .prot-hero .s3d{margin:8px 0 0;max-width:220px}
 body[data-kind="protein"] #found .prot-hero .uniprot{margin-top:8px}
 body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-kind="protein"] #found .prot-tabs.four .tile .lab{margin-top:auto}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.22),0 0 16px rgba(233,180,91,.38);background:var(--paper)}
-body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block;width:12px;height:12px;margin:6px 0 4px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28)}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-mark{display:flex;align-items:center;height:1.1em;font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block;width:12px;height:12px;margin:0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28)}
+@media(min-width:768px){body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-mark{font-size:30px}}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28),0 0 18px rgba(233,180,91,.45),inset 0 -3px 0 var(--gold)}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #breadcrumb{grid-column:1/-1}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> .prot-hero{display:contents}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head{grid-column:1;grid-row:2;min-width:0}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-shape,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps{display:contents}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{grid-column:2;grid-row:2;justify-self:end;position:relative;overflow:hidden;width:220px;max-width:220px}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-crop{display:block;position:relative;overflow:hidden;width:100%;height:100%}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"] .ps-still,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"] canvas.ps-live{position:absolute;left:calc(-220px * var(--sci3g-l));top:calc(-220px * var(--sci3g-t));width:220px;height:220px;max-width:none;aspect-ratio:auto}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps figcaption{grid-column:1;grid-row:3;max-width:none;margin-top:8px}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-large{grid-column:1}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> .sci3g-actions{display:contents}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) #page-actions{grid-column:1;grid-row:4;justify-self:start;align-self:start}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .s3d{grid-column:2;grid-row:3;justify-self:end;align-self:start;max-width:220px;margin:8px 0 0;text-align:right}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .s3d-open{margin-left:auto}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #tabs{grid-column:1/-1;grid-row:5}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> :not(#breadcrumb):not(.prot-hero):not(#page-actions):not(.sci3g-actions):not(#tabs){grid-column:1/-1}
 @media(max-width:700px){
   body[data-kind="protein"] #found .prot-hero{grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px}
   body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
   body[data-kind="protein"] #found .prot-hero .prot-shape,body[data-kind="protein"] #found .prot-hero .ps{display:contents}
-  body[data-kind="protein"] #found .prot-hero .ps-pic,body[data-kind="protein"] #found .prot-hero .s3d{grid-column:2;max-width:92px;justify-self:end}
-  body[data-kind="protein"] #found .prot-hero .ps figcaption,body[data-kind="protein"] #found .prot-hero .ps-cap{grid-column:1/-1;max-width:none}
+  body[data-kind="protein"] #found .prot-hero .ps-pic{grid-column:2;max-width:92px;justify-self:end}
+  body[data-kind="protein"] #found .prot-hero .ps figcaption,body[data-kind="protein"] #found .prot-hero .ps-cap{grid-column:1;max-width:none}
   body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)){grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-shape,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps{display:contents}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{width:92px;max-width:92px}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"]{display:flex;flex-direction:row;align-items:center;gap:4px;overflow:visible!important;width:auto!important;height:auto!important;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"] .ps-crop{width:max(44px,calc(92px * var(--sci3g-w)));height:max(56px,calc(92px * var(--sci3g-h)));min-height:56px;flex:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"] .ps-still,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"] canvas.ps-live{left:calc(-92px * var(--sci3g-l));top:calc((max(56px,92px * var(--sci3g-h)) - 92px * var(--sci3g-h)) / 2 - 92px * var(--sci3g-t));width:92px;height:92px}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic[style*="--sci3g-w"] .ps-open{position:static;flex:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{grid-column:2;justify-self:end}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps figcaption,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-cap{grid-column:1;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> .sci3g-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;grid-column:1/-1;grid-row:4;justify-self:stretch}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions>#page-actions{display:contents}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d{grid-column:auto;grid-row:auto;max-width:none;margin:0;justify-self:start}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d-open{display:inline-flex;align-items:center;min-height:44px;padding:0;color:var(--teal-text)}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d-face{box-sizing:border-box;min-height:44px;padding:0 13px;border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:600;line-height:1.2}
+  /* Phone: only PROTEIN and the name sit beside the drawing. Full name, description and caption use the full width. */
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head{display:contents}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head .kind{grid-column:1;grid-row:2;align-self:start}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head h1{grid-column:1;grid-row:3;min-width:0;margin-bottom:0}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{grid-column:2;grid-row:2 / span 2;align-self:start}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head .full-name{grid-column:1/-1;grid-row:4;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head .uniprot{grid-column:1/-1;grid-row:5;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps figcaption{grid-column:1/-1;grid-row:6;max-width:none}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> .sci3g-actions{grid-row:7}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #tabs{grid-row:8}
+}
+@media(max-width:340px){
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .sci3g-actions .s3d-face{padding:0 9px}
 }
 @media screen{body[data-kind="protein"]:has(#science:not([hidden])) #how-we-know{display:none}}
 /* The design puts Print, Share and New search under the header. Today's page lifts that row
    above the title (r2_style order:-3). On a science page the title sits inside .prot-hero, so
    the same lift would put the row above the name. Keep it in document order, under the header. */
 @media(min-width:541px){
-  body[data-kind="protein"] #found:has(> .prot-hero)>#page-actions{order:0}
+  body[data-kind="protein"] #found:has(> .prot-hero)>#page-actions,
+  body[data-kind="protein"] #found:has(> .prot-hero) .sci3g-actions>#page-actions{order:0}
 }
-@media print{body[data-kind="protein"] #found .sci-sheet{display:block}}
+@media print{
+  body[data-kind="protein"] #found .sci-sheet{display:block}
+}
 """
 
 
@@ -643,7 +694,7 @@ def tiles(numbers: Dict[str, int], open_tab: str, science: bool = False) -> str:
         current = ' aria-current="true"' if on else ""
         if one == SCIENCE_TAB:
             cls = "tile ptab sci-tab" + (" on" if on else "")
-            mark = '<span class="sci-dot" aria-hidden="true"></span>'
+            mark = '<span class="sci-mark"><span class="sci-dot" aria-hidden="true"></span></span>'
         else:
             n = numbers[one]
             cls = "tile ptab" + (" zero" if n == 0 else "") + (" on" if on else "")
@@ -766,6 +817,57 @@ def shape_figure(row: dict, gold: bool = False) -> str:
     acc = shape_ids().get(row["id"])
     figure = protein_shape.shape_html(acc, row["symbol"]) if acc else ""
     return figure + shape3d.block_html(acc, row["symbol"], gold) if figure else ""
+
+
+# Ticket SCI3g: the header picture box, from the still's own backbone points. Fixed after load.
+SCI3G_SQUARE = 220
+SCI3G_PAD = 8
+SCI3G_MIN = 44
+
+
+def header_crop(acc: str):
+    """The still's extent in the 600-unit square, as fractions of that square, or None."""
+    rows = protein_shape.load(acc)
+    if not rows:
+        return None
+    points = protein_shape.orient(rows)
+    box = float(protein_shape.PAGE_BOX)
+    scale = protein_shape._scale(points, protein_shape.PAGE_BOX)
+    tube = min(protein_shape.TUBE * scale, box / protein_shape.MAX_TUBE)
+    halo = tube * max(protein_shape.WIDTH) + max(2.0, tube * 0.55)
+    pad = halo / 2 + SCI3G_PAD
+    xs = [box / 2 + x * scale for x, _y, _z in points]
+    ys = [box / 2 - y * scale for _x, y, _z in points]
+    left, right = max(0.0, min(xs) - pad), min(box, max(xs) + pad)
+    top, bottom = max(0.0, min(ys) - pad), min(box, max(ys) + pad)
+    min_units = SCI3G_MIN / SCI3G_SQUARE * box
+
+    def expand(a, b):
+        if b - a >= min_units:
+            return a, b
+        extra = min_units - (b - a)
+        a = max(0.0, a - extra / 2)
+        b = min(box, a + min_units)
+        a = max(0.0, b - min_units)
+        return a, b
+
+    left, right = expand(left, right)
+    top, bottom = expand(top, bottom)
+    return {"l": left / box, "t": top / box, "w": (right - left) / box, "h": (bottom - top) / box}
+
+
+def crop_header_figure(figure: str, acc: str) -> str:
+    """Put the fixed picture box on the header figure. Scripts off and print use the same box."""
+    crop = header_crop(acc) if figure and acc else None
+    if not crop or '<div class="ps-pic">' not in figure:
+        return figure
+    width, height = SCI3G_SQUARE * crop["w"], SCI3G_SQUARE * crop["h"]
+    style = (f'--sci3g-l:{crop["l"]:.4f};--sci3g-t:{crop["t"]:.4f};'
+             f'--sci3g-w:{crop["w"]:.4f};--sci3g-h:{crop["h"]:.4f};'
+             f'width:{width:.1f}px;height:{height:.1f}px')
+    figure = figure.replace('<div class="ps-pic">', f'<div class="ps-pic" style="{style}"><div class="ps-crop">', 1)
+    return figure.replace('<button type="button" class="ps-open"',
+                          '</div><button type="button" class="ps-open"', 1)
 
 
 def _how_we_know(record: dict) -> str:
@@ -997,6 +1099,12 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     gold = bool(science) and science_box.can_show(science_row(row), length)
     if gold:
         figure = shape_figure(row, gold=True)
+    if science and figure:
+        figure = crop_header_figure(figure, shape_ids().get(row["id"]) or "")
+    s3d = ""
+    if science and figure and '<div class="s3d"' in figure:
+        at = figure.index('<div class="s3d"')
+        s3d, figure = figure[at:], figure[:at]
     if science:
         science = science_slot(row, length, box, pages)
     if science:
@@ -1014,7 +1122,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     body = f"""<section id="results" class="results">
     <div id="found">
       {head}
-      {_actions()}
+      {f'<div class="sci3g-actions">{_actions()}{s3d}</div>' if science and s3d else _actions()}
       {tiles(numbers, open_tab, bool(science))}
       {medicines_section(row, entries, medicine_links, pages, open_tab)}
       {diseases_section(row, main, wide, pages, open_tab)}
@@ -1033,7 +1141,12 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
-    tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
+    shape_js = protein_shape.JS
+    if science and figure:
+        # SCI3g crops the header canvas. Watch the crop box on this page only, so a page
+        # with the science switch off keeps protein_shape.JS byte for byte.
+        shape_js = shape_js.replace("io.observe(live)", 'io.observe(fig.querySelector(".ps-crop")||live)', 1)
+    tail = (page_script(row) + r2_style.script() + (f"<script>{shape_js}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + (f"<script>{science_box.SHEET_JS}</script>\n" if gold else "")  # SCI3a, after 3D1's script
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
