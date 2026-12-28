@@ -5,8 +5,8 @@ again: no ui:// link, no panel data, no picture, whatever the two switches say.
 No network: the small site MED3's, PP-2's and AG3's tests build (tests/med3/helper.py), with every outside request
 refused, mcp's in-process Client (no socket, no HTTP), and one-protein proteins.sqlite files written by the build's
 own writer (as SHAPE1's tests do) for APP, PDE5A and TAFAZZIN, read with the real protein_shape_ids.json.
-APP (ENSG00000142192, P05067) and PDE5A (ENSG00000138735, O76074) have a pinned shape; TAFAZZIN (ENSG00000102125)
-has none.
+APP (ENSG00000142192, P05067) and PDE5A (ENSG00000138735, O76074) have a pinned shape; NBPF14 (ENSG00000270629)
+has none, because its AlphaFold model is partial (ticket SCI3f).
 
 Both shape switches off, the server must be main's, byte for byte. tests/shape3/off_before.json holds what main's
 server answered (tools/list, and every tool's answer for the calls in CALLS, as sha256 of the exact JSON), for two
@@ -63,7 +63,8 @@ NOT_A_PROTEIN = "NOT-A-PROTEIN-SHAPE3"
 APP = ("ENSG00000142192", "app", "APP", "P05067", "Amyloid beta precursor protein")
 PDE5A = ("ENSG00000138735", "pde5a", "PDE5A", "O76074", "Phosphodiesterase 5A")
 TAFAZZIN = ("ENSG00000102125", "tafazzin", "TAFAZZIN", "Q16635", "Tafazzin")
-ONE_ROW = (APP, PDE5A, TAFAZZIN)
+NBPF14 = ("ENSG00000270629", "nbpf14", "NBPF14", "Q5TI25", "NBPF14")
+ONE_ROW = (APP, PDE5A, TAFAZZIN, NBPF14)
 PINNED = (APP, PDE5A)
 PANEL_KEYS = ("ui", "moonlight/shape")
 PNG_HEAD = b"\x89PNG\r\n\x1a\n"
@@ -377,13 +378,13 @@ def test_the_site_s_proteins_get_a_shape_only_when_pinned(built, clean):
 
 # ---------------------------------------------------------------- errors
 def test_a_protein_with_no_pinned_shape_answers_no_shape_with_its_page(built, clean):
-    assert TAFAZZIN[0] not in protein_page.shape_ids()
-    result = one(built, clean, "TAFAZZIN", (VIEW, IMAGE))
+    assert NBPF14[0] not in protein_page.shape_ids()
+    result = one(built, clean, "NBPF14", (VIEW, IMAGE))
     answer = json.loads(result.content[0].text)
-    url = f"{data_json.SITE}/protein/tafazzin"
+    url = f"{data_json.SITE}/protein/nbpf14"
     assert answer["error"] == "no_shape"
     assert answer["url"] == url
-    assert answer["message"] == "Moonlight has no 3D shape pinned for TAFAZZIN."
+    assert answer["message"] == "Moonlight has no 3D shape pinned for NBPF14."
     assert url in answer["how_to_fix"] and GET in answer["how_to_fix"]
     assert answer["safety"] == mcp_server.SAFETY_LINE
     assert [c.type for c in result.content] == ["text"]

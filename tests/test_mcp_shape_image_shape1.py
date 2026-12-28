@@ -53,7 +53,10 @@ SHAPE_TOOL = "moonlight_show_protein_shape"  # ticket SHAPE3: the picture is thi
 CASES = {"both_on": (True, True), "data_json_off": (False, True), "protein_pages_off": (True, False)}
 TAFAZZIN = ("ENSG00000102125", "tafazzin", "TAFAZZIN", "Q16635")
 PDE5A = ("ENSG00000138735", "pde5a", "PDE5A", "O76074")
-ONE_ROW = (TAFAZZIN, PDE5A)
+# Ticket SCI3f: TAFAZZIN gains a shape. NBPF14's model is partial, so it stays the protein with no picture.
+# Its two golden keys are recorded beside TAFAZZIN and PDE5A. Every earlier golden entry stays as it was.
+NBPF14 = ("ENSG00000270629", "nbpf14", "NBPF14", "Q5TI25")
+ONE_ROW = (TAFAZZIN, PDE5A, NBPF14)
 CREDIT = "Shape: AlphaFold DB model, CC BY 4.0. Turn it in 3D: https://moonlightclues.com/protein/pde5a."
 PNG_HEAD = b"\x89PNG\r\n\x1a\n"
 
@@ -197,7 +200,8 @@ def test_the_golden_file_covers_the_site_and_both_one_row_proteins():
     assert sorted(saved) == sorted(CASES)
     for case in saved.values():
         assert len(case["get_protein"]) >= 7
-        for key in ("TAFAZZIN", "PDE5A", "TAFAZZIN?detail=full", "PDE5A?detail=full", NOT_A_PROTEIN):
+        for key in ("TAFAZZIN", "PDE5A", "NBPF14", "TAFAZZIN?detail=full", "PDE5A?detail=full",
+                    "NBPF14?detail=full", NOT_A_PROTEIN):
             assert key in case["get_protein"]
 
 
@@ -288,10 +292,10 @@ def test_the_picture_is_the_same_bytes_every_time(built, clean):
 
 
 def test_tafazzin_has_no_pinned_shape_and_gets_no_picture(built, clean):
-    assert TAFAZZIN[0] not in protein_page.shape_ids()
-    assert protein_shape.load(TAFAZZIN[3]) is None
-    on = on_call(built, clean, "TAFAZZIN")
-    off = off_call(built, clean, "TAFAZZIN")
+    assert NBPF14[0] not in protein_page.shape_ids()
+    assert protein_shape.load(NBPF14[3]) is None
+    on = on_call(built, clean, "NBPF14")
+    off = off_call(built, clean, "NBPF14")
     assert exact(on) == exact(off)
     assert [c.type for c in on.content] == ["text"]
 
@@ -315,7 +319,7 @@ def test_with_shape2_s_panel_on_too_one_answer_carries_the_picture_and_the_panel
     assert together.structured_content == panel_only.structured_content
     assert together.content[2].text == CREDIT
     assert picture_of(together) == image().png("O76074")
-    assert exact(both("TAFAZZIN", True)) == exact(both("TAFAZZIN", False))
+    assert exact(both("NBPF14", True)) == exact(both("NBPF14", False))
 
 
 def test_a_pinned_id_whose_file_is_missing_gets_no_picture(built, clean, tmp_path):

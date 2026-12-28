@@ -342,6 +342,11 @@ Where things really live today (the six steps above are the idea; this is the co
 - Protein shapes (ticket PV-1, not shown on any page yet, behind PROTEIN_PAGES_ENABLED):
   protein_shape.py draws a protein's AlphaFold backbone from NB-1's files in
   moonlight/protein_shapes/ (a still on the server, a turnable line on the page).
+  Ticket SCI3f: the 968 committed backbone files stay in git. protein_shapes_fetch.py
+  downloads the pinned archive protein_shapes_v6.tar at image build, checks its bytes
+  and sha256 against protein_shapes_v6.pin.json, and unpacks the other backbones beside
+  the committed files. A file already in the folder wins on a name clash. Any mismatch
+  fails the build.
 - Protein pages (ticket PP-2, behind PROTEIN_PAGES_ENABLED): protein_page.py draws
   /protein/<slug> on the server from proteins.sqlite, medicines.sqlite and pages.sqlite,
   with PV-1's shape for the listed proteins whose AlphaFold file is pinned in

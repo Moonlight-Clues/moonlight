@@ -111,7 +111,8 @@ def test_the_pinned_file_names_q16635_and_the_shape_list_does_not():
     assert data["ids"][TAFAZZIN] == "Q16635"
     assert PP1.one_swissprot(_target()["proteinIds"]) == data["ids"][TAFAZZIN]
     shapes = json.loads(SHAPE_FILE.read_text(encoding="utf-8"))["ids"]
-    assert TAFAZZIN not in shapes
+    # Ticket SCI3f: TAFAZZIN's canonical model covers the whole sequence, so the shape list names it.
+    assert shapes[TAFAZZIN] == "Q16635"
     # A shape file's accession is stored when it is that protein's one Swiss-Prot id.
     # Where Open Targets names two, the shape file's accession is stored only when it
     # is one of those ids. That restores CALCA (P06881) and SEM1 (P60896). The others
