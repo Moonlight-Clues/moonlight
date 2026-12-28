@@ -92,6 +92,9 @@ S_HINT = "Type a name"
 BROWSE_DISEASES = "Browse diseases, A to Z"
 BROWSE_MEDICINES = "Browse medicines, A to Z"
 GUIDE_LEAD, GUIDE_WORDS = "New here?", "How to use Moonlight."
+# Ticket SCI3c (MAIN 18). One line under the protein index heading. Signed Shreshth 2026-12-28.
+SCI3C_PROTEIN_LINE = ("For scientists: lab structures, binding sites, genetics and tissue, "
+                      "on every protein page.")
 
 SEARCH_GLYPH = ('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'
@@ -541,7 +544,9 @@ def landing(index: Index, fingerprint: str = "", paper_url: str = "", kind: Kind
     search_link = f'<p class="ix-search"><a href="{kind.search_link_href}">{kind.search_link}</a></p>'
     if not own_search and kind.search_link_href == f"{kind.base}/search":
         search_link = ""
-    definition = f'<p class="ix-def">{esc(kind.definition)}</p>' if kind.definition else ""
+    # SCI3c: the protein index line under the heading.
+    definition_words = SCI3C_PROTEIN_LINE if kind.base == "/proteins" else kind.definition
+    definition = f'<p class="ix-def">{esc(definition_words)}</p>' if definition_words else ""
     band = (f'<div class="ix-band"><div class="ix-lead">{_crumbs((kind.h1, None))}{_gold_h1(kind.h1)}{definition}</div>'
             f'{_count_block(kind.scope.format(n=num(len(index))), kind.scope_more)}'
             f'<div class="ix-tools">{search_form(kind=kind)}</div></div>')

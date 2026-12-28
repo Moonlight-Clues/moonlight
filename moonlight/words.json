@@ -4012,9 +4012,9 @@
  {
   "key": "guide_page.PROTEIN_SCIENCE/0",
   "file": "moonlight/guide_page.py",
-  "text": "For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its binding sites.",
+  "text": "{link} is a tab with the protein's ids, its size, structures measured in a lab, and its binding sites.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-26"
+  "signed_on": "2026-12-28"
  },
  {
   "key": "guide_page.PROTEIN_SCIENCE/1",
@@ -10577,6 +10577,13 @@
   "file": "moonlight/clingen_validity.py",
   "text": "Limited",
   "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "disease_index.SCI3C_PROTEIN_LINE",
+  "file": "moonlight/disease_index.py",
+  "text": "For scientists: lab structures, binding sites, genetics and tissue, on every protein page.",
+  "signed_by": "Shreshth",
   "signed_on": "2026-12-28"
  }
 ]
