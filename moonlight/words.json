@@ -10018,5 +10018,236 @@
   "text": "Direction Map",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-27"
+ },
+ {
+  "key": "medicine_action.ACTS_ON",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.LINE",
+  "file": "moonlight/medicine_action.py",
+  "text": "{verb} {symbol}, the {name}",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.NOTE",
+  "file": "moonlight/medicine_action.py",
+  "text": "{symbol} is not among the 25 proteins most linked to this disease.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/INHIBITOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Blocks",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/ANTAGONIST",
+  "file": "moonlight/medicine_action.py",
+  "text": "Blocks",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/BLOCKER",
+  "file": "moonlight/medicine_action.py",
+  "text": "Blocks",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/ALLOSTERIC ANTAGONIST",
+  "file": "moonlight/medicine_action.py",
+  "text": "Blocks",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/AGONIST",
+  "file": "moonlight/medicine_action.py",
+  "text": "Activates",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/ACTIVATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Activates",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/PARTIAL AGONIST",
+  "file": "moonlight/medicine_action.py",
+  "text": "Partly activates",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/POSITIVE MODULATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Boosts",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/POSITIVE ALLOSTERIC MODULATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Boosts",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/NEGATIVE MODULATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Dampens",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/NEGATIVE ALLOSTERIC MODULATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Dampens",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/ANTISENSE INHIBITOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Lowers",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/RNAI INHIBITOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Lowers",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/GENE EDITING NEGATIVE MODULATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Lowers",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/INVERSE AGONIST",
+  "file": "moonlight/medicine_action.py",
+  "text": "Lowers",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/OPENER",
+  "file": "moonlight/medicine_action.py",
+  "text": "Opens",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/DEGRADER",
+  "file": "moonlight/medicine_action.py",
+  "text": "Breaks down",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/HYDROLYTIC ENZYME",
+  "file": "moonlight/medicine_action.py",
+  "text": "Breaks down",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/PROTEOLYTIC ENZYME",
+  "file": "moonlight/medicine_action.py",
+  "text": "Breaks down",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/STABILISER",
+  "file": "moonlight/medicine_action.py",
+  "text": "Stabilises",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/DISRUPTING AGENT",
+  "file": "moonlight/medicine_action.py",
+  "text": "Disrupts",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/BINDING AGENT",
+  "file": "moonlight/medicine_action.py",
+  "text": "Binds to",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/MODULATOR",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/OTHER",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/EXOGENOUS GENE",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/EXOGENOUS PROTEIN",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/VACCINE ANTIGEN",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/SUBSTRATE",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/RELEASING AGENT",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "medicine_action.VERBS/CROSS-LINKING AGENT",
+  "file": "moonlight/medicine_action.py",
+  "text": "Acts on",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
  }
 ]

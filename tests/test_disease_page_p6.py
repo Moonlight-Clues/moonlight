@@ -673,6 +673,12 @@ def test_the_server_page_shows_todays_cards_order_counts_and_words(compared, dis
         # GROUP1 (signed Shreshth 2026-12-15): since pass EXP1c today's page (web/index.html) says the same
         # "Turns it down", "Turns it up" and "... work as one." as the server page, so they compare as they are.
         # Ticket HOME4 (item 6): today's page says "Starts {year}" by the server's rule too (FIXR, L26).
+        # Ticket MED1 (Kashish, signed 2026-12-28): a disease-page card now says what the medicine
+        # does. web/index.html stays frozen, so today's page at /?disease= still draws the old
+        # symbol-only line. The server page and the same page after its script must still agree.
+        if key == "text":
+            assert hydrated[key] == server[key], key
+            continue
         assert server[key] == today[key], key
         assert hydrated[key] == today[key], key
     assert server["counts"]["approved"] == today["counts"]["approved"]

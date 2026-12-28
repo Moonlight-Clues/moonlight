@@ -46,8 +46,8 @@ import string
 import threading
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from moonlight import (clingen_dosage, clingen_validity, description_credits, medicine_names, not_diseases, orphanet_facts,
-                       r2_style, site_chrome, trial_lines, what_changed)
+from moonlight import (clingen_dosage, clingen_validity, description_credits, medicine_action, medicine_names,
+                       not_diseases, orphanet_facts, r2_style, site_chrome, trial_lines, what_changed)
 from moonlight.engine import EVIDENCE_NAMES, EVIDENCE_START, without_hidden_description
 from moonlight.label_line_page import CSS as LABEL_LINE_CSS, SUPPORTING_TITLE  # ticket SAFE8
 from moonlight.label_line_page import has_lines, has_supporting, label_note, script_with_lines
@@ -742,6 +742,8 @@ def _shown_studies(card: dict) -> list:
 
 # Ticket INT1. The sponsor and reason lines of the page being drawn (trial_lines.for_page); {} for none.
 _TRIAL_LINES: "contextvars.ContextVar[trial_lines.Lines]" = contextvars.ContextVar("trial_lines", default={})
+# Ticket MED1. The page's verb facts, or None when no Open Targets copy is open (cards stay as today).
+_MED1: "contextvars.ContextVar[Optional[dict]]" = contextvars.ContextVar("med1", default=None)
 
 
 def _study_row(trial: dict, checked: Optional[str] = None, closing: bool = False) -> str:
@@ -787,9 +789,18 @@ def _evidence_line(protein: dict) -> str:
     return (f'<span class="evidence-start">{esc(start)}</span><span>{esc(words[len(start):])}</span>')
 
 
-def _protein_rows(proteins: List[dict], is_clue: bool) -> Tuple[str, str]:
+def _protein_line(medicine_id: str, protein: dict, top: List[dict]) -> str:
+    """Ticket MED1. The symbol line, or today's bare symbol when the protein cannot be named."""
+    shown = medicine_action.shown_for(medicine_id, protein.get("symbol") or "", top) if _MED1.get() else None
+    if not shown:
+        return esc(protein.get("symbol"))
+    return medicine_action.line_html(shown["verb"], shown["symbol"], shown["name"])
+
+
+def _protein_rows(proteins: List[dict], is_clue: bool, medicine_id: str = "") -> Tuple[str, str]:
     parts = live_parts()
     rows, machines = [], {}
+    top = (_MED1.get() or {}).get("top") or []
     for protein in proteins:
         extra = ""
         if protein.get("opposite_way"):
@@ -802,7 +813,8 @@ def _protein_rows(proteins: List[dict], is_clue: bool) -> Tuple[str, str]:
         wrap = ' style="flex-wrap: wrap;"' if extra else ""
         badge = parts.get("direction-" + str(protein.get("direction")), parts["direction-unknown"])
         rows.append(f'<div class="protein-row" data-slot="protein"{wrap}><span class="protein-id">'
-                    f'{esc(protein.get("symbol"))}</span><span class="protein-facts">{badge}</span>{extra}</div>')
+                    f'{_protein_line(medicine_id, protein, top)}</span>'
+                    f'<span class="protein-facts">{badge}</span>{extra}</div>')
         if protein.get("piece_of_machine"):
             machines.setdefault(protein.get("machine"), []).append(protein.get("symbol"))
     notes = "".join(f'<p class="machine-note">{esc(listed(pieces))}{MACHINE}</p>' for pieces in machines.values())
@@ -967,17 +979,33 @@ def approved_card(card: dict, disease_name: str, with_year: bool = False) -> str
     if card.get("warning"):
         lines += (f'<p class="wrong-warning" data-slot="warning">{live_parts()["warning_svg"]}'
                   f'<span data-part="warning-words">{esc(card["warning"])}</span></p>')
+    held = medicine_action.held_for(card.get("id") or "") if _MED1.get() and not card["proteins"] else []
     if card["proteins"]:
-        rows, machines = _protein_rows(card["proteins"], False)
+        rows, machines = _protein_rows(card["proteins"], False, card.get("id") or "")
         body = (_path(card, disease_name) + f'<div class="protein-list" data-part="proteins">{rows}</div>'
                 f'<div data-part="machines">{machines}</div>')
+    elif held:
+        # Ticket MED1: a no-path card that holds a protein gets the same layout, then the note.
+        # These proteins are not in the top 25, so the line is written from the held record.
+        machines = ""
+        rows = "".join(
+            f'<div class="protein-row" data-slot="protein"><span class="protein-id">'
+            f'{medicine_action.line_html(p["verb"], p["symbol"], p["name"])}</span>'
+            f'<span class="protein-facts">{live_parts().get("direction-" + p["direction"], live_parts()["direction-unknown"])}'
+            f'</span></div>'
+            for p in held)
+        notes = "".join(f'<p class="machine-note no-path" data-part="no-path">{esc(medicine_action.note(p["symbol"]))}</p>'
+                        for p in held)
+        path_card = dict(card, proteins=[{"symbol": p["symbol"]} for p in held])
+        body = (_path(path_card, disease_name) + f'<div class="protein-list" data-part="proteins">{rows}</div>'
+                f'<div data-part="machines">{machines}</div>{notes}')
     else:
         body = (f'<div class="protein-list" data-part="proteins"></div><div data-part="machines"></div>'
                 f'<p class="machine-note no-path" data-part="no-path">{NO_PATH}</p>')
     foot = _source(card, []) or ("" if card.get("source") else f'<span class="fine muted" data-part="no-source">'
                                                                   f'{NO_SOURCE}</span>')
     foot += _records(card)
-    symbols = ",".join(p.get("symbol", "") for p in card["proteins"])
+    symbols = ",".join(p.get("symbol", "") for p in card["proteins"]) or ",".join(p["symbol"] for p in held)
     return (f'<article class="card" data-slot="card" data-proteins="{esc(symbols)}">'
             f'{_top(card, _first_year_line(card) if with_year else "")}{_ctgov_note(card)}{lines}{body}'
             f'<div class="card-foot">{foot}</div></article>')
@@ -988,7 +1016,7 @@ def studied_card(card: dict, disease_name: str) -> str:
     no direction line, no catch box (tickets T13, 3.62, 3.68)."""
     rows = _shown_studies(card)
     no_study = bool(card.get("trial_phase")) and not card.get("source")
-    proteins, machines = _protein_rows(card["proteins"], True)
+    proteins, machines = _protein_rows(card["proteins"], True, card.get("id") or "")
     foot = _source(card, rows)
     if not card.get("source"):
         foot += (f'<span class="fine muted" data-part="no-study">{NO_STUDY}</span>' if no_study
@@ -1850,10 +1878,12 @@ def render(row: dict, record: dict, *, tab: str = "", order: str = "", recruitin
     token = _MEDICINE_LINKS.set(medicine_links)
     protein_token = _PROTEIN_LINKS.set(protein_links)
     lines_token = _TRIAL_LINES.set(lines or {})
+    med1_token = _MED1.set(medicine_action.page_data(row))
     try:
         return _render(row, record, tab, order, recruiting, fingerprint, paper_url, with_structured_data,
                        medicine_links is not None, release, trials_href)
     finally:
+        _MED1.reset(med1_token)
         _TRIAL_LINES.reset(lines_token)
         _PROTEIN_LINKS.reset(protein_token)
         _MEDICINE_LINKS.reset(token)
@@ -1936,6 +1966,7 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
                  extra_css=(LINK_CSS if linked else "") + (PROTEIN_LINK_CSS if _PROTEIN_LINKS.get() else "") + SHARE_CSS
                  + (LABEL_LINE_CSS if has_lines(facts) else "")  # ticket SAFE8
                  + (trial_lines.CSS if _TRIAL_LINES.get() else "")  # ticket INT1
+                 + (medicine_action.CSS if _MED1.get() else "")  # ticket MED1: bold verb and symbol, no new colour
                  + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                  structured=structured_data(row, canonical) if with_structured_data else "",
                  share=True, feed_href=feed_href)
@@ -1946,6 +1977,8 @@ def _render(row: dict, record: dict, tab: str, order: str, recruiting: Optional[
         tail = script_with_lines(tail)
     if _TRIAL_LINES.get():  # ticket INT1: the same, and the lines in a block before the script that reads them
         tail = trial_lines.data_block(_TRIAL_LINES.get()) + trial_lines.script_with_lines(tail)
+    if _MED1.get():  # ticket MED1: before the page script, so its fetch of /api/clues is seen
+        tail = medicine_action.data_block(_MED1.get()) + medicine_action.SCRIPT + tail
     return _shell(head, main, footer, attrs,
                   _clue_parts() + tail
                   + (link_script() if linked else "") + share_script() + DA2_SCRIPT + r2_style.script())
