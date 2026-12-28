@@ -29,10 +29,8 @@ DATASET = "https://doi.org/10.5281/zenodo.25391311"
 LABEL = "Research"
 CHECKED = ("We checked 4,631 of Moonlight’s “Approved” cards against official medicine labels.",
            "https://doi.org/10.5281/zenodo.24549100")
-RETRACED = ("We retraced a 2006 treatment for a rare diabetes in babies through public data.",
-            "https://doi.org/10.5281/zenodo.25537562")
-CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers", "c-engineering", "c-filmhead",
-         "c-film"]  # c-direction: ticket INV5
+CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-leads", "c-readers", "c-engineering",
+         "c-filmhead", "c-film"]  # c-direction: ticket INV5; c-leads: ticket INV6
 
 
 # ---- A. the footer -------------------------------------------------------------------------------------------------
@@ -72,8 +70,8 @@ def test_the_gate_has_research_with_both_links_in_order():
     section = re.search(r'<section class="cell c-research">.*?</section>', text, re.S).group(0)
     assert re.findall(r'<p class="label">([^<]*)</p>', section) == [LABEL]
     links = re.findall(r'<a class="catalog paper" href="([^"]*)" rel="noopener noreferrer">(.*?)</a>', section)
-    assert [(html.unescape(words), href) for href, words in links] == [CHECKED, RETRACED]
-    assert section.count("<a ") == 2
+    assert [(html.unescape(words), href) for href, words in links] == [CHECKED]
+    assert section.count("<a ") == 1
 
 
 def test_the_gates_one_order():
@@ -82,7 +80,7 @@ def test_the_gates_one_order():
 
 def test_words_json_holds_the_three_texts_signed():
     rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
-    for name, text in (("RESEARCH_LABEL", LABEL), ("RESEARCH_CHECKED", CHECKED[0]), ("RESEARCH_RETRACED", RETRACED[0])):
+    for name, text in (("RESEARCH_LABEL", LABEL), ("RESEARCH_CHECKED", CHECKED[0])):
         row = rows["investors." + name]
         assert row == {"key": "investors." + name, "file": "moonlight/investors.py", "text": text,
                        "signed_by": "Shreshth", "signed_on": "2026-12-23"}
@@ -145,7 +143,7 @@ def test_browser_links_are_44_px_tall_and_nothing_scrolls_sideways(gate, width):
         for field in m["fields"]:  # a tall tap area never lies over the password field or a button
             assert (link["b"] <= field["t"] or link["t"] >= field["b"] or link["r"] <= field["l"]
                     or link["l"] >= field["r"]), (link, field)
-    assert m["papers"] == [{"size": "18px", "same": True}] * 2
+    assert m["papers"] == [{"size": "18px", "same": True}]
     assert m["keys"] == ["c-catalog", "c-research", "c-stills", "c-engineering", "c-film"]  # the keyboard's order
 
 

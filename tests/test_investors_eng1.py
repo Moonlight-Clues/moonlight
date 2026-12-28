@@ -25,14 +25,12 @@ LINE2 = ("Moonlight is being rewritten in Rust. Each Rust answer is checked agai
          "letter for letter, before it is accepted.")
 LINE3 = "Our tech lead\u2019s reports to Open Targets led to a fix in its 26.12 release."
 LINE3_URL = "https://community.opentargets.org/t/2106/6"
-LINE4 = "Our tech lead is also designing her own programming language, tungsten.w."
-LINE4_URL = "https://github.com/kashishdugar2017/tungsten-w"
 SIGNED = {"signed_by": "Shreshth", "signed_on": "2026-12-25"}
 
 # The gate's cells before this ticket, in order. Engineering is inserted after The readers.
 CELLS_BEFORE = ["c-catalog", "c-research", "c-record", "c-stills", "c-readers", "c-filmhead", "c-film"]
-CELLS_AFTER = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers", "c-engineering",
-               "c-filmhead", "c-film"]  # c-direction: ticket INV5
+CELLS_AFTER = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-leads", "c-readers", "c-engineering",
+               "c-filmhead", "c-film"]  # c-direction: ticket INV5; c-leads: ticket INV6
 
 
 def _gate():
@@ -62,15 +60,12 @@ def test_the_five_words_are_the_tickets_exactly():
     assert investors.ENGINEERING_RUST == LINE2
     assert investors.ENGINEERING_OT == LINE3
     assert investors.ENGINEERING_OT_URL == LINE3_URL
-    assert investors.ENGINEERING_LANG == LINE4
-    assert investors.ENGINEERING_LANG_URL == LINE4_URL
 
 
 def test_words_json_holds_the_five_texts_signed():
     rows = {r["key"]: r for r in json.loads(WORDS.read_text(encoding="utf-8"))}
     for name, text in (("ENGINEERING_LABEL", LABEL), ("ENGINEERING_TESTS", LINE1),
-                       ("ENGINEERING_RUST", LINE2), ("ENGINEERING_OT", LINE3),
-                       ("ENGINEERING_LANG", LINE4)):
+                       ("ENGINEERING_RUST", LINE2), ("ENGINEERING_OT", LINE3)):
         row = rows["investors." + name]
         assert row == {"key": "investors." + name, "file": "moonlight/investors.py", "text": text, **SIGNED}
 
@@ -98,12 +93,12 @@ def test_the_label_the_four_lines_and_the_two_links_in_order():
     for line in (LINE1, LINE2):
         assert html.escape(line) in section
         assert not re.search(r'<a\b[^>]*>[^<]*' + re.escape(html.escape(line)), section)
-    # Lines 3 and 4: links in the Research lines' style.
+    # Line 3: a link in the Research lines' style. Ticket INV6 removed the language line.
     links = re.findall(r'<a class="catalog paper" href="([^"]*)" rel="noopener noreferrer">(.*?)</a>', section)
-    assert [(html.unescape(words), href) for href, words in links] == [(LINE3, LINE3_URL), (LINE4, LINE4_URL)]
-    assert section.count("<a ") == 2
-    # The four lines in the order the ticket gives.
-    positions = [section.index(html.escape(line)) for line in (LINE1, LINE2, LINE3, LINE4)]
+    assert [(html.unescape(words), href) for href, words in links] == [(LINE3, LINE3_URL)]
+    assert section.count("<a ") == 1
+    # The three lines in the order the ticket gives.
+    positions = [section.index(html.escape(line)) for line in (LINE1, LINE2, LINE3)]
     assert positions == sorted(positions)
 
 
@@ -113,7 +108,6 @@ def test_lines_one_and_two_are_not_inside_an_anchor():
     assert html.escape(LINE1) in stripped
     assert html.escape(LINE2) in stripped
     assert html.escape(LINE3) not in stripped
-    assert html.escape(LINE4) not in stripped
 
 
 def test_the_engineering_label_matches_the_catalog_and_research_labels():
@@ -150,8 +144,7 @@ def test_every_other_section_is_unchanged():
     research = html.unescape(_section(text, "c-research"))
     assert investors.RESEARCH_LABEL in research
     assert investors.RESEARCH_CHECKED in research
-    assert investors.RESEARCH_RETRACED in research
-    assert investors.RESEARCH_CHECKED_URL in research and investors.RESEARCH_RETRACED_URL in research
+    assert investors.RESEARCH_CHECKED_URL in research
     record = html.unescape(_section(text, "c-record"))
     assert investors.RECORD_LABEL in record and "6,927 pages:" in record
     stills = html.unescape(_section(text, "c-stills"))
@@ -172,7 +165,7 @@ def test_every_other_section_is_unchanged():
         other = html.unescape(_section(text, name))
         assert LABEL not in other
         assert LINE1 not in other and LINE2 not in other
-        assert LINE3_URL not in other and LINE4_URL not in other
+        assert LINE3_URL not in other
 
 
 def test_the_page_behind_the_password_is_unchanged():
@@ -184,8 +177,8 @@ def test_the_page_behind_the_password_is_unchanged():
         page = investors.page_html(words, closed, None)
         assert LABEL not in page
         assert LINE1 not in page and LINE2 not in page
-        assert LINE3 not in page and LINE4 not in page
-        assert LINE3_URL not in page and LINE4_URL not in page
+        assert LINE3 not in page
+        assert LINE3_URL not in page
         assert "c-engineering" not in page
 
 

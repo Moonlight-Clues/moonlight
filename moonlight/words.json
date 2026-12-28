@@ -9558,13 +9558,6 @@
   "signed_on": "2026-12-23"
  },
  {
-  "key": "investors.RESEARCH_RETRACED",
-  "file": "moonlight/investors.py",
-  "text": "We retraced a 2006 treatment for a rare diabetes in babies through public data.",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-23"
- },
- {
   "key": "investors.RECORD_LABEL",
   "file": "moonlight/investors.py",
   "text": "The record",
@@ -9600,18 +9593,95 @@
   "signed_on": "2026-12-26"
  },
  {
-  "key": "investors.DIRECTION_MATCH",
+  "key": "investors.DIRECTION_REST",
   "file": "moonlight/investors.py",
-  "text": "Where specialists have recorded the answer, ours matched theirs 2,528 times out of 2,556.",
+  "text": "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-26"
+  "signed_on": "2026-12-28"
  },
  {
-  "key": "investors.DIRECTION_SMALL",
+  "key": "investors.LEADS_LABEL",
   "file": "moonlight/investors.py",
-  "text": "Counted 25 December 2026: our AI reading against published expert records.",
+  "text": "Leads",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-26"
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/0/0",
+  "file": "moonlight/investors.py",
+  "text": "Genes",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/0/1",
+  "file": "moonlight/investors.py",
+  "text": "Which genes are involved?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/1/0",
+  "file": "moonlight/investors.py",
+  "text": "Direction",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/1/1",
+  "file": "moonlight/investors.py",
+  "text": "Up or down?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/2/0",
+  "file": "moonlight/investors.py",
+  "text": "Medicines",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/2/1",
+  "file": "moonlight/investors.py",
+  "text": "Which ones push that way?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/3/0",
+  "file": "moonlight/investors.py",
+  "text": "Trials",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/3/1",
+  "file": "moonlight/investors.py",
+  "text": "Has it been tried in people?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/4/0",
+  "file": "moonlight/investors.py",
+  "text": "Worth testing?",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_STEPS/4/1",
+  "file": "moonlight/investors.py",
+  "text": "What we are building.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "investors.LEADS_SMALL",
+  "file": "moonlight/investors.py",
+  "text": "Moonlight answers the first four today.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
  },
  {
   "key": "investors.STILLS/0/name",
@@ -9750,13 +9820,6 @@
   "key": "investors.ENGINEERING_OT",
   "file": "moonlight/investors.py",
   "text": "Our tech lead’s reports to Open Targets led to a fix in its 26.12 release.",
-  "signed_by": "Shreshth",
-  "signed_on": "2026-12-25"
- },
- {
-  "key": "investors.ENGINEERING_LANG",
-  "file": "moonlight/investors.py",
-  "text": "Our tech lead is also designing her own programming language, tungsten.w.",
   "signed_by": "Shreshth",
   "signed_on": "2026-12-25"
  },
