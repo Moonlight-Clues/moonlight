@@ -117,33 +117,43 @@ function fit(v,sel,share){
    its "For scientists" box shows "Show on the shape". Moonlight3D(button, {from, to, caption, back, on, off}) opens the
    same view with that site's amino acids in gold (spheres and the ribbon, FIXP), and the caption under the title; called
    with no site ("View in 3D"), the view is as today. One site at a time; Close takes the gold away, calls off() and
-   gives focus back to the tapped button. shape3d.view_js() leaves every /*+gold*/ part out of today's view. */
+   gives focus back to the tapped button. shape3d.view_js() leaves every /*+gold*/ part out of today's view.
+   Ticket SCI3b. Moonlight3D.showAll(opener, opts) lights every listed amino acid in gold at once. opts.sites, if given,
+   is the list ("start-end" or {from, to}); otherwise every [data-gold] on the page is read. Close puts the reader back
+   where they were (scroll, then focus on opener). A click on [data-show-all-sites] calls showAll, once this script is
+   loaded. SCI3a's "Show on the shape ->" link can call showAll, or carry that attribute. */
 if(window.Moonlight3D)return;
 var GOLD="#E9B45B",GREY="#A7AFBA",SEE=0.55,SHARE=1/3,gold=null;
+function goldList(g){
+  if(g.list&&g.list.length)return g.list;
+  var list=[],k;if(g.from)for(k=g.from;k<=g.to;k++)list.push(k);return list}
+function goldHas(list,resi){for(var i=0;i<list.length;i++)if(list[i]===resi)return true;return false}
 function paint(v,g){
   var old=gold,viewer=v.viewer,cap=document.getElementById("shape-3d-gold");gold=g;
   if(old&&old!==g&&old.off)old.off();
   if(viewer){
     /* Ticket FIXP (V2, V5). A site shown: everything else one soft grey, a little see-through, so the site shows even
        from behind, and no confidence colours; the site's ribbon gold and its atoms gold spheres; the view zoomed to it
-       (about a third of the stage, the rest round it). No site: the confidence colours, and the whole shape again. */
-    if(g){var list=[];for(var k=g.from;k<=g.to;k++)list.push(k);
-      viewer.setStyle({},{cartoon:{colorfunc:function(a){return a.resi>=g.from&&a.resi<=g.to?GOLD:GREY},opacity:SEE}});
+       (about a third of the stage, the rest round it). No site: the confidence colours, and the whole shape again.
+       SCI3b: every listed site at once, the whole shape in view so each gold mark stays on the stage. */
+    if(g){var list=goldList(g);
+      viewer.setStyle({},{cartoon:{colorfunc:function(a){return goldHas(list,a.resi)?GOLD:GREY},opacity:SEE}});
       viewer.addStyle({resi:list},{sphere:{color:GOLD}});
-      if(v.dialog.open)fit(v,{resi:list},SHARE);else v.refit=true}
+      if(v.dialog.open){if(g.all)fit(v);else fit(v,{resi:list},SHARE)}else v.refit=true}
     else{viewer.setStyle({},{cartoon:{colorfunc:function(a){return band(a.b)}}});if(old)v.refit=true;
       if(v.refit&&v.dialog.open){v.refit=false;fit(v)}}
     viewer.render();
     // The amino acids the view has just drawn as gold spheres, read back from the atoms, for the tests.
     v.stage.setAttribute("data-gold",viewer.getModel().selectedAtoms({}).filter(function(a){
-      return a.atom==="CA"&&a.style&&a.style.sphere}).map(function(a){return a.resi}).join(","))}
+      return a.atom==="CA"&&a.style&&a.style.sphere}).map(function(a){return a.resi})
+      .sort(function(a,b){return a-b}).join(","))}
   // V5: the confidence key is hidden while a site is shown; it comes back for "View in 3D".
   var key=document.getElementById("shape-3d-key");if(key)key.hidden=!!g;
-  if(g){if(!cap){cap=make("p","s3d-gold");cap.id="shape-3d-gold";v.dialog.insertBefore(cap,v.stage)}
+  if(g&&g.caption){if(!cap){cap=make("p","s3d-gold");cap.id="shape-3d-gold";v.dialog.insertBefore(cap,v.stage)}
     cap.textContent="";var sw=make("span","s3d-sw");sw.setAttribute("aria-hidden","true");cap.appendChild(sw);
     cap.appendChild(document.createTextNode(g.caption));
     v.stage.setAttribute("aria-describedby","shape-3d-gold shape-3d-hint")}
-  else{if(cap)cap.remove();v.stage.setAttribute("aria-describedby","shape-3d-hint shape-3d-key")}
+  else{if(cap)cap.remove();v.stage.setAttribute("aria-describedby",g?"shape-3d-hint":"shape-3d-hint shape-3d-key")}
   if(g&&g!==old&&g.on)g.on()}
 /*-gold*/
 function keys(v){
@@ -177,7 +187,7 @@ function draw($3D,v,m,base){
 window.Moonlight3D=function(button/*+gold*/,opts/*-gold*/){
   var box=button.parentNode,msg=box.querySelector(".s3d-msg"),base=button.getAttribute("data-model"),
       symbol=button.getAttribute("data-symbol")||"";
-/*+gold*/  var want=opts&&opts.from?opts:null;
+/*+gold*/  var want=null;if(opts){if(opts.all||(opts.list&&opts.list.length))want=opts;else if(opts.from)want=opts}
 /*-gold*/  if(button.getAttribute("aria-busy")==="true")return;
   function show(v){v.dialog.showModal();if(v.viewer){v.viewer.resize();v.viewer.render()}v.close.focus()}
   if(view&&view.viewer){show(view);/*+gold*/paint(view,want);/*-gold*/return}
@@ -185,7 +195,7 @@ window.Moonlight3D=function(button/*+gold*/,opts/*-gold*/){
     else{button.removeAttribute("aria-busy");box.classList.remove("s3d-busy")}}
   busy(true);
   Promise.all([loadLib(),model(base)]).then(function(got){
-    if(!view){view=build(symbol);view.dialog.addEventListener("close",function(){/*+gold*/var back=gold&&gold.back;paint(view,null);if(back){back.focus();return}/*-gold*/button.focus()})}
+    if(!view){view=build(symbol);view.dialog.addEventListener("close",function(){/*+gold*/var back=gold&&gold.back,sx=gold&&gold.scrollX,sy=gold&&gold.scrollY;paint(view,null);if(back){if(sy!=null)window.scrollTo(sx||0,sy);if(back.focus){try{back.focus({preventScroll:true})}catch(err){back.focus()}}return}/*-gold*/button.focus()})}
     show(view);
     return draw(got[0],view,got[1],base)}).then(function(){
     fit(view);
@@ -193,5 +203,30 @@ window.Moonlight3D=function(button/*+gold*/,opts/*-gold*/){
 /*-gold*/    busy(false);msg.textContent="";if(view&&view.dialog.open)view.close.focus()}).catch(function(){
     busy(false);
     if(view){if(view.dialog.open)view.dialog.close();view.dialog.remove();view=null}
-    msg.textContent=W.error;/*+gold*/if(want&&want.back){want.back.focus();return}/*-gold*/button.focus()})};
+    msg.textContent=W.error;/*+gold*/if(want&&want.back){want.back.focus();return}/*-gold*/button.focus()})};/*+gold*/
+function listedSites(opts){
+  var ranges=[],i,p,a,b,k,seen={},list=[],nodes;
+  if(opts&&opts.sites){for(i=0;i<opts.sites.length;i++){
+    p=opts.sites[i];
+    if(typeof p==="string"||typeof p==="number"){p=String(p).split("-");ranges.push([+p[0],+(p[1]||p[0])])}
+    else ranges.push([+p.from,+(p.to||p.from)])}}
+  else{nodes=document.querySelectorAll("[data-gold]");
+    for(i=0;i<nodes.length;i++){if(nodes[i].id==="shape-3d-stage")continue;
+      p=(nodes[i].getAttribute("data-gold")||"");if(p.indexOf(",")>=0)continue;p=p.split("-");
+      ranges.push([+p[0],+(p[1]||p[0])])}}
+  for(i=0;i<ranges.length;i++){a=ranges[i][0];b=ranges[i][1];if(!a||!b)continue;if(b<a){k=a;a=b;b=k}
+    for(k=a;k<=b;k++)if(!seen[k]){seen[k]=1;list.push(k)}}
+  list.sort(function(x,y){return x-y});return list}
+window.Moonlight3D.showAll=function(opener,opts){
+  opts=opts||{};
+  var button=document.getElementById("shape-3d-open");if(!button)return;
+  var list=listedSites(opts);if(!list.length)return;
+  return window.Moonlight3D(button,{all:true,list:list,caption:opts.caption||"",back:opts.back||opener||button,
+    scrollX:window.pageXOffset,scrollY:window.pageYOffset,on:opts.on,off:opts.off})};
+document.addEventListener("click",function(e){
+  var t=e.target;while(t&&t.nodeType===1){
+    if(t.hasAttribute&&t.hasAttribute("data-show-all-sites")){
+      if(e.preventDefault)e.preventDefault();window.Moonlight3D.showAll(t);return}
+    t=t.parentNode}});
+/*-gold*/
 })();

@@ -52,9 +52,11 @@ DATASET_DOI = "10.5281/zenodo.24960362"
 # changed to DATA_URL (item 8) and nothing else: sha256 of the page.
 # Ticket FTR3: re-recorded for the footer alone (Dataset, no Paper link, and its CSS); with main's footer pieces put back, each
 # page's sha256 was the one pinned before.
+# Ticket SCI3b: ERBB2 with a science row loads the gold 3D script, whose hashed name moved when view.js gained showAll.
+# Putting main's gold name (view-8a602bcaa14f.js) back into this page restores the hash pinned before.
 MAIN_PROTEIN = {
     ("erbb2", False): "12705034d2edea96357575d2a9d58ea0fbf5bbac35510824d3ec0c977db9d52e",
-    ("erbb2", True): "1f35dea4a95227d1d07fefa884b9e65d8fc600e71dc639725067572e333e6e0b",
+    ("erbb2", True): "3770782e8880f3ec88760fd4445b9826b765d61ea67c1b10b4260066f88812fe",
     ("htt", False): "704ac80321e4ec033825726c8f348d3bb2677ed74b05e5fd7ad9b9487a3b572f",
     ("htt", True): "704ac80321e4ec033825726c8f348d3bb2677ed74b05e5fd7ad9b9487a3b572f",
 }
