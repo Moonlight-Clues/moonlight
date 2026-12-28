@@ -61,6 +61,7 @@ const STATE = `(() => {
       const p = x.getImageData(0, 0, g.width, g.height).data; let k = 0;
       for (let i = 0; i < p.length; i += 4) if (p[i] !== p[0] || p[i + 1] !== p[1] || p[i + 2] !== p[2]) k++;
       return k; })(),
+    show: (document.getElementById('sci-show-shape') || {}).textContent || null,
     active: document.activeElement ? (document.activeElement.id || document.activeElement.className) : null,
     activeText: document.activeElement ? document.activeElement.textContent : null,
     msg: (document.querySelector('.s3d-msg') || {}).textContent || '',
@@ -69,13 +70,12 @@ const STATE = `(() => {
 
 const SIZES = `(() => {
   const doc = document.documentElement, small = [];
-  for (const el of document.querySelectorAll('.sci-show, .s3d-close, #shape-3d-open')) {
+  for (const el of document.querySelectorAll('#sci-show-shape, .s3d-close, #shape-3d-open')) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     if (r.height < 44 - 0.5 || r.width < 44 - 0.5) small.push(el.className + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
-  const buttons = [...document.querySelectorAll('.sci-show')].map(el => {
-    const r = el.getBoundingClientRect(); return { w: r.width, h: r.height }; });
+  const buttons = [...document.querySelectorAll('#sci-show-shape')].filter(el => el.getClientRects().length).length;
   return { scrollWidth: doc.scrollWidth, clientWidth: doc.clientWidth, small, buttons };
 })()`;
 
@@ -103,12 +103,12 @@ async function still(page, selector, k) {
 }
 
 async function tapSite(page, k) {
-  await page.locator('#for-scientists .sci-show').nth(k).scrollIntoViewIfNeeded();
-  await still(page, '#for-scientists .sci-show', k);
-  await page.locator('#for-scientists .sci-show').nth(k).click();
+  await page.locator('#sci-show-shape').scrollIntoViewIfNeeded();
+  await still(page, '#sci-show-shape', 0);
+  await page.locator('#sci-show-shape').click();
   await page.waitForFunction(() => {
     const d = document.getElementById('shape-3d-view'), s = document.getElementById('shape-3d-stage');
-    return d && d.open && s && s.getAttribute('data-gold') && document.getElementById('shape-3d-gold');
+    return d && d.open && s && s.getAttribute('data-atoms');
   }, null, { timeout: 20000 });
   await page.waitForTimeout(600);   // as 3D1's probe: let the view draw before reading the canvas
   await settle(page);
@@ -121,9 +121,9 @@ async function closeView(page) {
 }
 
 async function openBox(page) {
-  await page.evaluate(() => { const b = document.getElementById('for-scientists'); b.open = true; b.scrollIntoView(); });
+  await page.click('#tab-science');
   await settle(page);
-  await still(page, '#for-scientists > summary', 0);
+  await still(page, '#sci-show-shape', 0);
 }
 
 async function context(browser, item, log, opts) {
@@ -198,10 +198,9 @@ async function context(browser, item, log, opts) {
     const item = { html: PLAN.page, moment: 'before' }, log = [];
     const { ctx, page } = await context(browser, item, log, { javaScriptEnabled: false });
     await page.goto(PAGE, { waitUntil: 'load' });
-    await page.click('#for-scientists > summary');
     out.noScript = await page.evaluate(() => ({
-      buttons: document.querySelectorAll('.sci-show').length,
-      rows: [...document.querySelectorAll('#for-scientists ul.sci-sites > li')].map(li => li.innerText.trim()),
+      buttons: document.querySelectorAll('#sci-show-shape').length,
+      rows: [...document.querySelectorAll('#for-scientists .sci-site')].map(li => li.innerText.trim()),
     }));
     await ctx.close();
   }
@@ -210,12 +209,12 @@ async function context(browser, item, log, opts) {
     const { ctx, page } = await context(browser, item, log);
     await page.goto(PAGE, { waitUntil: 'load' });
     await openBox(page);
-    const onScreen = await page.evaluate(() => [...document.querySelectorAll('.sci-show')].filter(b => b.getClientRects().length).length);
+    const onScreen = await page.evaluate(() => [...document.querySelectorAll('#sci-show-shape')].filter(b => b.getClientRects().length).length);
     await page.emulateMedia({ media: 'print' });
     await settle(page);
     out.print = await page.evaluate(() => ({
-      buttons: [...document.querySelectorAll('.sci-show')].filter(b => b.getClientRects().length && getComputedStyle(b).display !== 'none').length,
-      rows: [...document.querySelectorAll('#for-scientists ul.sci-sites > li')].map(li => li.innerText.trim()),
+      buttons: [...document.querySelectorAll('#sci-show-shape')].filter(b => b.getClientRects().length && getComputedStyle(b).display !== 'none').length,
+      rows: [...document.querySelectorAll('#for-scientists .sci-site')].map(li => li.innerText.trim()),
     }));
     out.print.onScreen = onScreen;
     await ctx.close();

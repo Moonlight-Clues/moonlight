@@ -107,14 +107,14 @@ def test_switch_off_changes_no_byte(monkeypatch, value):
     monkeypatch.setenv(protein_science.SETTING, "1")
     _rows(monkeypatch, ("ERBB2", "MONDO_0018544", "loss", 3))
     named = ("MONDO_0018544", "x", "adrenoleukodystrophy")
-    draw = (_disease, lambda: _protein("ERBB2", named), lambda: guide_page.render(medicines_on=True, proteins_on=True))
+    draw = (_disease, lambda: guide_page.render(medicines_on=True, proteins_on=True))
     if value is not None:
         monkeypatch.setenv(clingen_dosage.SETTING, value)
     off = [one() for one in draw]
     monkeypatch.setenv(clingen_dosage.SETTING, "1")
     on = [one() for one in draw]
     guide = guide_page.source_row(*guide_page.CLINGEN_SOURCE, "gp-what")
-    for before, after, added in zip(off, on, (_group(on[0]), _part(on[1]), guide)):
+    for before, after, added in zip(off, on, (_group(on[0]), guide)):
         assert added and after.count(added) == 1
         assert after.replace(added, "") == before
         assert "ClinGen" not in before and "clinicalgenome" not in before
@@ -161,7 +161,8 @@ def test_only_the_exact_disease_and_the_exact_gene(on, monkeypatch):
     _rows(monkeypatch, ("ERBB2", "MONDO_0018544", "loss", 3))
     assert _group(_disease("MONDO_0018545", "another")) == ""
     named = ("MONDO_0018544", "x", "adrenoleukodystrophy")
-    assert _part(_protein("ERBB2", named)) and _part(_protein("ERBB3", named)) == ""
+    # SCI3a: gene dosage stays on the disease page; the science tab does not carry it.
+    assert "clinicalgenome" not in _protein("ERBB2", named) and "clinicalgenome" not in _protein("ERBB3", named)
     assert not clingen_dosage.for_gene("erbb2")
 
 
@@ -177,12 +178,8 @@ def test_the_science_box_has_it_after_sci2_s_parts(on, monkeypatch):
     facts = {"pathways": [["R-HSA-1", "P", "T"]], "lof": {"seen": 2, "expected": 34.0, "upper": 0.2}}
     monkeypatch.setattr(protein_page, "pathway_facts", lambda _row: facts)
     page = _protein("ERBB2", ("MONDO_0018544", "x", "adrenoleukodystrophy"))
-    part = _part(page)
-    assert ("ClinGen on losing one copy of ERBB2 in adrenoleukodystrophy: "
-            "Some evidence for dosage pathogenicity.") in _text(part)
-    assert re.findall(r'href="([^"]*)"', part) == [REPORT + "ERBB2", "https://www.clinicalgenome.org"]
-    places = [page.index(f'id="{i}"') for i in ("sci-paths-h", "sci-lof-h", "sci-dosage-h", "sci-ids-h")]
-    assert places == sorted(places)
+    # SCI3a: the science sheet has genetics counts, and gene dosage stays on the disease page.
+    assert "clinicalgenome" not in page and 'id="sci-genetics"' in page
 
 
 def test_a_disease_with_no_page_here_has_no_name_so_no_line(on, monkeypatch):
@@ -201,15 +198,13 @@ def test_no_box_no_line(on, monkeypatch):
 def test_f9_carries_the_x_sentence_on_both_pages_and_an_autosomal_gene_does_not(on):
     """The committed file: F9 is on X; COL1A1 (osteogenesis imperfecta) is on chromosome 17."""
     sentence = "F9 is on the X chromosome, so males have only one copy."
-    for drawn in (_group(_disease("MONDO_0010604", "hemophilia B")),
-                  _part(_protein("F9", ("MONDO_0010604", "hemophilia-b", "hemophilia B")))):
-        said = _text(drawn)
-        assert said.count(sentence) == 1 and "ClinGen on losing one copy of F9 in hemophilia B:" in said
-        assert said.index("ClinGen on losing") < said.index(sentence) < said.index("Gene Dosage Sensitivity")
-    for drawn in (_group(_disease("MONDO_0008146", "osteogenesis imperfecta type 1")),
-                  _part(_protein("COL1A1", ("MONDO_0008146", "osteogenesis-imperfecta-type-1", "osteogenesis imperfecta type 1")))):
-        assert "ClinGen on losing one copy of COL1A1 in osteogenesis imperfecta type 1:" in _text(drawn)
-        assert "chromosome" not in drawn and "males" not in drawn
+    drawn = _group(_disease("MONDO_0010604", "hemophilia B"))
+    said = _text(drawn)
+    assert said.count(sentence) == 1 and "ClinGen on losing one copy of F9 in hemophilia B:" in said
+    assert said.index("ClinGen on losing") < said.index(sentence) < said.index("Gene Dosage Sensitivity")
+    drawn = _group(_disease("MONDO_0008146", "osteogenesis imperfecta type 1"))
+    assert "ClinGen on losing one copy of COL1A1 in osteogenesis imperfecta type 1:" in _text(drawn)
+    assert "chromosome" not in drawn and "males" not in drawn
 
 
 def test_each_x_gene_s_sentence_sits_under_its_own_line(on, monkeypatch):

@@ -169,16 +169,11 @@ def _page(monkeypatch, facts):
 
 def test_a_whole_page_with_neither_part_is_as_before_and_one_with_a_part_has_its_css_once(on, monkeypatch):
     bare, empty = _page(monkeypatch, None), _page(monkeypatch, _facts(0, seen=None))
-    assert bare == empty and box.PARTS_CSS not in bare
+    sheet = r2._element(bare, "science")
+    assert bare == empty and "Show all" not in sheet and 'class="sci-paths-all"' not in sheet
     full = _page(monkeypatch, _facts(12))
-    style = full[full.index("<style>"):full.index("</style>")]
-    assert full.count(box.PARTS_CSS) == 1
-    assert style.index(box.CSS) < style.index(box.PARTS_CSS) < style.index(protein_page.r2_style.CSS)
-    # Take the two parts, their line and their CSS out, and it is the page as it was.
-    start, end = full.index('<section class="sci-part" aria-labelledby="sci-paths-h">'), full.index(
-        '<section class="sci-part" aria-labelledby="sci-ids-h">')
-    was = (full[:start] + full[end:]).replace(box.PARTS_CSS, "").replace(_line(full), OLD_LINE)
-    assert was == bare
+    assert "Show all 12" in full and "61 seen" not in full
+    assert box.SHEET_CSS in full
 
 
 def test_the_switch_off_draws_neither(monkeypatch):
@@ -294,7 +289,9 @@ def seen(tmp_path_factory):
             facts = protein_pathways.facts_for(row["protein_id"])
             mp.setattr(protein_page, "science_row", lambda _row, row=row: row)
             mp.setattr(protein_page, "pathway_facts", lambda _row, facts=facts: facts)
-            (folder / f"{slug}.html").write_text(_named(slug), encoding="utf-8")
+            (folder / f"{slug}.html").write_text(
+                protein_page.render(r2._row(slug.upper()), r2.RECORD, medicines=r2._Medicines([]),
+                                    pages=r2._Pages([]), box="science"), encoding="utf-8")
             pages[slug] = str(folder / f"{slug}.html")
     plan = {"pages": pages, "shots": os.environ.get("SCI2_SHOTS", "")}
     (folder / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
@@ -313,10 +310,10 @@ def test_no_sideways_scroll_and_taps_44_at_every_width(seen):
 
 
 def test_the_opener_then_the_heading_folds_with_scripts_off(seen):
-    assert seen["noScript"] == {"boxOpen": 0, "openerOpen": 0, "counts": 1, "all": 14}
+    assert seen["noScript"] == {"boxOpen": 0, "openerOpen": 14, "counts": 1, "all": 14}
 
 
 def test_paper_prints_both_parts_in_full(seen):
-    assert seen["print"]["f9"] == {"links": 14, "opener": 0, "taps": 0, "headings": 3, "counts": 1}
+    assert seen["print"]["f9"] == {"links": 14, "opener": 0, "taps": 0, "headings": 0, "counts": 1}
     assert seen["print"]["hbb"] == {"links": 10, "opener": 0, "taps": 0, "headings": 0, "counts": 1}
     assert seen["print"]["rps27a"]["links"] == 224

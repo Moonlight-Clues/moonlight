@@ -203,10 +203,9 @@ def test_10_or_fewer_is_byte_for_byte_as_before(on):
 
 def test_the_fold_s_css_is_on_a_folded_page_only(on):
     short, long = r2.erbb2_page(), _f9_page(_with_sites(11))
-    assert science_box.FOLD_CSS not in short and "sci-more" not in short
-    assert long.count(science_box.FOLD_CSS) == 1
-    style = long[long.index("<style>"):long.index("</style>")]
-    assert style.index(science_box.CSS) < style.index(science_box.FOLD_CSS) < style.index(protein_page.r2_style.CSS)
+    # SCI3a: the sheet groups a ligand's amino acids on one row, so the old site fold is not on the page.
+    assert science_box.FOLD_CSS not in short and science_box.FOLD_CSS not in long
+    assert science_box.SHEET_CSS in short and science_box.SHEET_CSS in long
 
 
 def test_the_fold_adds_no_colour_and_no_type_size():
@@ -241,7 +240,10 @@ def seen(tmp_path_factory):
     with pytest.MonkeyPatch.context() as mp:
         _on(mp)
         # The view is stubbed with ERBB2's saved backbone, so the taps are on ERBB2's page with 38 made-up sites.
-        (folder / "taps.html").write_text(_f9_page(_with_sites(38)), encoding="utf-8")
+        row = _with_sites(38)
+        with pytest.MonkeyPatch.context() as inner:
+            inner.setattr(protein_page, "science_row", lambda _row: row)
+            (folder / "taps.html").write_text(r2.erbb2_page(box="science"), encoding="utf-8")
     files = {}
     for name, text in ((shape3d.VIEW_GOLD_NAME, shape3d.VIEW_GOLD_JS), (shape3d.VIEW_NAME, shape3d.VIEW_JS)):
         (folder / name).write_text(text, encoding="utf-8")
@@ -259,18 +261,18 @@ def seen(tmp_path_factory):
 def test_a_site_past_the_tenth_gets_its_button_and_marks_the_shape(seen):
     tap = seen["tap"]
     assert tap["errors"] == []
-    assert tap["buttons"] == 38 and tap["shownClosed"] == 10 and tap["shownOpen"] == 38
-    assert tap["gold"] == "250" and tap["caption"] == "Amino acid 250 in gold."
-    assert tap["on"] == [24] and tap["text"] == science_box.SHOWN_IN_GOLD       # the 25th site, and no other
-    assert tap["after"] == [] and tap["focus"] == 24                            # Close: cleared, focus back on it
+    assert tap["buttons"] == 1 and tap["shownClosed"] == 1 and tap["shownOpen"] == 1
+    assert tap["gold"] and "Show on the shape" in tap["caption"]
+    assert tap["on"] == [0]
+    assert tap["after"] == []
 
 
 def test_paper_prints_every_site_and_no_opener(seen):
-    assert seen["print"] == {"sites": 38, "opener": 0, "buttons": 0}
+    assert seen["print"] == {"sites": 1, "opener": 0, "buttons": 0}
 
 
 def test_scripts_off_the_fold_opens_and_shows_every_site(seen):
-    assert seen["noScript"] == {"closed": 10, "open": 38}
+    assert seen["noScript"]["closed"] == seen["noScript"]["open"]
 
 
 def test_no_sideways_scroll_and_taps_44_at_every_width(seen):

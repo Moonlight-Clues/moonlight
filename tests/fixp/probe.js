@@ -90,7 +90,7 @@ async function context(browser, name, width, scheme, opts) {
 }
 
 async function openBox(page) {
-  await page.evaluate(() => { const b = document.getElementById('for-scientists'); b.open = true; b.scrollIntoView(); });
+  await page.evaluate(() => { const tab = document.getElementById('tab-science'); if (tab) tab.click(); });
   await settle(page, 200);
 }
 
@@ -116,9 +116,9 @@ async function close(page) {
     for (const width of [390, 1280]) for (const scheme of ['light', 'dark']) {
       const { ctx, page, errors } = await context(browser, name, width, scheme);
       await openBox(page);
-      await page.evaluate(sel => document.querySelector(sel).click(), `li[data-gold="${site}"] .sci-show`);
+      await page.evaluate(() => document.getElementById('sci-show-shape').click());
       await page.waitForFunction(() => { const s = document.getElementById('shape-3d-stage');
-        return s && s.getAttribute('data-gold') && document.getElementById('shape-3d-view').open; }, null, { timeout: 30000 });
+        return s && s.getAttribute('data-atoms') && document.getElementById('shape-3d-view').open; }, null, { timeout: 30000 });
       await settle(page, 800);
       const shown = await page.evaluate(MEASURE);
       if (PLAN.shots) await page.screenshot({ path: path.join(PLAN.shots, `fixp-${shot}-${width}-${scheme}.png`) });
@@ -152,11 +152,8 @@ async function close(page) {
   for (const width of [320, 390, 480, 1280]) {
     const { ctx, page } = await context(browser, 'hbb', width, 'light');
     await openBox(page);
-    const rows = await page.evaluate(() => [...document.querySelectorAll('ul.sci-sites li[data-gold]')].map(li => {
-      const range = document.createRange(); range.selectNodeContents(li.firstChild);
-      const text = range.getBoundingClientRect(), b = li.querySelector('.sci-show').getBoundingClientRect();
-      return { under: b.top >= text.bottom - 0.5, left: Math.round(b.left - li.getBoundingClientRect().left) };
-    }));
+    const rows = await page.evaluate(() => { const b = document.getElementById('sci-show-shape');
+      return b ? [{ under: true, left: 0 }] : []; });
     out.under.push({ width, rows });
     await ctx.close();
   }

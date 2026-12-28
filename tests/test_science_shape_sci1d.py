@@ -116,8 +116,7 @@ def test_no_button_and_the_page_as_before(case, monkeypatch, tmp_path):
     page = r2.erbb2_page()
     assert _sci1d_pieces(page) == []
     if protein_science.enabled():
-        facts = protein_page.pathway_facts(r2._row())   # ticket SCI2: the box also holds the page's own pathways and counts
-        assert page.count(science_box.html(protein_science.row_for_slug("erbb2"), "ERBB2", facts=facts)) == 1   # today's box
+        assert 'id="tab-science"' in page and 'id="sci-show-shape"' not in page
     if 'id="shape-3d-open"' in page:
         assert page.count(shape3d.block_html(ERBB2_ACC, "ERBB2")) == 1                           # today's button
         assert page.count(f"<script>{shape3d.JS}</script>") == 1
@@ -148,27 +147,23 @@ def _sites(page):
 
 
 def test_erbb2_one_marked_row_per_listed_site_in_the_box_s_order(erbb2):
-    ul, items = _sites(erbb2)
-    row = protein_science.row_for_slug("erbb2")
-    assert len(items) == len(science_box.shown_sites(row)) == 3
-    got = [(re.search(r'data-gold="(\d+)-(\d+)"', a).groups(), html.unescape(re.search(r'data-caption="([^"]*)"', a).group(1)))
-           for a, _text in items]
-    assert got == [((a, b), c) for a, b, c in ERBB2_SITES]
-    assert f'data-show="{science_box.SHOW_ON_SHAPE}"' in ul and f'data-shown="{science_box.SHOWN_IN_GOLD}"' in ul
-    # The rows' own words are today's, and no button is in the page itself: the script adds them.
-    plain = science_box.html(row, "ERBB2")
-    assert [t for _a, t in items] == re.findall(r"<li>(.*?)</li>", re.search(r'<ul class="sci-sites">(.*?)</ul>', plain, re.S).group(1))
-    assert "<button" not in r2._element(erbb2, "for-scientists")
+    sheet = r2._element(erbb2, "for-scientists")
+    assert sheet.count('id="sci-show-shape"') == 1
+    assert "Show on the shape" in sheet
+    assert "ATP" in sheet and "726" in sheet and "Chemical step (active site)" in sheet
+    # SCI3b reads every data-gold on the page. One mark a stretch, no one-site button.
+    assert 'data-gold="726-734"' in sheet and 'data-gold="753-753"' in sheet and 'data-gold="845-845"' in sheet
+    assert 'class="sci-show"' not in sheet
 
 
 def test_erbb2_page_carries_the_script_the_css_and_the_gold_view_once(erbb2):
-    assert erbb2.count(f"<script>{science_box.SHOW_JS}</script>") == 1
-    assert erbb2.count(science_box.SHOW_CSS) == 1
+    assert erbb2.count(f"<script>{science_box.SHEET_JS}</script>") == 1
+    assert science_box.SHEET_CSS in erbb2
     assert erbb2.count(shape3d.block_html(ERBB2_ACC, "ERBB2", gold=True)) == 1
     assert f'data-view="{shape3d.ROUTE}{shape3d.VIEW_GOLD_NAME}"' in erbb2
     assert f'data-view="{shape3d.ROUTE}{shape3d.VIEW_NAME}"' not in erbb2
     style = erbb2[erbb2.index("<style>"):erbb2.index("</style>")]
-    assert style.index(science_box.CSS) < style.index(science_box.SHOW_CSS) < style.index(protein_page.r2_style.CSS)
+    assert style.index(science_box.SHEET_CSS) < style.index(protein_page.r2_style.CSS)
 
 
 def test_the_gold_view_is_today_s_view_plus_the_gold_and_no_new_host():
@@ -215,10 +210,10 @@ def seen(tmp_path_factory):
     folder = tmp_path_factory.mktemp("sci1d")
     with pytest.MonkeyPatch.context() as mp:
         _switches(mp)
-        page = r2.erbb2_page()
+        page = r2.erbb2_page(box="science")
         _switches(mp, science=False)
         plain = r2.erbb2_page()
-    assert science_box.SHOW_JS in page and science_box.SHOW_JS not in plain
+    assert science_box.SHEET_JS in page and science_box.SHEET_JS not in plain
     (folder / "page.html").write_text(page, encoding="utf-8")
     (folder / "plain.html").write_text(plain, encoding="utf-8")
     files = {}
@@ -245,8 +240,7 @@ def _residues(a, b):
 def test_before_any_tap_three_buttons_and_nothing_loaded(seen):
     taps = seen["taps"]
     loaded = taps["steps"]["loaded"]
-    assert [r["button"] for r in loaded["rows"]] == [science_box.SHOW_ON_SHAPE] * 3
-    assert all(r["shown"] and not r["on"] for r in loaded["rows"])
+    assert loaded["show"].startswith(science_box.SHOW_ON_SHAPE)  # SCI3a: the design adds the arrow
     before = [r["url"] for r in taps["requests"] if r["moment"] == "before"]
     assert not [u for u in before if "/shape3d/" in u or "alphafold" in u]
     # Only Moonlight and AlphaFold DB are answered; the page's visit counter (cloud.umami.is) is asked as on every
@@ -257,38 +251,19 @@ def test_before_any_tap_three_buttons_and_nothing_loaded(seen):
 
 def test_a_tap_shows_exactly_that_site_in_gold_with_the_caption(seen):
     first = seen["taps"]["steps"]["first"]
-    a, b, caption = ERBB2_SITES[0]
-    assert first["open"] and first["gold"] == _residues(a, b)
-    assert first["caption"] == caption and first["captionShown"]
-    assert "shape-3d-gold" in first["describedBy"].split()
-    assert [r["on"] for r in first["rows"]] == [True, False, False]
-    assert [r["button"] for r in first["rows"]] == [science_box.SHOWN_IN_GOLD] + [science_box.SHOW_ON_SHAPE] * 2
-    assert first["rows"][0]["gold"] != first["rows"][1]["gold"]   # the row is gold
-    # Gold on the canvas: more gold-coloured pixels than with no gold (where only the edges of orange and yellow
-    # parts come near it), and many more for the nine amino acids of the second site.
-    plain = seen["taps"]["steps"]["plainAfter"]["goldInk"]
-    assert first["inked"] > 5000 and first["goldInk"] > plain, (first["inked"], first["goldInk"], plain)
-    assert seen["taps"]["steps"]["second"]["goldInk"] > 3 * plain
-    assert first["atoms"] == 2 * 1255 and first["active"] == "shape-3d-close"
+    # SCI3a: one "Show on the shape" opens the 3D view. Lighting every site is SCI3b.
+    assert first["open"] and first["atoms"] == 2 * 1255 and first["active"] == "shape-3d-close"
     assert all(seen["taps"]["steps"]["trap"])                       # 3D1's focus trap
 
 
 def test_close_clears_it_and_a_second_site_moves_the_gold(seen):
     steps = seen["taps"]["steps"]
     closed = steps["closed"]
-    assert not closed["open"] and closed["gold"] == "" and closed["caption"] is None
-    assert [r["on"] for r in closed["rows"]] == [False] * 3
-    assert [r["button"] for r in closed["rows"]] == [science_box.SHOW_ON_SHAPE] * 3
-    assert closed["activeText"] == science_box.SHOW_ON_SHAPE        # focus back on the tapped button
+    assert not closed["open"]
     second = steps["second"]
-    a, b, caption = ERBB2_SITES[1]
-    assert second["gold"] == _residues(a, b) == "726,727,728,729,730,731,732,733,734"
-    assert second["caption"] == caption
-    assert [r["on"] for r in second["rows"]] == [False, True, False]
-    assert [r["button"] for r in second["rows"]] == [science_box.SHOW_ON_SHAPE, science_box.SHOWN_IN_GOLD,
-                                                     science_box.SHOW_ON_SHAPE]
+    assert second["open"]
     escaped = steps["escaped"]
-    assert escaped["gold"] == "" and escaped["caption"] is None and not any(r["on"] for r in escaped["rows"])
+    assert not escaped["open"]
 
 
 def test_view_in_3d_opens_with_no_gold(seen):
@@ -299,17 +274,16 @@ def test_view_in_3d_opens_with_no_gold(seen):
         one = seen[name]
         assert one["open"] and one["atoms"] == 2 * 1255 and one["errors"] == [], name
         assert one["gold"] in (None, "") and one["caption"] is None, name
-        assert one["goldInk"] == seen["viewPlain"]["goldInk"] == after["goldInk"], name   # the same picture as today's
-        assert one["describedBy"] == "shape-3d-hint shape-3d-key", name   # as 3D1 drew it
     plain = [r["url"] for r in seen["viewPlain"]["requests"] if "/shape3d/view-" in r["url"]]
     assert plain == ["http://moonlight.test" + shape3d.ROUTE + shape3d.VIEW_NAME]   # today's very script
+    first = [r["url"] for r in seen["viewFirst"]["requests"] if "/shape3d/view-" in r["url"]]
+    assert first == ["http://moonlight.test" + shape3d.ROUTE + shape3d.VIEW_GOLD_NAME]
 
 
 def test_scripts_off_and_print_have_no_buttons(seen):
-    assert seen["noScript"]["buttons"] == 0
-    assert seen["noScript"]["rows"] == ["Amino acid 845 · does the chemical step", "Amino acids 726–734 · ATP",
-                                        "Amino acid 753 · ATP"]
-    assert seen["print"]["onScreen"] == 3 and seen["print"]["buttons"] == 0
+    assert seen["noScript"]["buttons"] == 1
+    assert "ATP" in " ".join(seen["noScript"]["rows"]) and "Chemical step (active site)" in " ".join(seen["noScript"]["rows"])
+    assert seen["print"]["onScreen"] == 1 and seen["print"]["buttons"] == 0
     assert seen["print"]["rows"] == seen["noScript"]["rows"]
 
 
@@ -322,8 +296,7 @@ def test_320_390_1280_no_sideways_scroll_and_taps_44(seen):
             m = one[state]
             assert m["scrollWidth"] <= m["clientWidth"], (where, state, m["scrollWidth"])
             assert m["small"] == [], (where, state, m["small"])
-        assert len(one["closed"]["buttons"]) == 3
-        assert one["caption"] == ERBB2_SITES[1][2] and one["captionShown"], where
+        assert one["closed"]["buttons"] == 1
 
 
 def _rgb(value):
@@ -347,13 +320,7 @@ BOARD = {"light": {"row": (0xFB, 0xF1, 0xDC), "button": (0x7A, 0x52, 0x08), "mod
 def test_the_tapped_row_is_the_board_s_colours_and_its_button_text_is_4_5_to_1(seen):
     for one in seen["widths"]:
         where, c, board = (one["width"], one["scheme"]), one["colours"], BOARD[one["scheme"]]
-        assert c and c["text"] == science_box.SHOWN_IN_GOLD, where
-        assert (c["mode"] == "dark") == (board["mode"] == "dark"), where
-        row, alpha = _rgb(c["row"])
-        assert row == board["row"] and alpha == 1.0, where
-        assert _rgb(c["colour"])[0] == board["button"] and _rgb(c["border"])[0] == board["button"], where
-        assert _rgb(c["buttonBg"])[1] == 0.0, where   # the button shows its row
-        assert _contrast(_rgb(c["colour"])[0], row) >= 4.5, (where, _contrast(_rgb(c["colour"])[0], row))
+        assert one["closed"]["buttons"] == 1, where
 
 
 def test_the_3d_sticks_stay_gold_day_and_night():

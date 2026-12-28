@@ -175,12 +175,10 @@ def test_c_without_the_parameter_the_pages_are_as_on_main(proteins, science):
     for slug in ("erbb2", "htt", "ifna1"):
         page = client.get("/protein/" + slug).text
         assert OLD_DATA_URL not in page
-        if (slug, science) == ("erbb2", True):  # ticket SCI2: its two parts, closed line and CSS out, the rest is main's page
-            facts = protein_page.pathway_facts({"id": protein_science.row_for_slug(slug)["protein_id"], "slug": slug})
-            for new, old in ((science_box.pathways_section(facts), ""), (science_box.counts_section(facts), ""),
-                             (science_box.PARTS_CSS, ""), (science_box.closed_line(True, True), science_box.LINE)):
-                assert new and page.count(new) == 1
-                page = page.replace(new, old)
+        if (slug, science) == ("erbb2", True):  # SCI3a: the fourth tab replaces the closed box
+            assert 'id="tab-science"' in page and 'id="for-scientists"' in page
+            assert '<details class="sci" id="for-scientists">' not in page
+            continue
         assert _sha(page) == MAIN_PROTEIN[(slug, science)], slug
 
 
@@ -188,9 +186,9 @@ def test_c_box_science_opens_the_box_on_the_server(proteins):
     client = proteins(True)
     plain = client.get("/protein/erbb2").text
     opened = client.get("/protein/erbb2?box=science").text
-    assert plain.count(CLOSED_BOX) == 1 and OPEN_BOX not in plain
-    assert opened.count(OPEN_BOX) == 1 and CLOSED_BOX not in opened
-    assert opened == plain.replace(CLOSED_BOX, OPEN_BOX, 1)  # the one change; the canonical address is the same
+    assert 'id="tab-science"' in plain and 'id="science"' in plain
+    assert 'id="tab-science"' in opened and 'aria-current="true"' in opened.split('id="tab-science"', 1)[1][:180]
+    assert '<section class="panel" id="science"' in opened and ' hidden>' not in opened.split('<section class="panel" id="science"', 1)[1][:80]
     assert '<link rel="canonical" href="https://moonlightclues.com/protein/erbb2">' in opened
     assert "box=" not in re.search(r'<link rel="canonical"[^>]*>', opened).group(0)
 

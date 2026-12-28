@@ -5,8 +5,7 @@ five tissues where it finds the most, and nothing else: no disease, no medicine,
 RNA is not protein, and the panel says so in its own small print. Shreshth gave the written yes the V2.0 freeze needs
 on 27 Dec 2026 (DECISIONS.md).
 
-The words below are UNSIGNED: Kashish signs them before the switch goes on. They are not in moonlight/words.json and
-this module is not in test_words_words1.py's list for the same reason; when she signs, both get the rows, as INT6 has.
+The words below are signed by Kashish on 2026-12-28 and listed in moonlight/words.json.
 
 The data is moonlight/hpa_tissue.json, made by scripts/build_hpa_tissue.py from the Atlas's own RNA tissue file,
 rna_tissue_hpa.tsv.zip (CC BY 4.0), and committed. Never the consensus file, which blends in another project's data
@@ -40,7 +39,7 @@ MOSTLY_TIMES = 4   # the highest at least this many times the second
 # The Atlas's own nTPM bands, highest first. A figure under the last one is not listed.
 LEVELS = (("high", 100.0), ("medium", 10.0), ("low", 1.0))
 
-# UNSIGNED: Kashish signs these before HPA_TISSUE_ENABLED goes on.
+# Signed by Kashish on 2026-12-28.
 TITLE = "Where it is found in the body (Human Protein Atlas)"
 LEAD = "RNA for {gene} is highest in:"
 ITEM = "{tissue}: {level}"

@@ -4,8 +4,7 @@ ClinGen's experts rate how good the evidence is that one gene causes one disease
 else: never which way a medicine should push a protein, never an order of medicines, never a reading of what the rating
 means for a person. Shreshth gave the written yes the V2.0 freeze needs on 27 Dec 2026 (DECISIONS.md).
 
-The words below are UNSIGNED: Kashish signs them before the switch goes on. They are not in moonlight/words.json and
-this module is not in test_words_words1.py's list for the same reason; when she signs, both get the rows, as INT6 has.
+The words below are signed by Kashish on 2026-12-28 and listed in moonlight/words.json.
 
 The data is moonlight/clingen_validity.json, made by scripts/build_clingen_validity.py from ClinGen's gene-disease
 validity download (CC0 1.0) and committed. No outside call.
@@ -38,7 +37,7 @@ EVIDENCE = ("Definitive", "Strong", "Moderate", "Limited", "Disputed", "Refuted"
 RATED = EVIDENCE[:4]
 DRAWN = frozenset(EVIDENCE[:6])
 
-# UNSIGNED: Kashish signs these before CLINGEN_VALIDITY_ENABLED goes on.
+# Signed by Kashish on 2026-12-28.
 TITLE = "Gene and disease link (ClinGen)"
 LINE = "ClinGen rates the evidence that {gene} causes {disease} as {classification}."
 DISPUTED = "ClinGen says the evidence that {gene} causes {disease} is disputed."
