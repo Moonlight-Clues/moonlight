@@ -43,8 +43,9 @@ const HOME = `(() => {${COLOURS}
   return { tiles, sci, sideways: document.documentElement.scrollWidth > innerWidth };
 })()`;
 
-const PROTEIN = `(() => ({ boxOpen: (document.getElementById('for-scientists') || {}).open === true,
-  sideways: document.documentElement.scrollWidth > innerWidth }))()`;
+const PROTEIN = `(() => { const tab = document.getElementById('tab-science'), panel = document.getElementById('science');
+  return { boxOpen: !!(tab && tab.getAttribute('aria-current') === 'true' && panel && !panel.hidden),
+           sideways: document.documentElement.scrollWidth > innerWidth }; })()`;
 
 const STEPS = `(() => {
   // checkVisibility(): a closed <details> keeps its rows' boxes but does not show them.

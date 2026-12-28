@@ -72,10 +72,16 @@ async function context(browser, item, log, opts) {
   return { ctx, page, errors };
 }
 
+async function openScience(page) {
+  // SCI3a: the sheet sits in the science tab, hidden until that tab is open. A link inside a hidden panel cannot take focus.
+  await page.evaluate(() => { const tab = document.getElementById('tab-science'); if (tab) tab.click(); });
+  await settle(page);
+}
+
 async function loadGold(page) {
   await page.evaluate(() => {
     const box = document.getElementById('for-scientists');
-    if (box) box.open = true;
+    if (box && 'open' in box) box.open = true;
     const open = document.getElementById('shape-3d-open');
     return new Promise((ok, bad) => {
       if (window.Moonlight3D) return ok();
@@ -129,6 +135,7 @@ async function closeView(page) {
     const item = { slug, html: PLAN.pages[slug], width: 1280, height: 900 }, log = [];
     const { ctx, page, errors } = await context(browser, item, log);
     await page.goto('http://moonlight.test/protein/' + slug, { waitUntil: 'load' });
+    await openScience(page);
     await loadGold(page);
     await page.evaluate(() => {
       let a = document.getElementById('sci3b-show-all');
@@ -166,10 +173,11 @@ async function closeView(page) {
     const item = { slug: 'erbb2', html: PLAN.pages.erbb2, width: 390, height: 844 }, log = [];
     const { ctx, page, errors } = await context(browser, item, log, { colorScheme: 'dark' });
     await page.goto('http://moonlight.test/protein/erbb2', { waitUntil: 'load' });
+    await openScience(page);
     await loadGold(page);
     await page.evaluate(() => {
       const box = document.getElementById('for-scientists');
-      if (box) box.open = true;
+      if (box && 'open' in box) box.open = true;
       window.Moonlight3D.showAll(document.getElementById('shape-3d-open'));
     });
     await waitGold(page);
@@ -199,6 +207,7 @@ async function closeView(page) {
     const item = { slug: 'erbb2', html: PLAN.pages.erbb2 }, log = [];
     const { ctx, page, errors } = await context(browser, item, log);
     await page.goto('http://moonlight.test/protein/erbb2', { waitUntil: 'load' });
+    await openScience(page);
     await loadGold(page);
     await page.evaluate(() => {
       const open = document.getElementById('shape-3d-open');

@@ -36,7 +36,6 @@ async function look(browser, slug, width, colorScheme) {
   if (shot) await page.addStyleTag({ content: '.safety-band,.safety{position:static!important}' });  // it would cover a tall box
   const box = page.locator(BOX);
   if (shot) await box.screenshot({ path: shot('1-closed') });
-  await page.click(BOX + ' > summary');
   const closed = await sizes(page);
   if (shot) await box.screenshot({ path: shot('2-open') });
   const folds = await page.locator(OPENER).count();
@@ -60,18 +59,17 @@ async function look(browser, slug, width, colorScheme) {
   for (const slug of ['f9', 'hbb', 'rps27a']) {      // every fold closed on the screen
     const { ctx, page } = await open(browser, slug);
     await page.emulateMedia({ media: 'print' });
-    out.print[slug] = { links: await count(page, LINKS), opener: await count(page, OPENER), taps: await count(page, BOX + ' .sci-tap'),
-      headings: await count(page, HEAD), counts: await count(page, '#sci-lof-h') };
+    out.print[slug] = { links: await count(page, LINKS), opener: await count(page, OPENER + ' .sci-more-link'),
+      taps: await count(page, BOX + ' .sci-tap'), headings: await count(page, HEAD),
+      counts: await count(page, '#sci-genetics .sci-counts') };
     if (PLAN.shots) await page.locator(BOX).screenshot({ path: path.join(PLAN.shots, slug + '-print.png') });
     await ctx.close();
   }
   {
     const { ctx, page } = await open(browser, 'f9', { javaScriptEnabled: false });
-    await page.click(BOX + ' > summary');
-    const n = { boxOpen: await count(page, LINKS), counts: await count(page, '#sci-lof-h') };
+    const n = { boxOpen: await count(page, LINKS), counts: await count(page, '#sci-genetics .sci-counts') };
     await page.click(OPENER);
     n.openerOpen = await count(page, LINKS);
-    for (const h of await page.locator(HEAD).all()) await h.click();
     n.all = await count(page, LINKS);
     out.noScript = n;
     await ctx.close();

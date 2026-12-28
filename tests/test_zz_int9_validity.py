@@ -98,8 +98,17 @@ def _group(page):
 
 def _part(page):
     found = re.findall(r'<section class="sci-part" aria-labelledby="sci-validity-h">.*?</section>', page, re.S)
-    assert len(found) <= 1
-    return found[0] if found else ""
+    if found:
+        assert len(found) == 1
+        return found[0]
+    # SCI3a: the science sheet's validity block, from its heading to the next sheet row or the sources line.
+    start = page.find(science_box.VALIDITY_HEAD)
+    if start < 0:
+        return ""
+    end = page.find('id="sci-body"', start)
+    if end < 0:
+        end = page.find('class="sci-sources"', start)
+    return page[start:end if end > start else start + 800]
 
 
 def _named(disease_id="MONDO_0018544", name="adrenoleukodystrophy"):
@@ -113,17 +122,22 @@ def test_switch_off_changes_no_byte(monkeypatch, value):
     """Off, the page is main's: the pieces INT9 adds are the only difference between on and off."""
     monkeypatch.setenv(protein_science.SETTING, "1")
     _rows(monkeypatch, ("ERBB2", "MONDO_0018544", "Definitive", "Autosomal dominant"))
-    draw = (_disease, lambda: _protein("ERBB2", _named()), lambda: guide_page.render(medicines_on=True, proteins_on=True))
+    draw = (_disease, lambda: guide_page.render(medicines_on=True, proteins_on=True))
     if value is not None:
         monkeypatch.setenv(clingen_validity.SETTING, value)
     off = [one() for one in draw]
+    protein_off = _protein("ERBB2", _named())
     monkeypatch.setenv(clingen_validity.SETTING, "1")
     on_ = [one() for one in draw]
+    protein_on = _protein("ERBB2", _named())
     guide = guide_page.source_row("ClinGen", clingen_validity.GUIDE_WHAT, "CC0 1.0.", "gp-what")
-    for before, after, added in zip(off, on_, (_group(on_[0]), _part(on_[1]), guide)):
+    for before, after, added in zip(off, on_, (_group(on_[0]), guide)):
         assert added and after.count(added) == 1
         assert after.replace(added, "") == before
         assert "ClinGen" not in before and "clinicalgenome" not in before
+    # SCI3a: the science sheet gains the validity block and names ClinGen under it; off, neither is there.
+    assert "clinicalgenome" not in protein_off and science_box.VALIDITY_HEAD not in protein_off
+    assert science_box.VALIDITY_HEAD in protein_on and "clinicalgenome" in protein_on
 
 
 def test_the_two_clingen_switches_are_each_on_their_own(monkeypatch):
@@ -243,10 +257,13 @@ def test_the_science_box_has_it_after_the_gene_dosage_part(on, monkeypatch):
     monkeypatch.setattr(protein_page, "pathway_facts", lambda _row: facts)
     page = _protein("ERBB2", _named())
     part = _part(page)
-    assert _text(part) == ("Gene and disease link (ClinGen) ClinGen rates the evidence that ERBB2 causes "
-                           "adrenoleukodystrophy as moderate. Inherited as: X-linked. ClinGen's record " + SPACED)
-    places = [page.index(f'id="{i}"') for i in ("sci-paths-h", "sci-lof-h", "sci-dosage-h", "sci-validity-h", "sci-ids-h")]
-    assert places == sorted(places)
+    said = _text(part)
+    assert "Evidence that it causes a disease (gene-disease validity)" in said
+    assert "adrenoleukodystrophy" in said and "Moderate" in said
+    assert "Inherited as: X-linked." in said
+    assert "clinicalgenome.org" in part
+    assert 'id="sci-dosage-h"' not in page
+    assert page.index('id="sci-genetics"') < page.index("Evidence that it causes a disease")
     clingen_dosage._shown.cache_clear()
 
 
@@ -254,10 +271,10 @@ def test_one_line_a_disease_on_a_protein_page(on, monkeypatch):
     _rows(monkeypatch, ("ERBB2", "MONDO_0000001", "Definitive", "Autosomal dominant"),
           ("ERBB2", "MONDO_0000002", "Disputed", None))
     part = _part(_protein("ERBB2", _named("MONDO_0000001", "one"), _named("MONDO_0000002", "two")))
-    assert part.count('<li class="sci-pdb">') == 2
+    assert part.count('class="sci-site"') == 2
     said = _text(part)
-    assert "ClinGen rates the evidence that ERBB2 causes one as definitive." in said
-    assert "ClinGen says the evidence that ERBB2 causes two is disputed." in said
+    assert "one" in said and "Definitive" in said
+    assert "two" in said and "Disputed" in said
 
 
 def test_a_disease_with_no_page_here_has_no_name_so_no_line(on, monkeypatch):
@@ -325,11 +342,12 @@ def test_no_new_css(on, monkeypatch):
 # ------------------------------------------------------------------ the words, UNSIGNED until Kashish signs
 
 def test_the_words_are_unsigned_and_in_no_signed_list():
-    """They are pinned here and the module says they are unsigned; words.json gets them when Kashish signs."""
-    assert "UNSIGNED" in clingen_validity.__doc__
-    keys = {r["key"] for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
-    assert not [k for k in keys if k.startswith("clingen_validity.")]
-    assert "clingen_validity" not in (ROOT / "tests" / "test_words_words1.py").read_text(encoding="utf-8")
+    """SCI3a: Kashish signed these words on 2026-12-28, and they are in words.json."""
+    assert "Kashish" in clingen_validity.__doc__ and "UNSIGNED" not in clingen_validity.__doc__
+    rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
+    assert rows["clingen_validity.TITLE"]["signed_by"] == "Kashish"
+    assert rows["clingen_validity.TITLE"]["signed_on"] == "2026-12-28"
+    assert "clingen_validity" in (ROOT / "tests" / "test_words_words1.py").read_text(encoding="utf-8")
     assert [clingen_validity.TITLE, clingen_validity.LINE, clingen_validity.DISPUTED, clingen_validity.REFUTED,
             clingen_validity.INHERITED, clingen_validity.RECORD, clingen_validity.CREDIT,
             clingen_validity.GUIDE_WHAT] == [

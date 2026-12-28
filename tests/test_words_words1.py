@@ -31,7 +31,8 @@ PY = ("department_pages alerts alerts_privacy home_v3 site_chrome disease_page d
       "clingen_dosage "  # INT6
       "orphanet_facts "  # INT8
       "paid_tier "  # HOME7
-      "medicine_action").split()  # MED1
+      "medicine_action "  # MED1
+      "clingen_validity hpa_tissue").split()  # INT9; INT10, signed Kashish 2026-12-28
 JSONS = ["departments.json", "mcp_words.json", "mcp_shape_words.json", "mcp_shape_image_words.json",
          "shape3d_words.json", "protein_shape_words.json",
          # ticket APP6: the MCP app's words, signed by Shreshth on 2026-12-14 (drawing_words.json stays out)

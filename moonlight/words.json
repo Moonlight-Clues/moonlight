@@ -10249,5 +10249,334 @@
   "text": "Acts on",
   "signed_by": "Kashish",
   "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SHEET_IDENTITY",
+  "file": "moonlight/science_box.py",
+  "text": "Identity",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SHEET_STRUCTURE",
+  "file": "moonlight/science_box.py",
+  "text": "Structure",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SHEET_GENETICS",
+  "file": "moonlight/science_box.py",
+  "text": "Genetics",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SHEET_BODY",
+  "file": "moonlight/science_box.py",
+  "text": "In the body",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SHARPNESS",
+  "file": "moonlight/science_box.py",
+  "text": "Sharpness (resolution)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.AMINO_ACIDS_HEAD",
+  "file": "moonlight/science_box.py",
+  "text": "Amino acids",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.ACTIVE_STEP",
+  "file": "moonlight/science_box.py",
+  "text": "Chemical step (active site)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.LOF_HEAD",
+  "file": "moonlight/science_box.py",
+  "text": "Changes that switch this gene off (loss of function)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.LOF_COUNTS",
+  "file": "moonlight/science_box.py",
+  "text": "{n} seen, about {m} expected",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.VALIDITY_HEAD",
+  "file": "moonlight/science_box.py",
+  "text": "Evidence that it causes a disease (gene-disease validity)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.TISSUE_HEAD",
+  "file": "moonlight/science_box.py",
+  "text": "Tissues with the most RNA (expression)",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.MORE",
+  "file": "moonlight/science_box.py",
+  "text": "More",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.ALL_N",
+  "file": "moonlight/science_box.py",
+  "text": "All {n}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SHOW_ALL_N",
+  "file": "moonlight/science_box.py",
+  "text": "Show all {n}",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SOURCES_LINE",
+  "file": "moonlight/science_box.py",
+  "text": "Sources: {sources}. Licences and dates are in the Guide.",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.SIZE_LINE",
+  "file": "moonlight/science_box.py",
+  "text": "{n} amino acids · {m} daltons",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.ID_UNIPROT",
+  "file": "moonlight/science_box.py",
+  "text": "UniProt",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "science_box.ID_ENSEMBL",
+  "file": "moonlight/science_box.py",
+  "text": "Ensembl",
+  "signed_by": "Shreshth",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.TITLE",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Gene and disease link (ClinGen)",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.LINE",
+  "file": "moonlight/clingen_validity.py",
+  "text": "ClinGen rates the evidence that {gene} causes {disease} as {classification}.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.DISPUTED",
+  "file": "moonlight/clingen_validity.py",
+  "text": "ClinGen says the evidence that {gene} causes {disease} is disputed.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.REFUTED",
+  "file": "moonlight/clingen_validity.py",
+  "text": "ClinGen says the evidence does not support {gene} causing {disease}.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.INHERITED",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Inherited as: {mode}.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.RECORD",
+  "file": "moonlight/clingen_validity.py",
+  "text": "ClinGen's record",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.CREDIT",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Gene-Disease Validity classification obtained from the Clinical Genome Resource ({site}), accessed {date}.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.GUIDE_WHAT",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Gene and disease validity",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.TITLE",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "Where it is found in the body (Human Protein Atlas)",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.LEAD",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "RNA for {gene} is highest in:",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.ITEM",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "{tissue}: {level}",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.MOSTLY",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "It is found mostly in {tissue}.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.NOT_DETECTED",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "The Human Protein Atlas does not detect RNA for {gene} in the tissues it measured.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.SMALL_PRINT",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "RNA levels in healthy adult tissue. They show where the gene is switched on, not how much protein is made.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.LINK",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "See {gene} on the Human Protein Atlas",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.CREDIT",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "Human Protein Atlas, version {version}, proteinatlas.org. CC BY 4.0.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.GUIDE_WHAT",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "Where a protein is found in the body",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "hpa_tissue.GUIDE_CREDIT",
+  "file": "moonlight/hpa_tissue.py",
+  "text": "{credit} Data available from v{major}.proteinatlas.org. Uhlén M et al., Tissue-based map of the human proteome. Science (2015). DOI: 10.1126/science.1260419.",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/0",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Definitive",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/1",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Strong",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/2",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Moderate",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/3",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Limited",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/4",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Disputed",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/5",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Refuted",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.EVIDENCE/6",
+  "file": "moonlight/clingen_validity.py",
+  "text": "No Known Disease Relationship",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.RATED/0",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Definitive",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.RATED/1",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Strong",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.RATED/2",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Moderate",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
+ },
+ {
+  "key": "clingen_validity.RATED/3",
+  "file": "moonlight/clingen_validity.py",
+  "text": "Limited",
+  "signed_by": "Kashish",
+  "signed_on": "2026-12-28"
  }
 ]

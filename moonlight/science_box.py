@@ -446,3 +446,354 @@ SHOW_JS = (
     'go({from:+g[0],to:+g[1],caption:li.getAttribute("data-caption"),back:b,'
     'on:function(){mark(li,true)},off:function(){mark(li,false)}})})})})();'
 )
+
+# Ticket SCI3a (MAIN 18, 28 Dec 2026). The fourth tab's sheet. The old closed box (html) stays for the MCP panel
+# and for tests of that box; the protein page draws sheet() instead. No off switch of its own: the page shows the
+# tab when SCIENTIST_VIEW_ENABLED is on and the protein has a science row.
+SHEET_IDENTITY = "Identity"
+SHEET_STRUCTURE = "Structure"
+SHEET_GENETICS = "Genetics"
+SHEET_BODY = "In the body"
+SHARPNESS = "Sharpness (resolution)"
+AMINO_ACIDS_HEAD = "Amino acids"
+ACTIVE_STEP = "Chemical step (active site)"
+LOF_HEAD = "Changes that switch this gene off (loss of function)"
+LOF_COUNTS = "{n} seen, about {m} expected"
+VALIDITY_HEAD = "Evidence that it causes a disease (gene-disease validity)"
+TISSUE_HEAD = "Tissues with the most RNA (expression)"
+MORE = "More"
+ALL_N = "All {n}"
+SHOW_ALL_N = "Show all {n}"
+SOURCES_LINE = "Sources: {sources}. Licences and dates are in the Guide."
+SIZE_LINE = "{n} amino acids · {m} daltons"
+ID_UNIPROT = "UniProt"
+ID_ENSEMBL = "Ensembl"
+ID_HGNC = "HGNC"
+STRUCTURES_SHOWN = 3
+GUIDE_SOURCES = "/guide#sources"
+
+
+def ranges(numbers) -> str:
+    """Amino-acid numbers grouped into ranges: 726–734, 753."""
+    nums = sorted({int(n) for n in numbers})
+    if not nums:
+        return ""
+    out, start, prev = [], nums[0], nums[0]
+    for n in nums[1:]:
+        if n == prev + 1:
+            prev = n
+            continue
+        out.append(str(start) if start == prev else f"{start}–{prev}")
+        start = prev = n
+    out.append(str(start) if start == prev else f"{start}–{prev}")
+    return ", ".join(out)
+
+
+def sharpness(value) -> str:
+    """Resolution always to two decimals, with the angstrom sign."""
+    if value is None:
+        return ""
+    return f"{float(value):.2f} Å"
+
+
+def _span_numbers(span: str):
+    a, _, b = str(span).partition("-")
+    if not a.isdigit():
+        return []
+    start, end = int(a), int(b) if b.isdigit() else int(a)
+    if end < start:
+        start, end = end, start
+    return list(range(start, end + 1))
+
+
+def structure_acids(structure: dict) -> str:
+    numbers = []
+    for _chain, span in structure.get("chains") or []:
+        numbers.extend(_span_numbers(span))
+    return ranges(numbers)
+
+
+def grouped_sites(row: dict) -> list:
+    """One row per thing bound: ligand name (or the active-site label) and its amino-acid numbers."""
+    groups, order = {}, []
+    for site in shown_sites(row):
+        if site["kind"] == "active":
+            key = ("active", ACTIVE_STEP)
+        else:
+            key = ("binding", site.get("ligand") or "")
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        start, end = site["start"], site.get("end") or site["start"]
+        groups[key].extend(range(int(start), int(end) + 1))
+    ordered = [key for key in order if key[0] != "active"] + [key for key in order if key[0] == "active"]
+    return [(label, ranges(groups[key]), key[0], gold_spans(groups[key])) for key in ordered for label in (key[1],)]
+
+
+def gold_spans(numbers) -> list:
+    """Each listed stretch as start-end, the value SCI3b reads from data-gold."""
+    nums = sorted({int(n) for n in numbers})
+    if not nums:
+        return []
+    out, start, prev = [], nums[0], nums[0]
+    for n in nums[1:]:
+        if n == prev + 1:
+            prev = n
+            continue
+        out.append(f"{start}-{prev}")
+        start = prev = n
+    out.append(f"{start}-{prev}")
+    return out
+
+
+def _sheet_link(url: str, text: str, extra: str = "") -> str:
+    return f'<a href="{esc(url)}" rel="noopener"{extra}>{esc(text)}</a>'
+
+
+def identity_row(row: dict) -> str:
+    length, mass = row.get("length"), row.get("mass")
+    size = ""
+    if length not in (None, "") and mass not in (None, ""):
+        size = f'<p class="sci-size">{esc(SIZE_LINE.format(n=num(int(length)), m=num(int(mass))))}</p>'
+    ids = []
+    if row.get("uniprot_id"):
+        ids.append(f'{esc(ID_UNIPROT)} {_sheet_link(UNIPROT_ENTRY.format(id=row["uniprot_id"]), row["uniprot_id"])}')
+    if row.get("protein_id"):
+        ids.append(f'{esc(ID_ENSEMBL)} {esc(row["protein_id"])}')
+    if row.get("hgnc_id"):
+        hgnc = str(row["hgnc_id"])
+        ids.append(esc(hgnc if hgnc.startswith("HGNC") else f"{ID_HGNC} {hgnc}"))
+    if not size and not ids:
+        return ""
+    id_line = f'<p class="sci-ids-line">{DOT.join(ids)}</p>' if ids else ""
+    return (f'<div class="sci-row" id="sci-identity"><p class="sci-kicker">{esc(SHEET_IDENTITY)}</p>'
+            f'<div class="sci-body">{size}{id_line}</div></div>')
+
+
+def structure_row(row: dict, symbol: str, show_shape: bool) -> str:
+    structures = sorted(row.get("structures") or [], key=lambda s: s["rank"])[:STRUCTURES_SHOWN]
+    total = row.get("structures_total") or 0
+    bits = []
+    if structures:
+        more = ""
+        if row.get("uniprot_id") and total:
+            more = (f'<a class="sci-more-link" href="{esc(UNIPROT_STRUCTURES.format(id=row["uniprot_id"]))}" '
+                    f'rel="noopener">{esc(ALL_N.format(n=num(total)))} <span aria-hidden="true">→</span></a>')
+        body = [f'<tr><th></th><th>{esc(SHARPNESS)}</th><th>{esc(AMINO_ACIDS_HEAD)}</th></tr>']
+        for s in structures:
+            method = METHOD_WORDS.get(s.get("method") or "")
+            sharp = sharpness(s.get("resolution"))
+            how = ", ".join(p for p in (method, sharp) if p)
+            acids = structure_acids(s).replace(",", ", ")
+            body.append(
+                f'<tr><td>{_sheet_link(RCSB_ENTRY.format(id=s["pdb_id"]), s["pdb_id"])}</td>'
+                f'<td>{esc(how)}</td><td>{esc(acids)}</td></tr>')
+        bits.append(f'<div class="sci-block"><div class="sci-head"><h3>{esc(STRUCTURES_HEADING)}</h3>{more}</div>'
+                    f'<table class="sci-table">{"".join(body)}</table></div>')
+    else:
+        bits.append(f'<div class="sci-block"><div class="sci-head"><h3>{esc(STRUCTURES_HEADING)}</h3></div>'
+                    f'<p class="sci-empty">{esc(NO_STRUCTURE.format(symbol=symbol))}</p></div>')
+    sites = grouped_sites(row)
+    show = ""
+    if show_shape and sites:
+        show = (f'<button type="button" class="sci-more-link sci-shape-link" id="sci-show-shape">'
+                f'{esc(SHOW_ON_SHAPE)} <span aria-hidden="true">→</span></button>')
+    if sites:
+        rows = [f'<div class="sci-sites-head"><span></span><span class="sci-acids-lab">{esc(AMINO_ACIDS_HEAD)}</span></div>']
+        for label, acids, _kind, spans in sites:
+            marks = "".join(f'<span data-gold="{esc(span)}" hidden></span>' for span in spans) if show_shape else ""
+            rows.append(f'<div class="sci-site"><span class="sci-site-name">{esc(label)}</span>'
+                        f'<span class="sci-site-acids">{esc(acids)}{marks}</span></div>')
+        bits.append(f'<div class="sci-block"><div class="sci-head"><h3>{esc(SITES_HEADING)}</h3>{show}</div>'
+                    f'{"".join(rows)}</div>')
+    else:
+        bits.append(f'<div class="sci-block"><div class="sci-head"><h3>{esc(SITES_HEADING)}</h3></div>'
+                    f'<p class="sci-empty">{esc(NO_SITE.format(symbol=symbol))}</p></div>')
+    return (f'<div class="sci-row" id="sci-structure"><p class="sci-kicker">{esc(SHEET_STRUCTURE)}</p>'
+            f'<div class="sci-body">{"".join(bits)}</div></div>')
+
+
+def genetics_row(facts: Optional[dict], validity: Optional[list] = None) -> str:
+    bits = []
+    if has_counts(facts):
+        lof = facts["lof"]
+        said = LOF_COUNTS.format(n=num(lof["seen"]), m=num(_expected(facts)))
+        bits.append(f'<div class="sci-block"><h3>{esc(LOF_HEAD)}</h3>'
+                    f'<p class="sci-counts">{esc(said)}</p>'
+                    f'<p class="sci-line">{esc(COUNTS_SMALL)}</p></div>')
+    kept = [item for item in (validity or []) if item.get("name") and item.get("classification")]
+    if kept:
+        rank = {"Definitive": 0, "Strong": 1, "Moderate": 2, "Limited": 3, "Disputed": 4, "Refuted": 5}
+        kept.sort(key=lambda item: (rank.get(item["classification"], 9), item["name"].casefold()))
+        rows = []
+        for item in kept:
+            rating = _sheet_link(item["report"], item["classification"]) if item.get("report") else esc(item["classification"])
+            rows.append(f'<div class="sci-site"><span class="sci-site-name">{esc(item["name"])}</span>'
+                        f'<span class="sci-rating">{rating}</span></div>')
+        modes = []
+        for item in kept:
+            mode = item.get("mode") or ""
+            if mode and mode not in modes:
+                modes.append(mode)
+        inherited = ""
+        if len(modes) == 1:
+            from moonlight.clingen_validity import INHERITED
+            inherited = f'<p class="sci-line">{esc(INHERITED.format(mode=modes[0]))}</p>'
+        bits.append(f'<div class="sci-block"><h3>{esc(VALIDITY_HEAD)}</h3>{"".join(rows)}{inherited}</div>')
+    if not bits:
+        return ""
+    return (f'<div class="sci-row" id="sci-genetics"><p class="sci-kicker">{esc(SHEET_GENETICS)}</p>'
+            f'<div class="sci-body">{"".join(bits)}</div></div>')
+
+
+def body_row(symbol: str, facts: Optional[dict], tissue: Optional[dict] = None) -> str:
+    from moonlight import hpa_tissue
+    bits = []
+    if tissue:
+        found = hpa_tissue.tissues_of(tissue)
+        more = ""
+        if tissue.get("page"):
+            more = (f'<a class="sci-more-link" href="{esc(tissue["page"])}" rel="noopener">'
+                    f'{esc(MORE)} <span aria-hidden="true">→</span></a>')
+        if found:
+            by_level = []
+            for level_name, _floor in hpa_tissue.LEVELS:
+                names = [name for name, said in found if said == level_name]
+                if names:
+                    by_level.append(f'<div class="sci-site"><span class="sci-level">{esc(level_name.capitalize())}</span>'
+                                    f'<span class="sci-tissues">{esc(", ".join(names))}</span></div>')
+            listing = "".join(by_level)
+        else:
+            listing = f'<p class="sci-line">{esc(hpa_tissue.NOT_DETECTED.format(gene=symbol))}</p>'
+        bits.append(f'<div class="sci-block"><div class="sci-head"><h3>{esc(TISSUE_HEAD)}</h3>{more}</div>'
+                    f'{listing}<p class="sci-line">{esc(hpa_tissue.SMALL_PRINT)}</p></div>')
+    if has_pathways(facts):
+        paths = sorted(facts["pathways"], key=lambda p: (p[1].casefold(), p[0]))
+        links = "".join(f'<li>{_sheet_link(REACTOME_PATHWAY.format(id=i), name)}</li>' for i, name, _top in paths)
+        if len(paths) > PATHWAYS_SHOWN:
+            listing = (f'<details class="sci-paths-all"><summary><span>{esc(PATHWAYS_HEADING)}</span>'
+                       f'<span class="sci-more-link">{esc(SHOW_ALL_N.format(n=num(len(paths))))} '
+                       f'<span aria-hidden="true">⌄</span></span></summary>'
+                       f'<ul class="sci-paths">{links}</ul></details>')
+        else:
+            listing = (f'<h3>{esc(PATHWAYS_HEADING)}</h3><ul class="sci-paths">{links}</ul>')
+        bits.append(f'<div class="sci-block sci-paths-block">{listing}</div>')
+    if not bits:
+        return ""
+    return (f'<div class="sci-row" id="sci-body"><p class="sci-kicker">{esc(SHEET_BODY)}</p>'
+            f'<div class="sci-body">{"".join(bits)}</div></div>')
+
+
+def sources_used(row: dict, facts: Optional[dict], validity: Optional[list], tissue: Optional[dict]) -> list:
+    names = []
+    if row:
+        names.append("UniProt")
+        if row.get("structures"):
+            names.append("Protein Data Bank")
+    if has_counts(facts):
+        names.append("gnomAD")
+    if validity:
+        names.append("ClinGen")
+    if tissue:
+        from moonlight import hpa_tissue
+        names.append(f"Human Protein Atlas {hpa_tissue.version()}")
+    if has_pathways(facts):
+        names.append("Reactome")
+    return names
+
+
+def sources_line(names: list) -> str:
+    if not names:
+        return ""
+    if len(names) == 1:
+        joined = names[0]
+    else:
+        joined = ", ".join(names[:-1]) + " and " + names[-1]
+    text = SOURCES_LINE.format(sources=joined)
+    safe = esc(text).replace("the Guide", f'the <a href="{GUIDE_SOURCES}">Guide</a>')
+    return f'<p class="sci-sources">{safe}</p>'
+
+
+def sheet(row: Optional[dict], symbol: str, shape_length: Optional[int] = None, facts: Optional[dict] = None,
+          validity: Optional[list] = None, tissue: Optional[dict] = None) -> str:
+    """The science sheet for one protein, or "" with no row or with the switch off."""
+    if not row or not protein_science.enabled():
+        return ""
+    show = can_show(row, shape_length)
+    rows = identity_row(row) + structure_row(row, symbol, show) + genetics_row(facts, validity) + body_row(symbol, facts, tissue)
+    if not rows:
+        return ""
+    return (f'<div class="sci-sheet" id="{BOX_ID}">{rows}</div>'
+            f'{sources_line(sources_used(row, facts, validity, tissue))}')
+
+
+SHEET_CSS = """
+/* Ticket SCI3a: the science sheet. */
+.sci-sheet{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 18px 8px;min-width:0}
+.sci-row{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:8px 18px;padding:16px 0;border-top:1px solid var(--line);min-width:0}
+.sci-row:first-child{border-top:0}
+.sci-kicker{margin:0;font-size:11px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-text)}
+.sci-body{min-width:0}
+.sci-size{margin:0;font-size:15px;font-weight:650}
+.sci-ids-line{margin:4px 0 0;font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.sci-ids-line a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text);font-weight:650}
+.sci-block{margin:0 0 14px;min-width:0}
+.sci-block:last-child{margin-bottom:0}
+.sci-block h3,.sci-head h3{margin:0;font-size:15px;font-weight:700}
+.sci-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 12px;margin:0 0 8px}
+.sci-more-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--teal-text);font:inherit;font-size:14px;font-weight:650;text-decoration:none;cursor:pointer}
+.sci-table{width:100%;border-collapse:collapse;font-size:14px}
+.sci-table th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 8px 4px 0}
+.sci-table td{padding:6px 8px 6px 0;vertical-align:baseline;overflow-wrap:anywhere}
+.sci-table td:first-child a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:var(--teal-text);text-decoration:none}
+.sci-table th:last-child,.sci-table td:last-child{text-align:right;padding-right:0}
+.sci-site{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
+.sci-site:first-of-type{border-top:0}
+.sci-site-name{font-weight:650}
+.sci-site-acids,.sci-tissues,.sci-rating{text-align:right;min-width:0;overflow-wrap:anywhere}
+.sci-site:has(.sci-rating){flex-wrap:nowrap;align-items:flex-start}
+.sci-site:has(.sci-rating) .sci-site-name{flex:1 1 auto;min-width:0;line-height:1.45;padding-top:2px}
+.sci-rating{flex:none}
+.sci-rating a{display:inline-flex;align-items:flex-start;justify-content:flex-end;min-height:44px;color:var(--teal-text);font-weight:650;text-decoration:none;line-height:1.45}
+.sci-sites-head{display:flex;justify-content:flex-end;padding:0 0 2px}
+.sci-acids-lab{display:block;font-size:12px;font-weight:500;color:var(--muted);text-align:right}
+.sci-level{color:var(--muted);min-width:4.5rem}
+.sci-counts{margin:4px 0;font-weight:700}
+.sci-line,.sci-empty{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.sci-paths-all{margin:0}
+.sci-paths-all>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;list-style:none;font-weight:700}
+.sci-paths-all>summary::-webkit-details-marker{display:none}
+.sci-paths{list-style:none;margin:0;padding:0}
+.sci-paths a{display:flex;align-items:center;min-height:44px;color:var(--teal-text)}
+.sci-sources{margin:12px 2px 0;font-size:12px;line-height:1.45;color:var(--muted)}
+.sci-sources a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
+@media(max-width:640px){
+  .sci-row{grid-template-columns:1fr;gap:6px}
+  .sci-site-acids,.sci-rating{text-align:right}
+  .sci-site:has(.sci-tissues){flex-direction:column;align-items:flex-start;gap:2px}
+  .sci-tissues{text-align:left;width:100%}
+  .sci-table th:last-child,.sci-table td:last-child{text-align:right}
+}
+@media print{
+  .sci-sheet{break-inside:auto}
+  .sci-shape-link,.sci-paths-all>summary .sci-more-link{display:none!important}
+  .sci-paths-all>summary{display:block}
+  .sci-paths-all .sci-paths{display:block!important}
+}
+"""
+
+# One "Show on the shape" for every listed site. Load the gold view named in #shape-3d-open's data-view,
+# then call Moonlight3D.showAll(the link). sites are omitted, so SCI3b reads every data-gold on the page.
+# data-show-all-sites is not set: the function and the attribute together would open the view twice.
+# Until that script is on the same build, showAll is missing and the tap opens the gold view as View in 3D does.
+SHEET_JS = (
+    '(function(){var b=document.getElementById("sci-show-shape"),open=document.getElementById("shape-3d-open");'
+    'if(!b||!open)return;var asked=false;'
+    'function ready(){if(window.Moonlight3D&&window.Moonlight3D.showAll)window.Moonlight3D.showAll(b);'
+    'else if(window.Moonlight3D)window.Moonlight3D(open);else open.click()}'
+    'b.addEventListener("click",function(){if(window.Moonlight3D){ready();return}if(asked)return;asked=true;'
+    'var s=document.createElement("script");s.src=open.getAttribute("data-view");s.async=true;'
+    's.onload=function(){asked=false;ready()};s.onerror=function(){asked=false;open.click()};'
+    'document.head.appendChild(s)})})();'
+)
+

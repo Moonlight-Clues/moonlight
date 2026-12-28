@@ -121,7 +121,9 @@ NEW_SEARCH = disease_page.NEW_SEARCH
 FORMS = medicine_page.FORMS
 # Ticket R2-PROTEIN: the tiles are the tabs. Their names are the live words: W81, W80 and the tab word "New clues".
 TABS = ("medicines", "diseases", "clues")
-_tab_names = {"medicines": W81, "diseases": W80, "clues": disease_page.TAB_NAMES["clues"]}
+SCIENCE_TAB = "science"
+_tab_names = {"medicines": W81, "diseases": W80, "clues": disease_page.TAB_NAMES["clues"],
+              SCIENCE_TAB: science_box.TITLE}
 
 # Only the new parts. Lists, rows and folded boxes are the medicine page's (medicine_page.MED_CSS).
 PROTEIN_CSS = """
@@ -233,6 +235,37 @@ body[data-kind="protein"] #found .print-head{break-after:avoid;page-break-after:
 # Only with the shape (the page draws no shape CSS without it): the smaller shape in About.
 R2_PROTEIN_SHAPE_CSS = """
 body[data-kind="protein"] #found .about .ps{max-width:220px}
+"""
+
+# Ticket SCI3a: the fourth tab, the shape beside the name, and the sheet. Only on a page that has the tab.
+SCI3A_CSS = """
+body[data-kind="protein"] #found .prot-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);gap:8px 24px;align-items:start}
+body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
+body[data-kind="protein"] #found .prot-hero .prot-shape{min-width:0;justify-self:end;width:100%;max-width:220px}
+body[data-kind="protein"] #found .prot-hero .ps{margin:0;max-width:220px}
+body[data-kind="protein"] #found .prot-hero .ps-credit,body[data-kind="protein"] #found .prot-hero .s3d-note{display:none}
+body[data-kind="protein"] #found .prot-hero .s3d{margin:8px 0 0;max-width:220px}
+body[data-kind="protein"] #found .prot-hero .uniprot{margin-top:8px}
+body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.22),0 0 16px rgba(233,180,91,.38);background:var(--paper)}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block;width:12px;height:12px;margin:6px 0 4px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28)}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28),0 0 18px rgba(233,180,91,.45),inset 0 -3px 0 var(--gold)}
+@media(max-width:700px){
+  body[data-kind="protein"] #found .prot-hero{grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px}
+  body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
+  body[data-kind="protein"] #found .prot-hero .prot-shape,body[data-kind="protein"] #found .prot-hero .ps{display:contents}
+  body[data-kind="protein"] #found .prot-hero .ps-pic,body[data-kind="protein"] #found .prot-hero .s3d{grid-column:2;max-width:92px;justify-self:end}
+  body[data-kind="protein"] #found .prot-hero .ps figcaption,body[data-kind="protein"] #found .prot-hero .ps-cap{grid-column:1/-1;max-width:none}
+  body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen{body[data-kind="protein"]:has(#science:not([hidden])) #how-we-know{display:none}}
+/* The design puts Print, Share and New search under the header. Today's page lifts that row
+   above the title (r2_style order:-3). On a science page the title sits inside .prot-hero, so
+   the same lift would put the row above the name. Keep it in document order, under the header. */
+@media(min-width:541px){
+  body[data-kind="protein"] #found:has(> .prot-hero)>#page-actions{order:0}
+}
+@media print{body[data-kind="protein"] #found .sci-sheet{display:block}}
 """
 
 
@@ -600,21 +633,33 @@ def clues_section(row: dict, count: int, open_tab: str = "clues") -> str:
                   f'</div></noscript></div>', extra=" data-nosnippet")
 
 
-def tiles(numbers: Dict[str, int], open_tab: str) -> str:
-    """Ticket R2-PROTEIN: the tiles are the tabs (one control). A tile whose number is 0 stays, muted."""
+def tiles(numbers: Dict[str, int], open_tab: str, science: bool = False) -> str:
+    """Ticket R2-PROTEIN: the tiles are the tabs (one control). A tile whose number is 0 stays, muted.
+    Ticket SCI3a: a fourth tab, For scientists, with the gold Moonlight dot, when the sheet has data."""
     out = []
-    for one in TABS:
-        n = numbers[one]
+    names = TABS + ((SCIENCE_TAB,) if science else ())
+    for one in names:
         on = one == open_tab
-        cls = "tile ptab" + (" zero" if n == 0 else "") + (" on" if on else "")
         current = ' aria-current="true"' if on else ""
+        if one == SCIENCE_TAB:
+            cls = "tile ptab sci-tab" + (" on" if on else "")
+            mark = '<span class="sci-dot" aria-hidden="true"></span>'
+        else:
+            n = numbers[one]
+            cls = "tile ptab" + (" zero" if n == 0 else "") + (" on" if on else "")
+            mark = f'<span class="num">{num(n)}</span>'
         out.append(f'<a class="{cls}" id="tab-{one}" data-tab="{one}" href="{medicine_page.tab_href(one)}"{current}>'
-                   f'<span class="num">{num(n)}</span><span class="lab">{_tab_names[one]}</span></a>')
-    return f'<nav class="tiles prot-tabs" id="tabs" data-slot="tabs" aria-labelledby="protein-title">{"".join(out)}</nav>'
+                   f'{mark}<span class="lab">{_tab_names[one]}</span></a>')
+    four = " four" if science else ""
+    return (f'<nav class="tiles prot-tabs{four}" id="tabs" data-slot="tabs" aria-labelledby="protein-title">'
+            f'{"".join(out)}</nav>')
 
 
-def first_tab(numbers: Dict[str, int], asked: str = "") -> str:
-    """The tab asked for (?tab=), or the first tab with content (HTT opens on Diseases), or Medicines."""
+def first_tab(numbers: Dict[str, int], asked: str = "", science: bool = False) -> str:
+    """The tab asked for (?tab=), or the first tab with content (HTT opens on Diseases), or Medicines.
+    Ticket SCI3a: ?tab=science opens the science tab when that tab is on the page."""
+    if asked == SCIENCE_TAB and science:
+        return SCIENCE_TAB
     if asked in TABS:
         return asked
     return next((one for one in TABS if numbers[one]), TABS[0])
@@ -664,20 +709,35 @@ def tissue_part(row: dict) -> str:
 SCIENCE_BOX = "science"
 
 
+def validity_rows(row: dict, pages: Optional[disease_page.Pages]) -> list:
+    """ClinGen validity rows for the science sheet: disease name, rating, mode, record. [] with the switch off."""
+    if pages is None or not hasattr(pages, "names_of"):
+        return []
+    found = clingen_validity.for_gene(row["symbol"])
+    names = pages.names_of([item["disease_id"] for item in found]) if found else {}
+    out = []
+    for item in found:
+        name = names.get(item["disease_id"])
+        if name:
+            out.append({"name": name, "classification": item["classification"], "mode": item.get("mode") or "",
+                        "report": item.get("report") or ""})
+    return out
+
+
+def tissue_row(row: dict) -> Optional[dict]:
+    """The Atlas row for this protein, or None."""
+    return hpa_tissue.row_for(row["id"])
+
+
 def science_slot(row: dict, shape_length: Optional[int] = None, box: str = "",
                  pages: Optional[disease_page.Pages] = None) -> str:
-    """Ticket SCI1c's "For scientists" box (science_box.py) for this page's protein: its row is
-    protein_science.row_for_slug(the page's slug). Switch off (SCIENTIST_VIEW_ENABLED) or no row: "".
-    box == SCIENCE_BOX (ticket HOME4): the same box, drawn open.
-    Ticket SCI1d: shape_length, the pinned backbone's number of amino acids when the page shows "View in 3D".
-    Ticket INT6: pages, for the names of the diseases ClinGen names. Ticket INT9 reads them too."""
+    """Ticket SCI3a: the science sheet for this page's protein. Switch off or no row: "".
+    box is kept so old ?box=science links still open the science tab (render)."""
     found = science_row(row)
-    drawn = (science_box.html(found, row["symbol"], shape_length, pathway_facts(row), dosage_part(row, pages),
-                              validity_part(row, pages), tissue_part(row)) if found else "")
-    closed = f'<details class="sci" id="{science_box.BOX_ID}">'
-    if box == SCIENCE_BOX and drawn.startswith(closed):
-        drawn = drawn.replace(closed, closed[:-1] + " open>", 1)
-    return drawn
+    if not found:
+        return ""
+    return science_box.sheet(found, row["symbol"], shape_length, pathway_facts(row),
+                             validity_rows(row, pages), tissue_row(row))
 
 
 def shape_length(row: dict, figure: str) -> Optional[int]:
@@ -727,14 +787,18 @@ def _crumbs(symbol: str) -> str:
             f'</li></ol></nav>')
 
 
-def _top(row: dict, lede: str = "") -> str:
+def _top(row: dict, lede: str = "", science: bool = False) -> str:
     # Ticket SEO2. The title block stays together: the symbol, then the full name. The opening
     # sentence follows that block, in the disease page's lede class (muted under-name).
     # No new colour, font or size.
-    sentence = (f'<p class="muted under-name" id="protein-lede">{esc(lede)}</p>' if lede else "")
+    # Ticket SCI3a: with the science tab, UniProt's sentence replaces the counts sentence.
+    if science and row.get("sentence"):
+        sentence = f'<p class="uniprot" id="uniprot"><span class="lab">{W91}</span> {esc(row["sentence"])}</p>'
+    else:
+        sentence = (f'<p class="muted under-name" id="protein-lede">{esc(lede)}</p>' if lede else "")
     name = (f'<p class="full-name" id="full-name"><span class="lab">{W84}</span> {esc(row["name"])}</p>'
             if row.get("name") else "")
-    return (f'{_crumbs(row["symbol"])}<div class="prot-head"><p class="kind" id="kind">{PROTEIN_GLYPH}'
+    return (f'<div class="prot-head"><p class="kind" id="kind">{PROTEIN_GLYPH}'
             f'<span>{W83}</span></p><h1 id="protein-title">{esc(row["symbol"])}</h1>{name}{sentence}</div>')
 
 
@@ -923,22 +987,39 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     figure = shape_figure(row)
     # Ticket R2-PROTEIN: the tiles are the tabs; the page opens on the first tab with content (PMFIX1, R06).
     numbers = {"medicines": medicine_count, "diseases": disease_count, "clues": max(0, int(clue_count or 0))}
-    open_tab = first_tab(numbers, tab)
+    # Ticket SCI3a: the sheet replaces the closed box. ?box=science and ?tab=science open that tab.
+    science = science_slot(row, None, box, pages)
+    if box == SCIENCE_BOX and science:
+        tab = SCIENCE_TAB
+    open_tab = first_tab(numbers, tab, bool(science))
     # Ticket SCI1d: the shape facts the science box needs, worked out here; with its buttons, the gold view.
     length = shape_length(row, figure)
-    gold = science_box.can_show(science_row(row), length)
+    gold = bool(science) and science_box.can_show(science_row(row), length)
     if gold:
         figure = shape_figure(row, gold=True)
-    science = science_slot(row, length, box, pages)
+    if science:
+        science = science_slot(row, length, box, pages)
+    if science:
+        shape = f'<div class="prot-shape">{figure}</div>' if figure else ""
+        hero = "prot-hero" if figure else "prot-hero no-shape"
+        head = (f'{_crumbs(row["symbol"])}<div class="{hero}">{_top(row, lede, True)}'
+                f'{shape}</div>')
+        panels_after = _panel(SCIENCE_TAB, open_tab, science)
+        below = ""
+    else:
+        # Byte for byte the page before SCI3a when there is no science tab.
+        head = f'{_crumbs(row["symbol"])}{_top(row, lede)}'
+        panels_after = ""
+        below = about_section(row, figure, "")
     body = f"""<section id="results" class="results">
     <div id="found">
-      {_top(row, lede)}
+      {head}
       {_actions()}
-      {tiles(numbers, open_tab)}
+      {tiles(numbers, open_tab, bool(science))}
       {medicines_section(row, entries, medicine_links, pages, open_tab)}
       {diseases_section(row, main, wide, pages, open_tab)}
       {clues_section(row, numbers["clues"], open_tab)}
-      {about_section(row, figure, science)}
+      {panels_after}{below}
       {_how_we_know(how_record)}
     </div>
   </section>"""
@@ -947,16 +1028,13 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
                               "index" if is_listed(row) else "noindex",
                               extra_css=medicine_page.MED_CSS + medicine_page.PMFIX1_CSS + PROTEIN_CSS
                               + (protein_shape.CSS + shape3d.CSS if figure else "") + disease_page.SHARE_CSS
-                              + R2_PROTEIN_CSS + (R2_PROTEIN_SHAPE_CSS if figure else "")
-                              + (science_box.CSS if science else "")  # SCI1c, before r2_style.CSS
-                              + (science_box.FOLD_CSS if science and science_box.folds(science_row(row)) else "")  # POLISH1
-                              + (science_box.PARTS_CSS if science and science_box.has_parts(pathway_facts(row)) else "")  # SCI2
-                              + (science_box.SHOW_CSS if gold else "")  # SCI1d
+                              + R2_PROTEIN_CSS + (R2_PROTEIN_SHAPE_CSS if figure and not science else "")
+                              + (SCI3A_CSS + science_box.SHEET_CSS if science else "")
                               + r2_style.CSS,  # ticket R2-STYLE: last, so the shared style holds
                               share=True)
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
-            + (f"<script>{science_box.SHOW_JS}</script>\n" if gold else "")  # SCI1d, after 3D1's script
+            + (f"<script>{science_box.SHEET_JS}</script>\n" if gold else "")  # SCI3a, after 3D1's script
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
     return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', open_tab)  # R29

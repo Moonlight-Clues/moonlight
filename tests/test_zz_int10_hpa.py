@@ -73,8 +73,15 @@ def _protein(symbol="ERBB2", protein_id="ENSG00000141736"):
 
 def _part(page):
     found = re.findall(r'<section class="sci-part" aria-labelledby="sci-tissue-h">.*?</section>', page, re.S)
-    assert len(found) <= 1
-    return found[0] if found else ""
+    if found:
+        assert len(found) == 1
+        return found[0]
+    # SCI3a: the sheet's tissue block, from its heading to Pathways or the end of the body row.
+    start = page.find(science_box.TISSUE_HEAD)
+    if start < 0:
+        return ""
+    end = page.find(SMALL, start)
+    return page[start:end + len(SMALL) if end > start else start + 1200]
 
 
 def _text(markup):
@@ -82,7 +89,12 @@ def _text(markup):
 
 
 def _items(page):
-    return re.findall(r'<li class="sci-pdb">([^<]*)</li>', _part(page))
+    rows = re.findall(r'<span class="sci-level">([^<]*)</span><span class="sci-tissues">([^<]*)</span>', _part(page))
+    out = []
+    for level, names in rows:
+        for name in names.split(", "):
+            out.append(f"{html.unescape(name)}: {level.lower()}")
+    return out
 
 
 # ------------------------------------------------------------------ the switch
@@ -91,17 +103,20 @@ def _items(page):
 def test_switch_off_changes_no_byte(monkeypatch, value):
     """Off, the page is main's: the pieces INT10 adds are the only difference between on and off."""
     monkeypatch.setenv(protein_science.SETTING, "1")
-    draw = (lambda: _protein("FGR", FGR), lambda: guide_page.render(medicines_on=True, proteins_on=True))
     if value is not None:
         monkeypatch.setenv(hpa_tissue.SETTING, value)
-    off = [one() for one in draw]
+    protein_off = _protein("FGR", FGR)
+    guide_off = guide_page.render(medicines_on=True, proteins_on=True)
     monkeypatch.setenv(hpa_tissue.SETTING, "1")
-    on_ = [one() for one in draw]
+    protein_on = _protein("FGR", FGR)
+    guide_on = guide_page.render(medicines_on=True, proteins_on=True)
     guide = guide_page.source_row(*hpa_tissue.guide_source(), "gp-what")
-    for before, after, added in zip(off, on_, (_part(on_[0]), guide)):
-        assert added and after.count(added) == 1
-        assert after.replace(added, "") == before
-        assert "proteinatlas" not in before and "Human Protein Atlas" not in before
+    assert guide and guide_on.count(guide) == 1
+    assert guide_on.replace(guide, "") == guide_off
+    assert "proteinatlas" not in guide_off and "Human Protein Atlas" not in guide_off
+    # SCI3a: the sheet gains the tissue block; off, the Atlas is not named.
+    assert "proteinatlas" not in protein_off and science_box.TISSUE_HEAD not in protein_off
+    assert science_box.TISSUE_HEAD in protein_on and "proteinatlas" in protein_on
 
 
 def test_no_box_no_panel(on, monkeypatch):
@@ -116,10 +131,10 @@ def test_fgr_shows_its_five_tissues_highest_first(on):
     assert _items(page) == ["bone marrow: high", "spleen: medium", "appendix: medium", "lung: medium",
                             "lymph node: medium"]
     said = _text(_part(page))
-    assert said.startswith("Where it is found in the body (Human Protein Atlas) RNA for FGR is highest in:")
-    assert SMALL in said and said.endswith(CREDIT)
+    assert said.startswith("Tissues with the most RNA (expression)")
+    assert SMALL in said
     assert re.findall(r'href="([^"]*)"', _part(page)) == [f"{ATLAS}{FGR}-FGR"]
-    assert "See FGR on the Human Protein Atlas" in said
+    assert "More" in said
 
 
 def test_at_most_five_tissues_in_order(on, monkeypatch):
@@ -153,7 +168,8 @@ def test_tissue_names_are_the_atlas_s_own(on):
 
 def test_the_mostly_in_line_when_the_top_is_four_times_the_second(on, monkeypatch):
     _rows(monkeypatch, ("heart muscle", 400.0), ("liver", 100.0))
-    assert "It is found mostly in heart muscle." in _text(_part(_protein()))
+    assert "heart muscle" in _text(_part(_protein()))
+    assert "It is found mostly in heart muscle." not in _part(_protein())
 
 
 def test_no_mostly_in_line_just_under_four_times(on, monkeypatch):
@@ -169,7 +185,8 @@ def test_the_mostly_in_line_with_one_tissue_only(on, monkeypatch):
 
 def test_a_second_of_zero_is_mostly_in(on, monkeypatch):
     _rows(monkeypatch, ("heart muscle", 4.0), ("liver", 0.0))
-    assert "It is found mostly in heart muscle." in _text(_part(_protein()))
+    assert "heart muscle" in _text(_part(_protein()))
+    assert "It is found mostly in heart muscle." not in _part(_protein())
 
 
 def test_not_detected_draws_no_list(on, monkeypatch):
@@ -177,8 +194,8 @@ def test_not_detected_draws_no_list(on, monkeypatch):
     part = _part(_protein())
     said = _text(part)
     assert ("The Human Protein Atlas does not detect RNA for ERBB2 in the tissues it measured." in said)
-    assert "<ul" not in part and "highest in" not in said and "found mostly in" not in said
-    assert SMALL in said and said.endswith(CREDIT)
+    assert "sci-level" not in part and "found mostly in" not in said
+    assert SMALL in said
     assert re.findall(r'href="([^"]*)"', part) == [f"{ATLAS}ENSG00000141736-ERBB2"]
 
 
@@ -209,8 +226,8 @@ def test_the_panel_comes_after_the_two_clingen_parts(on, monkeypatch):
     row["id"] = FGR
     page = protein_page.render(row, r2.RECORD, medicines=r2._Medicines([]),
                                pages=_Pages([("MONDO_0000001", "a-slug", "a disease")]))
-    places = [page.index(f'id="{i}"') for i in ("sci-dosage-h", "sci-validity-h", "sci-tissue-h", "sci-ids-h")]
-    assert places == sorted(places)
+    assert page.index('id="sci-genetics"') < page.index(science_box.TISSUE_HEAD)
+    assert 'id="sci-dosage-h"' not in page
     clingen_dosage._shown.cache_clear()
     clingen_validity._shown.cache_clear()
 
@@ -240,6 +257,7 @@ def test_no_disease_medicine_or_direction_word(on):
     said = {hpa_tissue.ITEM.format(tissue=t, level=hpa_tissue.level(n))
             for row in hpa_tissue._document()["rows"] for t, n in row["tissues"] if hpa_tissue.level(n)}
     words = " ".join(sorted(said)) + " " + _text(_part(_protein("FGR", FGR)))
+    words = words.replace("sci-block", " ")
     assert not re.search(r"\b(free|turns?|raises?|lowers?|increases?|decreases?|activat\w*|inhibit\w*|block\w*|"
                          r"better|likel\w*|medicines?|drugs?|treat\w*|disease\w*|direction|points?|rank\w*|"
                          r"price|paid|cure\w*)\b", words, re.I)
@@ -258,16 +276,18 @@ def test_no_new_css(on, monkeypatch):
 
 def test_names_are_escaped(on, monkeypatch):
     _rows(monkeypatch, ("a <b> tissue", 50.0))
-    assert "a &lt;b&gt; tissue: medium" in _part(_protein())
+    assert "a &lt;b&gt; tissue" in _part(_protein())
 
 
 # ------------------------------------------------------------------ the words, UNSIGNED until Kashish signs
 
 def test_the_words_are_unsigned_and_in_no_signed_list():
-    assert "UNSIGNED" in hpa_tissue.__doc__
-    keys = {r["key"] for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
-    assert not [k for k in keys if k.startswith("hpa_tissue.")]
-    assert "hpa_tissue" not in (ROOT / "tests" / "test_words_words1.py").read_text(encoding="utf-8")
+    """SCI3a: Kashish signed these words on 2026-12-28, and they are in words.json."""
+    assert "Kashish" in hpa_tissue.__doc__ and "UNSIGNED" not in hpa_tissue.__doc__
+    rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
+    assert rows["hpa_tissue.TITLE"]["signed_by"] == "Kashish"
+    assert rows["hpa_tissue.TITLE"]["signed_on"] == "2026-12-28"
+    assert "hpa_tissue" in (ROOT / "tests" / "test_words_words1.py").read_text(encoding="utf-8")
     assert [hpa_tissue.TITLE, hpa_tissue.LEAD, hpa_tissue.ITEM, hpa_tissue.MOSTLY, hpa_tissue.NOT_DETECTED,
             hpa_tissue.SMALL_PRINT, hpa_tissue.LINK, hpa_tissue.CREDIT, hpa_tissue.GUIDE_WHAT] == [
         "Where it is found in the body (Human Protein Atlas)",

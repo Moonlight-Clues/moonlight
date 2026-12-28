@@ -223,24 +223,21 @@ def test_about_holds_the_smaller_shape_with_its_zoom_and_3d_button(monkeypatch):
 
 
 def test_the_science_box_sits_in_about_after_uniprots_words_only_with_the_switch_and_a_row(monkeypatch):
-    """SCI1c's closed "For scientists" box (science_box.py), for the page's own slug. ERBB2 has a row in the committed
-    protein_science.json.gz; IFNA1 has none."""
+    """SCI3a: the fourth tab and the sheet replace the closed box. ERBB2 has a science row; IFNA1 has none."""
     monkeypatch.delenv(protein_science.SETTING, raising=False)
     page = erbb2_page()
-    assert 'id="for-scientists"' not in page and science_box.CSS not in page  # switch off: no box
+    assert 'id="tab-science"' not in page and 'id="about"' in page  # switch off: today's page
     monkeypatch.setenv(protein_science.SETTING, "1")
     assert protein_science.row_for_slug("erbb2") and protein_science.row_for_slug("ifna1") is None
     page = erbb2_page()
-    about = _element(page, "about")
-    box = _element(about, "for-scientists")
-    assert box.startswith('<details class="') and " open" not in box.split(">", 1)[0]  # closed
-    assert science_box.TITLE in box
-    assert about.index('id="uniprot"') < about.index('id="for-scientists"')
-    assert page.count('id="for-scientists"') == 1
+    assert 'id="tab-science"' in page and 'id="about"' not in page
+    sheet = _element(page, "science")
+    assert 'id="for-scientists"' in sheet and science_box.TITLE in page
+    assert '<details class="sci" id="for-scientists">' not in page
     style = page[page.index("<style>"):page.index("</style>")]
-    assert style.index(science_box.CSS) < style.index(protein_page.r2_style.CSS)  # before the shared style
+    assert style.index(science_box.SHEET_CSS) < style.index(protein_page.r2_style.CSS)
     ifna1 = protein_page.render(_row("IFNA1"), RECORD, medicines=_Medicines([]), pages=_Pages([]))
-    assert 'id="for-scientists"' not in ifna1 and science_box.CSS not in ifna1  # switch on, no row: no box
+    assert 'id="tab-science"' not in ifna1 and 'id="about"' in ifna1  # switch on, no row: today's page
 
 
 def test_the_words_l1_and_l3_are_pending_v2_with_their_log_numbers():
@@ -360,7 +357,8 @@ const pages = JSON.parse(fs.readFileSync(process.argv[1], "utf-8"));
     await tab.goto("http://moonlight.test/protein/" + one.name, { waitUntil: "load" });
     await tab.addStyleTag({ content: `*{font-family:"${font}" !important}` });
     const seen = { name: one.name, width, scheme, font, errors, tabs: [] };
-    for (const name of ["medicines", "diseases", "clues"]) {
+    for (const name of ["medicines", "diseases", "clues", "science"]) {
+      if (name === "science" && !(await tab.$("#tab-science"))) continue;
       await tab.click("#tab-" + name);
       if (name === "clues" && one.name.startsWith("erbb2")) await tab.waitForSelector("#clue-rows li");
       await tab.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true }));
@@ -394,7 +392,7 @@ def test_320_and_1280_light_and_night_inter_and_dejavu_no_sideways_scroll_taps_4
     files = []
     monkeypatch.setenv(protein_science.SETTING, "1")  # ERBB2 with its "For scientists" box (SCI1c)
     science = erbb2_page(clue_count=14)
-    assert 'id="for-scientists"' in science
+    assert 'id="tab-science"' in science and 'id="for-scientists"' in science
     monkeypatch.delenv(protein_science.SETTING)
     for name, page in (("erbb2", erbb2_page(clue_count=14)), ("htt", htt_page()), ("erbb2-science", science)):
         file = tmp_path / f"{name}.html"

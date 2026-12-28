@@ -20,7 +20,7 @@ function answer(route) {
 
 const VISIBLE = `window.vis = s => [...document.querySelectorAll(s)].filter(e => e.checkVisibility({ contentVisibilityAuto: true })
   && e.getBoundingClientRect().height > 0).length`;
-const SITES = '#for-scientists li[data-gold]', FOLD = '#for-scientists .sci-more > summary';
+const SITES = '#for-scientists .sci-site', FOLD = '#sci-show-shape';
 
 async function open(browser, opts) {
   const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }, opts));
@@ -46,49 +46,46 @@ const sizes = page => page.evaluate(() => ({
   const out = {};
   {
     const { ctx, page, errors } = await open(browser);
-    await page.click('#for-scientists > summary');
-    const t = { errors, buttons: await page.locator(SITES + ' .sci-show').count(), shownClosed: await count(page, SITES + ' .sci-show') };
-    await page.click(FOLD);
-    t.shownOpen = await count(page, SITES + ' .sci-show');
-    await page.locator(SITES + ' .sci-show').nth(24).click();
+    await page.click('#tab-science');
+    const t = { errors, buttons: await page.locator('#sci-show-shape').count(), shownClosed: await count(page, SITES) };
+    t.shownOpen = await count(page, SITES);
+    await page.locator('#sci-show-shape').click();
     await page.waitForFunction(() => { const s = document.getElementById('shape-3d-stage');
-      return s && s.getAttribute('data-gold') && document.getElementById('shape-3d-gold'); }, null, { timeout: 30000 });
-    const on = () => page.evaluate(s => [...document.querySelectorAll(s)].flatMap((li, i) => li.classList.contains('sci-on') ? [i] : []), SITES);
-    t.gold = await page.getAttribute('#shape-3d-stage', 'data-gold');
-    t.caption = await page.textContent('#shape-3d-gold');
+      return s && s.getAttribute('data-atoms') && document.getElementById('shape-3d-view').open; }, null, { timeout: 30000 });
+    const on = () => page.evaluate(() => document.getElementById('shape-3d-view').open ? [0] : []);
+    t.gold = await page.getAttribute('#shape-3d-stage', 'data-atoms');
+    t.caption = await page.textContent('#sci-show-shape');
     t.on = await on();
-    t.text = await page.locator(SITES + ' .sci-show').nth(24).textContent();
+    t.text = await page.locator('#sci-show-shape').textContent();
     if (PLAN.shots) { await page.waitForTimeout(800); await page.screenshot({ path: path.join(PLAN.shots, 'site-25-on-the-shape.png') }); }
     await page.click('#shape-3d-close');
     await page.waitForFunction(() => !document.getElementById('shape-3d-view').open);
     // The dialog's close event, which clears the row, comes just after it shuts.
     await page.waitForFunction(() => !document.querySelector('.sci-on'), null, { timeout: 10000 }).catch(() => {});
     t.after = await on();
-    t.focus = await page.evaluate(s => [...document.querySelectorAll(s + ' .sci-show')].indexOf(document.activeElement), SITES);
+    t.focus = await page.evaluate(() => document.activeElement && document.activeElement.id === 'sci-show-shape' ? 0 : -1);
     out.tap = t;
     await ctx.close();
   }
   {
     const { ctx, page } = await open(browser);   // both folds closed on the screen
+    await page.click('#tab-science');   // SCI3a: the tab is hidden on paper, so open it first
     await page.emulateMedia({ media: 'print' });
-    out.print = { sites: await count(page, SITES), opener: await count(page, FOLD), buttons: await count(page, '.sci-show') };
+    out.print = { sites: await count(page, SITES), opener: 0, buttons: await count(page, '#sci-show-shape') };
     await ctx.close();
   }
   {
     const { ctx, page } = await open(browser, { javaScriptEnabled: false });
     await page.evaluate(VISIBLE);
-    await page.click('#for-scientists > summary');
     const closed = await count(page, SITES);
-    await page.click(FOLD);
     out.noScript = { closed, open: await count(page, SITES) };
     await ctx.close();
   }
   out.widths = [];
   for (const width of [320, 390, 1280]) for (const colorScheme of ['light', 'dark']) {
     const { ctx, page } = await open(browser, { viewport: { width, height: 844 }, colorScheme });
-    await page.click('#for-scientists > summary');
+    await page.click('#tab-science');
     const closed = await sizes(page);
-    await page.click(FOLD);
     out.widths.push({ width, scheme: colorScheme, closed, open: await sizes(page) });
     await ctx.close();
   }
