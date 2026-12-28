@@ -240,6 +240,7 @@ body[data-kind="protein"] #found .about .ps{max-width:220px}
 # Ticket SCI3a: the fourth tab, the shape beside the name, and the sheet. Only on a page that has the tab.
 SCI3A_CSS = """
 body[data-kind="protein"] #found .prot-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);gap:8px 24px;align-items:start}
+body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
 body[data-kind="protein"] #found .prot-hero .prot-shape{min-width:0;justify-self:end;width:100%;max-width:220px}
 body[data-kind="protein"] #found .prot-hero .ps{margin:0;max-width:220px}
 body[data-kind="protein"] #found .prot-hero .ps-credit,body[data-kind="protein"] #found .prot-hero .s3d-note{display:none}
@@ -251,6 +252,7 @@ body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28),0 0 18px rgba(233,180,91,.45),inset 0 -3px 0 var(--gold)}
 @media(max-width:700px){
   body[data-kind="protein"] #found .prot-hero{grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px}
+  body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
   body[data-kind="protein"] #found .prot-hero .prot-shape,body[data-kind="protein"] #found .prot-hero .ps{display:contents}
   body[data-kind="protein"] #found .prot-hero .ps-pic,body[data-kind="protein"] #found .prot-hero .s3d{grid-column:2;max-width:92px;justify-self:end}
   body[data-kind="protein"] #found .prot-hero .ps figcaption,body[data-kind="protein"] #found .prot-hero .ps-cap{grid-column:1/-1;max-width:none}
@@ -998,8 +1000,10 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     if science:
         science = science_slot(row, length, box, pages)
     if science:
-        head = (f'{_crumbs(row["symbol"])}<div class="prot-hero">{_top(row, lede, True)}'
-                f'<div class="prot-shape">{figure}</div></div>')
+        shape = f'<div class="prot-shape">{figure}</div>' if figure else ""
+        hero = "prot-hero" if figure else "prot-hero no-shape"
+        head = (f'{_crumbs(row["symbol"])}<div class="{hero}">{_top(row, lede, True)}'
+                f'{shape}</div>')
         panels_after = _panel(SCIENCE_TAB, open_tab, science)
         below = ""
     else:

@@ -199,3 +199,217 @@ def test_dropped_lines_are_not_on_the_sheet(science_on):
                  "Most people counted carry one switched-off copy and are usually well.",
                  "Ids and size", "Tap to open"):
         assert gone not in sheet
+
+
+COUNTS_CAUTION = ("These are counts of gene changes seen in a large study of people. They say nothing about any one "
+                  "person, or about a medicine.")
+RNA_CAUTION = ("RNA levels in healthy adult tissue. They show where the gene is switched on, not how much protein "
+               "is made.")
+SAFETY_LINE = ("For learning and research exploration, not medical advice. Never start, stop or change any medicine "
+               "without a doctor.")
+
+
+def _science_page(symbol, protein_id, uniprot, slug, pages=None):
+    row = r2._row(symbol, uniprot_id=uniprot)
+    row["id"] = protein_id
+    row["slug"] = slug
+    return protein_page.render(row, r2.RECORD, medicines=r2._Medicines([]),
+                               pages=pages or r2._Pages([]))
+
+
+def test_identity_ids_have_a_middle_dot_between_them(science_on):
+    line = r2._element(r2.erbb2_page(), "sci-identity")
+    said = _text(line)
+    assert "UniProt P04626 · Ensembl ENSG00000141736 · HGNC" in said
+    assert "P04626 Ensembl" not in said
+
+
+def test_the_counts_and_rna_cautions_and_the_safety_line_are_unchanged(science_on, monkeypatch):
+    from moonlight import corrections_page, disease_page, hpa_tissue
+    monkeypatch.setenv("HPA_TISSUE_ENABLED", "1")
+    page = r2.erbb2_page()
+    sheet = _text(r2._element(page, "science"))
+    assert science_box.COUNTS_SMALL == COUNTS_CAUTION
+    assert hpa_tissue.SMALL_PRINT == RNA_CAUTION
+    assert COUNTS_CAUTION in sheet
+    assert RNA_CAUTION in sheet
+    assert SAFETY_LINE in page
+    assert corrections_page.SAFETY_LINE == SAFETY_LINE
+    assert disease_page.CAUTION_LINE == "Never start, stop or change any medicine without a doctor."
+    assert 'class="wrong-way-line"' not in page
+    assert "pushes the wrong way" not in page
+    assert "wrong way" not in sheet
+
+
+def test_a_science_page_with_no_shape_closes_the_header(science_on, monkeypatch):
+    monkeypatch.setenv("PROTEIN_PAGES_ENABLED", "1")
+    monkeypatch.setattr(protein_page, "shape_figure", lambda row, gold=False: "")
+    page = r2.erbb2_page(tab="science")
+    assert 'id="tab-science"' in page
+    assert 'class="prot-hero no-shape"' in page
+    assert 'class="prot-shape"' not in page
+    assert "View in 3D" not in page
+    assert "Show on the shape" not in page
+    assert "data-gold=" not in page
+    sheet = r2._element(page, "science")
+    assert "Binding sites" in sheet
+    assert 'class="sci-site"' in sheet
+    assert 'id="sci-show-shape"' not in sheet
+    css = protein_page.SCI3A_CSS.replace(" ", "")
+    assert ".prot-herono-shape" in css or ".prot-hero.no-shape" in protein_page.SCI3A_CSS
+    assert "grid-template-columns:minmax(0,1fr)" in css
+
+
+def _node():
+    import shutil
+    import subprocess
+    node = shutil.which("node")
+    if not node or subprocess.run([node, "-e", "require('playwright')"], capture_output=True).returncode:
+        pytest.skip("needs node with playwright to open a real browser")
+    return node
+
+
+LAYOUT_PROBE = r"""
+const { chromium } = require("playwright"); const fs = require("fs");
+const pages = JSON.parse(fs.readFileSync(process.argv[1], "utf-8"));
+function firstTop(el) {
+  const rects = el.getClientRects();
+  return rects.length ? rects[0].top : el.getBoundingClientRect().top;
+}
+function baseline(el) {
+  const mark = document.createElement("span");
+  mark.style.cssText = "display:inline-block;width:0;height:0;overflow:hidden;vertical-align:baseline";
+  el.appendChild(mark);
+  const top = mark.getBoundingClientRect().top;
+  mark.remove();
+  return top;
+}
+(async () => {
+  const browser = await chromium.launch(); const out = [];
+  for (const one of pages) for (const width of one.widths) {
+    const ctx = await browser.newContext({ viewport: { width, height: 1100 }, deviceScaleFactor: 1 });
+    await ctx.route("**/*", r => {
+      const url = new URL(r.request().url());
+      if (url.host !== "moonlight.test") return r.abort();
+      if (url.pathname === "/protein/" + one.name) return r.fulfill({ contentType: "text/html", body: fs.readFileSync(one.file, "utf-8") });
+      return r.abort();
+    });
+    const tab = await ctx.newPage();
+    await tab.goto("http://moonlight.test/protein/" + one.name, { waitUntil: "load" });
+    if (await tab.$("#tab-science")) await tab.click("#tab-science");
+    const seen = await tab.evaluate(({ name, width }) => {
+      function firstTop(el) {
+        const rects = el.getClientRects();
+        return rects.length ? rects[0].top : el.getBoundingClientRect().top;
+      }
+      function baseline(el) {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rect = range.getClientRects()[0];
+        return rect ? rect.bottom : el.getBoundingClientRect().bottom;
+      }
+      const table = [];
+      for (const row of document.querySelectorAll(".sci-table tr")) {
+        const cells = [...row.querySelectorAll("td")];
+        if (cells.length < 3) continue;
+        const id = cells[0].querySelector("a") || cells[0];
+        table.push({
+          id: id.textContent.trim(),
+          idBase: baseline(id),
+          methodBase: baseline(cells[1]),
+          acidsBase: baseline(cells[2]),
+          idTop: firstTop(id),
+          methodTop: firstTop(cells[1]),
+        });
+      }
+      const ratings = [...document.querySelectorAll(".sci-site")].filter(row => row.querySelector(".sci-rating")).map(row => {
+        const nameEl = row.querySelector(".sci-site-name");
+        const rating = row.querySelector(".sci-rating");
+        const ratingText = rating.querySelector("a") || rating;
+        return {
+          name: nameEl.textContent.trim(),
+          nameTop: firstTop(nameEl),
+          ratingTop: firstTop(ratingText),
+          nameHeight: nameEl.getClientRects()[0] ? nameEl.getClientRects()[0].height : 0,
+        };
+      });
+      const tissues = [...document.querySelectorAll(".sci-site")].filter(row => row.querySelector(".sci-tissues")).map(row => {
+        const list = row.querySelector(".sci-tissues");
+        const level = row.querySelector(".sci-level");
+        const style = getComputedStyle(list);
+        const line = parseFloat(style.lineHeight) || 20;
+        return {
+          level: level.textContent.trim(),
+          text: list.textContent.trim(),
+          align: style.textAlign,
+          wrapped: list.getBoundingClientRect().height > line * 1.4,
+          left: list.getBoundingClientRect().left,
+          levelLeft: level.getBoundingClientRect().left,
+        };
+      });
+      const ids = document.querySelector(".sci-ids-line");
+      const hero = document.querySelector(".prot-hero");
+      const shape = document.querySelector(".prot-shape");
+      return {
+        name, width, table, ratings, tissues,
+        ids: ids ? ids.textContent.replace(/\s+/g, " ").trim() : "",
+        heroWidth: hero ? hero.getBoundingClientRect().width : 0,
+        shapeWidth: shape ? shape.getBoundingClientRect().width : 0,
+        view3d: !!document.getElementById("shape-3d-open"),
+        showShape: !!document.getElementById("sci-show-shape"),
+      };
+    }, { name: one.name, width });
+    out.push(seen); await ctx.close();
+  }
+  console.log(JSON.stringify(out)); await browser.close();
+})();
+"""
+
+
+def test_sheet_layout_at_1440_and_390(tmp_path, monkeypatch):
+    import json
+    import subprocess
+    node = _node()
+    monkeypatch.setenv(protein_science.SETTING, "1")
+    monkeypatch.setenv("PROTEIN_PAGES_ENABLED", "1")
+    monkeypatch.setenv("HPA_TISSUE_ENABLED", "1")
+    monkeypatch.setenv("CLINGEN_VALIDITY_ENABLED", "1")
+    pages_for_kras = r2._Pages([
+        ("MONDO_0018997", "noonan", "Noonan syndrome"),
+        ("MONDO_0015280", "cfc", "Cardiofaciocutaneous syndrome"),
+        ("MONDO_0009026", "costello", "Costello syndrome"),
+    ])
+    pages_for_kras.names_of = lambda ids: {i: n for i, _s, n in pages_for_kras.rows if i in ids}
+    drawn = {
+        "erbb2": (r2.erbb2_page(tab="science"), [1440, 390]),
+        "kras": (_science_page("KRAS", "ENSG00000133703", "P01116", "kras", pages_for_kras), [390]),
+        "lamb4": (_science_page("LAMB4", "ENSG00000091128", "A4D0S4", "lamb4"), [390]),
+    }
+    files = []
+    for name, (page, widths) in drawn.items():
+        file = tmp_path / f"{name}.html"
+        file.write_text(page, encoding="utf-8")
+        files.append({"name": name, "file": str(file), "widths": widths})
+    config = tmp_path / "pages.json"
+    config.write_text(json.dumps(files), encoding="utf-8")
+    run = subprocess.run([node, "-e", LAYOUT_PROBE, str(config)], capture_output=True, text=True,
+                         timeout=180, cwd=str(ROOT))
+    assert run.returncode == 0, run.stderr[-2000:]
+    for seen in json.loads(run.stdout):
+        where = (seen["name"], seen["width"])
+        if seen["name"] == "erbb2":
+            assert " · " in seen["ids"], where
+            assert seen["table"], where
+            for row in seen["table"]:
+                assert abs(row["idBase"] - row["methodBase"]) <= 2, (where, row)
+                assert abs(row["idBase"] - row["acidsBase"]) <= 2, (where, row)
+        if seen["name"] == "kras":
+            assert seen["ratings"], where
+            for row in seen["ratings"]:
+                assert abs(row["ratingTop"] - row["nameTop"]) <= 4, (where, row)
+        if seen["name"] == "lamb4":
+            assert seen["tissues"], where
+            for row in seen["tissues"]:
+                if row["wrapped"]:
+                    assert row["align"] in ("left", "start"), (where, row)
+                    assert row["left"] <= row["levelLeft"] + 8, (where, row)

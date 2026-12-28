@@ -565,7 +565,7 @@ def identity_row(row: dict) -> str:
         ids.append(esc(hgnc if hgnc.startswith("HGNC") else f"{ID_HGNC} {hgnc}"))
     if not size and not ids:
         return ""
-    id_line = f'<p class="sci-ids-line">{" ".join(ids)}</p>' if ids else ""
+    id_line = f'<p class="sci-ids-line">{DOT.join(ids)}</p>' if ids else ""
     return (f'<div class="sci-row" id="sci-identity"><p class="sci-kicker">{esc(SHEET_IDENTITY)}</p>'
             f'<div class="sci-body">{size}{id_line}</div></div>')
 
@@ -744,14 +744,17 @@ SHEET_CSS = """
 .sci-more-link{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0;border:0;background:none;color:var(--teal-text);font:inherit;font-size:14px;font-weight:650;text-decoration:none;cursor:pointer}
 .sci-table{width:100%;border-collapse:collapse;font-size:14px}
 .sci-table th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:0 8px 4px 0}
-.sci-table td{padding:6px 8px 6px 0;vertical-align:top;overflow-wrap:anywhere}
+.sci-table td{padding:6px 8px 6px 0;vertical-align:baseline;overflow-wrap:anywhere}
 .sci-table td:first-child a{display:inline-flex;align-items:center;min-height:44px;font-weight:750;color:var(--teal-text);text-decoration:none}
 .sci-table th:last-child,.sci-table td:last-child{text-align:right;padding-right:0}
 .sci-site{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}
 .sci-site:first-of-type{border-top:0}
 .sci-site-name{font-weight:650}
 .sci-site-acids,.sci-tissues,.sci-rating{text-align:right;min-width:0;overflow-wrap:anywhere}
-.sci-rating a{display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;color:var(--teal-text);font-weight:650;text-decoration:none}
+.sci-site:has(.sci-rating){flex-wrap:nowrap;align-items:flex-start}
+.sci-site:has(.sci-rating) .sci-site-name{flex:1 1 auto;min-width:0;line-height:1.45;padding-top:2px}
+.sci-rating{flex:none}
+.sci-rating a{display:inline-flex;align-items:flex-start;justify-content:flex-end;min-height:44px;color:var(--teal-text);font-weight:650;text-decoration:none;line-height:1.45}
 .sci-sites-head{display:flex;justify-content:flex-end;padding:0 0 2px}
 .sci-acids-lab{display:block;font-size:12px;font-weight:500;color:var(--muted);text-align:right}
 .sci-level{color:var(--muted);min-width:4.5rem}
@@ -766,7 +769,9 @@ SHEET_CSS = """
 .sci-sources a{display:inline-flex;align-items:center;min-height:44px;color:var(--teal-text)}
 @media(max-width:640px){
   .sci-row{grid-template-columns:1fr;gap:6px}
-  .sci-site-acids,.sci-tissues,.sci-rating{text-align:right}
+  .sci-site-acids,.sci-rating{text-align:right}
+  .sci-site:has(.sci-tissues){flex-direction:column;align-items:flex-start;gap:2px}
+  .sci-tissues{text-align:left;width:100%}
   .sci-table th:last-child,.sci-table td:last-child{text-align:right}
 }
 @media print{
