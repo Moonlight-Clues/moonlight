@@ -204,8 +204,8 @@ def test_desktop_uses_the_sites_own_column_and_a_capped_hero():
 def test_sections_come_in_the_phone_order_in_the_page():
     text = _gate()
     cells = re.findall(r'<(?:section|div) class="cell (?:follow )?(c-[a-z]+)"', text)
-    assert cells == ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers",
-                     "c-engineering", "c-filmhead", "c-film"]  # c-direction: ticket INV5
+    assert cells == ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-leads", "c-readers",
+                     "c-engineering", "c-filmhead", "c-film"]  # c-direction: ticket INV5; c-leads: ticket INV6
 
 
 # ---- 9. the way back --------------------------------------------------------------------------------------------
@@ -380,12 +380,13 @@ def test_browser_desktop_column_lines_up(browser, width):
     # Below the hero: the credit straight under it (under the hero's gold rule), with no hole where the caption was.
     assert 0 <= m["credit"]["t"] - m["hero"]["b"] <= 4 and m["cover"]["t"] - m["credit"]["b"] < 1
     # One order everywhere: catalog, with research under it (FTR3), beside the record and its stills, then the readers with engineering under them (ENG1) beside the film.
-    catalog, research, record, stills, direction, readers, engineering, filmhead, film = m["cells"]
+    catalog, research, record, stills, direction, leads, readers, engineering, filmhead, film = m["cells"]
     assert abs(catalog["t"] - record["t"]) < 1 and catalog["r"] <= record["l"] + 1
     assert abs(research["l"] - catalog["l"]) < 1 and research["t"] >= catalog["b"] - 1
     assert abs(research["t"] - stills["t"]) < 1 and research["r"] <= stills["l"] + 1
     assert stills["t"] >= record["b"] - 1 and abs(stills["l"] - record["l"]) < 1
-    assert direction["t"] >= stills["b"] - 1 and readers["t"] >= direction["b"] - 1  # ticket INV5: a row of its own
+    assert direction["t"] >= stills["b"] - 1 and leads["t"] >= direction["b"] - 1  # tickets INV5 and INV6: rows of their own
+    assert readers["t"] >= leads["b"] - 1
     assert abs(readers["t"] - filmhead["t"]) < 1 and readers["t"] >= stills["b"] - 1 and readers["r"] <= filmhead["l"] + 1
     assert abs(engineering["l"] - readers["l"]) < 1 and engineering["t"] >= readers["b"] - 1
     assert engineering["r"] <= film["l"] + 1
@@ -398,7 +399,7 @@ def test_browser_phone_order_and_header(browser, width):
     tops = [c["t"] for c in m["cells"]]
     assert tops == sorted(tops)  # catalog, research, record (and its stills), readers, engineering, film: down the page in that order
     assert [o[0] for o in m["order"]] == ["c-catalog", "c-research", "c-record", "c-stills", "c-direction",
-                                          "c-readers", "c-engineering", "c-filmhead", "c-film"]
+                                          "c-leads", "c-readers", "c-engineering", "c-filmhead", "c-film"]
     assert m["door"]["t"] >= m["hero"]["b"] - 1 and m["credit"]["t"] >= m["door"]["b"] - 1
     assert m["backLines"] == 1 and m["backHeight"] <= 48  # one line
     assert m["back"]["l"] - m["mark"]["r"] >= 16  # never crowds the wordmark

@@ -133,8 +133,10 @@ def test_the_files_are_counted_once(files):
 def test_no_number_in_that_section_is_typed_into_the_code():
     assert not re.search(r"\d", investors.RECORD_LABEL + investors.RECORD_BIG + investors.RECORD_REST)
     source = (ROOT / "moonlight" / "investors.py").read_text(encoding="utf-8")
-    for old in ("6,931", "3,113", "2,820", "6,927", "3,111", "2,818", "998"):
+    for old in ("6,931", "3,113", "2,820", "6,927", "3,111", "2,818"):
         assert old not in source, old
+    # Ticket INV6: the Direction Map's size is 28,998, which holds the old protein count as a substring.
+    assert not re.search(r"(?<![\d,])998(?![\d])", source)
 
 
 # ------------------------------------------------------------------ 2. the fold

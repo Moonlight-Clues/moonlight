@@ -99,8 +99,6 @@ CATALOG_URL = "https://datasetcatalog.nlm.nih.gov/dataset?q=0003538636"
 RESEARCH_LABEL = "Research"
 RESEARCH_CHECKED = "We checked 4,631 of Moonlight\u2019s \u201cApproved\u201d cards against official medicine labels."
 RESEARCH_CHECKED_URL = "https://doi.org/10.5281/zenodo.24549100"
-RESEARCH_RETRACED = "We retraced a 2006 treatment for a rare diabetes in babies through public data."
-RESEARCH_RETRACED_URL = "https://doi.org/10.5281/zenodo.25537562"
 # Ticket ENG1 (signed by Shreshth, 25 Dec 2026): the Engineering section on the public gate, after The readers.
 ENGINEERING_LABEL = "Engineering"
 ENGINEERING_TESTS = "12,100 automated tests pass before any change is merged."
@@ -108,18 +106,27 @@ ENGINEERING_RUST = ("Moonlight is being rewritten in Rust. Each Rust answer is c
                     "letter for letter, before it is accepted.")
 ENGINEERING_OT = "Our tech lead\u2019s reports to Open Targets led to a fix in its 26.12 release."
 ENGINEERING_OT_URL = "https://community.opentargets.org/t/2106/6"
-ENGINEERING_LANG = "Our tech lead is also designing her own programming language, tungsten.w."
-ENGINEERING_LANG_URL = "https://github.com/kashishdugar2017/tungsten-w"
 RECORD_LABEL = "The record"
 # Ticket POLISH1: the numbers are never typed here. They are api.page_counts()'s, the ones moonlight_get_status answers.
 RECORD_BIG = "{pages} pages:"
 RECORD_REST = "{diseases} diseases \u00b7 {medicines} medicines \u00b7 {proteins} proteins."
 # Ticket INV5 (words signed by Shreshth, 26 Dec 2026): the Direction section on the public gate, after The record.
+# Ticket INV6 (words signed by Shreshth, 28 Dec 2026): the match figure goes; the Direction Map's size takes its place.
 DIRECTION_LABEL = "Direction"
 DIRECTION_LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the "
                   "wrong way can make things worse.")
-DIRECTION_MATCH = "Where specialists have recorded the answer, ours matched theirs 2,528 times out of 2,556."
-DIRECTION_SMALL = "Counted 25 December 2026: our AI reading against published expert records."
+DIRECTION_BIG = "28,998"
+DIRECTION_REST = "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell."
+# Ticket INV6: the Leads diagram, straight after Direction.
+LEADS_LABEL = "Leads"
+LEADS_STEPS = (
+    ("Genes", "Which genes are involved?"),
+    ("Direction", "Up or down?"),
+    ("Medicines", "Which ones push that way?"),
+    ("Trials", "Has it been tried in people?"),
+    ("Worth testing?", "What we are building."),
+)
+LEADS_SMALL = "Moonlight answers the first four today."
 STILLS = (
     {"name": "cystic fibrosis", "href": "/disease/cystic-fibrosis", "file": "still-cystic-fibrosis.webp",
      "alt": "The top of Moonlight\u2019s cystic fibrosis page on a phone, in the night view."},
@@ -154,6 +161,7 @@ PAGE_KEYS = ("top_open", "top_closed", "name", "cover", "today_heading", "today_
              "deck_button", "deck_under", "readers_data", "small_print", "closed_line", "contact_name",
              "contact_email", "deck_file", "deck_download_name", "study_file", "study_download_name")
 # today_direction (ticket INV5) is optional and so not here: page_html draws it when page.json holds it.
+# lead_heading and lead (ticket INV6) are optional too: both must be present for the worked-lead section to show.
 PAGE_LISTS = ("pays", "round", "small_print")
 
 
@@ -585,8 +593,18 @@ font-family:var(--head);font-size:16px;font-weight:700;cursor:pointer;flex:none}
 .big{margin:0;font-family:var(--head);font-weight:700;color:var(--text);line-height:1.05}
 .big b{font-size:52px;letter-spacing:-1.5px}.big span{font-size:19px;font-weight:500;line-height:1.5}
 .readers b{font-size:44px;letter-spacing:-1px}.readers span{font-family:var(--sans);font-weight:400;font-size:17px;line-height:1.4}
-/* INV5: Direction. Its lines use the Engineering lines' type and the readers' figure; on a desktop, two halves of one row. */
-.c-direction .stack+.stack{margin-top:22px}.c-direction b{margin-right:4px}
+/* INV5: Direction. Its lines use the Engineering lines' type; INV6: the map size uses the Record's big-number style.
+   On a desktop, two halves of one row. */
+.c-direction .stack+.stack{margin-top:22px}
+/* INV6: Leads. Five stacked boxes, a small down arrow between each; the last box is gold outline, no fill. */
+.leads{display:flex;flex-direction:column;align-items:stretch;gap:0;max-width:420px}
+.lead-box{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:14px 16px}
+.lead-box b{display:block;font-family:var(--head);font-size:18px;font-weight:700;line-height:1.25;color:var(--text)}
+.lead-box span{display:block;margin-top:4px;font-size:15px;line-height:1.35;color:var(--muted)}
+.lead-box.last{background:transparent;border:2px solid var(--gold)}
+.lead-box.last b{color:var(--gold)}
+.lead-arrow{align-self:center;width:0;height:0;margin:6px 0;border-left:6px solid transparent;
+border-right:6px solid transparent;border-top:8px solid var(--muted)}
 .stills{display:flex;gap:10px}
 .stills a{flex:1;min-width:0;text-decoration:none;display:flex;flex-direction:column;gap:8px}
 .stills .frame{width:100%;aspect-ratio:39/50;background:#101f31;border:1px solid var(--muted);overflow:hidden}
@@ -648,7 +666,8 @@ border:1px solid var(--rule);border-radius:8px;z-index:3}
 .c-catalog{grid-area:1/1}.c-research{grid-area:2/1}.c-record{grid-area:1/2}.c-stills{grid-area:2/2}
 .c-direction{grid-area:3/1/4/3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .c-direction .stack{padding-right:40px}.c-direction .stack+.stack{margin-top:0;padding:0 0 0 40px}
-.c-readers{grid-area:4/1/6/2}.c-filmhead{grid-area:4/2}.c-film{grid-area:5/2/7/3}.c-engineering{grid-area:6/1}
+.c-leads{grid-area:4/1/5/3}
+.c-readers{grid-area:5/1/7/2}.c-filmhead{grid-area:5/2}.c-film{grid-area:6/2/8/3}.c-engineering{grid-area:7/1}
 .big b{font-size:64px;letter-spacing:-1.5px}.big span{font-size:20px;line-height:1.6}
 .readers b{font-size:44px}.readers span{font-size:18px}
 .stills{gap:12px}.stills span{font-size:15px}
@@ -683,10 +702,21 @@ def record_line(counts: Optional[dict]) -> str:
 
 
 def direction_line() -> str:
-    """Ticket INV5. DIRECTION_MATCH with its first figure in the readers' big style; the words and their order as signed."""
-    before, figure, after = re.split(r"(\d[\d,]*\d)", DIRECTION_MATCH, maxsplit=1)
-    return '<p class="big readers"><span>{}</span> <br><b>{}</b> <span>{}</span></p>'.format(
-        _e(before.strip()), _e(figure), _e(after.strip()))
+    """Ticket INV6. The Direction Map's size in the Record block's big-number style."""
+    return '<p class="big"><b>{}</b><br><span>{}</span></p>'.format(_e(DIRECTION_BIG), _e(DIRECTION_REST))
+
+
+def leads_diagram() -> str:
+    """Ticket INV6. Five stacked boxes, a small down arrow between each. Real text, no script."""
+    parts = ['<div class="leads">']
+    last = len(LEADS_STEPS) - 1
+    for i, (word, line) in enumerate(LEADS_STEPS):
+        kind = "lead-box last" if i == last else "lead-box"
+        parts.append('<div class="{}"><b>{}</b><span>{}</span></div>'.format(kind, _e(word), _e(line)))
+        if i != last:
+            parts.append('<div class="lead-arrow" aria-hidden="true"></div>')
+    parts.append("</div>")
+    return "".join(parts)
 
 
 def gate_html(wrong: bool = False, counts: Optional[dict] = None) -> str:
@@ -695,9 +725,9 @@ def gate_html(wrong: bool = False, counts: Optional[dict] = None) -> str:
 
     Ticket INV2: the protein's label and line sit on the picture, in a dark panel at its lower left (under Reduce
     Motion, the still's own line); the credit stays below the hero, small. The sections run catalog, research,
-    record, direction, readers, engineering, film at every width (tickets FTR3, ENG1 and INV5), so the eye, the
-    keyboard and screen readers agree: on a desktop, catalog and research beside the record and its stills, then
-    direction across both columns, then the readers and engineering beside the film."""
+    record, direction, leads, readers, engineering, film at every width (tickets FTR3, ENG1, INV5 and INV6), so the
+    eye, the keyboard and screen readers agree: on a desktop, catalog and research beside the record and its stills,
+    then direction and leads across both columns, then the readers and engineering beside the film."""
     s = []
     s.append(_head("For investors \u00b7 Moonlight", _gate_csp))
     s.append(preview_tags())
@@ -729,9 +759,8 @@ def gate_html(wrong: bool = False, counts: Optional[dict] = None) -> str:
     s.append('<section class="cell c-catalog"><div class="stack"><p class="label">{}</p>'
              '<a class="catalog" href="{}" rel="noopener noreferrer">{}</a></div></section>\n'.format(
                  _e(CATALOG_LABEL), _e(CATALOG_URL), _e(CATALOG_LINE)))
-    papers = "".join('<a class="catalog paper" href="{}" rel="noopener noreferrer">{}</a>'.format(_e(url), _e(line))
-                     for line, url in ((RESEARCH_CHECKED, RESEARCH_CHECKED_URL),
-                                       (RESEARCH_RETRACED, RESEARCH_RETRACED_URL)))
+    papers = '<a class="catalog paper" href="{}" rel="noopener noreferrer">{}</a>'.format(
+        _e(RESEARCH_CHECKED_URL), _e(RESEARCH_CHECKED))
     s.append('<section class="cell c-research"><div class="stack"><p class="label">{}</p>{}</div></section>\n'.format(
         _e(RESEARCH_LABEL), papers))
     stills = "".join(
@@ -742,16 +771,18 @@ def gate_html(wrong: bool = False, counts: Optional[dict] = None) -> str:
              '<div class="cell follow c-stills"><div class="stills">{}</div></div>\n'.format(
                  _e(RECORD_LABEL), record_line(counts), stills))
     s.append('<section class="cell c-direction"><div class="stack"><p class="label">{}</p><p class="eng-line">{}</p></div>'
-             '<div class="stack">{}<p class="small">{}</p></div></section>\n'.format(
-                 _e(DIRECTION_LABEL), _e(DIRECTION_LEAD), direction_line(), _e(DIRECTION_SMALL)))
+             '<div class="stack">{}</div></section>\n'.format(
+                 _e(DIRECTION_LABEL), _e(DIRECTION_LEAD), direction_line()))
+    s.append('<section class="cell c-leads"><div class="stack"><p class="label">{}</p>{}'
+             '<p class="small">{}</p></div></section>\n'.format(
+                 _e(LEADS_LABEL), leads_diagram(), _e(LEADS_SMALL)))
     s.append('<section class="cell c-readers"><div class="stack"><p class="label">{}</p><p class="big readers"><b>{}</b>'
              '<br><span>{}</span></p><p class="small">{}</p></div></section>\n'.format(
                  _e(READERS_LABEL), _e(READERS_BIG), _e(READERS_REST), _e(READERS_SMALL)))
     plain = "".join('<p class="eng-line">{}</p>'.format(_e(line))
                     for line in (ENGINEERING_TESTS, ENGINEERING_RUST))
-    links = "".join('<a class="catalog paper" href="{}" rel="noopener noreferrer">{}</a>'.format(_e(url), _e(line))
-                    for line, url in ((ENGINEERING_OT, ENGINEERING_OT_URL),
-                                      (ENGINEERING_LANG, ENGINEERING_LANG_URL)))
+    links = '<a class="catalog paper" href="{}" rel="noopener noreferrer">{}</a>'.format(
+        _e(ENGINEERING_OT_URL), _e(ENGINEERING_OT))
     s.append('<section class="cell c-engineering"><div class="stack"><p class="label">{}</p>{}{}</div></section>\n'.format(
         _e(ENGINEERING_LABEL), plain, links))
     urls = film_urls()
@@ -818,6 +849,7 @@ font-size:18px;font-weight:700;text-decoration:none;line-height:1.4}
 .checked span{font-size:17px;line-height:1.4}
 .checked a,.study a{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .study{margin:0;font-size:17px;line-height:1.45}
+.body{margin:0;font-size:17px;line-height:1.45}
 .top .words{display:flex;flex-direction:column;gap:16px}
 .today .counts{margin-top:12px}
 .card{background:var(--card)}
@@ -896,13 +928,28 @@ def _accuracy(words: dict) -> str:
 
 
 def _direction(words: dict) -> str:
-    """Ticket INV5: today_direction, under the accuracy figure in the same style: the first word big, the rest under it.
-    Optional: missing, empty or not a string, nothing is drawn."""
+    """Ticket INV5, restyled by INV6: today_direction, under the accuracy figure as a big number with a line under it,
+    like the 601 and 95% items. Optional: missing, empty or not a string, nothing is drawn."""
     line = words.get("today_direction")
     if not isinstance(line, str) or not line.strip():
         return ""
     head, rest = _split_first(line.strip())
     return '<div class="checked direction"><b>{}</b><span>{}</span></div>'.format(_e(head), _e(rest))
+
+
+def _lead(words: dict) -> str:
+    """Ticket INV6: optional lead_heading and lead. When both are present and well formed, a section whose heading is a
+    label, the first list entry in the lead-paragraph style, and the rest as body paragraphs. Otherwise nothing."""
+    heading, lead = words.get("lead_heading"), words.get("lead")
+    if not isinstance(heading, str) or not heading.strip():
+        return ""
+    if not isinstance(lead, list) or not lead or not all(isinstance(x, str) and x.strip() for x in lead):
+        return ""
+    parts = ['<section class="sec lead"><p class="label">{}</p><p class="say">{}</p>'.format(
+        _e(heading), _e(lead[0]))]
+    parts.extend('<p class="body">{}</p>'.format(_e(p)) for p in lead[1:])
+    parts.append("</section>\n")
+    return "".join(parts)
 
 
 def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
@@ -925,6 +972,7 @@ def page_html(words: dict, closed: bool, booking: Optional[str]) -> str:
              '{}{}</div></section>\n'.format(
                  _e(w["today_heading"]), _e(w["today_live"]), counts, _e(n), _e(rest), _accuracy(w),
                  _direction(w)))
+    s.append(_lead(w))
     s.append('<section class="sec"><p class="label">{}</p><p class="say">{}</p></section>\n'.format(
         _e(w["who_heading"]), _e(w["who"])))
     if closed:

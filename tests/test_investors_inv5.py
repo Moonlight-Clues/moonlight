@@ -1,8 +1,9 @@
 """Ticket INV5 (MAIN 18, 26 Dec 2026). The /investors gate has a Direction section, and the page behind the password can
 carry one more line, today_direction, from page.json.
 
-A. The gate: "Direction" and its three lines, directly after The record and its stills, before The readers. On a desktop
-   it is a row of its own across both columns, so the stills stay beside research and the film beside the readers.
+A. The gate: "Direction" and its lead, directly after The record and its stills. Ticket INV6 replaced the match figure
+   with the Direction Map's size, and put Leads after Direction, before The readers. On a desktop Direction is a row
+   of its own across both columns, so the stills stay beside research and the film beside the readers.
 B. The page: today_direction is optional. A string is drawn under the accuracy figure, first word big, the rest under
    it. Without it the page is byte for byte as before, and an old page.json still loads. Its words are never in the repo.
 The browser test opens the gate at 390, 768, 900 and 1440. No network.
@@ -22,10 +23,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 LABEL = "Direction"
 LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the wrong way "
         "can make things worse.")
-MATCH = "Where specialists have recorded the answer, ours matched theirs 2,528 times out of 2,556."
-SMALL = "Counted 25 December 2026: our AI reading against published expert records."
-CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-readers", "c-engineering", "c-filmhead",
-         "c-film"]
+BIG = "28,998"
+REST = "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell."
+CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-leads", "c-readers", "c-engineering",
+         "c-filmhead", "c-film"]  # c-leads: ticket INV6
 MADE_UP = "42 made-up words <here>."
 
 
@@ -50,7 +51,7 @@ def _words(**more):
 
 def test_the_section_says_the_tickets_words_exactly():
     section = _direction(investors.gate_html())
-    assert _said(section) == " ".join((LABEL, LEAD, MATCH, SMALL))
+    assert _said(section) == " ".join((LABEL, LEAD, BIG, REST))
     assert re.findall(r'<p class="label">([^<]*)</p>', section) == [LABEL]
     assert "<a " not in section and "dataset" not in section.lower()
 
@@ -58,16 +59,18 @@ def test_the_section_says_the_tickets_words_exactly():
 def test_it_comes_directly_after_the_record_and_nothing_else_on_the_gate_changes():
     text = investors.gate_html()
     assert re.findall(r'class="cell (?:follow )?(c-[a-z]+)"', text) == CELLS
-    assert text.count(">" + LABEL + "<") == 1
+    assert text.count('<p class="label">' + LABEL + "</p>") == 1
 
 
 def test_words_json_holds_the_four_texts_signed():
     rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
-    for name, text in (("LABEL", LABEL), ("LEAD", LEAD), ("MATCH", MATCH), ("SMALL", SMALL)):
+    for name, text, signed_on in (("LABEL", LABEL, "2026-12-26"), ("LEAD", LEAD, "2026-12-26"),
+                                  ("REST", REST, "2026-12-28")):
         key = "investors.DIRECTION_" + name
         assert getattr(investors, "DIRECTION_" + name) == text
         assert rows[key] == {"key": key, "file": "moonlight/investors.py", "text": text, "signed_by": "Shreshth",
-                             "signed_on": "2026-12-26"}
+                             "signed_on": signed_on}
+    assert investors.DIRECTION_BIG == BIG
 
 
 # ---- B. the page behind the password -------------------------------------------------------------------------------
@@ -151,5 +154,6 @@ def test_browser_desktop_direction_is_a_full_row_and_the_stills_and_film_stay_in
     assert abs(d["l"] - c["c-catalog"]["l"]) < 1 and abs(d["r"] - c["c-record"]["r"]) < 1
     assert abs(d["t"] - c["c-stills"]["b"]) < 1 and abs(d["t"] - c["c-research"]["b"]) < 1
     assert abs(c["c-stills"]["t"] - c["c-research"]["t"]) < 1
-    assert abs(c["c-readers"]["t"] - d["b"]) < 1 and abs(c["c-filmhead"]["t"] - d["b"]) < 1
+    assert abs(c["c-leads"]["t"] - d["b"]) < 1
+    assert abs(c["c-readers"]["t"] - c["c-leads"]["b"]) < 1 and abs(c["c-filmhead"]["t"] - c["c-leads"]["b"]) < 1
     assert abs(c["c-film"]["t"] - c["c-filmhead"]["b"]) < 1 and abs(c["c-film"]["l"] - c["c-stills"]["l"]) < 1
