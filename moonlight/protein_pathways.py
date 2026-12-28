@@ -4,7 +4,7 @@
                              "lof": {"seen", "expected", "upper"} or None}, or None for a protein with no row
 
 The data is two columns of Open Targets 26.12's target file, pathways (Reactome, CC0 1.0) and constraint (gnomAD,
-CC0 1.0, its "lof" entry only: obs, exp and oeUpper), for the proteins that have the box (the rows of
+CC0 1.0, its "lof" entry only: obs, exp and oeUpper), for every protein page with a science row (the rows of
 protein_science.json.gz). It was read once by scripts/build_protein_pathways.py and committed as
 moonlight/protein_pathways.json.gz; its sha256 and size are the "committed" entry of
 moonlight/protein_pathways_pin.json, and a file whose bytes are not those is never read. No outside call, no words.

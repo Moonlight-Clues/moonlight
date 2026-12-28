@@ -40,7 +40,7 @@ Ticket SCI2: two more parts, first in the box, from protein_pathways.facts_for (
 - Pathways: Reactome's, each name linking to reactome.org. 10 or fewer show plainly, A to Z. More than 10 and only the
   opener "Show all {n} pathways" shows; inside it one fold per Reactome top-level heading, with its count. None: no part.
 - Changes that switch this gene off, counted: gnomAD's seen and expected counts and one line by the upper bound
-  (oeUpper), never in a fold. No figures, or an expected count that rounds to 0 (S1PR4, SSTR5): no part.
+  (oeUpper), never in a fold. No figures, or an expected count that rounds to 0 (for example S1PR4, SSTR5): no part.
 The closed line names the parts the page has (closed_line); with neither, the box is byte for byte as it was. LINE stays
 the MCP panel's line too, and ALLOWED_HOSTS stays the panel's three hosts, so no MCP answer changes. PARTS_CSS goes only on
 a page that has a part. Paper prints both parts in full.

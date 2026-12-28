@@ -217,12 +217,12 @@ def test_the_real_pages(on):
 def test_every_page_with_the_box_and_how_many_gain_each_part():
     boxes = protein_science._document()["proteins"]
     pathways = protein_pathways._document()["proteins"]
-    assert set(pathways) <= set(boxes) and len(pathways) == 994 and len(boxes) == 12207
+    assert set(pathways) == set(boxes) and len(pathways) == 12207 and len(boxes) == 12207
     facts = [protein_pathways.facts_for(i) for i in pathways]
-    assert sum(box.has_pathways(f) for f in facts) == 968
-    assert sum(box.has_counts(f) for f in facts) == 938                 # 940 with figures, less S1PR4 and SSTR5
-    assert sum(f["lof"] is not None for f in facts) == 940
-    for slug in ("s1pr4", "sstr5"):
+    assert sum(box.has_pathways(f) for f in facts) == 8194
+    assert sum(box.has_counts(f) for f in facts) == 11748              # 11755 with figures, less the seven that round to 0
+    assert sum(f["lof"] is not None for f in facts) == 11755
+    for slug in ("s1pr4", "sstr5", "sik1", "cldn17", "ccr1", "znf648", "c2cd4a"):
         assert not box.has_counts(protein_pathways.facts_for(protein_science.row_for_slug(slug)["protein_id"]))
     assert protein_pathways.facts_for("ENSG_none") is None
 

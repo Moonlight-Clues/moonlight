@@ -23,7 +23,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import test_r2protein_protein_page as r2
-from moonlight import (api, description_credits, guide_page, investors, protein_page, protein_pathways, protein_science,
+from moonlight import (api, description_credits, guide_page, investors, protein_page, protein_science,
                        protein_shape, science_box, shape3d)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -140,7 +140,7 @@ def test_no_number_in_that_section_is_typed_into_the_code():
 # ------------------------------------------------------------------ 2. the fold
 
 # 892 listed proteins with a row and 10 or fewer sites, each box with and without its buttons: main 707ba395's bytes.
-# SCI3d: the hash stays on those listed boxes. The pathways file still names those 994 listed proteins.
+# SCI3e: the hash stays on those listed boxes. The 994 listed ids are the fixture, not the pathways file.
 UNCHANGED = (892, "89544b720772519752010833c715509ade46578347c107f0bb156902dbadf772")
 
 
@@ -189,7 +189,8 @@ def test_the_opener_s_number_is_the_number_of_sites(on, slug, n):
 
 def test_10_or_fewer_is_byte_for_byte_as_before(on):
     rows, ids = protein_science._document()["proteins"], protein_science._ids_by_slug()
-    listed = set(protein_pathways._document()["proteins"])  # the 994 listed proteins that already had a science row
+    listed = set(json.loads((ROOT / "tests/fixtures/sci3e/listed_protein_ids.json").read_text(encoding="utf-8"))["ids"])
+    assert len(listed) == 994  # SCI3e: the 994 listed ids from the pathways file before it grew to every science row
     seen, many = hashlib.sha256(), 0
     for slug in sorted(ids):
         row = rows.get(ids[slug])
