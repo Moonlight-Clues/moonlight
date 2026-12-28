@@ -9,7 +9,7 @@ Open Targets copy (scripts/build_ot_copy.py) is not touched. The source file is 
 moonlight/protein_pathways_pin.json by release, address, size and sha256 (its sha1 is the release's own
 release_data_integrity value); a file that is not the pinned one stops the build and nothing is written.
 
-Which proteins: the rows of moonlight/protein_science.json.gz, the proteins that have the "For scientists" box.
+Which proteins: every protein page with a science row (the rows of moonlight/protein_science.json.gz).
 
     pathways   [[pathwayId, pathway, topLevelTerm], ...] by id, each once
     lof        the constraint entry of type "lof": {"seen": obs, "expected": exp, "upper": oeUpper}, or null when the
