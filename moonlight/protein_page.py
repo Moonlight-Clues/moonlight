@@ -238,6 +238,8 @@ body[data-kind="protein"] #found .about .ps{max-width:220px}
 """
 
 # Ticket SCI3a: the fourth tab, the shape beside the name, and the sheet. Only on a page that has the tab.
+# Ticket SCI3g: the For scientists label sits on the tiles' bottom line; the description uses the free
+# width; Print sits under the text; the zoom button stays on the drawing's corner.
 SCI3A_CSS = """
 body[data-kind="protein"] #found .prot-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);gap:8px 24px;align-items:start}
 body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
@@ -248,8 +250,22 @@ body[data-kind="protein"] #found .prot-hero .s3d{margin:8px 0 0;max-width:220px}
 body[data-kind="protein"] #found .prot-hero .uniprot{margin-top:8px}
 body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.22),0 0 16px rgba(233,180,91,.38);background:var(--paper)}
-body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block;width:12px;height:12px;margin:6px 0 4px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28)}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-mark{display:flex;align-items:center;height:1.1em;font-family:"Space Grotesk",system-ui,sans-serif;font-size:24px;font-weight:700;line-height:1.1}
+body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-dot{display:block;width:12px;height:12px;margin:0;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28)}
+@media(min-width:768px){body[data-kind="protein"] #found .prot-tabs .tile.sci-tab .sci-mark{font-size:30px}}
 body[data-kind="protein"] #found .prot-tabs .tile.sci-tab.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,180,91,.28),0 0 18px rgba(233,180,91,.45),inset 0 -3px 0 var(--gold)}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:start}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #breadcrumb{grid-column:1/-1}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> .prot-hero{display:contents}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-head{grid-column:1;grid-row:2;min-width:0}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-shape,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps{display:contents}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{grid-column:2;grid-row:2;justify-self:end;position:relative;overflow:hidden;width:220px;max-width:220px}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .s3d{grid-column:2;grid-row:3;justify-self:end;max-width:220px;margin:8px 0 0}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps figcaption{grid-column:1/-1;grid-row:4;max-width:none}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-large{grid-column:1}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #page-actions{grid-column:1;grid-row:3;justify-self:start;align-self:start}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> #tabs{grid-column:1/-1;grid-row:5}
+body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape))> :not(#breadcrumb):not(.prot-hero):not(#page-actions):not(#tabs){grid-column:1/-1}
 @media(max-width:700px){
   body[data-kind="protein"] #found .prot-hero{grid-template-columns:minmax(0,1fr) 92px;gap:4px 12px}
   body[data-kind="protein"] #found .prot-hero.no-shape{grid-template-columns:minmax(0,1fr)}
@@ -257,6 +273,11 @@ body[data-kind="protein"] #found .prot-tabs .tile.sci-tab.on{border-color:var(--
   body[data-kind="protein"] #found .prot-hero .ps-pic,body[data-kind="protein"] #found .prot-hero .s3d{grid-column:2;max-width:92px;justify-self:end}
   body[data-kind="protein"] #found .prot-hero .ps figcaption,body[data-kind="protein"] #found .prot-hero .ps-cap{grid-column:1/-1;max-width:none}
   body[data-kind="protein"] #found .prot-tabs.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)){grid-template-columns:minmax(0,1fr) auto;column-gap:12px}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .prot-shape,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps{display:contents}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic{width:92px;max-width:92px}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-pic,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .s3d{grid-column:2;max-width:92px;justify-self:end}
+  body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps figcaption,body[data-kind="protein"] #found:has(> .prot-hero:not(.no-shape)) .ps-cap{grid-column:1/-1;max-width:none}
 }
 @media screen{body[data-kind="protein"]:has(#science:not([hidden])) #how-we-know{display:none}}
 /* The design puts Print, Share and New search under the header. Today's page lifts that row
@@ -265,8 +286,34 @@ body[data-kind="protein"] #found .prot-tabs .tile.sci-tab.on{border-color:var(--
 @media(min-width:541px){
   body[data-kind="protein"] #found:has(> .prot-hero)>#page-actions{order:0}
 }
-@media print{body[data-kind="protein"] #found .sci-sheet{display:block}}
+@media print{
+  body[data-kind="protein"] #found .sci-sheet{display:block}
+  body[data-kind="protein"] #found .prot-hero .ps-pic{width:auto!important;height:auto!important;overflow:visible!important}
+  body[data-kind="protein"] #found .prot-hero .ps-still,body[data-kind="protein"] #found .prot-hero canvas.ps-live{position:static!important;left:auto!important;top:auto!important;width:100%!important;height:auto!important;max-width:220px!important}
+}
 """
+
+# Ticket SCI3g: crop the header drawing to the shape, and keep the zoom on that box's corner.
+SCI3G_JS = (
+    '(function(){var pic=document.querySelector(".prot-hero .ps-pic");if(!pic)return;'
+    'var canvas=pic.querySelector("canvas.ps-live"),svg=pic.querySelector("svg.ps-still"),PAD=10,MIN=52;'
+    'function boxCanvas(){if(!canvas||!canvas.width)return null;var d=canvas.width/Math.max(1,canvas.clientWidth),'
+    'g=canvas.getContext("2d"),img=g.getImageData(0,0,canvas.width,canvas.height).data,'
+    'minX=canvas.width,minY=canvas.height,maxX=0,maxY=0,n=0,x,y,i;'
+    'for(y=0;y<canvas.height;y++)for(x=0;x<canvas.width;x++){i=(y*canvas.width+x)*4;if(img[i+3]>20){n++;'
+    'if(x<minX)minX=x;if(y<minY)minY=y;if(x>maxX)maxX=x;if(y>maxY)maxY=y}}'
+    'return n?{minX:minX/d,minY:minY/d,maxX:maxX/d,maxY:maxY/d,w:canvas.clientWidth,h:canvas.clientHeight}:null}'
+    'function boxSvg(){if(!svg)return null;try{var b=svg.getBBox(),w=svg.clientWidth||220,h=svg.clientHeight||220,'
+    'sx=w/600,sy=h/600;return{minX:b.x*sx,minY:b.y*sy,maxX:(b.x+b.width)*sx,maxY:(b.y+b.height)*sy,w:w,h:h}}catch(e){return null}}'
+    'function apply(b){if(!b)return;var left=Math.max(0,b.minX-PAD),top=Math.max(0,b.minY-PAD),'
+    'right=Math.min(b.w,b.maxX+PAD),bottom=Math.min(b.h,b.maxY+PAD),w=Math.max(MIN,right-left),h=Math.max(MIN,bottom-top),'
+    'el=canvas&&!canvas.hidden?canvas:svg;pic.style.width=w+"px";pic.style.height=h+"px";'
+    'pic.style.overflow="hidden";pic.style.position="relative";if(!el)return;el.style.position="absolute";'
+    'el.style.left=(-left)+"px";el.style.top=(-top)+"px";el.style.width=b.w+"px";el.style.height=b.h+"px";el.style.maxWidth="none"}'
+    'function tick(){apply(canvas&&!canvas.hidden?boxCanvas():boxSvg())}'
+    'tick();var n=0;function loop(){tick();if(n++<720)requestAnimationFrame(loop)}requestAnimationFrame(loop);'
+    'pic.addEventListener("pointermove",tick);window.addEventListener("resize",tick)})();'
+)
 
 
 # ------------------------------------------------------------------ the files
@@ -643,7 +690,7 @@ def tiles(numbers: Dict[str, int], open_tab: str, science: bool = False) -> str:
         current = ' aria-current="true"' if on else ""
         if one == SCIENCE_TAB:
             cls = "tile ptab sci-tab" + (" on" if on else "")
-            mark = '<span class="sci-dot" aria-hidden="true"></span>'
+            mark = '<span class="sci-mark"><span class="sci-dot" aria-hidden="true"></span></span>'
         else:
             n = numbers[one]
             cls = "tile ptab" + (" zero" if n == 0 else "") + (" on" if on else "")
@@ -1035,6 +1082,7 @@ def render(row: dict, record: dict, *, medicines: Optional[medicine_page.Medicin
     footer = disease_page._footer(fingerprint, paper_url, release or record.get("release", ""))  # HP-1: the one footer
     tail = (page_script(row) + r2_style.script() + (f"<script>{protein_shape.JS}</script>\n<script>{shape3d.JS}</script>\n" if figure else "")
             + (f"<script>{science_box.SHEET_JS}</script>\n" if gold else "")  # SCI3a, after 3D1's script
+            + (f"<script>{SCI3G_JS}</script>\n" if science and figure else "")  # SCI3g: zoom on the drawing's corner
             + disease_page.share_script() + disease_page._umami_only())
     page = disease_page._shell(head, body, footer, ' data-page="disease" data-kind="protein"', tail)
     return medicine_page.with_skip_link(page, ' data-page="disease" data-kind="protein"', open_tab)  # R29
