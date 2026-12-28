@@ -92,9 +92,9 @@ S_HINT = "Type a name"
 BROWSE_DISEASES = "Browse diseases, A to Z"
 BROWSE_MEDICINES = "Browse medicines, A to Z"
 GUIDE_LEAD, GUIDE_WORDS = "New here?", "How to use Moonlight."
-# Ticket SCI3c (MAIN 18). One line under the protein index heading. UNSIGNED until Shreshth approves it.
-SCI3C_PROTEIN_LINE = ("Each protein page has a For scientists tab: lab structures, binding sites, "
-                      "genetics and tissue.")  # UNSIGNED
+# Ticket SCI3c (MAIN 18). One line under the protein index heading. Signed Shreshth 2026-12-28.
+SCI3C_PROTEIN_LINE = ("For scientists: lab structures, binding sites, genetics and tissue, "
+                      "on every protein page.")
 
 SEARCH_GLYPH = ('<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
                 'stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m17 17 4.5 4.5"/>'

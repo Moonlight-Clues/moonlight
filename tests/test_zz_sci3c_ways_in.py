@@ -5,9 +5,10 @@ EXAMPLE (each line below is a test; no network):
   text says tab, not closed box. The line still shows only while the scientist view is on.
 - The Guide's Sources section carries the credit and licence for the AlphaFold shape and for
   UniProt's sentence, both CC BY 4.0.
-- The protein index has one line under the heading: "Each protein page has a For scientists tab:
-  lab structures, binding sites, genetics and tissue." UNSIGNED until Shreshth approves it.
+- The protein index has one line under the heading: "For scientists: lab structures, binding sites,
+  genetics and tissue, on every protein page." Signed Shreshth 2026-12-28.
 - Disease and medicine indexes, and the home page, do not get that line.
+- The Guide sentence "{link} is a tab with..." is signed Shreshth 2026-12-28.
 """
 import json
 import pathlib
@@ -16,7 +17,7 @@ import re
 from moonlight import disease_index, guide_page, protein_page
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LINE = "Each protein page has a For scientists tab: lab structures, binding sites, genetics and tissue."
+LINE = "For scientists: lab structures, binding sites, genetics and tissue, on every protein page."
 OLD = ("For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its "
        "binding sites.")
 NEW = ("For scientists is a tab with the protein's ids, its size, structures measured in a lab, and its "
@@ -73,14 +74,17 @@ def test_the_protein_index_has_the_line_under_the_heading():
     assert page.count(LINE) == 1
 
 
-def test_the_index_line_is_unsigned_until_shreshth_approves_it():
+def test_the_index_line_and_the_guide_sentence_are_signed_shreshth_28_dec():
     source = (ROOT / "moonlight" / "disease_index.py").read_text(encoding="utf-8")
-    assert LINE in source.replace('"\n                      "', "")
-    assert re.search(r"^SCI3C_PROTEIN_LINE = .*# UNSIGNED$", source, re.M | re.S)
-    assert "UNSIGNED until Shreshth approves it" in source
-    rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
-    assert rows["disease_index.SCI3C_PROTEIN_LINE"]["text"] == LINE
+    nearby = source[source.index("SCI3C_PROTEIN_LINE") - 200:source.index("SCI3C_PROTEIN_LINE") + 220]
+    assert "UNSIGNED" not in nearby
     assert disease_index.SCI3C_PROTEIN_LINE == LINE
+    rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
+    index = rows["disease_index.SCI3C_PROTEIN_LINE"]
+    assert (index["text"], index["signed_by"], index["signed_on"]) == (LINE, "Shreshth", "2026-12-28")
+    guide = rows["guide_page.PROTEIN_SCIENCE/0"]
+    assert guide["text"] == "{link} is a tab with the protein's ids, its size, structures measured in a lab, and its binding sites."
+    assert (guide["signed_by"], guide["signed_on"]) == ("Shreshth", "2026-12-28")
 
 
 def test_other_indexes_and_the_home_page_do_not_get_the_line():

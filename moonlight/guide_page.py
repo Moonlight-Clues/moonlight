@@ -158,7 +158,7 @@ PROTEIN_LINES = (
 )
 PROTEIN_VIEW = "View in 3D opens the shape so you can turn it."  # GUIDE1
 # Ticket SCI3c (MAIN 18, 28 Dec 2026): "For scientists" is a tab, linked to the ERBB2 example.
-# GUIDE1: only with the scientist view on. MAIN confirms Shreshth's signature on the new sentence before merge.
+# GUIDE1: only with the scientist view on. Signed Shreshth 2026-12-28.
 PROTEIN_SCIENCE_EXAMPLE = "/protein/erbb2?box=science"
 PROTEIN_SCIENCE = (
     "{link} is a tab with the protein's ids, its size, structures measured in a lab, and its binding "
