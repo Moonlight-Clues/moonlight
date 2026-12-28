@@ -175,7 +175,7 @@ def test_c_without_the_parameter_the_pages_are_as_on_main(proteins, science):
     for slug in ("erbb2", "htt", "ifna1"):
         page = client.get("/protein/" + slug).text
         assert OLD_DATA_URL not in page
-        if (slug, science) == ("erbb2", True):  # SCI3a: the fourth tab replaces the closed box
+        if science and protein_science.row_for_slug(slug):  # SCI3a: the fourth tab replaces the closed box
             assert 'id="tab-science"' in page and 'id="for-scientists"' in page
             assert '<details class="sci" id="for-scientists">' not in page
             continue

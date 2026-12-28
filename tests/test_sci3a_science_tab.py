@@ -2,7 +2,7 @@
 
 EXAMPLE: ERBB2's page, with SCIENTIST_VIEW_ENABLED on, has a fourth tab "For scientists" after New clues,
 with the gold Moonlight dot. The old closed box under About is gone. The shape sits beside the name.
-The sheet has Identity, Structure, Genetics and In the body. TP53 has no science row, so no tab.
+The sheet has Identity, Structure, Genetics and In the body. IFNA1 has no science row, so no tab.
 ?box=science opens the science tab. No network.
 """
 
@@ -71,14 +71,14 @@ def test_erbb2_has_the_fourth_tab_and_no_closed_box(science_on):
         assert label in sheet
 
 
-def test_htt_and_the_switch_off_keep_todays_page(monkeypatch):
+def test_ifna1_and_the_switch_off_keep_todays_page(monkeypatch):
     monkeypatch.delenv(protein_science.SETTING, raising=False)
     off = r2.erbb2_page()
     assert 'id="tab-science"' not in off and 'id="about"' in off
     monkeypatch.setenv(protein_science.SETTING, "1")
-    htt = r2.htt_page()
-    assert protein_science.row_for_slug("htt") is None
-    assert 'id="tab-science"' not in htt and 'id="about"' in htt
+    ifna1 = protein_page.render(r2._row("IFNA1"), r2.RECORD, medicines=r2._Medicines([]), pages=r2._Pages([]))
+    assert protein_science.row_for_slug("ifna1") is None
+    assert 'id="tab-science"' not in ifna1 and 'id="about"' in ifna1
 
 
 def test_the_shape_and_uniprot_sentence_move_into_the_header(science_on, monkeypatch):
