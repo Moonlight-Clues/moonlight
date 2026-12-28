@@ -913,6 +913,15 @@ def test_departments_file_lists_sixteen_with_disease_ids():
     assert "Shreshth" not in flat and "Kashish" not in flat
 
 
+def test_protein_science_export_stays_listed_only():
+    """SCI3d: the published dataset keeps one object per listed protein with a For scientists row."""
+    source = (ROOT / "scripts" / "build_zenodo_export.py").read_text(encoding="utf-8")
+    start = source.index("def write_protein_science")
+    body = source[start:source.index("\ndef ", start + 1)]
+    assert "protein_page.is_listed(row)" in body
+    assert "protein_science.jsonl.gz holds one object per listed protein with a For scientists row." in source
+
+
 def test_science_object_is_the_box_and_row_5_is_absent():
     """As the For scientists box shows it. Medicines that are not approved (row 5) are absent."""
     from moonlight import science_box
