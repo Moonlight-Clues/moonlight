@@ -36,6 +36,7 @@ const MEASURE = `(() => {
   const c = s && s.querySelector('canvas');
   const key = document.getElementById('shape-3d-key');
   const out = { open: !!(d && d.open), gold: s ? s.getAttribute('data-gold') : null,
+                atoms: s ? s.getAttribute('data-atoms') : null,
                 describedBy: s ? s.getAttribute('aria-describedby') : '',
                 key: !!key && key.getClientRects().length > 0 && getComputedStyle(key).display !== 'none' };
   if (!c || !c.width) return out;
