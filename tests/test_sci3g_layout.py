@@ -14,6 +14,7 @@ Print still shows the sheet. No network.
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 
@@ -193,13 +194,69 @@ function drawnBounds(canvas) {
       const canvas = document.querySelector("canvas.ps-live");
       const zoom = document.querySelector(".ps-open");
       const pic = document.querySelector(".ps-pic");
+      const crop = document.querySelector(".ps-crop") || pic;
+      function textBox(el) {
+        if (!el) return null;
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const rects = [...range.getClientRects()];
+        const r = rects[0] || range.getBoundingClientRect();
+        return { t: r.top, b: r.bottom, l: r.left, r: r.right };
+      }
+      const heads = [...document.querySelectorAll(".sci-head")].map(head => {
+        const h = head.querySelector("h3");
+        const link = head.querySelector(".sci-more-link");
+        return {
+          heading: h ? h.textContent.trim() : "",
+          link: link ? link.textContent.trim() : "",
+          h: textBox(h),
+          a: textBox(link),
+          sameLine: !!(h && link && link.getBoundingClientRect().top < h.getBoundingClientRect().bottom - 1),
+        };
+      }).filter(one => one.link);
+      const sites = [...document.querySelectorAll(".sci-site")].filter(r => r.querySelector(".sci-site-acids")).map(r => {
+        const name = r.querySelector(".sci-site-name").getBoundingClientRect();
+        const acids = r.querySelector(".sci-site-acids").getBoundingClientRect();
+        const sheet = document.querySelector(".sci-sheet").getBoundingClientRect();
+        return { gap: acids.left - name.right, acidsRight: acids.right, sheetRight: sheet.right, nameLeft: name.left };
+      });
+      const acidsHead = document.querySelector(".sci-acids-lab");
+      const firstAcids = document.querySelector(".sci-site-acids");
+      const idLink = document.querySelector(".sci-table td:first-child a");
+      const printBtn = document.querySelector(".sci3g-actions .new-search, #page-actions .new-search");
+      const view3d = document.querySelector("#shape-3d-open");
+      const viewFace = document.querySelector("#shape-3d-open .s3d-face") || view3d;
       return {
         name, width, mode,
-        tiles, kickers, tissues, tableRows,
+        tiles, kickers, tissues, tableRows, heads, sites,
+        acidsHead: acidsHead && firstAcids ? {
+          headLeft: acidsHead.getBoundingClientRect().left,
+          acidsLeft: firstAcids.getBoundingClientRect().left,
+          headAlign: getComputedStyle(acidsHead).textAlign,
+        } : null,
+        idTap: idLink ? idLink.getBoundingClientRect().height : 0,
+        caption: box(document.querySelector(".ps figcaption")),
+        crop: box(crop),
+        view3d: box(view3d),
+        viewFace: viewFace ? {
+          border: getComputedStyle(viewFace).borderTopWidth,
+          radius: getComputedStyle(viewFace).borderTopLeftRadius,
+          minH: viewFace.getBoundingClientRect().height,
+        } : null,
+        printBtn: printBtn && printBtn.getBoundingClientRect().height ? {
+          t: printBtn.getBoundingClientRect().top,
+          b: printBtn.getBoundingClientRect().bottom,
+          border: getComputedStyle(printBtn).borderTopWidth,
+          radius: getComputedStyle(printBtn).borderTopLeftRadius,
+          h: printBtn.getBoundingClientRect().height,
+        } : null,
+        newSearch: box(document.querySelector("#page-actions .new-search")),
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
         headBottom: box(document.querySelector(".prot-head")),
-        actions: box(document.querySelector("#page-actions")),
+        actions: box(document.querySelector(".sci3g-actions")) && document.querySelector(".sci3g-actions").getBoundingClientRect().height
+          ? box(document.querySelector(".sci3g-actions"))
+          : box(document.querySelector("#page-actions")),
         uniprot: box(document.querySelector("#uniprot")),
         descWidth: document.querySelector("#uniprot") ? document.querySelector("#uniprot").getBoundingClientRect().width : 0,
         heroWidth: document.querySelector(".prot-hero") ? document.querySelector(".prot-hero").getBoundingClientRect().width : 0,
@@ -254,12 +311,31 @@ def test_cautions_and_safety_line_are_unchanged(science_on):
     assert "Binding sites" in sheet
 
 
+def test_picture_box_is_fixed_in_the_served_html_and_sci3g_has_no_frame_loop(science_on):
+    page = _page(HTR3A)
+    # SCI3g must not scan the canvas or resize the box after load.
+    assert "getImageData" not in page
+    assert "n++<720" not in page
+    assert "SCI3G_JS" not in page
+    pic = re.search(r'<div class="ps-pic"[^>]*>', page)
+    assert pic, "HTR3A's header has a picture box"
+    tag = pic.group(0)
+    assert "width:" in tag and "height:" in tag, tag
+    # The still is cropped from the same box, in the HTML, so scripts off matches scripts on.
+    assert "--sci3g-w:" in tag and "--sci3g-h:" in tag, tag
+
+
 def test_science_layout_at_1440_390_and_320(tmp_path, science_on):
     node = _node()
     drawn = {
         "htr3a": (_page(HTR3A), [1440, 390, 320], ["light", "dark"]),
         "lamb4": (_page(LAMB4), [1440, 390], ["light"]),
-        "erbb2": (r2.erbb2_page(tab="science"), [1440], ["light"]),
+        "erbb2": (r2.erbb2_page(tab="science"), [1440, 390], ["light"]),
+        "dpm1": (_page({
+            "symbol": "DPM1", "id": "ENSG00000000419", "uniprot": "O60762", "slug": "dpm1",
+            "name": "dolichyl-phosphate mannosyltransferase subunit 1, catalytic",
+            "sentence": "Catalytic subunit of the dolichol-phosphate mannose synthase complex.",
+        }), [1440, 390], ["light"]),
     }
     files = []
     for name, (page, widths, modes) in drawn.items():
@@ -287,20 +363,45 @@ def test_science_layout_at_1440_390_and_320(tmp_path, science_on):
         for tile in same_row:
             assert abs(tile["labBottom"] - science["labBottom"]) <= 2, (where, tile, science)
 
-        if seen["uniprot"] and seen["actions"] and seen["width"] >= 541:
+        if seen["caption"] and seen["uniprot"] and seen["actions"]:
+            # Name, full name, description, caption, buttons, tabs.
+            assert seen["caption"]["t"] >= seen["uniprot"]["b"] - 1, (where, seen["caption"], seen["uniprot"])
+            assert seen["actions"]["t"] >= seen["caption"]["b"] - 1, (where, seen["actions"], seen["caption"])
+            assert seen["caption"]["l"] <= seen["uniprot"]["l"] + 2, (where, seen["caption"], seen["uniprot"])
+        elif seen["uniprot"] and seen["actions"] and seen["width"] >= 541:
             gap = seen["actions"]["t"] - seen["uniprot"]["b"]
             assert gap <= 28, (where, gap, seen["uniprot"], seen["actions"])
-            if seen["shape"] and seen["shape"]["h"] > (seen["headBottom"]["h"] + 40):
-                assert seen["actions"]["t"] < seen["shape"]["b"] - 8, (where, seen["actions"], seen["shape"])
 
         if seen["name"] == "htr3a" and seen["drawn"] and seen["zoom"] and seen["pic"]:
             drawn_box, zoom, pic = seen["drawn"], seen["zoom"], seen["pic"]
-            # Button stays on the drawing's corner: the cropped box is the drawing, so the
-            # button sits on that box, and the drawing fills it.
-            assert abs(zoom["b"] - pic["b"]) <= 2, (where, zoom, pic)
-            assert abs(zoom["r"] - pic["r"]) <= 2, (where, zoom, pic)
-            assert drawn_box["b"] >= pic["t"] + 8, (where, drawn_box, pic)
-            assert pic["h"] < 180, (where, pic)
+            crop = seen["crop"] or pic
+            if seen["width"] >= 1440:
+                # Button stays on the drawing's corner: the cropped box is the drawing.
+                assert abs(zoom["b"] - pic["b"]) <= 2, (where, zoom, pic)
+                assert abs(zoom["r"] - pic["r"]) <= 2, (where, zoom, pic)
+                assert pic["h"] < 180, (where, pic)
+            if seen["width"] <= 390:
+                # Phone: the drawing is at least 56px tall, and the zoom sits beside it.
+                assert crop["h"] >= 56, (where, crop)
+                overlap_w = min(zoom["r"], crop["r"]) - max(zoom["l"], crop["l"])
+                overlap_h = min(zoom["b"], crop["b"]) - max(zoom["t"], crop["t"])
+                assert overlap_w <= 1 or overlap_h <= 1, (where, zoom, crop)
+            assert drawn_box["b"] > crop["t"] + 4 and drawn_box["t"] < crop["b"] - 4, (where, drawn_box, crop)
+            assert drawn_box["t"] >= crop["t"] - 2 and drawn_box["b"] <= crop["b"] + 2, (where, drawn_box, crop)
+
+        if seen["name"] in ("htr3a", "erbb2") and seen["view3d"] and seen["pic"] and seen["actions"]:
+            if seen["width"] >= 1440:
+                # View in 3D stays under the drawing, not on the Print row.
+                assert seen["view3d"]["t"] >= seen["pic"]["b"] - 2, (where, seen["view3d"], seen["pic"])
+                assert abs(seen["view3d"]["r"] - seen["pic"]["r"]) <= 8, (where, seen["view3d"], seen["pic"])
+                assert seen["view3d"]["b"] <= seen["actions"]["t"] + 4, (where, seen["view3d"], seen["actions"])
+            if seen["width"] <= 390 and seen["printBtn"]:
+                # View in 3D joins Print, Share and New search, in that row's button style.
+                assert seen["view3d"]["l"] < seen["pic"]["l"] - 4, (where, seen["view3d"], seen["pic"])
+                assert seen["view3d"]["t"] >= seen["actions"]["t"] - 2, (where, seen["view3d"], seen["actions"])
+                assert seen["view3d"]["t"] <= seen["actions"]["b"] + 2, (where, seen["view3d"], seen["actions"])
+                assert seen["viewFace"]["border"] == seen["printBtn"]["border"], (where, seen["viewFace"], seen["printBtn"])
+                assert seen["viewFace"]["minH"] >= 44, (where, seen["viewFace"])
         if seen["name"] == "htr3a" and seen["width"] >= 1440:
             head = seen["headBottom"]
             pic = seen["pic"]
@@ -310,10 +411,27 @@ def test_science_layout_at_1440_390_and_320(tmp_path, science_on):
 
         if seen["name"] == "htr3a" and seen["tableRows"] and seen["width"] >= 1440:
             for row in seen["tableRows"]:
-                assert row["h"] <= 48, (where, row)
+                assert row["h"] <= 36, (where, row)
                 assert row["methodLeft"] - row["idRight"] <= 24, (where, row)
                 assert row["acidsLeft"] - row["methodRight"] <= 28, (where, row)
                 assert row["tableWidth"] < 420, (where, row)
+        if seen["name"] == "htr3a" and seen["width"] <= 390 and seen["idTap"]:
+            assert seen["idTap"] >= 44, (where, seen["idTap"])
+
+        for head in seen["heads"]:
+            if not head["sameLine"] or not head["h"] or not head["a"]:
+                continue
+            assert head["sameLine"], (where, head)
+            assert abs(head["h"]["b"] - head["a"]["b"]) <= 3, (where, head)
+
+        if seen["sites"]:
+            for site in seen["sites"]:
+                assert site["gap"] <= 28, (where, site)
+                if seen["width"] >= 1440:
+                    assert site["sheetRight"] - site["acidsRight"] >= 40, (where, site)
+            if seen["acidsHead"]:
+                assert abs(seen["acidsHead"]["headLeft"] - seen["acidsHead"]["acidsLeft"]) <= 4, (where, seen["acidsHead"])
+                assert seen["acidsHead"]["headAlign"] in ("left", "start"), (where, seen["acidsHead"])
 
         # Left labels exist as a left column above 640px; on a phone the row stacks.
         if seen["width"] > 640:
