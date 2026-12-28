@@ -23,8 +23,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 import test_r2protein_protein_page as r2
-from moonlight import (api, description_credits, guide_page, investors, protein_page, protein_science, protein_shape,
-                       science_box, shape3d)
+from moonlight import (api, description_credits, guide_page, investors, protein_page, protein_pathways, protein_science,
+                       protein_shape, science_box, shape3d)
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 COUNTS = {"diseases": 4321, "medicines": 1234, "proteins": 56}
@@ -139,7 +139,8 @@ def test_no_number_in_that_section_is_typed_into_the_code():
 
 # ------------------------------------------------------------------ 2. the fold
 
-# 892 proteins with a row and 10 or fewer sites, each box with and without its buttons: main 707ba395's bytes.
+# 892 listed proteins with a row and 10 or fewer sites, each box with and without its buttons: main 707ba395's bytes.
+# SCI3d: the hash stays on those listed boxes. The pathways file still names those 994 listed proteins.
 UNCHANGED = (892, "89544b720772519752010833c715509ade46578347c107f0bb156902dbadf772")
 
 
@@ -188,10 +189,11 @@ def test_the_opener_s_number_is_the_number_of_sites(on, slug, n):
 
 def test_10_or_fewer_is_byte_for_byte_as_before(on):
     rows, ids = protein_science._document()["proteins"], protein_science._ids_by_slug()
+    listed = set(protein_pathways._document()["proteins"])  # the 994 listed proteins that already had a science row
     seen, many = hashlib.sha256(), 0
     for slug in sorted(ids):
         row = rows.get(ids[slug])
-        if not row or len(science_box.shown_sites(row)) > 10:
+        if not row or ids[slug] not in listed or len(science_box.shown_sites(row)) > 10:
             continue
         many += 1
         for length in (None, row["length"]):

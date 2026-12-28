@@ -6,7 +6,7 @@ site is a two-protein-and-one-more proteins.sqlite built in a temp folder, the s
 
 1. either switch off: the tools/list entry and the get_protein answers are as on main
 2. both on: ERBB2 with section "science" has the panel's address and data; the text answer is SCI1f's, byte for byte
-3. both on: HTT (science null) and ERBB2 with no section get no panel _meta
+3. both on: IFNA1 (science null) and ERBB2 with no section get no panel _meta
 4. resources/list has science-1.html; resources/read gives text/html;profile=mcp-app; csp is {}
 5. every link in the panel goes to one of science_box.ALLOWED_HOSTS
 6. a real browser at 320 and 390, ERBB2 with every fold open: no sideways scroll, every tap target 44px or more
@@ -32,7 +32,7 @@ from moonlight import (api, data_json, mcp_server, protein_page, protein_science
                        protein_shape, science_box)
 
 APP = "MCP_APP_ENABLED"
-ERBB2, HTT, TP53 = "ENSG00000141736", "ENSG00000197386", "ENSG00000141510"
+ERBB2, HTT, TP53, IFNA1 = "ENSG00000141736", "ENSG00000197386", "ENSG00000141510", "ENSG00000197919"
 URI = "ui://moonlight/app/science-1.html"
 KEY = "moonlight/app"
 TOOL = "moonlight_get_protein"
@@ -66,7 +66,8 @@ def _proteins(path):
     con.executemany("insert into protein values (?, ?, ?, ?, ?, ?)",
                     [(ERBB2, "erbb2", "ERBB2", "receptor tyrosine-protein kinase erbB-2", None, "listed"),
                      (HTT, "htt", "HTT", "huntingtin", None, "listed"),
-                     (TP53, "tp53", "TP53", "cellular tumor antigen p53", None, "unlisted")])
+                     (TP53, "tp53", "TP53", "cellular tumor antigen p53", None, "unlisted"),
+                     (IFNA1, "ifna1", "IFNA1", "interferon alpha-1/13", None, "unlisted")])
     con.commit()
     con.close()
     return protein_page.Proteins.open(path)
@@ -120,7 +121,8 @@ def built(monkeypatch, app, science, on_main=False):
 
 
 CALLS = (("ERBB2", {"section": "science"}), ("ERBB2", {}), ("HTT", {"section": "science"}), ("HTT", {}),
-         ("TP53", {"section": "science"}), ("ERBB2", {"section": "medicines"}), ("zzqx", {"section": "science"}))
+         ("TP53", {"section": "science"}), ("IFNA1", {"section": "science"}), ("IFNA1", {}),
+         ("ERBB2", {"section": "medicines"}), ("zzqx", {"section": "science"}))
 
 
 def seen(made, calls=CALLS, uris=()):
@@ -196,12 +198,12 @@ def test_both_on_no_panel_for_null_science_or_other_calls(site):
     mcp_server.forget()
     api.forget_answers()
     main = seen(built(site, True, True, on_main=True))
-    for label in ("HTT {'section': 'science'}", "ERBB2 {}", "HTT {}", "TP53 {'section': 'science'}",
+    for label in ("IFNA1 {'section': 'science'}", "ERBB2 {}", "IFNA1 {}",
                   "ERBB2 {'section': 'medicines'}", "zzqx {'section': 'science'}"):
         assert on["calls"][label] == main["calls"][label], label
         assert "ui" not in (on["calls"][label].get("_meta") or {}), label
         assert KEY not in (on["calls"][label].get("_meta") or {}), label
-    assert json.loads(on["calls"]["HTT {'section': 'science'}"]["content"][0]["text"])["science"] is None
+    assert json.loads(on["calls"]["IFNA1 {'section': 'science'}"]["content"][0]["text"])["science"] is None
 
 
 # ---------------------------------------------------------------- 4. the resource

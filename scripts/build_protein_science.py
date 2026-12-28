@@ -1,4 +1,4 @@
-"""Ticket SCI1a (MAIN 14). Build protein_science.sqlite: UniProt's facts for each listed protein.
+"""Ticket SCI1a (MAIN 14), widened by SCI3d. Build protein_science.sqlite: UniProt's facts for each protein page.
 
     python scripts/build_protein_science.py download [--file uniprot_sprot_human.dat.gz] [--pin F]
     python scripts/build_protein_science.py build    [--proteins moonlight/proteins.sqlite]
@@ -20,17 +20,18 @@ pinned address and keeps the file only when it is the pinned one. EBI keeps this
 so once UniProt publishes its next release the address answers a different file, and the pin must be moved by a
 ticket.
 
-Which proteins: the listed ones (proteins.sqlite level 'listed', 998 on Open Targets 26.12) whose Open Targets id
-has exactly one accession in protein_uniprot.json "ids". The join is on that accession, the entry's primary one
-(its first AC). No row for:
+Which proteins: every protein page (proteins.sqlite, listed and unlisted, 12,578 on Open Targets 26.12) whose
+Open Targets id has exactly one accession in protein_uniprot.json "ids". The join is on that accession, the
+entry's primary one (its first AC). Ticket SCI3d: the same rule as SCI1a, now for every page, not listed only.
+No row for:
 
     a protein in protein_uniprot.json more_than_one      not guessed (counted: no_row_more_than_one)
     a protein with no accession there (EPHB6, IGHG3)      counted: no_row_no_accession
     an accession that is not an entry's primary one       counted: no_row_not_in_file
-    an unlisted protein (TP53, TTN on 26.12)              not read
 
-Two listed proteins may name the same accession (HBA1 and HBA2, P69905; SMN1 and SMN2; the two IL3RA genes):
-each has exactly one, so each gets a row with that entry's facts (counted: shared_accession).
+Two proteins may name the same accession (HBA1 and HBA2, P69905; SMN1 and SMN2; the two IL3RA genes):
+each has exactly one, so each gets a row with that entry's facts (counted: shared_accession). IFNA1 and IFNA13
+both name P01562, which is not that entry's primary accession, so neither gets a row.
 
 Each row (table protein):
 
@@ -322,14 +323,17 @@ def one_or_none(ids: List[str]) -> Optional[str]:
 
 # ------------------------------------------------------------------ the build
 
-def _listed(proteins: pathlib.Path) -> (str, List[str]):
+def _pages(proteins: pathlib.Path) -> (str, List[str], int, int):
+    """Every protein page: Open Targets release, ids, listed count, unlisted count."""
     con = sqlite3.connect(f"{pathlib.Path(proteins).resolve().as_uri()}?mode=ro", uri=True)
     try:
         record = dict(con.execute("select key, value from build"))
-        ids = [r[0] for r in con.execute("select id from protein where level = ? order by id", (LISTED,))]
+        rows = list(con.execute("select id, level from protein order by id"))
     finally:
         con.close()
-    return record.get("release", ""), ids
+    ids = [r[0] for r in rows]
+    listed = sum(1 for r in rows if r[1] == LISTED)
+    return record.get("release", ""), ids, listed, len(ids) - listed
 
 
 def _open(path: pathlib.Path) -> TextIO:
@@ -365,7 +369,7 @@ def build(proteins: pathlib.Path, uniprot_ids: pathlib.Path, uniprot_file: pathl
           pin: Optional[dict] = None, log: Callable[[str], None] = print) -> Dict[str, str]:
     pin = pin if pin is not None else json.loads(DEFAULT_PIN.read_text(encoding="utf-8"))
     accessions = json.loads(pathlib.Path(uniprot_ids).read_text(encoding="utf-8"))
-    release, listed = _listed(proteins)
+    release, pages, listed, unlisted = _pages(proteins)
     for name, found in (("proteins.sqlite", release), ("protein_uniprot.json", accessions["release"])):
         if found != pin["open_targets_release"]:
             raise BuildError(f"{name} is Open Targets {found}; the pin is for {pin['open_targets_release']}")
@@ -373,7 +377,7 @@ def build(proteins: pathlib.Path, uniprot_ids: pathlib.Path, uniprot_file: pathl
 
     wanted: Dict[str, List[str]] = {}  # accession -> protein ids (HBA1 and HBA2 share P69905)
     no_accession = more_than_one = 0
-    for protein_id in listed:
+    for protein_id in pages:
         accession = accessions["ids"].get(protein_id)
         if accession is not None:
             wanted.setdefault(accession, []).append(protein_id)
@@ -391,7 +395,7 @@ def build(proteins: pathlib.Path, uniprot_ids: pathlib.Path, uniprot_file: pathl
     not_in_file = sorted(set(wanted) - found)
 
     record = {
-        "ticket": "SCI1a",
+        "ticket": "SCI3d",
         "open_targets_release": pin["open_targets_release"],
         "uniprot_source": pin["source"],
         "uniprot_release": pin["release"],
@@ -399,7 +403,9 @@ def build(proteins: pathlib.Path, uniprot_ids: pathlib.Path, uniprot_file: pathl
         "uniprot_url": pin["url"],
         "uniprot_sha256": pin["sha256"],
         "licence": pin["licence"],
-        "listed": str(len(listed)),
+        "pages": str(len(pages)),
+        "listed": str(listed),
+        "unlisted": str(unlisted),
         "rows": str(len(rows)),
         "no_row_no_accession": str(no_accession),
         "no_row_more_than_one": str(more_than_one),
@@ -414,7 +420,7 @@ def build(proteins: pathlib.Path, uniprot_ids: pathlib.Path, uniprot_file: pathl
         "sites": str(sum(len(e["sites"]) for e in rows.values())),
     }
     write(out, rows, record)
-    log(f"protein_science: listed {record['listed']}, rows {record['rows']}; no row: no accession "
+    log(f"protein_science: pages {record['pages']}, listed {record['listed']}, rows {record['rows']}; no row: no accession "
         f"{no_accession}, more than one {more_than_one}, not in file {record['no_row_not_in_file']}")
     return record
 
@@ -459,7 +465,7 @@ def export(sqlite_path: pathlib.Path, out: pathlib.Path, pin_path: pathlib.Path)
     temporary.write_bytes(data)
     os.replace(temporary, out)
     pin = json.loads(pathlib.Path(pin_path).read_text(encoding="utf-8"))
-    pin["committed"] = {"ticket": "SCI1b", "path": f"moonlight/{out.name}",
+    pin["committed"] = {"ticket": "SCI3d", "path": f"moonlight/{out.name}",
                         "sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data)}
     pathlib.Path(pin_path).write_text(json.dumps(pin, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return pin["committed"]

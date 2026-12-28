@@ -1,16 +1,17 @@
 """Ticket SCI1a (MAIN 14). The science build file, protein_science.sqlite.
 
 scripts/build_protein_science.py reads UniProt's human reviewed file (Swiss-Prot, Homo sapiens), pinned by
-release, address, size and sha256 in moonlight/protein_science_pin.json, and writes one row per listed protein
-(proteins.sqlite level 'listed') whose Open Targets id has exactly one accession in protein_uniprot.json "ids".
-A protein in more_than_one, or with no accession (EPHB6, IGHG3), gets no row. An unlisted protein gets no row.
+release, address, size and sha256 in moonlight/protein_science_pin.json, and writes one row per protein page
+(listed or unlisted) whose Open Targets id has exactly one accession in protein_uniprot.json "ids".
+A protein in more_than_one, or with no accession (EPHB6, IGHG3), gets no row. Ticket SCI3d: unlisted pages
+are read too.
 
 Each row: the ids (UniProt, Ensembl from Open Targets, HGNC, AlphaFold), length, mass, at most 5 PDB structures
 (SCI0: sharpest resolution first, those with no resolution last, then PDB id A to Z) with structures_total,
 and every binding site and active site.
 
-The worked examples are HBB, TP53 and TTN. On Open Targets 26.12 only HBB is listed, so (MAIN 14, option 2)
-TP53 and TTN are checked through the parser alone, and the build gives them no row.
+The worked examples are HBB, TP53 and TTN. Ticket SCI3d: the build gives a row to every page with one
+accession, so TP53 and TTN get a row as well as HBB.
 
 "Equal UniProt's pinned file": fixtures/sci1a/entries.dat.gz holds the three entries cut byte for byte from the
 pinned file; fixtures/sci1a/uniprot_rest_2026_04.json.gz is UniProt's own JSON of the same three entries, same
@@ -203,22 +204,22 @@ def _rows(path: pathlib.Path):
         con.close()
 
 
-def test_only_hbb_gets_a_row(built):
+def test_hbb_tp53_and_ttn_get_a_row(built):
     out, record = built
     rows = _rows(out)
-    assert [r["protein_id"] for r in rows["protein"]] == [HBB[0]]
+    assert sorted(r["protein_id"] for r in rows["protein"]) == sorted([HBB[0], TP53[0], TTN[0]])
     for table in ("structure", "site"):
-        assert {r["protein_id"] for r in rows[table]} == {HBB[0]}
-    assert record["listed"] == "4" and record["rows"] == "1"
+        assert {r["protein_id"] for r in rows[table]} == {HBB[0], TP53[0], TTN[0]}
+    assert record["listed"] == "4" and record["pages"] == "6" and record["rows"] == "3"
     assert record["no_row_no_accession"] == "2"         # EPHB6, IGHG3
     assert record["no_row_more_than_one"] == "1"        # GNAS
     assert record["no_row_not_in_file"] == "0"
 
 
-def test_tp53_and_ttn_get_no_row(built):
+def test_tp53_and_ttn_get_a_row_and_proteins_with_no_accession_do_not(built):
     out, _ = built
     stored = {r["protein_id"] for r in _rows(out)["protein"]}
-    assert TP53[0] not in stored and TTN[0] not in stored
+    assert TP53[0] in stored and TTN[0] in stored
     assert EPHB6 not in stored and IGHG3 not in stored
 
 
@@ -226,17 +227,20 @@ def test_the_hbb_row_equals_uniprot(built):
     out, _ = built
     rows = _rows(out)
     wanted = _from_rest(HBB[1])
-    assert rows["protein"] == [{
+    hbb = next(r for r in rows["protein"] if r["protein_id"] == HBB[0])
+    assert hbb == {
         "protein_id": HBB[0], "uniprot_id": HBB[1], "hgnc_id": "HGNC:4827", "alphafold_id": "P68871",
         "length": wanted["length"], "mass": wanted["mass"], "structures_total": len(wanted["structures"]),
-    }]
+    }
     kept = _kept_from_rest(wanted["structures"])
-    assert [(r["rank"], r["pdb_id"], r["method"], r["resolution"], json.loads(r["chains"])) for r in rows["structure"]] \
+    hbb_structures = [r for r in rows["structure"] if r["protein_id"] == HBB[0]]
+    assert [(r["rank"], r["pdb_id"], r["method"], r["resolution"], json.loads(r["chains"])) for r in hbb_structures] \
         == [(n, s["pdb_id"], s["method"], s["resolution"], s["chains"]) for n, s in enumerate(kept, start=1)]
-    stored_sites = [{k: v for k, v in r.items() if k not in ("protein_id", "n", "location")} for r in rows["site"]]
+    hbb_sites = [r for r in rows["site"] if r["protein_id"] == HBB[0]]
+    stored_sites = [{k: v for k, v in r.items() if k not in ("protein_id", "n", "location")} for r in hbb_sites]
     assert stored_sites == wanted["sites"]
-    assert [r["n"] for r in rows["site"]] == list(range(1, len(wanted["sites"]) + 1))
-    assert [r["location"] for r in rows["site"]] == ["2", "3", "64", "83", "93", "144"]
+    assert [r["n"] for r in hbb_sites] == list(range(1, len(wanted["sites"]) + 1))
+    assert [r["location"] for r in hbb_sites] == ["2", "3", "64", "83", "93", "144"]
 
 
 def test_the_record_names_the_pinned_file(built):
@@ -319,7 +323,7 @@ def test_two_proteins_with_one_shared_accession_each_get_a_row(tmp_path):
     assert len(stored["structure"]) == 10 and len(stored["site"]) == 12
 
 
-def test_every_listed_protein_is_counted_once(built):
+def test_every_protein_page_is_counted_once(built):
     _, record = built
-    assert int(record["listed"]) == sum(int(record[k]) for k in
-                                        ("rows", "no_row_no_accession", "no_row_more_than_one", "no_row_not_in_file"))
+    assert int(record["pages"]) == sum(int(record[k]) for k in
+                                       ("rows", "no_row_no_accession", "no_row_more_than_one", "no_row_not_in_file"))

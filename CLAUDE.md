@@ -307,7 +307,7 @@ Where things really live today (the six steps above are the idea; this is the co
   just built, so a protein page can never disagree with them. Its addresses
   are pinned in moonlight/protein_addresses.json.
 - Protein science (tickets SCI1a and SCI1b, MAIN 14, behind SCIENTIST_VIEW_ENABLED): scripts/build_protein_science.py
-  builds each listed protein's UniProt facts (ids, length, mass, at most 5 PDB structures, binding and active sites)
+  builds each protein page's UniProt facts (ids, length, mass, at most 5 PDB structures, binding and active sites)
   from UniProt's human reviewed file, release 2026_04 (CC BY 4.0), pinned in protein_science_pin.json; it was run
   once and its result committed as moonlight/protein_science.json.gz (`build`, then `export`), whose sha256 and size
   are the pin's "committed" entry. Nothing downloads UniProt at image build. protein_science.py reads that file,

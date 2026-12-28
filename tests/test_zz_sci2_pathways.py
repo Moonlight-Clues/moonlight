@@ -221,8 +221,9 @@ def test_the_real_pages(on):
 
 def test_every_page_with_the_box_and_how_many_gain_each_part():
     boxes = protein_science._document()["proteins"]
-    assert set(protein_pathways._document()["proteins"]) == set(boxes) and len(boxes) == 994
-    facts = [protein_pathways.facts_for(i) for i in boxes]
+    pathways = protein_pathways._document()["proteins"]
+    assert set(pathways) <= set(boxes) and len(pathways) == 994 and len(boxes) == 12207
+    facts = [protein_pathways.facts_for(i) for i in pathways]
     assert sum(box.has_pathways(f) for f in facts) == 968
     assert sum(box.has_counts(f) for f in facts) == 938                 # 940 with figures, less S1PR4 and SSTR5
     assert sum(f["lof"] is not None for f in facts) == 940
