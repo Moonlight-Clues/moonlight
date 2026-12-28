@@ -48,8 +48,8 @@ BOXES = ("Approved for a narrower disease: medicines approved for a kind of this
          "proteins; medicines not approved anywhere yet; medicines found only on ClinicalTrials.gov.",
          "On New clues: clues that push the opposite way to the approved medicines sit in a folded box at the bottom.")
 PROTEIN = ("View in 3D opens the shape so you can turn it.",
-           "For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its "
-           "binding sites.",
+           "For scientists is a tab with the protein's ids, its size, structures measured in a lab, and its "
+           "binding sites.",  # SCI3c (MAIN 18, 28 Dec 2026): tab, not closed box
            "Show on the shape marks the site in gold.")
 DEPARTMENTS = ("Departments groups diseases the way a hospital does, such as Cardiology. Each department page counts its "
                "diseases with an approved medicine and with a recruiting trial. A disease page says which department it "
@@ -145,7 +145,8 @@ def test_the_parts_and_their_headings(page):
 
 def test_the_links_go_where_they_say(page):
     for href, name in (("/add", "Add"), ("/trials", "Trials"), ("/expanded-access", "Expanded access"),
-                       ("/departments", "Departments"), ("/changes", "All changes")):
+                       ("/departments", "Departments"), ("/changes", "All changes"),
+                       ("/protein/erbb2?box=science", "For scientists")):  # SCI3c
         assert page.count(f'<a class="gp-in" href="{href}">{name}</a>') == 1
 
 
@@ -240,5 +241,5 @@ def test_browser_folds(seen):
 
 def test_browser_nothing_runs_off_the_page_and_every_new_link_is_a_44_px_tap(seen):
     assert seen["sideways"] == {"320": False, "390": False, "1280": False}
-    assert min(seen["taps"]) >= 44 and len(seen["taps"]) == 5
+    assert min(seen["taps"]) >= 44 and len(seen["taps"]) == 6  # SCI3c: For scientists is a sixth Guide link
     assert seen["errors"] == []

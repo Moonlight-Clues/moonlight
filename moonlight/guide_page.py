@@ -157,8 +157,11 @@ PROTEIN_LINES = (
     "The picture is a computer prediction.",
 )
 PROTEIN_VIEW = "View in 3D opens the shape so you can turn it."  # GUIDE1
-PROTEIN_SCIENCE = (  # GUIDE1: only with the scientist view on
-    "For scientists is a closed box with the protein's ids, its size, structures measured in a lab, and its binding "
+# Ticket SCI3c (MAIN 18, 28 Dec 2026): "For scientists" is a tab, linked to the ERBB2 example.
+# GUIDE1: only with the scientist view on. MAIN confirms Shreshth's signature on the new sentence before merge.
+PROTEIN_SCIENCE_EXAMPLE = "/protein/erbb2?box=science"
+PROTEIN_SCIENCE = (
+    "{link} is a tab with the protein's ids, its size, structures measured in a lab, and its binding "
     "sites.",
     "Show on the shape marks the site in gold.",
 )
@@ -200,6 +203,7 @@ SOURCES = (
     ("ClinicalTrials.gov", "Trials and recruiting status",
      'Terms: <a href="https://clinicaltrials.gov/about-site/terms-conditions">ClinicalTrials.gov terms and conditions</a>.'),
     ("ChEMBL", "Molecule structures for drawings", "Drawn by Moonlight from ChEMBL data (CC BY-SA 3.0)."),
+    # SCI3c: these two credits stay here when they leave the protein page. Both CC BY 4.0.
     ("UniProt", "What each protein does", "Written by UniProt, read through Open Targets. CC BY 4.0."),
     ("HGNC", "Protein symbols and names", "CC0 1.0."),  # SRC2: the licence's full name
     ("AlphaFold", "Predicted protein shapes",
@@ -560,8 +564,12 @@ def _medicine() -> str:
 
 
 def _protein(science_on: bool = False) -> str:
+    science = ()
+    if science_on:
+        science = (PROTEIN_SCIENCE[0].format(
+            link=_link(PROTEIN_SCIENCE_EXAMPLE, "For scientists")), PROTEIN_SCIENCE[1])
     return _part(PROTEIN_PART, PROTEIN_TITLE,
-                 _lines([*PROTEIN_LINES, PROTEIN_VIEW, *(PROTEIN_SCIENCE if science_on else ())]))
+                 _lines([*PROTEIN_LINES, PROTEIN_VIEW, *science]))
 
 
 def _limits() -> str:
