@@ -31,7 +31,8 @@ def test_tp53_is_pinned_to_its_file():
 def test_pinned_count_matches_the_files_in_the_folder():
     files = {p.name[:-len(".csv.gz")] for p in SHAPES.glob("*.csv.gz")}
     accessions = set(_pinned().values())
-    assert accessions == files
+    # Ticket SCI3f: the 968 committed files stay in git; the other pinned accessions arrive at image build.
+    assert len(files) == 968 and files <= accessions
     line = re.search(r"^This folder holds ([0-9,]+) files named", (SHAPES / "CREDIT.txt").read_text(encoding="utf-8"),
                      re.M)
     assert line and int(line.group(1).replace(",", "")) == len(files)

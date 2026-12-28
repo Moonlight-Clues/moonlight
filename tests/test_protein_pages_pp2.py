@@ -493,11 +493,15 @@ def test_shipped_shape_files_are_exactly_the_pinned_ones():
     pinned = json.loads((ROOT / "moonlight" / "protein_shape_ids.json").read_text())
     ids = pinned["ids"]
     files = sorted(p.name for p in (ROOT / "moonlight" / "protein_shapes").glob("*.csv.gz"))
-    assert files == sorted({f"{acc}.csv.gz" for acc in ids.values()})
+    # Ticket SCI3f: git keeps the 968 committed files. The other pinned accessions arrive at image build.
+    assert len(files) == 968
+    assert set(files) <= {f"{acc}.csv.gz" for acc in ids.values()}
     # Two genes may make one protein (SMN1 and SMN2, HBA1 and HBA2, the X and Y copies of IL3RA):
     # Open Targets then gives both the same Swiss-Prot accession, and they share the file.
     shared = {acc for acc in ids.values() if list(ids.values()).count(acc) > 1}
-    assert shared <= {"Q16637", "P69905", "P26951", "Q92843"}
+    # Ticket SCI3f: science proteins that share one Swiss-Prot accession share the file.
+    assert shared == {"O15266", "P0DN86", "P26951", "P51809", "P62805", "P62807", "P69905",
+                      "P84243", "Q02325", "Q16637", "Q92843", "Q9BQ83", "Q9H3K6"}
     addresses = json.loads((ROOT / "moonlight" / "protein_addresses.json").read_text())["slugs"]
     assert set(ids) <= set(addresses)
     assert pinned["release"] == json.loads((ROOT / "moonlight" / "ot_pin.json").read_text())["release"]
@@ -590,4 +594,5 @@ def test_the_pinned_shape_ids_agree_with_nb14_s_accession_file():
     listed_by_nb14 = {protein_id: acc for protein_id, acc in ids.items() if protein_id in rows}
     assert all(rows[protein_id] == acc for protein_id, acc in listed_by_nb14.items())
     # Ticket SHAPEPIN1 (MAIN 14) adds TP53, not in NB-14's file.
-    assert len(ids) == 971 and len(listed_by_nb14) == 950
+    # Ticket SCI3f adds every science accession whose canonical model covers the whole sequence.
+    assert len(ids) == 11986 and len(listed_by_nb14) == 982
