@@ -16,15 +16,17 @@ from moonlight import investors
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORDS = ROOT / "moonlight" / "words.json"
 SIGNED = {"signed_by": "Shreshth", "signed_on": "2026-12-28"}
+SIGNED_INV7 = {"signed_by": "Shreshth", "signed_on": "2026-12-29"}
+INV7_KEYS = {"investors.DIRECTION_REST", "investors.LEADS_LABEL", "investors.LEADS_STEPS/1/1"}
 
 LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the wrong way "
         "can make things worse.")
 BIG = "28,998"
-REST = "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell."
-LEADS_LABEL = "Leads"
+REST = "pairs of gene and disease in the Moonlight Direction Map. 11,861 carry a direction."
+LEADS_LABEL = "Rapid prototyping for new therapies"
 STEPS = (
     ("Genes", "Which genes are involved?"),
-    ("Direction", "Up or down?"),
+    ("Direction", "Impact on protein (up or down)"),
     ("Medicines", "Which ones push that way?"),
     ("Trials", "Has it been tried in people?"),
     ("Worth testing?", "What we are building."),
@@ -160,7 +162,8 @@ def test_words_json_holds_the_new_texts_signed_and_the_old_rows_are_gone():
         if key == "investors.DIRECTION_BIG":
             assert investors.DIRECTION_BIG == text
             continue  # a figure alone is not a WORDS1 live word
-        assert rows[key] == {"key": key, "file": "moonlight/investors.py", "text": text, **SIGNED}
+        signed = SIGNED_INV7 if key in INV7_KEYS else SIGNED
+        assert rows[key] == {"key": key, "file": "moonlight/investors.py", "text": text, **signed}
     for gone in ("investors.DIRECTION_MATCH", "investors.DIRECTION_SMALL", "investors.RESEARCH_RETRACED",
                  "investors.ENGINEERING_LANG"):
         assert gone not in rows

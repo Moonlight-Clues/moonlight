@@ -168,7 +168,7 @@ GATE_WORDS = [investors.GATE_NAME, investors.GATE_COVER, investors.DOOR_TITLE, i
 
 
 def test_gate_words_are_the_tickets_words_exactly():
-    assert investors.GATE_COVER == "An open record of diseases, medicines and proteins, and what is known about each."
+    assert investors.GATE_COVER == "New uses for existing medicines, found at speed in the world\u2019s medical data."
     assert investors.DOOR_ASK.format(email=investors.CONTACT) == "To ask for one, write to hello@moonlightclues.com."
     # Ticket POLISH1: the numbers come from api.page_counts() (tests/test_zz_polish1.py); the words are as they were.
     assert investors.RECORD_BIG + " " + investors.RECORD_REST == (
