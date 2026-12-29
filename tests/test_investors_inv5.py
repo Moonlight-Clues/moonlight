@@ -24,7 +24,7 @@ LABEL = "Direction"
 LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the wrong way "
         "can make things worse.")
 BIG = "28,998"
-REST = "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell."
+REST = "pairs of gene and disease in the Moonlight Direction Map. 11,861 carry a direction."
 CELLS = ["c-catalog", "c-research", "c-record", "c-stills", "c-direction", "c-leads", "c-readers", "c-engineering",
          "c-filmhead", "c-film"]  # c-leads: ticket INV6
 MADE_UP = "42 made-up words <here>."
@@ -65,7 +65,7 @@ def test_it_comes_directly_after_the_record_and_nothing_else_on_the_gate_changes
 def test_words_json_holds_the_four_texts_signed():
     rows = {r["key"]: r for r in json.loads((ROOT / "moonlight" / "words.json").read_text(encoding="utf-8"))}
     for name, text, signed_on in (("LABEL", LABEL, "2026-12-26"), ("LEAD", LEAD, "2026-12-26"),
-                                  ("REST", REST, "2026-12-28")):
+                                  ("REST", REST, "2026-12-29")):
         key = "investors.DIRECTION_" + name
         assert getattr(investors, "DIRECTION_" + name) == text
         assert rows[key] == {"key": key, "file": "moonlight/investors.py", "text": text, "signed_by": "Shreshth",

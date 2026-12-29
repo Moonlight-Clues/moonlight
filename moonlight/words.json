@@ -9448,9 +9448,9 @@
  {
   "key": "investors.GATE_COVER",
   "file": "moonlight/investors.py",
-  "text": "An open record of diseases, medicines and proteins, and what is known about each.",
+  "text": "New uses for existing medicines, found at speed in the world’s medical data.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-20"
+  "signed_on": "2026-12-29"
  },
  {
   "key": "investors.DOOR_TITLE",
@@ -9504,16 +9504,16 @@
  {
   "key": "investors.PROTEIN_LINE",
   "file": "moonlight/investors.py",
-  "text": "A human protein in three dimensions. Turn it, and see where it does its work, marked in gold.",
+  "text": "ERBB2 (HER2), a receptor tyrosine kinase. Turn it. Gold marks Asp845, the catalytic residue of its kinase domain.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-20"
+  "signed_on": "2026-12-29"
  },
  {
   "key": "investors.PROTEIN_LINE_STILL",
   "file": "moonlight/investors.py",
-  "text": "A human protein in three dimensions. See where it does its work, marked in gold.",
+  "text": "ERBB2 (HER2), a receptor tyrosine kinase. Gold marks Asp845, the catalytic residue of its kinase domain.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-20"
+  "signed_on": "2026-12-29"
  },
  {
   "key": "investors.PROTEIN_CREDIT",
@@ -9595,16 +9595,16 @@
  {
   "key": "investors.DIRECTION_REST",
   "file": "moonlight/investors.py",
-  "text": "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell.",
+  "text": "pairs of gene and disease in the Moonlight Direction Map. 11,861 carry a direction.",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-28"
+  "signed_on": "2026-12-29"
  },
  {
   "key": "investors.LEADS_LABEL",
   "file": "moonlight/investors.py",
-  "text": "Leads",
+  "text": "Rapid prototyping for new therapies",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-28"
+  "signed_on": "2026-12-29"
  },
  {
   "key": "investors.LEADS_STEPS/0/0",
@@ -9630,9 +9630,9 @@
  {
   "key": "investors.LEADS_STEPS/1/1",
   "file": "moonlight/investors.py",
-  "text": "Up or down?",
+  "text": "Impact on protein (up or down)",
   "signed_by": "Shreshth",
-  "signed_on": "2026-12-28"
+  "signed_on": "2026-12-29"
  },
  {
   "key": "investors.LEADS_STEPS/2/0",

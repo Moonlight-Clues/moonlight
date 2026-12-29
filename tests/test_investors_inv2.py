@@ -182,8 +182,10 @@ def test_caption_is_inside_the_hero_and_its_line_is_shown_once():
 # ---- 5-7. desktop column and door ----------------------------------------------------------------------------------
 
 def test_reduce_motion_caption_is_the_signed_still_line():
-    assert investors.PROTEIN_LINE_STILL == ("A human protein in three dimensions. See where it does its work, "
-                                            "marked in gold.")
+    assert investors.PROTEIN_LINE == ("ERBB2 (HER2), a receptor tyrosine kinase. Turn it. "
+                                      "Gold marks Asp845, the catalytic residue of its kinase domain.")
+    assert investors.PROTEIN_LINE_STILL == ("ERBB2 (HER2), a receptor tyrosine kinase. "
+                                            "Gold marks Asp845, the catalytic residue of its kinase domain.")
     css = investors.GATE_STYLE
     assert ".cap-still{display:none}" in css
     assert "@media (prefers-reduced-motion:reduce){.cap-live{display:none}.cap-still{display:inline}}" in css

@@ -73,7 +73,7 @@ MAX_FORM_BYTES = 4096
 # ---- the gate's words (public, signed by Shreshth 2026-12-20; every one is in words.json) ---------------------
 
 GATE_NAME = "Moonlight"
-GATE_COVER = "An open record of diseases, medicines and proteins, and what is known about each."
+GATE_COVER = "New uses for existing medicines, found at speed in the world\u2019s medical data."
 DOOR_TITLE = "For investors"
 DOOR_LABEL = "Enter your password."
 DOOR_ASK = "To ask for one, write to {email}."
@@ -84,10 +84,12 @@ PREVIEW_DESCRIPTION = ("What is known about a medicine is scattered, and the sou
                        "Join us in building the open record that sorts it out.")
 CONTACT = "hello@moonlightclues.com"
 PROTEIN_LABEL = "The protein"
-PROTEIN_LINE = "A human protein in three dimensions. Turn it, and see where it does its work, marked in gold."
+PROTEIN_LINE = ("ERBB2 (HER2), a receptor tyrosine kinase. Turn it. "
+                "Gold marks Asp845, the catalytic residue of its kinase domain.")
 # Ticket INV2 (MAIN 16 decision, signed by Shreshth 2026-12-20): the line under Reduce Motion only, where the picture
 # does not turn. The live view keeps PROTEIN_LINE.
-PROTEIN_LINE_STILL = "A human protein in three dimensions. See where it does its work, marked in gold."
+PROTEIN_LINE_STILL = ("ERBB2 (HER2), a receptor tyrosine kinase. "
+                      "Gold marks Asp845, the catalytic residue of its kinase domain.")
 PROTEIN_CREDIT = ("Shape from AlphaFold DB, EMBL-EBI. CC BY 4.0. Picture drawn by Moonlight. "
                   "Active site from UniProt.")
 PROTEIN_ALT = ("Moonlight\u2019s 3D view of the protein ERBB2 in the night view: dark blue ribbons with one amino acid "
@@ -116,12 +118,12 @@ DIRECTION_LABEL = "Direction"
 DIRECTION_LEAD = ("Some diseases come from a protein doing too much, others from too little. A medicine that pushes the "
                   "wrong way can make things worse.")
 DIRECTION_BIG = "28,998"
-DIRECTION_REST = "pairs of gene and disease in the Moonlight Direction Map, each read up, down or cannot tell."
+DIRECTION_REST = "pairs of gene and disease in the Moonlight Direction Map. 11,861 carry a direction."
 # Ticket INV6: the Leads diagram, straight after Direction.
-LEADS_LABEL = "Leads"
+LEADS_LABEL = "Rapid prototyping for new therapies"
 LEADS_STEPS = (
     ("Genes", "Which genes are involved?"),
-    ("Direction", "Up or down?"),
+    ("Direction", "Impact on protein (up or down)"),
     ("Medicines", "Which ones push that way?"),
     ("Trials", "Has it been tried in people?"),
     ("Worth testing?", "What we are building."),
