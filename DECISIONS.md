@@ -182,4 +182,4 @@ Format: date, the decision, why.
 - 2026-12-28: SCI3a. The protein page may get a fourth tab, For scientists, in place of the closed For scientists box, during the V2.0 freeze. There is no off switch: the tab replaces the box. (Shreshth, written yes 28 Dec, "Yes to the fourth tab", given in MAIN 18. Ticket SCI3a.)
 - 2026-12-28: INV6. The investors page drops the 2,528 match figure, shows the Direction Map's size, and gains a Leads diagram and room for one worked lead (Shreshth, written yes 28 Dec).
 - 2026-12-29: INV7. The public /investors gate gets new cover, protein, Direction and Leads words. The protein line names ERBB2 (HER2) and Asp845. (Shreshth, written yes 29 Dec 2026, given in MAIN 19. Ticket INV7.)
-- 2027-01-03: VP3: Variant Panel line added to the home band. Yes from Shreshth, 3 Jan 2027.
+- 2027-01-03: VP3. The home band gains one line and one link for the Moonlight Variant Panel, during the V2.0 freeze. No existing band word changes. (Shreshth, written yes 3 Jan 2027, given in MAIN 19. Ticket VP3.)

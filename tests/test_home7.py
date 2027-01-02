@@ -82,6 +82,7 @@ def test_b_the_band_stands_once_between_or_browse_and_for_example(drawn):
     assert re.findall(r'<h2 class="h3-lab[^"]*">([^<]*)</h2>', section) == ["Or browse", "For research teams", "For example"]
     band = paid_tier.band()
     assert re.findall(r'<a [^>]*href="([^"]*)" rel="noopener">([^<]*)</a>', band) == [
+        (PAID + "/variants", "See the Variant Panel"),
         (PAID, "See the Direction Map"), (PAID + "/sign-in", "Customer sign in")]
     assert "target=" not in band and "<script" not in band
     assert f'<h3 class="h3-nm">{WORDS["BAND_TITLE"]}</h3><p class="h3-full">{WORDS["BAND_LINE"]}</p>' in band
@@ -171,8 +172,9 @@ def test_f_in_a_browser(drawn, tmp_path):
     for width, got in json.loads(run.stdout).items():
         before, after = got["before"], got["after"]
         assert (after["search"], after["browse"], after["over"]) == (before["search"], before["browse"], before["over"]), width
-        card, (button, link) = after["card"], after["links"]
+        card, (variant, button, link) = after["card"], after["links"]
         assert all(e["h"] >= 43.9 for e in after["links"] + after["foot"]) and len(after["foot"]) == 2, width
+        assert card["l"] < variant["l"] < variant["r"] < card["r"], width
         assert card["l"] < button["l"] < link["r"] < card["r"], width
         # beside the button, or whole under it where a phone's own font is wider
         assert abs(button["t"] - link["t"]) < 1 or link["t"] >= button["b"], width
