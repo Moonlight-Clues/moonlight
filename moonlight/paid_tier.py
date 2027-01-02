@@ -19,6 +19,9 @@ BAND_TITLE = "The Moonlight Direction Map"
 BAND_LINE = ("Direction of effect for 28,998 gene and disease pairs, for labs and companies. "
              "Each answer says how sure it is.")
 BAND_BUTTON = "See the Direction Map"
+VARIANT_LINE = ("New: the Variant Panel. The same gene can break two ways. "
+                "See which way, for 2,201 variants.")
+VARIANT_LINK = "See the Variant Panel"
 SIGN_IN = "Customer sign in"  # the band's small link, and the footer's second
 FOOTER_LABEL = "For research teams:"
 FOOTER_MAP = "Direction Map"
@@ -63,7 +66,10 @@ def band() -> str:
         return ""
     esc = html.escape
     return (f'<div class="h3-sec"><h2 class="h3-lab">{esc(BAND_LABEL)}</h2><div class="h3-card h3-map">'
-            f'<div><h3 class="h3-nm">{esc(BAND_TITLE)}</h3><p class="h3-full">{esc(BAND_LINE)}</p></div>'
+            f'<div><h3 class="h3-nm">{esc(BAND_TITLE)}</h3><p class="h3-full">{esc(BAND_LINE)}</p>'
+            f'<hr style="border:0;border-top:1px solid #A9C6D2;margin:10px 0">'
+            f'<p class="h3-full">{esc(VARIANT_LINE)}</p>'
+            f'<p class="h3-sci-line">{_link("/variants", VARIANT_LINK)}</p></div>'
             f'<div class="h3-map-act">{_link("", BAND_BUTTON, _BUTTON)}'
             f'<p class="h3-sci-line">{_link("/sign-in", SIGN_IN)}</p></div></div></div>')
 
