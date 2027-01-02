@@ -19,6 +19,9 @@ BAND_TITLE = "The Moonlight Direction Map"
 BAND_LINE = ("Direction of effect for 28,998 gene and disease pairs, for labs and companies. "
              "Each answer says how sure it is.")
 BAND_BUTTON = "See the Direction Map"
+VARIANT_LINE = ("New: the Variant Panel. The same gene can break two ways. "
+                "See which way, for 2,201 variants.")
+VARIANT_LINK = "See the Variant Panel"
 SIGN_IN = "Customer sign in"  # the band's small link, and the footer's second
 FOOTER_LABEL = "For research teams:"
 FOOTER_MAP = "Direction Map"
@@ -29,6 +32,8 @@ FOOTER_MAP = "Direction Map"
 # the button and the link beside each other at the right, both centred on the card.
 CSS = """/* Ticket HOME7 (HOME7S study, option E): the Direction Map's band. */
 .h3-map .h3-nm{margin:0 0 4px}.h3-map .h3-full{margin:0 0 10px}
+.h3-map-rule{border:0;border-top:1px solid #A9C6D2;margin:10px 0}
+.h3-map-var{margin:8px 0 0}
 .h3-map-act{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px}
 .h3-map-act .h3-v3{text-decoration:none}
 .h3-map-act .h3-sci-line{margin:0}
@@ -40,7 +45,8 @@ CSS = """/* Ticket HOME7 (HOME7S study, option E): the Direction Map's band. */
 @media (min-width:760px){.h3-map{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .h3-map .h3-full{margin:0}.h3-map-act{flex:none}}
 @media print{#home .h3-map,#home .h3-map .h3-v3{background:#FFFFFF;box-shadow:none}
-#home .h3-map .h3-nm,#home .h3-map .h3-full,#home .h3-map a{color:#101F31}}
+#home .h3-map .h3-nm,#home .h3-map .h3-full,#home .h3-map a{color:#101F31}
+#home .h3-map-rule{border-top-color:#101F31}}
 """
 
 
@@ -63,7 +69,10 @@ def band() -> str:
         return ""
     esc = html.escape
     return (f'<div class="h3-sec"><h2 class="h3-lab">{esc(BAND_LABEL)}</h2><div class="h3-card h3-map">'
-            f'<div><h3 class="h3-nm">{esc(BAND_TITLE)}</h3><p class="h3-full">{esc(BAND_LINE)}</p></div>'
+            f'<div><h3 class="h3-nm">{esc(BAND_TITLE)}</h3><p class="h3-full">{esc(BAND_LINE)}</p>'
+            f'<hr class="h3-map-rule">'
+            f'<p class="h3-full">{esc(VARIANT_LINE)}</p>'
+            f'<p class="h3-sci-line h3-map-var">{_link("/variants", VARIANT_LINK)}</p></div>'
             f'<div class="h3-map-act">{_link("", BAND_BUTTON, _BUTTON)}'
             f'<p class="h3-sci-line">{_link("/sign-in", SIGN_IN)}</p></div></div></div>')
 

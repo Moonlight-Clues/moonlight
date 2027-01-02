@@ -10062,6 +10062,20 @@
   "signed_on": "2026-12-27"
  },
  {
+  "key": "paid_tier.VARIANT_LINE",
+  "file": "moonlight/paid_tier.py",
+  "text": "New: the Variant Panel. The same gene can break two ways. See which way, for 2,201 variants.",
+  "signed_by": "Shreshth",
+  "signed_on": "2027-01-03"
+ },
+ {
+  "key": "paid_tier.VARIANT_LINK",
+  "file": "moonlight/paid_tier.py",
+  "text": "See the Variant Panel",
+  "signed_by": "Shreshth",
+  "signed_on": "2027-01-03"
+ },
+ {
   "key": "paid_tier.SIGN_IN",
   "file": "moonlight/paid_tier.py",
   "text": "Customer sign in",
