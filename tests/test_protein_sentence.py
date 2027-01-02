@@ -528,10 +528,10 @@ def test_decisions_md_ends_with_the_two_new_lines():
     end = next(number for number, line in enumerate(lines)
                if line.startswith("- 2026-11-23: A clue card shows one sentence")) + 1
     # Ticket CL5: no list of allowed dates. Lines are only ever added at the end, in order:
-    # each starts with "- 2026-", is dated 2026-11-24 or later, and no date goes backwards.
+    # each starts with "- 2026- or later", is dated 2026-11-24 or later, and no date goes backwards.
     dates = []
     for line in lines[end:]:
-        assert line.startswith("- 2026-"), line
+        assert re.match(r"- 20\d\d-\d\d-\d\d: ", line), line
         dates.append(line[2:12])
     assert all(date >= "2026-11-24" for date in dates)
     assert dates == sorted(dates)
